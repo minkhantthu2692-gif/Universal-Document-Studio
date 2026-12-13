@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 0 in progress; P0.5 complete, P0.6 next
+- Overall status: Phase 0 in progress; P0.6 complete, P0.7 next
 - Current phase: Phase 0 - technical validation
-- Current task: None active (P0.6 not started)
+- Current task: None active (P0.7 not started)
 - Last updated: 2026-12-13
 
 ## Completed
@@ -17,6 +17,7 @@
 - [x] Universal Document IR v1 schema approved (P0.3)
 - [x] Storage Access Framework document intake (P0.4)
 - [x] PDF renderer/parser feasibility spike (P0.5)
+- [x] DOCX OOXML parsing compatibility spike (P0.6)
 - [ ] Dependency compatibility prototype completed
 
 ## P0.1 verification
@@ -65,13 +66,28 @@
 - Documentation: `docs/spikes/PDF_FEASIBILITY.md`, `docs/DECISIONS/ADR-0007-pdf-platform-renderer.md` and `docs/DEPENDENCIES.md`.
 - No new production dependency was added. PDFBox-Android was desk-rejected (last release 2023, vulnerable transitive BouncyCastle); a maintained PDFium wrapper is deferred to P2.4 if original assets/fonts are required.
 
+## P0.6 verification
+- Added a spike-only, Compose-free DOCX pipeline in `com.universaldocumentstudio.app.spike.docx`: package reader (`java.util.zip.ZipFile`), SAX document/styles/core-properties parsers and a Document IR v1 mapper. No production DOCX UI, export or dependency was added.
+- Added a deterministic raw-OOXML corpus generator (`tools/docx_spike/generate_corpus.py`) and two committed samples (basic paragraphs/styles/heading/link/list/table/PNG/unknown parts; mixed Myanmar-English/footnote/comment/OMML/content-control/vertical-merge/landscape). Negative cases are generated in tests.
+- Mapping: heading styles via `styles.xml`, runs with bold/italic/underline/font/size/colour, hyperlinks, numbered paragraphs, tables with `gridSpan` and recorded `vMerge`, inline images as external assets (MIME, size, SHA-256, PNG dimensions), page size in points and core metadata. Every element carries a source mapping.
+- Unknown/unmodeled parts are reported and can be preserved byte-for-byte with SHA-256; unsupported structures are reported as typed codes. Safety limits reject path traversal, entry-count/size abuse, compression-ratio bombs and missing/malformed main parts; DTDs and external entities are disabled.
+- `:app:testDebugUnitTest` passed: 74 tests, 0 failures (12 new DOCX tests). IR validator reported 0 issues and the basic IR round-tripped through the JSON codec.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest`, `:app:testDebugScreenshotTestDefaultTestSuite` and `:app:lintDebug` passed; lint reports 0 errors, 8 warnings (version-update notices plus the adaptive-icon `-v26` folder).
+- Instrumented `DocxFeasibilityProbeTest` passed on the Redmi Note 13 5G (Android 15, API 35): basic 4.4 KB DOCX imported in 103 ms cold, mixed sample in 11 ms; generated 2,800-paragraph/147k-character DOCX imported in 352 ms with PSS 110.5 MB -> 113.5 MB; six repeated imports grew PSS 114.6 MB -> 115.8 MB with no OOM.
+- Library evaluation: Apache POI/poi-on-android rejected (StAX/java.awt workarounds, shaded jar, large transitive surface), docx4j rejected (stale Android support, JAXB weight), java-mammoth 1.13.0 rejected as primary (HTML intermediate, lost unknown parts/mappings, past traversal CVE). No dependency added.
+- Android instrumentation APK installation required manual `adb install` because MIUI intermittently rejects Gradle's streamed install with `INSTALL_FAILED_USER_RESTRICTED`.
+- Documentation: `docs/spikes/DOCX_FEASIBILITY.md` and `docs/DECISIONS/ADR-0008-docx-native-ooxml-parsing.md`.
+
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
 - On the physical Redmi Note 13 5G, MIUI blocks the Compose test host activity launch (`androidx.activity.ComponentActivity`, "Permission Denied Activity"), so the Compose instrumented suite hangs; manual end-to-end SAF verification was used instead. Plain `AndroidJUnitRunner` tests that do not launch `createComposeRule` work on this device, as demonstrated by the P0.5 PDF probe.
 - `PdfRendererPreV` for API 30-34 is compile-verified only; no API 30-34 device or emulator was available to execute it.
 - The P0.5 corpus is synthetic plus two public PDFs. Real-world scanned, low-quality, complex-layout and Myanmar PDFs still need a dedicated fidelity and performance corpus.
+- The P0.6 DOCX corpus is synthetic raw OOXML plus a generated stress package. Real-world Word, Google Docs, LibreOffice, bilingual, tracked-change, header/footer and malformed DOCX files are still needed before claiming compatibility. Headers/footers, notes, comments, numbering definitions, style inheritance, vertical-merge resolution and content-control semantics are not modeled yet.
+- The DOCX spike parses on the caller thread; P2.2 must add cooperative cancellation, progress and WorkManager integration.
 - The screenshot test engine is experimental and emits slow-render warnings on this machine; the suite still passes.
+- MIUI intermittently rejects streamed APK installs over USB/wireless ADB (`INSTALL_FAILED_USER_RESTRICTED`); retry or install manually with `adb install -r -t`.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## Next recommended task
-P0.6: DOCX OOXML parsing compatibility spike. Evaluate ZIP/XML package parsing and a candidate library against a small sample of paragraphs, styles, tables and media into temporary IR, preserving unknown parts and reporting limitations.
+P0.7: PPTX OOXML parsing compatibility spike. Evaluate slide/package parsing, relationships, text, basic shapes, images and chart parts; report unsupported features and memory behaviour. Do not build a slide editor.

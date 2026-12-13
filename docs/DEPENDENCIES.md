@@ -14,7 +14,11 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 | PDF text/geometry | Platform `PdfRenderer` text/search/selection | `getTextContents()` bounds were empty on the tested device; use `searchText()`/`selectContent()` for line/word bounds. No app dependency. |
 | PDF embedded assets/fonts | Platform image alt text only; maintained PDFium wrapper / PDFBox evaluation | Platform exposes alt text only, not image bytes or font files. `com.tom-roush:pdfbox-android:2.0.27.0` desk-rejected (last release Jan 2023, 3.1 MB AAR, vulnerable BouncyCastle). Evaluate a maintained PDFium wrapper in P2.4 only if original assets/fonts are required. |
 | PDF parsing | PDFBox Android port / alternatives | No third-party parser adopted in P0.5; platform APIs cover the supported tiers. |
-| DOCX/PPTX | Kotlin OOXML parser; Apache POI evaluation | Android compatibility and memory spike |
+| DOCX parsing | Native `java.util.zip` + SAX (JDK/Android platform) | Approved for P0.6: no dependency, streaming, direct source mapping and byte-for-byte unknown-part preservation. Spike parser lives under `spike.docx`; P2.2 hardens it (cancellation, numbering, merges, notes) before production use. |
+| DOCX library | Apache POI / `poi-on-android` | `poi-ooxml` needs StAX/`java.awt`; the maintained shaded port (base 5.2.5) needs startup `System.setProperty` overrides and adds XMLBeans, Commons Compress/IO and a large method count. Rejected in P0.6. |
+| DOCX library | docx4j | JAXB-heavy; public Android sample pins 3.3.4 (2017, API 23/26). Rejected in P0.6. |
+| DOCX library | `org.zwobble.mammoth:mammoth` 1.13.0 (BSD-2-Clause) | Clean DOCX-to-HTML converter, but discards unknown parts and source mappings; had a traversal CVE fixed in 1.11.0. Rejected as the import engine; optional preview adapter only. |
+| PPTX | Kotlin OOXML parser; Apache POI evaluation | Evaluate in P0.7; reuse the native package/relationship layer where possible |
 | OCR | ML Kit | Supported scripts only |
 | OCR alternative | Tesseract / compatible LSTM models | Myanmar model evaluation and license review |
 | OCR alternative | PaddleOCR / ONNX Runtime Mobile / TFLite engines | Evaluate offline models, license, size and Android support |

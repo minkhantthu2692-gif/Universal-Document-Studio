@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 — P0.6 DOCX OOXML feasibility spike
+- Added a spike-only native DOCX pipeline (`java.util.zip.ZipFile` + streaming SAX) that maps paragraphs, runs/inline styles, style-based headings, hyperlinks, numbered paragraphs, tables with `gridSpan`/`vMerge`, inline images and section page size into Document IR v1 with source mappings. No production UI, export or dependency was added.
+- Added a reproducible raw-OOXML corpus generator and two committed samples covering styles, tables, links, media, unknown parts, Myanmar/English text, content controls, footnotes, comments, OMML and vertical merges; negative inputs are generated in tests.
+- Added package safety limits and typed errors for non-ZIP/truncated/empty input, path traversal, entry-count/size abuse, compression-ratio bombs and missing/malformed main parts; DTDs and external entities are disabled. Unknown/unmodeled parts are reported and preservable byte-for-byte with SHA-256.
+- Added 12 JVM tests (74 total, 0 failures) for extraction, IR validation/round-trip, preservation, source immutability and safety guards; added an instrumented Android probe.
+- Verified on the Redmi Note 13 5G (Android 15, API 35): basic import 103 ms cold, mixed 11 ms, generated 2,800-paragraph/147k-character DOCX 352 ms with +2.9 MB PSS; six repeated imports +1.3 MB and no OOM.
+- Rejected Apache POI/poi-on-android, docx4j and java-mammoth as the production parser; recorded the decision in ADR-0008 and findings in `docs/spikes/DOCX_FEASIBILITY.md`.
+- Verified `assembleDebug`, `assembleDebugAndroidTest`, screenshot tests and `lintDebug` (0 errors, 8 warnings).
+
 ## 2026-12-13 — P0.5 PDF feasibility spike
 - Added a test-only instrumented PDF probe covering rendering, text, search/selection geometry, links, AES-256 passwords, malformed input, memory and repeated open/render/close cycles.
 - Added a reproducible synthetic corpus generator and four committed PDF assets (text, links, image-only, encrypted); runtime generation covers multipage, large-page, image-only and corrupt inputs.
