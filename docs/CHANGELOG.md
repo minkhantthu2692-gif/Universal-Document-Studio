@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-13 — P0.10 dependency, license and size audit
+- Resolved the actual build graphs (106 release runtime modules, 115 unit-test, 103 instrumented-test) and audited them instead of the catalog: versions, transitive convergence, native code and shipped vs test-only artifacts.
+- Measured licenses from local POM/Gradle-module metadata and artifact license files: 86 runtime modules declare Apache-2.0, 5 more ship Apache-2.0 license text, 15 publish no local license metadata. No GPL/AGPL, proprietary or commercially restricted runtime dependency; JUnit 4.13.2 is test-only EPL-1.0.
+- Measured fresh APK size: release 9,482,192 B (9.0 MiB) unminified/unsplit (8,592.3 KB compressed DEX, 530.6 KB `resources.arsc`, 34.8 KB native), debug 14,013,118 B. `apkanalyzer` attributes 9.32 MB of 11.35 MB DEX bytes to `androidx`, of which Compose is 7.65 MB and Material 3 2.63 MB.
+- Recorded available updates reported by lint (Gradle 9.9.4, Kotlin 2.5.0, serialization 1.13.0, coroutines 1.11.0, screenshot engine alpha17) and deferred all of them; P0.10 changed no version and added no dependency.
+- Recorded the `kotlin-stdlib` 2.2.20 vs Kotlin plugin 2.2.10 drift and the absence of a CVE scan, Gradle dependency verification, R8/resource shrinking and per-ABI splits as explicit follow-ups.
+- Rewrote `docs/DEPENDENCIES.md` as the measured register; no application code or tests changed. Verified `assembleDebug`, `assembleRelease` and `lintDebug` (0 errors, 8 warnings).
+
 ## 2026-12-13 — Documentation synchronized with Phase 0 state
 - Refreshed README, `docs/ARCHITECTURE.md`, `docs/PRODUCT_BRIEF.md` and `docs/SECURITY_PRIVACY.md` with the current Phase 0 implementation status instead of purely aspirational or P0.1-era statements.
 - Replaced the stale "not implemented in P0.1" notes in the OCR, layout, table/figure, preprocessing, quality, confidence, correction and benchmarking specs with the measured P0.8/P0.9 state, and added implementation-status sections to the performance, export, AI/BYOK, settings, backup/restore and OCR language-pack specs.

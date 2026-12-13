@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 0 in progress; P0.9 complete, P0.10 next
+- Overall status: Phase 0 in progress; P0.10 complete, P0.11 next
 - Current phase: Phase 0 - technical validation
-- Current task: None active (P0.10 not started)
+- Current task: None active (P0.11 not started)
 - Last updated: 2026-12-13
 
 ## Completed
@@ -21,7 +21,7 @@
 - [x] PPTX OOXML parsing compatibility spike (P0.7)
 - [x] Myanmar OCR model feasibility benchmark (P0.8)
 - [x] Rich text editing and Unicode/IME spike (P0.9)
-- [ ] Dependency compatibility prototype completed
+- [x] Dependency compatibility prototype completed (P0.10 audit)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -111,8 +111,18 @@
 - `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed; lint reports 0 errors and 8 warnings. Screenshot tests were not rerun because no committed preview changed and no new reference was added.
 - Documentation: `docs/spikes/RICH_TEXT_EDITING.md` and `docs/DECISIONS/ADR-0011-rich-text-editing.md`.
 
+## P0.10 verification
+- Audited the resolved build rather than the catalog: `releaseRuntimeClasspath` resolved 106 modules, `debugUnitTestRuntimeClasspath` 115 and `debugAndroidTestRuntimeClasspath` 103 through Gradle. No version conflict, forced version or dependency substitution is in use.
+- Licenses measured from local POM/Gradle-module metadata and packaged artifacts: 86 runtime modules declare Apache-2.0, 5 more ship an Apache-2.0 `LICENSE.txt`, and 15 publish neither locally (small AndroidX POMs without `<licenses>`, `kotlinx-coroutines`, `org.jetbrains:annotations`, `jspecify`, and the empty Guava `listenablefuture` stub). No GPL/AGPL, proprietary or commercially restricted runtime dependency; JUnit 4.13.2 is EPL-1.0 and test-only.
+- APK size baseline from fresh builds: release 9,482,192 B (9.0 MiB) unminified/unsplit with 8,592.3 KB compressed DEX, 530.6 KB `resources.arsc` and 34.8 KB native libs; debug 14,013,118 B with 13 DEX files. `apkanalyzer` attributes 9.32 MB of 11.35 MB DEX bytes to `androidx` (Compose 7.65 MB, Material 3 2.63 MB), 0.93 MB to Kotlin, 0.67 MB to kotlinx and 0.37 MB to app code.
+- Update check (lint, configured repositories): Gradle 9.6.0 -> 9.9.4, Kotlin 2.2.10 -> 2.5.0, serialization 1.9.0 -> 1.13.0, coroutines 1.9.0 -> 1.11.0, screenshot engine alpha16 -> alpha17. Compose BOM 2026.12.00, Material 3 1.5.0, Activity 1.13.0, Core 1.19.1, Lifecycle 2.11.1 and AndroidX Test versions are current. All updates were deliberately deferred to dedicated tasks; P0.10 changed no version.
+- Noted compatibility drift: Compose 1.13.1 selects `kotlin-stdlib` 2.2.20 while the Kotlin plugin is pinned at 2.2.10; no conflict was reported but both must be aligned on upgrade. Only one native library ships (`androidx.graphics.path`, 4 ABIs).
+- Gaps recorded, not solved: no automated CVE/advisory scan or Gradle dependency verification; release build has R8/resource shrinking/per-ABI splits disabled; 15 modules lack local license metadata and need confirmation when a `NOTICES` file is generated; screenshot engine remains alpha.
+- `:app:assembleDebug`, `:app:assembleRelease` and `:app:lintDebug` passed; lint reports 0 errors and 8 warnings (7 version-update notices, 1 unnecessary `-v26` resource folder). No code, test or dependency changed.
+- Documentation: `docs/DEPENDENCIES.md` rewritten as the measured P0.10 audit. No ADR was needed because no decision changed.
+
 ## Documentation status
-All documentation was reviewed and synchronized at P0.9 (2026-12-13): README, architecture, product brief, security/privacy, dependency register, roadmap and task prompts, test strategy, every `docs/specs/*` implementation-status note, the spike reports and ADRs 0001–0011. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
+All documentation was reviewed and synchronized at P0.9 (2026-12-13), and the dependency register plus README/STATUS/CHANGELOG/ROADMAP were refreshed at P0.10 with measured audit results: README, architecture, product brief, security/privacy, dependency register, roadmap and task prompts, test strategy, every `docs/specs/*` implementation-status note, the spike reports and ADRs 0001–0011. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
 
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
@@ -131,4 +141,4 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13): README, ar
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## Next recommended task
-P0.10: Dependency/license/size audit. Audit every selected library for current stable versions, Android compatibility, licenses, maintenance, transitive dependencies and APK size, and update the dependency register only. Do not add features.
+P0.11: Image quality and adaptive preprocessing feasibility spike. Build a small measurable corpus of degraded document images, evaluate quality signals and candidate adaptive preprocessing steps on measurable accuracy/performance, and record what should not be applied. Do not add production preprocessing UI or a library before that measurement.

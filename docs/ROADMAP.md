@@ -12,7 +12,7 @@ Each task is a separate coding-agent session. Do not combine adjacent tasks.
 - [x] P0.7 PPTX OOXML parsing compatibility spike
 - [x] P0.8 Myanmar OCR model feasibility benchmark
 - [x] P0.9 Rich text editing and Unicode/IME spike
-- [ ] P0.10 Dependency/license/size audit
+- [x] P0.10 Dependency/license/size audit
 - [ ] P0.11 Image quality and adaptive preprocessing feasibility spike
 - [ ] P0.12 Layout analysis, table and math engine feasibility spike
 - [ ] P0.13 Handwriting recognition feasibility spike (Myanmar and mixed script)

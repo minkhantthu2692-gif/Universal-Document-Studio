@@ -2,45 +2,133 @@
 
 Do not treat this as a pre-approved fixed version list. Verify current stable releases, Android compatibility, license, maintenance, minSdk, transitive dependency conflicts and binary size before adding.
 
-**Adopted as of P0.9:** only Jetpack Compose + Material 3, AndroidX core/lifecycle/activity, Kotlinx Serialization/Coroutines and the test libraries below. Every other row is an evaluated candidate or a recorded rejection and is not in the build; `gradle/libs.versions.toml` is the source of truth.
+**Audited at P0.10 (2026-12-13).** The audit measured the resolved build, not the intent of the catalog: `releaseRuntimeClasspath` (106 modules), `debugUnitTestRuntimeClasspath` (115) and `debugAndroidTestRuntimeClasspath` (103) were resolved through Gradle, release and debug APKs were built and measured, and POM/Gradle-module metadata and artifact license files in the Gradle cache were inspected. `gradle/libs.versions.toml` remains the source of truth. **No version was changed and no dependency was added in P0.10**; this task only recorded the findings.
 
-| Area | Candidate | Notes |
+**Adopted as of P0.10:** only Jetpack Compose + Material 3, AndroidX core/lifecycle/activity, Kotlinx Serialization/Coroutines and the test libraries below. No third-party runtime library beyond AndroidX and JetBrains artifacts is in the release APK. Every other row is an evaluated candidate or a recorded rejection and is not in the build.
+
+## 1. Adopted runtime dependencies (shipped)
+
+All rows resolve into the release APK. Licenses for AndroidX/Compose are Apache-2.0 and were confirmed from POM metadata or the `META-INF/.../LICENSE.txt` entries packaged in the APK.
+
+| Area | Coordinate | Version | License | Notes |
+|---|---|---|---|---|
+| Compose BOM | `androidx.compose:compose-bom` | 2026.12.00 | Apache-2.0 | Platform/BOM only; no code. Selects Compose `1.13.1` and Material 3 `1.5.0`. No newer BOM was reported by lint. |
+| Compose UI | `androidx.compose.ui:ui`, `ui-graphics`, `ui-tooling-preview` | 1.13.1 | Apache-2.0 | Foundation of the UI layer; stable channel. |
+| Compose foundation/animation/runtime | `androidx.compose.foundation:foundation`, `animation`, `runtime` | 1.13.1 | Apache-2.0 | Transitive through Material 3; no direct pin needed. |
+| Material 3 | `androidx.compose.material3:material3` | 1.5.0 | Apache-2.0 | Sole design system per `AGENTS.md`. |
+| Activity | `androidx.activity:activity-compose` | 1.13.0 | Apache-2.0 | `ComponentActivity`/`setContent`; no newer version reported. |
+| Core | `androidx.core:core-ktx` | 1.19.1 | Apache-2.0 | Latest in the 1.19 line; no newer version reported. |
+| Lifecycle | `androidx.lifecycle:lifecycle-runtime-ktx`, `lifecycle-runtime-compose`, `lifecycle-viewmodel-compose`, `lifecycle-viewmodel-ktx` | 2.11.1 | Apache-2.0 | ViewModel and `collectAsStateWithLifecycle` for the intake screen; latest line. |
+| Serialization | `org.jetbrains.kotlinx:kotlinx-serialization-json` | 1.9.0 | Apache-2.0 | Document IR JSON; updatable to 1.13.0 (see §6). |
+| Coroutines | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | 1.9.0 | Apache-2.0 | Async intake work; updatable to 1.11.0 (see §6). |
+| Kotlin stdlib | `org.jetbrains.kotlin:kotlin-stdlib` | 2.2.20 (resolved) | Apache-2.0 | Not pinned directly: Compose 1.13.1 selects 2.2.20 while the Kotlin plugin is 2.2.10. No conflict was reported, but align both on the next Kotlin upgrade. |
+| Profile installer | `androidx.profileinstaller:profileinstaller` | 1.4.0 | Apache-2.0 | Transitive from Compose; installs the 11.3 KB baseline profile. |
+| Graphics path | `androidx.graphics:graphics-path` | 1.1.0 | Apache-2.0 | Only native code in the APK: `libandroidx.graphics.path.so`, 4 ABIs, 34.8 KB compressed total. |
+| Supporting AndroidX | `collection` 1.6.0, `savedstate` 1.5.0, `emoji2` 1.7.0, `window` 1.5.0, `navigationevent` 1.1.0, `tracing` 1.2.0, `startup-runtime` 1.1.1, `annotation` 1.10.0 | resolved | Apache-2.0 | Pulled transitively; versions converge without conflicts. |
+
+## 2. Build and toolchain (not shipped)
+
+| Item | Pinned | Notes |
 |---|---|---|
-| UI | Jetpack Compose + Material 3 | Primary native UI |
-| Rich text editing | Compose text APIs with an app-owned span/cluster model | Approved for P0.9: no editor dependency. The value-based text field is required for visible spans; cluster segmentation is app-owned because host `BreakIterator` split Myanmar clusters. P3.3 must validate IME, caret and TalkBack on device. |
-| DI | Hilt | Verify current Android Gradle compatibility |
-| DB | Room | Local metadata and structured records |
-| Settings | DataStore | Preferences |
-| Jobs | WorkManager | Persistent deferrable work |
-| Images | Coil / Android ImageDecoder | Preview and image loading |
-| PDF preview | Android `PdfRenderer` / `PdfRendererPreV` | API 26+ rendering; API 35+ full text/search/selection/links; API 30-34 `PdfRendererPreV` requires S extension >= 13; probe feature-flagged text. Approved for P0.5. |
-| PDF text/geometry | Platform `PdfRenderer` text/search/selection | `getTextContents()` bounds were empty on the tested device; use `searchText()`/`selectContent()` for line/word bounds. No app dependency. |
-| PDF embedded assets/fonts | Platform image alt text only; maintained PDFium wrapper / PDFBox evaluation | Platform exposes alt text only, not image bytes or font files. `com.tom-roush:pdfbox-android:2.0.27.0` desk-rejected (last release Jan 2023, 3.1 MB AAR, vulnerable BouncyCastle). Evaluate a maintained PDFium wrapper in P2.4 only if original assets/fonts are required. |
-| PDF parsing | PDFBox Android port / alternatives | No third-party parser adopted in P0.5; platform APIs cover the supported tiers. |
-| DOCX parsing | Native `java.util.zip` + SAX (JDK/Android platform) | Approved for P0.6: no dependency, streaming, direct source mapping and byte-for-byte unknown-part preservation. Spike parser lives under `spike.docx`; P2.2 hardens it (cancellation, numbering, merges, notes) before production use. |
-| DOCX library | Apache POI / `poi-on-android` | `poi-ooxml` needs StAX/`java.awt`; the maintained shaded port (base 5.2.5) needs startup `System.setProperty` overrides and adds XMLBeans, Commons Compress/IO and a large method count. Rejected in P0.6. |
-| DOCX library | docx4j | JAXB-heavy; public Android sample pins 3.3.4 (2017, API 23/26). Rejected in P0.6. |
-| DOCX library | `org.zwobble.mammoth:mammoth` 1.13.0 (BSD-2-Clause) | Clean DOCX-to-HTML converter, but discards unknown parts and source mappings; had a traversal CVE fixed in 1.11.0. Rejected as the import engine; optional preview adapter only. |
-| PPTX parsing | Native `java.util.zip` + SAX (JDK/Android platform) | Approved for P0.7: no dependency, streaming, direct source mapping and byte-for-byte unknown-part preservation. Spike parser lives under `spike.pptx`; P2.3 hardens it (shared OOXML package layer, layout/theme resolution, notes, hyperlinks, merges, cancellation) before production use. |
-| PPTX library | Apache POI `XSLF` / docx4j / commercial SDK | Same Android StAX/`java.awt`/XMLBeans/JAXB limitations recorded for DOCX, plus large method counts or licensing cost. Rejected in P0.7. |
-| OCR | Tesseract 5 via Tesseract4Android 4.9.0 | Apache-2.0 wrapper (Tesseract 5.5.1), custom `tessdata`; `tessdata_fast/mya` 4.64 MB. The only ready-made offline Myanmar candidate; P0.8 measured 30.8% mean CER on a synthetic corpus, so P2.7 must benchmark real data and keep output reviewable. No dependency added yet. |
-| OCR Myanmar model | `tessdata_fast/mya` / `tessdata_best/mya` | `tessdata_fast` 4.64 MB (measured) and `tessdata_best` 14.97 MB (WASM initialization failed; unmeasured). Apache-2.0. Version, checksum and license must be pinned in the P2.5 model-pack manager. |
-| OCR | Google ML Kit Text Recognition v2 | Proprietary on-device SDK; supports Latin, Chinese, Devanagari, Japanese and Korean scripts only. No Myanmar recognition (its language identification lists Burmese, which is unrelated). Rejected for P0.8/P2.7. |
-| OCR | PaddleOCR PP-OCRv5/v6 | Apache-2.0 with Android ONNX demo, but its language/model routing has no Burmese model. Rejected for Myanmar. |
-| OCR | EasyOCR | Apache-2.0, PyTorch-oriented; its model groups do not include Burmese and it is not Android-first. Rejected for Myanmar. |
-| OCR alternative | Custom-trained recognizer / ONNX Runtime Mobile / TFLite engines | Fallback if Tesseract fails the real-world P2.7 gate; needs a licensed training corpus and a separate model benchmark. |
-| Handwriting | Dedicated on-device handwriting model | Benchmark-gated; do not assume English/Myanmar parity |
-| Layout/table/math | Replaceable analysis engines; evaluate candidates | No single-library commitment; measure accuracy and memory |
-| Image processing | OpenCV / Android graphics / ONNX preprocessing | Add only if required; preserve originals and variants |
-| Quality assessment | Custom metrics or evaluated engine | Must run offline and explain degradation reasons |
-| Network | OkHttp / Retrofit or Ktor | Select one coherent stack |
-| Serialization | Kotlinx Serialization | Versioned IR and source-index JSON; JSON 1.9.0 approved for P0.3 |
-| Async | Kotlinx Coroutines 1.9.0 | Domain/data/UI concurrency and `kotlinx-coroutines-test`; approved for P0.4 |
-| Lifecycle | AndroidX Lifecycle 2.11.1 | `lifecycle-viewmodel-compose`, `lifecycle-runtime-compose` and `viewmodel-ktx` for intake state; approved for P0.4 |
-| Charts | Custom renderer / evaluated chart library | Editable chart data model remains app-owned |
-| Math | Android-compatible MathML/LaTeX renderer | License and offline support review |
-| Unit tests | JUnit 4.13.2 | JVM token, contrast and behavior tests |
-| UI tests | AndroidX Test Ext JUnit 1.3.0, Test Runner 1.7.0, Compose UI Test (BOM) | Instrumented; requires emulator/device |
-| Screenshot tests | Compose Preview Screenshot Testing 0.0.1-alpha16 via AGP test suites | Experimental; host-side, no emulator; regenerate/review references after visual changes |
+| Android Gradle Plugin | 9.5.3 | No newer AGP reported by lint. |
+| Gradle wrapper | 9.6.0 | Lint reports 9.9.4 available; deferred until AGP compatibility is checked. |
+| Kotlin (Compose/serialization plugins) | 2.2.10 | Lint reports 2.5.0 available; deferred (see §6). |
+| JVM target | 17 | With JDK 25 runtime for the build (ADR-0002). |
+| compileSdk / targetSdk / minSdk | 37.1 / 37 / 26 | All resolved modules link at this configuration; lint reported no `NewApi` violations, so no dependency raises the minSdk floor. |
+| Repository policy | `google()` + `mavenCentral()`, `FAIL_ON_PROJECT_REPOS` | Centralized in `settings.gradle.kts`; no dynamic versions. |
 
-Record approved versions and rationale in `gradle/libs.versions.toml` and an ADR.
+## 3. Test-only dependencies (not in the release APK)
+
+| Area | Coordinate | Version | License | Notes |
+|---|---|---|---|---|
+| Unit tests | `junit:junit` | 4.13.2 | EPL-1.0 (declared) | JUnit 4 is feature-frozen; acceptable for JVM tests, revisit only if the project adopts JUnit 5. |
+| Coroutine tests | `kotlinx-coroutines-test` | 1.9.0 | Apache-2.0 | Matches the runtime coroutines version. |
+| Compose UI tests | `androidx.compose.ui:ui-test-junit4`, `ui-test-manifest` | 1.13.1 (BOM) | Apache-2.0 | Instrumented; requires a device/emulator. |
+| AndroidX Test | `androidx.test.ext:junit` 1.3.0, `androidx.test:runner` 1.7.0 | pinned | Apache-2.0 | `AndroidJUnitRunner` baseline. |
+| Espresso | `androidx.test.espresso:espresso-core` | 3.7.0 (transitive) | Apache-2.0 | Pulled by Compose UI test; not used directly. |
+| Screenshot tests | `com.android.tools.screenshot:screenshot-validation-api` | 0.0.1-alpha16 | Apache-2.0 (declared) | Alpha engine; alpha17 available. Host-side only. |
+| Transitive test helpers | `hamcrest-core`/`hamcrest-library` 1.3, `javax.inject` 1, `jsr305` 3.0.2, `error_prone_annotations` 2.30.0 | resolved | Not declared in cached metadata | Test-only and never packaged; confirm licenses before any non-test use. |
+
+## 4. Resolved transitive surface
+
+- 106 modules on `releaseRuntimeClasspath`; 115 for unit tests; 103 for instrumented tests. The graph contains no version conflicts that Gradle had to fail on, and no dependency substitution or forced version is in use.
+- License coverage measured from local artifacts: 86 runtime modules declare Apache-2.0 in POM/Gradle-module metadata, 5 more ship an Apache-2.0 `LICENSE.txt` inside the artifact, and 15 publish neither (mostly small AndroidX POMs without a `<licenses>` block, `kotlinx-coroutines`, `org.jetbrains:annotations`, `jspecify` and the Guava stub below). All are Google/JetBrains/Kotlin projects documented as Apache-2.0; none is GPL/AGPL, proprietary or commercially restricted.
+- `com.google.guava:listenablefuture:1.0` is an intentionally empty stub jar (0 classes) used by `androidx.concurrent`; it contributes no code to the APK.
+- Only one native library ships (`androidx.graphics.path`). No OCR, PDF, network, JSON or image-processing native code is present.
+- `androidx.test` and JUnit artifacts appear only in test configurations; the shipped APK contains 63 `META-INF` license files and no test classes.
+
+## 5. APK size baseline
+
+Measured from the artifacts this build produced (single universal APK, release **unminified and unshrunk** — `isMinifyEnabled = false`, no resource shrinking):
+
+| Artifact | Total | Composition |
+|---|---|---|
+| `app-release-unsigned.apk` | 9,482,192 B (9.0 MiB) | DEX 8,592.3 KB compressed (2 dex, 24.4 MiB uncompressed), `resources.arsc` 530.6 KB, native 34.8 KB, `META-INF` 18.2 KB, other 14.2 KB, `res` 14.0 KB, assets 11.8 KB |
+| `app-debug.apk` | 14,013,118 B (13.4 MiB) | DEX 12,532.9 KB compressed (13 dex, including test/tooling); rest similar to release |
+
+DEX attribution from `apkanalyzer dex packages` (defined class bytes, 11.35 MB total): `androidx` 9.32 MB — Compose 7.65 MB (Material 3 2.63, foundation 2.07, UI 1.86, runtime 0.72, animation 0.35), core 0.60, collection 0.37, window 0.18, lifecycle 0.11 — `kotlin` 0.93 MB, `kotlinx` 0.67 MB, app code 0.37 MB.
+
+Interpretation: Compose + Material 3 are about 67% of DEX bytes, which is expected for a Compose-only app. The 9.0 MiB figure is an **upper bound**: R8, resource shrinking and per-ABI splits are not enabled yet, and they should be measured before any size claim is made for a release. No dependency was removed on size grounds.
+
+## 6. Available updates at audit time
+
+Lint's version checks against the configured repositories on 2026-12-13:
+
+| Item | Pinned | Available | Decision |
+|---|---|---|---|
+| Gradle wrapper | 9.6.0 | 9.9.4 | Defer; verify AGP 9.5.3 compatibility before bumping. |
+| Kotlin Compose/serialization plugins | 2.2.10 | 2.5.0 | Defer; Kotlin upgrades need stdlib alignment and a Compose compiler compatibility check. |
+| `kotlinx-serialization-json` | 1.9.0 | 1.13.0 | Defer to a dedicated upgrade with IR round-trip tests. |
+| `kotlinx-coroutines` | 1.9.0 | 1.11.0 | Defer to the same upgrade. |
+| Screenshot validation API | 0.0.1-alpha16 | 0.0.1-alpha17 | Take with the next screenshot-reference change; the engine is still alpha. |
+| Compose BOM, Material 3, Activity, Core, Lifecycle, AndroidX Test | as pinned | none reported | Current. |
+
+P0.10 deliberately changed no version: an audit that silently upgrades cannot distinguish a regression from a measurement.
+
+## 7. Evaluated candidates and rejections (not in the build)
+
+| Area | Candidate | Status and reason |
+|---|---|---|
+| DI | Hilt | Candidate for Phase 1. Verify current AGP/KSP compatibility before adoption; do not add during Phase 0. |
+| DB | Room | Candidate for P1.2. Requires KSP and a schema/export policy at adoption. |
+| Settings | DataStore | Candidate for P1.5. |
+| Jobs | WorkManager | Candidate for P1.4/P2.2 for deferrable parsing and OCR. |
+| Images | Coil / Android `ImageDecoder` | Not adopted. Prefer platform decoding until a real caching need appears. |
+| PDF preview | Android `PdfRenderer` / `PdfRendererPreV` | Approved for P0.5. API 26+ rendering; API 35+ full text/search/selection/links; API 30-34 `PdfRendererPreV` requires S extension >= 13 (compile-verified only); API 26-29 render-only. |
+| PDF text/geometry | Platform `getTextContents()` / `searchText()` / `selectContent()` | `getTextContents()` bounds were empty on the tested device; use search/selection for line geometry. No app dependency. |
+| PDF embedded assets/fonts | Platform alt text only; maintained PDFium wrapper / PDFBox | Platform exposes alt text only. `com.tom-roush:pdfbox-android:2.0.27.0` desk-rejected (last release Jan 2023, 3.1 MB AAR, vulnerable BouncyCastle). Evaluate PDFium in P2.4 only if original assets/fonts are required. |
+| PDF parsing | PDFBox Android port / alternatives | No third-party parser adopted in P0.5; platform APIs cover the supported tiers. |
+| DOCX parsing | Native `java.util.zip` + SAX | Approved for P0.6: no dependency, streaming, direct source mapping and byte-for-byte unknown-part preservation. P2.2 hardens it. |
+| DOCX library | Apache POI / `poi-on-android` | `poi-ooxml` needs StAX/`java.awt`; the shaded port needs startup property overrides and adds XMLBeans, Commons Compress/IO and a large method count. Rejected in P0.6. |
+| DOCX library | docx4j | JAXB-heavy; the public Android sample pins 3.3.4 (2017, API 23/26). Rejected in P0.6. |
+| DOCX library | `org.zwobble.mammoth:mammoth` 1.13.0 (BSD-2-Clause) | Discards unknown parts and source mappings; traversal CVE fixed in 1.11.0. Rejected as import engine; optional preview adapter only. |
+| PPTX parsing | Native `java.util.zip` + SAX | Approved for P0.7: no dependency, streaming, source mapping, unknown-part preservation. P2.3 hardens it. |
+| PPTX library | Apache POI `XSLF` / docx4j / commercial SDK | Same Android StAX/`java.awt`/XMLBeans/JAXB limits recorded for DOCX, plus licensing cost. Rejected in P0.7. |
+| OCR | Tesseract 5 via Tesseract4Android 4.9.0 | Apache-2.0 wrapper (Tesseract 5.5.1), custom `tessdata`; `tessdata_fast/mya` 4.64 MB. Only ready-made offline Myanmar candidate; P0.8 measured 30.8% mean CER on a synthetic corpus, so P2.7 must benchmark real data. No dependency added yet. |
+| OCR Myanmar model | `tessdata_fast/mya` / `tessdata_best/mya` | 4.64 MB (measured) vs 14.97 MB (unmeasured; WASM init failed). Apache-2.0; pin version/checksum/license in the P2.5 model-pack manager. |
+| OCR | Google ML Kit Text Recognition v2 | Proprietary on-device SDK; no Myanmar script model. Rejected. |
+| OCR | PaddleOCR PP-OCRv5/v6 | Apache-2.0 with Android ONNX demo, but no Burmese model. Rejected. |
+| OCR | EasyOCR | Apache-2.0, PyTorch-oriented, no Burmese model, not Android-first. Rejected. |
+| OCR alternative | Custom-trained recognizer / ONNX Runtime Mobile / TFLite | Fallback if Tesseract fails the P2.7 gate; needs a licensed corpus and a separate benchmark. |
+| Handwriting | Dedicated on-device handwriting model | Benchmark-gated; do not assume English/Myanmar parity. |
+| Layout/table/math | Replaceable analysis engines | No single-library commitment; measure accuracy and memory. |
+| Image processing | OpenCV / Android graphics / ONNX preprocessing | Add only if required; preserve originals and variants. |
+| Quality assessment | Custom metrics or evaluated engine | Must run offline and explain degradation reasons. |
+| Network | OkHttp / Retrofit or Ktor | Select one coherent stack when AI/BYOK starts (P4.x); none in the build. |
+| Charts | Custom renderer / evaluated chart library | Editable chart data model stays app-owned. |
+| Math | Android-compatible MathML/LaTeX renderer | License and offline support review. |
+
+## 8. Maintenance, compatibility and risk assessment
+
+- Every shipped artifact is a stable-channel release from Google or JetBrains. None is deprecated, abandoned or a snapshot; the only alpha is the host-side screenshot engine, which never reaches the APK.
+- Android compatibility is evidenced by the build itself: `assembleDebug`, `assembleRelease` and `lintDebug` pass at compileSdk 37.1/minSdk 26, and lint reports no `NewApi` or dependency-resolution errors. This does not prove runtime behaviour; device verification is tracked per feature.
+- Known risks: (1) Kotlin plugin 2.2.10 vs stdlib 2.2.20 drift; (2) Gradle 9.6.0 behind 9.9.4; (3) alpha screenshot engine; (4) unminified release build; (5) no automated CVE/advisory scan or Gradle dependency verification (checksums/signatures).
+- `com.android.tools.screenshot` and all test libraries are excluded from release packaging; the release APK was inspected to confirm no test classes are present.
+
+## 9. Follow-ups before the first release
+
+1. Add Gradle dependency verification and a CVE/advisory scan in CI (P1.x), then re-run this audit.
+2. Generate a `NOTICES`/third-party license file from the measured license data; resolve the 15 modules without local license metadata at that point.
+3. Measure R8 + resource shrinking + per-ABI splits and replace the unminified 9.0 MiB baseline with an optimized figure.
+4. Revisit the deferred updates in §6 as one deliberate upgrade task with the full test suite, not incidentally during a feature.
+5. Re-audit at every new runtime dependency (Room, Hilt, OCR, network, PDFium), since today's uniformly Apache-2.0 surface will change.
