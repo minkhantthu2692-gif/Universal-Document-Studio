@@ -1,0 +1,129 @@
+{
+  "engine": {
+    "name": "Tesseract (tesseract.js WASM)",
+    "tesseractJs": "7.0.0",
+    "core": "7.0.0",
+    "oem": 1,
+    "psm": 6,
+    "langs": "mya+eng",
+    "dataVariant": "tessdata_fast",
+    "host": "Windows desktop, Node v24.21.0"
+  },
+  "meanBeforeCer": 0.2019,
+  "meanAfterCer": 0.1966,
+  "improved": 4,
+  "worsened": 4,
+  "unchanged": 2,
+  "samples": [
+    {
+      "id": "clean",
+      "degradation": "clean",
+      "before_cer": 0.12980769230769232,
+      "after_cer": 0.17307692307692307,
+      "delta": 0.043269230769230754,
+      "before_conf": 80,
+      "after_conf": 77,
+      "before_ms": 1292.34,
+      "after_ms": 1098.31
+    },
+    {
+      "id": "shadow",
+      "degradation": "illumination",
+      "before_cer": 0.6298076923076923,
+      "after_cer": 0.5961538461538461,
+      "delta": -0.033653846153846145,
+      "before_conf": 81,
+      "after_conf": 58,
+      "before_ms": 269.33,
+      "after_ms": 1880.61
+    },
+    {
+      "id": "glare",
+      "degradation": "glare",
+      "before_cer": 0.17307692307692307,
+      "after_cer": 0.16346153846153846,
+      "delta": -0.009615384615384609,
+      "before_conf": 80,
+      "after_conf": 81,
+      "before_ms": 1290.06,
+      "after_ms": 1270.21
+    },
+    {
+      "id": "low_contrast",
+      "degradation": "low_contrast",
+      "before_cer": 0.13942307692307693,
+      "after_cer": 0.18269230769230768,
+      "delta": 0.043269230769230754,
+      "before_conf": 78,
+      "after_conf": 79,
+      "before_ms": 1183.52,
+      "after_ms": 1283.64
+    },
+    {
+      "id": "noise_jpeg",
+      "degradation": "compression_noise",
+      "before_cer": 0.2548076923076923,
+      "after_cer": 0.18269230769230768,
+      "delta": -0.07211538461538461,
+      "before_conf": 61,
+      "after_conf": 76,
+      "before_ms": 1796.87,
+      "after_ms": 1452.93
+    },
+    {
+      "id": "blur_gauss",
+      "degradation": "blur",
+      "before_cer": 0.09615384615384616,
+      "after_cer": 0.10576923076923077,
+      "delta": 0.009615384615384609,
+      "before_conf": 84,
+      "after_conf": 79,
+      "before_ms": 3578.88,
+      "after_ms": 858.23
+    },
+    {
+      "id": "blur_motion",
+      "degradation": "motion_blur",
+      "before_cer": 0.1346153846153846,
+      "after_cer": 0.1346153846153846,
+      "delta": 0.0,
+      "before_conf": 82,
+      "after_conf": 81,
+      "before_ms": 1303.1,
+      "after_ms": 984.82
+    },
+    {
+      "id": "rotated_4deg",
+      "degradation": "rotation",
+      "before_cer": 0.16346153846153846,
+      "after_cer": 0.16346153846153846,
+      "delta": 0.0,
+      "before_conf": 77,
+      "after_conf": 80,
+      "before_ms": 993.72,
+      "after_ms": 1325.57
+    },
+    {
+      "id": "lowres",
+      "degradation": "low_resolution",
+      "before_cer": 0.12980769230769232,
+      "after_cer": 0.0625,
+      "delta": -0.06730769230769232,
+      "before_conf": 75,
+      "after_conf": 83,
+      "before_ms": 755.83,
+      "after_ms": 883.03
+    },
+    {
+      "id": "perspective",
+      "degradation": "perspective",
+      "before_cer": 0.16826923076923078,
+      "after_cer": 0.20192307692307693,
+      "delta": 0.033653846153846145,
+      "before_conf": 70,
+      "after_conf": 77,
+      "before_ms": 1366.07,
+      "after_ms": 1220.58
+    }
+  ]
+}

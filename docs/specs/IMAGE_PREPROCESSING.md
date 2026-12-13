@@ -55,5 +55,5 @@ Each stage is a replaceable component with explicit inputs, outputs, parameters 
 - Keep a documented benchmark corpus; do not commit private documents.
 - Evaluate licenses and Android support before adopting OpenCV or another processing library.
 
-## Implementation status (P0.9)
-No preprocessing implementation exists as of P0.9. The P0.8 OCR corpus applies fixed degradations to measure recognition sensitivity; it is not an adaptive pipeline, and no source image is modified. This specification defines the contract and acceptance criteria for P0.11 and P2.9.
+## Implementation status (P0.11)
+P0.11 adds a pure-Kotlin, host-JVM quality assessor and signal-gated preprocessing planner under `com.universaldocumentstudio.app.spike.image`, plus a reproducible degraded-image corpus and a desktop OCR before/after comparison. There is still no production preprocessing UI, library or Android worker; thresholds are provisional and calibrated only on the synthetic corpus. See `docs/spikes/IMAGE_PREPROCESSING_FEASIBILITY.md` and `docs/DECISIONS/ADR-0012-image-quality-preprocessing.md`.

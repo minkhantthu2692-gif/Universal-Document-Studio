@@ -40,5 +40,5 @@ A quality result is not a single opaque score. It contains:
 - Benchmark on low/mid-range devices for runtime and memory.
 - Validate that quality assessment does not depend on network or AI.
 
-## Implementation status (P0.9)
-No quality engine is implemented as of P0.9. Quality is not measured anywhere in the app; the P0.8 benchmark varied resolution, blur, noise, rotation and contrast only to observe OCR sensitivity. Acceptance criteria belong to P0.11 and P2.9.
+## Implementation status (P0.11)
+P0.11 implements a pure-Kotlin quality assessor under `com.universaldocumentstudio.app.spike.image` that computes contrast, relative sharpness, background-region noise, illumination spread and uniformity, ink coverage, skew and a coarse grade with named reasons. Thresholds are provisional and calibrated only on the synthetic corpus; glare and perspective are explicitly not detected. Acceptance criteria for P2.9 remain: real-data calibration, on-device runtime and memory, and production UI.

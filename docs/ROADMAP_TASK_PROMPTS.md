@@ -34,5 +34,8 @@ Prototype Compose text editing with Myanmar Unicode IME, selection, cursor, text
 ## P0.10 — Dependency audit
 Audit all selected libraries for current stable versions, Android compatibility, licenses, maintenance, transitive dependencies and APK size. Update dependency register only.
 
+## P0.11 — Image quality and adaptive preprocessing feasibility spike
+Build a small measurable corpus of degraded document images, evaluate quality signals and candidate adaptive preprocessing steps on measurable accuracy and performance, and record what should not be applied. Do not add production preprocessing UI or a library before that measurement.
+
 ## Settings tasks (later phase)
 Implement one settings section at a time, following docs/specs/SETTINGS.md. Do not create a monolithic settings screen.

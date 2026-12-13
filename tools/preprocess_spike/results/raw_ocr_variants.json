@@ -1,0 +1,155 @@
+{
+  "generatedAt": "2026-12-13T17:05:23.563Z",
+  "engine": {
+    "name": "Tesseract (tesseract.js WASM)",
+    "tesseractJs": "7.0.0",
+    "core": "7.0.0",
+    "oem": 1,
+    "psm": 6,
+    "langs": "mya+eng",
+    "dataVariant": "tessdata_fast",
+    "host": "Windows desktop, Node v24.21.0"
+  },
+  "models": [
+    {
+      "language": "mya",
+      "file": ".local\\tessdata\\fast\\mya.traineddata",
+      "bytes": 4640561,
+      "sha256": "02aa6c25cfe9e583fa7b5d4131eac948f962308983f0f397df077dea58212b03"
+    },
+    {
+      "language": "eng",
+      "file": ".local\\tessdata\\fast\\eng.traineddata",
+      "bytes": 4113088,
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    }
+  ],
+  "corpus": {
+    "originalDir": "corpus",
+    "processedDir": "..\\..\\app\\build\\preprocess-spike\\planned"
+  },
+  "before": [
+    {
+      "image": "blur_gauss.png",
+      "text": "Universal Document Studio မှ ကြိုဆိုပါသည်\nMyanmar OCR benchmark 2026 ခုနှစ်\nc °\nစာမျကနှာ ၁၂၃ မှ ၁၂၅ အထ\nPrinted document quality and adaptive preprocessing\nc ချ ¢ ၀၈ c c ချ\nကျောင်းသားများသည် စာကြည့်တိုက်တွင် စာဖတ်ကြသည်#\nc c c c c\nရွှေကြက်သွန် နှင့် ကြွက်သား ဟင်းလျာ\n",
+      "confidence": 84,
+      "elapsedMs": 3578.88
+    },
+    {
+      "image": "blur_motion.png",
+      "text": "ငြ စြ o ဝ c\nUniversal Document Studio မှ ကြိုဆိုပါသည်\nMyanmar OCR benchmark 2026 ခုနှစ်\nစာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\nPrinted document quality and adaptive preprocessing\nc င ၈ oc င င c\nကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်#\nCc င င Cc Cc\nရွှေကြက်သွန် နှင့ ကြွက်သား ဟငးလျာ\n",
+      "confidence": 82,
+      "elapsedMs": 1303.1
+    },
+    {
+      "image": "clean.png",
+      "text": ". . ဝ ဝ ¢\nUniversal Document Studio မှ ကြိုဆိုပါသည်\nMyanmar OCR benchmark 2026 ခုနှစ်\nစာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\nPrinted document quality and adaptive preprocessing\n\nc ဖျ ¢ 0 ¢ င ¢ ဖျ\nကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်#\n¢ င င ¢ ° င °\n\nရွှေကြက်သွန် နှင့ ကြွက်သား ဟငးလျာ\n",
+      "confidence": 80,
+      "elapsedMs": 1292.34
+    },
+    {
+      "image": "glare.png",
+      "text": "Universal Document Studio မှ ကြို\nd\nMyanmar OCR benchmark 2026 2:\nစာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\nPrinted document quality and adaptive preprocessing\nc ဖျ ¢ 0 ¢ င ¢ ဖျ\nကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်#\n¢ င င ¢ ° Co\nရွှေကြက်သွန် နှင့ ကြွက်သား ဟငးလျာ\n",
+      "confidence": 80,
+      "elapsedMs": 1290.06
+    },
+    {
+      "image": "low_contrast.png",
+      "text": ". . fe) ဝ ¢\nUniversal Document Studio မှ ကြိုဆိုပါသည်\nMyanmar OCR benchmark 2026 ခုနှစ်\nစာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\nPrinted document quality and adaptive preprocessing\n\nc ဖျ ¢ ၀ ¢ င ¢ ဖျ\nကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်#\n¢ င င ¢ 6 င 6\n\nရွှေကြက်သွန် နှင့ ကြွက်သား ဟငးလျာ\n",
+      "confidence": 78,
+      "elapsedMs": 1183.52
+    },
+    {
+      "image": "lowres.png",
+      "text": "Universal Document Studio မှ ကြိုဆိုပါသည်\n\nMyanmar OCR benchmark 2026 ခုနှစ်\n© °\n\nစာမျကနှာ OJP G OJ အထ\n\nPrinted document quality and adaptive preprocessing\nစြ င coe 6 ဂြ င\n\nကျောင်းသားများသည် စာကြည့်တိုက်တွင် စာဖတ်ကြသည်#\n\ncc ဒ စ\nရွှေကြက်သွန် နှင့် ကြွက်သား ဟင်းလျာ\n",
+      "confidence": 75,
+      "elapsedMs": 755.83
+    },
+    {
+      "image": "noise_jpeg.png",
+      "text": "Universal Document Studio-¢ ကြိုဆိုပါသည် es\nMyanmar OCR benchmark 2026 ခုနှစ် ၂.\nစာမျက်နှာ ၁၂၃မှ ၁၂၅အထိ ၀၀၇ ၀၇\n\nPrinted document quality and adaptive preprocessing\n\nJe iz ငး မျ ကြက ¢ ရ် . .\n\nကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်# -\n: Cee Se Ronee ae os :\nရွှေကြက်သွန် နှင့် ကြွသား ဟင်းလျာ ၈ ၇) -\n",
+      "confidence": 61,
+      "elapsedMs": 1796.87
+    },
+    {
+      "image": "perspective.png",
+      "text": "~ 0 fe} ¢\nwersal Document Studio မှ ကြိုဆိုပါသည်\nyanmar OCR benchmark 2026 ခုနှစ်\nမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\nrinted document quality and adaptive preprocessini\nCc Cc ၈ Oo ¢ (~ ရှ c\nကျာငးသားများသည် စာကြည့်တိုက်တွင် စာဖတ်ကြသည်#\n¢ Cc Cc ¢ ¢\nရွှေကြက်သွန် နှင့် ကြွက်သား ဟင်းလျာ\n",
+      "confidence": 70,
+      "elapsedMs": 1366.07
+    },
+    {
+      "image": "rotated_4deg.png",
+      "text": "စြ . ၀ ဝ ¢\nUniversal Document Studio မှ ကြိုဆိုပါသည်\nMyanmar OCR benchmark 2026 ခုနှစ်\nင ဝ\nစာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထ\nPrinted document quality and adaptive preprocessing\nCc Cc co ¢ ရှူ ရျ ¢\nကျောင်းသားများသည စာကြည့်တိုက်တွင စာဖတ်ကြသည'\nရျ င ရှူ Cc င\nရွှေကြက်သွန် နှင့် ကြွက်သား ဟင်းလျာ\n",
+      "confidence": 77,
+      "elapsedMs": 993.72
+    },
+    {
+      "image": "shadow.png",
+      "text": "ည\n&\niid\nality and adaptive preprocessing\nည် စာကြည့်တိုက်တွင် စာဖတ်ကြသည်;\nင် ကြွက်သား ဟင်းလျာ\n",
+      "confidence": 81,
+      "elapsedMs": 269.33
+    }
+  ],
+  "after": [
+    {
+      "image": "blur_gauss.png",
+      "text": "Universal Document Studio မှ ကြိုဆိုပါသည်\nMyanmar OCR benchmark 2026 ခုနှစ်\nနျ ၀\nစာမျကနှာ ၁၂၃ မှ ၁၂၅ အထ\nPrinted document quality and adaptive preprocessing\nc c ၈ ၀ ၈ ရျ ၂ c\nကျောင်းသားများသည် စာကြည့်တိုက်တွင် စာဖတ်ကြသည်!\n၂ c ရျ c ရျ\nရွှေကြက်သွန် နှင့် ကြွက်သား ဟင်းလျာ\n",
+      "confidence": 79,
+      "elapsedMs": 858.23
+    },
+    {
+      "image": "blur_motion.png",
+      "text": "- စြ ၀ ဝ c\nUniversal Document Studio မှ ကြိုဆိုပါသည်\nMyanmar OCR benchmark 2026 ခုနှစ်\nစာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\nPrinted document quality and adaptive preprocessing\nCc c c ဝ Cc c c\nကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်#\nCc င င Cc Cc\nရွှေကြက်သွန် နှင့ ကြွက်သား ဟငးလျာ\n",
+      "confidence": 81,
+      "elapsedMs": 984.82
+    },
+    {
+      "image": "clean.png",
+      "text": "ဂြ ဂြ fe] ၀ ¢\nUniversal Document Studio 9 ကြိုဆိုပါသည်\nMyanmar OCR benchmark 2026 ခုနှစ်\nစာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\nPrinted document quality and adaptive preprocessing\n\nရျ Cc ၈ ၀ င ရှ ¢ Cc\nကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်!\n¢ င ရှ ¢ ° Co\n\nရွှေကြက်သွန် နှင့ ကြွက်သား ဟငးလျာ\n",
+      "confidence": 77,
+      "elapsedMs": 1098.31
+    },
+    {
+      "image": "glare.png",
+      "text": "Universal Document Studio မှ ကြို\nJ\nMyanmar OCR benchmark 2026 ခုန\nစာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\nPrinted document quality and adaptive preprocessing\nCc ဖျ ¢ ၀ ¢ င ¢ ဖျ\nကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်!\n¢ င င ¢ ° Co\nရွှေကြက်သွန် နှင့ ကြွက်သား ဟငးလျာ\n",
+      "confidence": 81,
+      "elapsedMs": 1270.21
+    },
+    {
+      "image": "low_contrast.png",
+      "text": "ဂြ ဂြ fe] fe] ¢\nUniversal Document Studio 9 ကြိုဆိုပါသည်\nMyanmar OCR benchmark 2026 ခုနှစ်\nစာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\nPrinted document quality and adaptive preprocessing\n\nရျ Cc ၈ ၀ င ရှ ¢ Cc\nကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်!\n¢ င ရှ ¢ ° Co\n\nရွှေကြက်သွန် နှင့ ကြွက်သား ဟငးလျာ\n",
+      "confidence": 79,
+      "elapsedMs": 1283.64
+    },
+    {
+      "image": "lowres.png",
+      "text": "Universal Document Studio မှ ကြိုဆိုပါသည်\n\nMyanmar OCR benchmark 2026 ခုနှစ်\n\nစာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\n\nPrinted document quality and adaptive preprocessing\nရ င coe ¢ ¢ င\n\nကျောင်းသားများသည် စာကြည့်တိုက်တွင် စာဖတ်ကြသည်#\n\ncc ဒ ©\nရွှေကြက်သွန် နှင့် ကြွက်သား ဟင်းလျာ\n",
+      "confidence": 83,
+      "elapsedMs": 883.03
+    },
+    {
+      "image": "noise_jpeg.png",
+      "text": "ဂြ ဂြ fe] ၀ ရှ\nUniversal Document Studio မှ ကြိုဆိုပါသည်\nMyanmar OCR benchmark 2026 ခုနှစ်\nစာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\nPrinted document quality and adaptive preprocessing\n\ng င C ၉ စာ ic Cc င\nကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်!;\nဧ စ္လ ရျ Cc ° ce\n\nရွှေကြက်သွန် နှင့ ကြွက်သား ဟငးလျာ\n",
+      "confidence": 76,
+      "elapsedMs": 1452.93
+    },
+    {
+      "image": "perspective.png",
+      "text": "versal Document Studio မု ကြုဆုပါသည\n\nyanmar OCR benchmark 2026 ခုနှစ်\ni fe)\n\nမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\n\nrinted document quality and adaptive ၂၀၅၀၅၀]\nCc Cc ¢ 0 ¢ Cc ¢ ¢\n\nခကျာငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်#\n\n¢ င ¢ ¢ ¢\nရွှေကုက်သူန် နှင့် ကြွက်သား ဟင်းလျာ\n",
+      "confidence": 77,
+      "elapsedMs": 1220.58
+    },
+    {
+      "image": "rotated_4deg.png",
+      "text": ". ဂြ fe) ဝ ¢\nUniversal Document Studio 9 ကြိုဆိုပါသည်\nMyanmar OCR benchmark 2026 ခုနှစ်\nစာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\nPrinted document quality and adaptive preprocessing\n\n¢ ဖျ ¢ ၀ ¢ င ¢ ချြ\nကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်!\n¢ င Cc ¢ ° Co\n\nရွှေကြက်သွန် နှင့ ကြွက်သား ဟငးလျာ\n",
+      "confidence": 80,
+      "elapsedMs": 1325.57
+    },
+    {
+      "image": "shadow.png",
+      "text": "စာ ဒာ ကကာကာာာာာာာာတာကကာာာာာာတာာာာာာား | ဂါ\n. 1 ခ r_o Cc Cc\nUn’ vers”! Dor ument Studio © ကိုသိုပါသည်\n- ၂ (၇\n~ ia\nMya ma: OCT ber chmark 2026 age\n၂၅ ၂၂၉၂၂၂ ၂၂၉၂၂၂ ၈\n_ စာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ\nPriiter’ decument quality anc adaptive preprocessing\nစူ ဂ ° 5 Cc င ၀ ၈ ဂ ဂ င\nကျောငးသားများသည စာကြည်ကိုက်တွင် စာဖတ်ကြသည်1\nရူ ရြ oe ရြ င စျ\n ါကြက်သွင့် နှင့ ကြွက်သား ဟငးလျာ\n",
+      "confidence": 58,
+      "elapsedMs": 1880.61
+    }
+  ]
+}
