@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Universal Document Studio</string>
+    <string name="home_title">Universal Document Studio</string>
+    <string name="home_subtitle">အစစ်အမှန် စာရွက်စာတမ်းများကို ထုတ်ယူ၊ ပြန်လည်တည်ဆောက်၊ တည်းဖြတ်ပြီး ထုတ်ယူနိုင်သည့် စက်တွင်းဦးစားပေး စတူဒီယို။</string>
+    <string name="foundation_status_title">အခြေခံအဆောက်အအုံ အသင့်ဖြစ်ပါပြီ</string>
+    <string name="foundation_status_body">Android ပရောဂျက် အခြေခံ၊ Compose UI နှင့် Material 3 အပြင်အဆင် အခြေခံကို ပြင်ဆင်ပြီးပါပြီ။</string>
+    <string name="next_step_note">စာရွက်စာတမ်း တင်သွင်းခြင်း၊ ထုတ်ယူခြင်းနှင့် တည်းဖြတ်ခြင်းကို နောက်လမ်းပြမြေပုံ အလုပ်များတွင် ထည့်သွင်းမည်။</string>
+</resources>

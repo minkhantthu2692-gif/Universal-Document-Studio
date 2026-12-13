@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 — P0.1 Android project skeleton
+- Added the Gradle wrapper, version catalog and `:app` Android application module using AGP 9.5.3, Gradle 9.6.0 and Compose BOM 2026.12.00.
+- Added the `com.universaldocumentstudio.app` namespace, minimal Compose entry screen, Material 3 theme scaffold, adaptive icons and English/Myanmar strings.
+- Added backup/data-extraction rules, launch theme, unit test for theme mode and `.gitignore` entries for local/build output.
+- Verified `assembleDebug`, `testDebugUnitTest` and `lintDebug`.
+
 ## 2026-12-13 — Real-world extraction requirements and workflow
 - Added specifications for adaptive image preprocessing, document quality assessment, OCR/handwriting, layout analysis, table/figure extraction, confidence/uncertainty, human correction and extraction benchmarking.
 - Updated architecture with capability-based extraction engine contracts and a non-destructive, provenance-tracked pipeline.

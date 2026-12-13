@@ -16,8 +16,8 @@ For extraction work, also read the real-world specifications: `docs/specs/IMAGE_
 
 ## Repository and build
 - GitHub: `https://github.com/minkhantthu2692-gif/Universal-Document-Studio.git` (remote `origin`, branch `main`).
-- Build: `./gradlew :app:assembleDebug` with JDK 17+ and Android SDK 36 installed. Provide `local.properties` with `sdk.dir` for local builds (never commit it).
-- Toolchain baseline: AGP 9.5.3, Gradle 9.6.0, built-in Kotlin, Compose BOM 2026.12.00, `compileSdk`/`targetSdk` 36, `minSdk` 26. See `docs/DECISIONS/ADR-0002-toolchain-baseline.md`.
+- Build: `./gradlew :app:assembleDebug` with JDK 17+ and Android SDK Platform 37.1 installed. Provide `local.properties` with `sdk.dir` for local builds (never commit it).
+- Toolchain baseline: AGP 9.5.3, Gradle 9.6.0, built-in Kotlin, Compose BOM 2026.12.00, `compileSdk` 37.1, `targetSdk` 37, `minSdk` 26. See `docs/DECISIONS/ADR-0002-toolchain-baseline.md`.
 
 ## Non-negotiable principles
 - Native Android app; no WebView-based app shell.

@@ -10,7 +10,7 @@ The workspace is greenfield. The available build environment provides Android SD
 1. Android Gradle Plugin 9.5.3 (current stable at the time of implementation) with Gradle 9.6.0, the AGP 9.5 minimum/default.
 2. Use AGP built-in Kotlin. Do not apply `org.jetbrains.kotlin.android`; declare only `org.jetbrains.kotlin.plugin.compose` (2.2.10), which aligns KGP with AGP 9.5's default.
 3. Compose BOM 2026.12.00, Activity Compose 1.13.0, Core KTX 1.19.1, Lifecycle 2.11.1 (stable versions).
-4. `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`.
+4. `compileSdk` = API 37.1 (AGP minor-level block), `targetSdk` = 37, `minSdk` = 26. The stable Compose BOM 2026.12.00 requires compiling against API 37.1, so Android SDK Platform 37.1 must be installed.
 5. Compile Java/Kotlin to JVM 17 while running Gradle on the available JDK 25 (supported by Gradle 9.1+ and AGP 9.5).
 6. P0.1 uses one `:app` Gradle module plus a version catalog. Build-logic convention plugins are deferred until a second module exists, to keep the skeleton small and reduce build-tool risk. This intentionally narrows the wording of the earlier STATUS note that mentioned convention plugins in the same task.
 7. Use XML resource themes only as the platform launch theme; all app UI uses Compose Material 3.

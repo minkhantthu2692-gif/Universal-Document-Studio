@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Universal Document Studio</string>
+    <string name="home_title">Universal Document Studio</string>
+    <string name="home_subtitle">A local-first studio for extracting, reconstructing, editing and exporting real-world documents.</string>
+    <string name="foundation_status_title">Foundation ready</string>
+    <string name="foundation_status_body">The Android project skeleton, Compose UI and Material 3 theme foundation are in place.</string>
+    <string name="next_step_note">Document import, extraction and editing arrive in later roadmap tasks.</string>
+</resources>
