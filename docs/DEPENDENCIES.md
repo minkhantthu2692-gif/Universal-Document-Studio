@@ -20,9 +20,12 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 | DOCX library | `org.zwobble.mammoth:mammoth` 1.13.0 (BSD-2-Clause) | Clean DOCX-to-HTML converter, but discards unknown parts and source mappings; had a traversal CVE fixed in 1.11.0. Rejected as the import engine; optional preview adapter only. |
 | PPTX parsing | Native `java.util.zip` + SAX (JDK/Android platform) | Approved for P0.7: no dependency, streaming, direct source mapping and byte-for-byte unknown-part preservation. Spike parser lives under `spike.pptx`; P2.3 hardens it (shared OOXML package layer, layout/theme resolution, notes, hyperlinks, merges, cancellation) before production use. |
 | PPTX library | Apache POI `XSLF` / docx4j / commercial SDK | Same Android StAX/`java.awt`/XMLBeans/JAXB limitations recorded for DOCX, plus large method counts or licensing cost. Rejected in P0.7. |
-| OCR | ML Kit | Supported scripts only |
-| OCR alternative | Tesseract / compatible LSTM models | Myanmar model evaluation and license review |
-| OCR alternative | PaddleOCR / ONNX Runtime Mobile / TFLite engines | Evaluate offline models, license, size and Android support |
+| OCR | Tesseract 5 via Tesseract4Android 4.9.0 | Apache-2.0 wrapper (Tesseract 5.5.1), custom `tessdata`; `tessdata_fast/mya` 4.64 MB. The only ready-made offline Myanmar candidate; P0.8 measured 30.8% mean CER on a synthetic corpus, so P2.7 must benchmark real data and keep output reviewable. No dependency added yet. |
+| OCR Myanmar model | `tessdata_fast/mya` / `tessdata_best/mya` | `tessdata_fast` 4.64 MB (measured) and `tessdata_best` 14.97 MB (WASM initialization failed; unmeasured). Apache-2.0. Version, checksum and license must be pinned in the P2.5 model-pack manager. |
+| OCR | Google ML Kit Text Recognition v2 | Proprietary on-device SDK; supports Latin, Chinese, Devanagari, Japanese and Korean scripts only. No Myanmar recognition (its language identification lists Burmese, which is unrelated). Rejected for P0.8/P2.7. |
+| OCR | PaddleOCR PP-OCRv5/v6 | Apache-2.0 with Android ONNX demo, but its language/model routing has no Burmese model. Rejected for Myanmar. |
+| OCR | EasyOCR | Apache-2.0, PyTorch-oriented; its model groups do not include Burmese and it is not Android-first. Rejected for Myanmar. |
+| OCR alternative | Custom-trained recognizer / ONNX Runtime Mobile / TFLite engines | Fallback if Tesseract fails the real-world P2.7 gate; needs a licensed training corpus and a separate model benchmark. |
 | Handwriting | Dedicated on-device handwriting model | Benchmark-gated; do not assume English/Myanmar parity |
 | Layout/table/math | Replaceable analysis engines; evaluate candidates | No single-library commitment; measure accuracy and memory |
 | Image processing | OpenCV / Android graphics / ONNX preprocessing | Add only if required; preserve originals and variants |

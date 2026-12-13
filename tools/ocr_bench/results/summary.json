@@ -1,0 +1,275 @@
+{
+  "engine": {
+    "name": "Tesseract (tesseract.js WASM)",
+    "tesseractJs": "7.0.0",
+    "core": "7.0.0",
+    "oem": 1,
+    "dataVariant": "tessdata_fast",
+    "host": "Windows desktop, Node v24.21.0",
+    "caveat": "WASM desktop run; not an Android CPU/latency measurement. tessdata_best did not initialize in this tesseract.js build (missing DotProductSSE), so only the fast model was measured."
+  },
+  "models": [
+    {
+      "language": "mya",
+      "file": ".local\\tessdata\\fast\\mya.traineddata",
+      "bytes": 4640561,
+      "sha256": "02aa6c25cfe9e583fa7b5d4131eac948f962308983f0f397df077dea58212b03"
+    },
+    {
+      "language": "eng",
+      "file": ".local\\tessdata\\fast\\eng.traineddata",
+      "bytes": 4113088,
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    }
+  ],
+  "runs": [
+    {
+      "id": "mya_fast_psm3",
+      "langs": "mya",
+      "psm": 3,
+      "notes": "Myanmar LSTM fast, automatic page segmentation",
+      "overallCer": 0.3081,
+      "overallWer": 0.3813,
+      "meanConfidence": 61.67,
+      "meanLatencyMs": 482.95,
+      "samples": [
+        {
+          "sample_id": "clean_mm_large",
+          "script": "my",
+          "degradation": "clean",
+          "cer": 0.3551,
+          "wer": 0.4569,
+          "confidence": 54,
+          "latencyMs": 643.15,
+          "text": "င ရြ ဇြ ဇြ မြန်မာစာ စာသားဖတ်ခြင်း စမႈသပမမှု စြ စျ ၈ ၀၈ ၈ စျ စျ ကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်! ချြ ရျ စြ ရျ ရွှေကြက်သွန် နှင ကြွက်သား ဟာငးလျာ"
+        },
+        {
+          "sample_id": "clean_mixed",
+          "script": "my+en",
+          "degradation": "clean",
+          "cer": 0.5349,
+          "wer": 0.54,
+          "confidence": 52,
+          "latencyMs": 802.78,
+          "text": "ဗြီ ဂြ ဝ ၀ ဂ ၂၂၇၂ |~%ရာဌ၅| ဝလ {၂၀၂၀ မှ ကြိုဆိုပါသည် ႔%၀|၂၅၅၅၂ာ ၀ ရင် ၀၂၂၂၃ 2026 ခုနှစ် စာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ"
+        },
+        {
+          "sample_id": "clean_stacked",
+          "script": "my",
+          "degradation": "clean",
+          "cer": 0.2472,
+          "wer": 0.3402,
+          "confidence": 73,
+          "latencyMs": 305.91,
+          "text": "ရြ စြ ရှ စြီ ၈၈ ဝ စြီ စြ ရြ ကြောင်းကြောင်း ကျွန်ုပ် ကြိုးစားသည် ရှ ဂ ရွှေရွှေနှင့် ငွေငွေ မြန်မာစာ မြန်မာ ကျောင်းသား ကျောင်းသူများ"
+        },
+        {
+          "sample_id": "small_text",
+          "script": "my",
+          "degradation": "small_text",
+          "cer": 0.3178,
+          "wer": 0.3966,
+          "confidence": 56,
+          "latencyMs": 500.77,
+          "text": "င မျ ၂ မြန်မာစာ စာသားဖတ်ခြင်း စမႈသပမှု စျ မျ မျိုးက ပျ မျ ကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်# မျမ ၂ စျ မျ ရွှေကြက်သွန် နှင့ ကြွက်သား ဟငးလျာ"
+        },
+        {
+          "sample_id": "lowres_150dpi",
+          "script": "my",
+          "degradation": "low_resolution",
+          "cer": 0.2056,
+          "wer": 0.2672,
+          "confidence": 64,
+          "latencyMs": 394.38,
+          "text": "င္ည ကျကျ မြန်မာစာ စာသားဖတ်ခြင်း စမ်းသပ်မှု ဂ င မျု ငြ ငြ ကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်! ဥ သါ ရွှေကြက်သွန် နှင့် ကြွက်သား ဟင်းလျာ"
+        },
+        {
+          "sample_id": "blur_motion",
+          "script": "my",
+          "degradation": "blur",
+          "cer": 0.0093,
+          "wer": 0.0086,
+          "confidence": 83,
+          "latencyMs": 229.75,
+          "text": "မြန်မာစာ စာသားဖတ်ခြင်း စမ်းသပ်မှု ကျောင်းသားများသည် စာကြည့်တိုက်တွင် စာဖတ်ကြသည်1 ရွှေကြက်သွန် နှင့် ကြွက်သား ဟင်းလျာ"
+        },
+        {
+          "sample_id": "jpeg_noise",
+          "script": "my",
+          "degradation": "compression_noise",
+          "cer": 0.3832,
+          "wer": 0.4741,
+          "confidence": 58,
+          "latencyMs": 605.77,
+          "text": "ဂ ရြ ဂ ဂ မြန်မာစာ စာသားဖတ်ခြင်း စမႈသပမှု ဂ် လျ ပြ းချူုငျှ ဂြ င္လ ကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်! က မျ ငး လြ ရွှေကြက်သွန် နှင ကြွက်သား ဟာငးလျာ"
+        },
+        {
+          "sample_id": "rotated_3deg",
+          "script": "my",
+          "degradation": "rotation",
+          "cer": 0.3271,
+          "wer": 0.431,
+          "confidence": 59,
+          "latencyMs": 417.37,
+          "text": "င ဂု ဇြ ဇြ မြန်မာစာ စာသားဖတ်ခြင်း စမႈသပမှု စျ ဇြ င ၀ ၈ ဖျ င ကျောင်းသားများသည စာကြည့်တိုကတွင စာဖတ်ကြသည်! မြူ ျှ င စြ ရွှေကြက်သွန် နှင ကြွက်သား ဟငးလျာ"
+        },
+        {
+          "sample_id": "low_contrast",
+          "script": "my",
+          "degradation": "low_contrast",
+          "cer": 0.3925,
+          "wer": 0.5172,
+          "confidence": 56,
+          "latencyMs": 446.69,
+          "text": "ရြ ရြ ရျ ဇြ ဇြ မြန်မာစာ စာသားဖတ်ခြင်း စမႈသပမမှု စြ ရျြ ၈ ၀ ၈ ၈ ရျ ရျြ ကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်! ၈ ၈ ၂၈ စြ ရျ ရွှေကြက်သွန် နှင ကြွက်သား ဟာငးလျာ"
+        }
+      ]
+    },
+    {
+      "id": "mya_fast_psm6",
+      "langs": "mya",
+      "psm": 6,
+      "notes": "Myanmar LSTM fast, assume a single uniform text block",
+      "overallCer": 0.3081,
+      "overallWer": 0.3813,
+      "meanConfidence": 61.67,
+      "meanLatencyMs": 426.32,
+      "samples": [
+        {
+          "sample_id": "clean_mm_large",
+          "script": "my",
+          "degradation": "clean",
+          "cer": 0.3551,
+          "wer": 0.4569,
+          "confidence": 54,
+          "latencyMs": 514.35,
+          "text": "င ရြ ဇြ ဇြ မြန်မာစာ စာသားဖတ်ခြင်း စမႈသပမမှု စြ စျ ၈ ၀၈ ၈ စျ စျ ကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်! ချြ ရျ စြ ရျ ရွှေကြက်သွန် နှင ကြွက်သား ဟာငးလျာ"
+        },
+        {
+          "sample_id": "clean_mixed",
+          "script": "my+en",
+          "degradation": "clean",
+          "cer": 0.5349,
+          "wer": 0.54,
+          "confidence": 52,
+          "latencyMs": 551.01,
+          "text": "ဗြီ ဂြ ဝ ၀ ဂ ၂၂၇၂ |~%ရာဌ၅| ဝလ {၂၀၂၀ မှ ကြိုဆိုပါသည် ႔%၀|၂၅၅၅၂ာ ၀ ရင် ၀၂၂၂၃ 2026 ခုနှစ် စာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ"
+        },
+        {
+          "sample_id": "clean_stacked",
+          "script": "my",
+          "degradation": "clean",
+          "cer": 0.2472,
+          "wer": 0.3402,
+          "confidence": 73,
+          "latencyMs": 278.42,
+          "text": "ရြ စြ ရှ စြီ ၈၈ ဝ စြီ စြ ရြ ကြောင်းကြောင်း ကျွန်ုပ် ကြိုးစားသည် ရှ ဂ ရွှေရွှေနှင့် ငွေငွေ မြန်မာစာ မြန်မာ ကျောင်းသား ကျောင်းသူများ"
+        },
+        {
+          "sample_id": "small_text",
+          "script": "my",
+          "degradation": "small_text",
+          "cer": 0.3178,
+          "wer": 0.3966,
+          "confidence": 56,
+          "latencyMs": 455,
+          "text": "င မျ ၂ မြန်မာစာ စာသားဖတ်ခြင်း စမႈသပမှု စျ မျ မျိုးက ပျ မျ ကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်# မျမ ၂ စျ မျ ရွှေကြက်သွန် နှင့ ကြွက်သား ဟငးလျာ"
+        },
+        {
+          "sample_id": "lowres_150dpi",
+          "script": "my",
+          "degradation": "low_resolution",
+          "cer": 0.2056,
+          "wer": 0.2672,
+          "confidence": 64,
+          "latencyMs": 393.79,
+          "text": "င္ည ကျကျ မြန်မာစာ စာသားဖတ်ခြင်း စမ်းသပ်မှု ဂ င မျု ငြ ငြ ကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်! ဥ သါ ရွှေကြက်သွန် နှင့် ကြွက်သား ဟင်းလျာ"
+        },
+        {
+          "sample_id": "blur_motion",
+          "script": "my",
+          "degradation": "blur",
+          "cer": 0.0093,
+          "wer": 0.0086,
+          "confidence": 83,
+          "latencyMs": 238.05,
+          "text": "မြန်မာစာ စာသားဖတ်ခြင်း စမ်းသပ်မှု ကျောင်းသားများသည် စာကြည့်တိုက်တွင် စာဖတ်ကြသည်1 ရွှေကြက်သွန် နှင့် ကြွက်သား ဟင်းလျာ"
+        },
+        {
+          "sample_id": "jpeg_noise",
+          "script": "my",
+          "degradation": "compression_noise",
+          "cer": 0.3832,
+          "wer": 0.4741,
+          "confidence": 58,
+          "latencyMs": 484.05,
+          "text": "ဂ ရြ ဂ ဂ မြန်မာစာ စာသားဖတ်ခြင်း စမႈသပမှု ဂ် လျ ပြ းချူုငျှ ဂြ င္လ ကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်! က မျ ငး လြ ရွှေကြက်သွန် နှင ကြွက်သား ဟာငးလျာ"
+        },
+        {
+          "sample_id": "rotated_3deg",
+          "script": "my",
+          "degradation": "rotation",
+          "cer": 0.3271,
+          "wer": 0.431,
+          "confidence": 59,
+          "latencyMs": 495.8,
+          "text": "င ဂု ဇြ ဇြ မြန်မာစာ စာသားဖတ်ခြင်း စမႈသပမှု စျ ဇြ င ၀ ၈ ဖျ င ကျောင်းသားများသည စာကြည့်တိုကတွင စာဖတ်ကြသည်! မြူ ျှ င စြ ရွှေကြက်သွန် နှင ကြွက်သား ဟငးလျာ"
+        },
+        {
+          "sample_id": "low_contrast",
+          "script": "my",
+          "degradation": "low_contrast",
+          "cer": 0.3925,
+          "wer": 0.5172,
+          "confidence": 56,
+          "latencyMs": 426.43,
+          "text": "ရြ ရြ ရျ ဇြ ဇြ မြန်မာစာ စာသားဖတ်ခြင်း စမႈသပမမှု စြ ရျြ ၈ ၀ ၈ ၈ ရျ ရျြ ကျောငးသားများသည စာကြည့်တိုက်တွင် စာဖတ်ကြသည်! ၈ ၈ ၂၈ စြ ရျ ရွှေကြက်သွန် နှင ကြွက်သား ဟာငးလျာ"
+        }
+      ]
+    },
+    {
+      "id": "mya_eng_fast_psm3",
+      "langs": "mya+eng",
+      "psm": 3,
+      "notes": "Myanmar + English LSTM fast, automatic segmentation",
+      "overallCer": 0.1395,
+      "overallWer": 0.17,
+      "meanConfidence": 87.0,
+      "meanLatencyMs": 465.57,
+      "samples": [
+        {
+          "sample_id": "clean_mixed",
+          "script": "my+en",
+          "degradation": "clean",
+          "cer": 0.1395,
+          "wer": 0.17,
+          "confidence": 87,
+          "latencyMs": 465.57,
+          "text": ". . fe) fe) Cc Universal Document Studio 9 ကြိုဆိုပါသည် Myanmar OCR benchmark 2026 ခုနှစ် စာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ"
+        }
+      ]
+    },
+    {
+      "id": "eng_fast_control",
+      "langs": "eng",
+      "psm": 3,
+      "notes": "English LSTM fast control",
+      "overallCer": 0.0,
+      "overallWer": 0.0,
+      "meanConfidence": 95.0,
+      "meanLatencyMs": 262.87,
+      "samples": [
+        {
+          "sample_id": "clean_english_control",
+          "script": "en",
+          "degradation": "clean",
+          "cer": 0.0,
+          "wer": 0.0,
+          "confidence": 95,
+          "latencyMs": 262.87,
+          "text": "Universal Document Studio OCR baseline Printed English control for character error rate"
+        }
+      ]
+    }
+  ]
+}

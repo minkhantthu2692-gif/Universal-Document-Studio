@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 0 in progress; P0.7 complete, P0.8 next
+- Overall status: Phase 0 in progress; P0.8 complete, P0.9 next
 - Current phase: Phase 0 - technical validation
-- Current task: None active (P0.8 not started)
+- Current task: None active (P0.9 not started)
 - Last updated: 2026-12-13
 
 ## Completed
@@ -19,6 +19,7 @@
 - [x] PDF renderer/parser feasibility spike (P0.5)
 - [x] DOCX OOXML parsing compatibility spike (P0.6)
 - [x] PPTX OOXML parsing compatibility spike (P0.7)
+- [x] Myanmar OCR model feasibility benchmark (P0.8)
 - [ ] Dependency compatibility prototype completed
 
 ## P0.1 verification
@@ -91,6 +92,15 @@
 - Library evaluation: Apache POI/XSLF and docx4j rejected for the same Android StAX/`java.awt`/XMLBeans/JAXB reasons recorded for DOCX; commercial SDKs rejected for licensing and IR control. No dependency added.
 - Documentation: `docs/spikes/PPTX_FEASIBILITY.md` and `docs/DECISIONS/ADR-0009-pptx-native-ooxml-parsing.md`.
 
+## P0.8 verification
+- Added a reproducible synthetic Myanmar OCR corpus and harness under `tools/ocr_bench/` (not shipped in the APK): `generate_corpus.py` renders with headless Chrome/Noto Sans Myanmar (HarfBuzz shaping), `benchmark_tesseract.js` runs Tesseract LSTM via tesseract.js, and `score_results.py` computes NFC CER/WER. No production OCR code, UI or dependency was added.
+- Corpus: 10 committed PNGs (clean Myanmar, mixed Myanmar/English, stacked marks, English control, small text, low resolution, blur, JPEG/noise, 3° rotation, low contrast) plus `metadata.json` with ground truth. No private documents used.
+- Candidate survey: Tesseract 5 + Tesseract4Android 4.9.0 (Apache-2.0, Tesseract 5.5.1, custom `tessdata`) is the only ready-made offline Myanmar recognizer found. ML Kit Text Recognition v2 supports Latin/Chinese/Devanagari/Japanese/Korean only; PaddleOCR PP-OCRv5/v6 and EasyOCR do not ship a Burmese model.
+- Benchmark (desktop WASM, not Android): `tessdata_fast/mya` 4.64 MB + `eng` 4.11 MB; Myanmar `psm 3`/`psm 6` mean CER 30.8%, WER 38.1%, confidence 61.7% over 9 samples; `mya+eng` CER 14.0% on the single mixed sample; English control CER 0.0%. `psm 6` produced identical text. `tessdata_best` failed to initialize in this tesseract.js build (`DotProductSSE`), so it was not scored.
+- Error analysis: spurious lines formed from detached medials/marks, missing/variant combining marks, and uncalibrated confidence. The clean render was worse than the blurred variant, showing preprocessing changes segmentation materially; no blanket preprocessing rule is adopted.
+- No Android latency, memory, model download or Tesseract4Android packaging measurement is claimed; no device/emulator was attached.
+- Documentation: `docs/spikes/MYANMAR_OCR_FEASIBILITY.md`, `docs/DECISIONS/ADR-0010-myanmar-ocr-candidate.md` and `tools/ocr_bench/BENCHMARK.md`.
+
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
 - On the physical Redmi Note 13 5G, MIUI blocks the Compose test host activity launch (`androidx.activity.ComponentActivity`, "Permission Denied Activity"), so the Compose instrumented suite hangs; manual end-to-end SAF verification was used instead. Plain `AndroidJUnitRunner` tests that do not launch `createComposeRule` work on this device, as demonstrated by the P0.5 PDF probe.
@@ -100,9 +110,11 @@
 - The P0.6 DOCX corpus is synthetic raw OOXML plus a generated stress package. Real-world Word, Google Docs, LibreOffice, bilingual, tracked-change, header/footer and malformed DOCX files are still needed before claiming compatibility. Headers/footers, notes, comments, numbering definitions, style inheritance, vertical-merge resolution and content-control semantics are not modeled yet.
 - The DOCX and PPTX spikes parse on the caller thread; P2.2/P2.3 must add cooperative cancellation, progress and WorkManager integration.
 - The PPTX spike is partial: layout/master inheritance, theme colours/fonts, backgrounds, effects, freeform geometry, hyperlinks, merged-table resolution, notes content, chart workbook data and strict z-order are not modeled. The corpus is synthetic; real PowerPoint/Google Slides/LibreOffice files are still needed before claiming compatibility.
+- The P0.8 Myanmar OCR benchmark is synthetic (one font, four ground-truth texts) and ran on desktop WASM, not native Android. Tesseract's 30.8% mean CER is far above a shippable threshold; real scans, multiple fonts, camera captures and handwriting still need a dedicated corpus. `tessdata_best` and Tesseract4Android native timing remain unmeasured.
+- PaddleOCR/EasyOCR were not run because their published language/model sets exclude Burmese; ML Kit recognition excludes Myanmar by design.
 - The screenshot test engine is experimental and emits slow-render warnings on this machine; the suite still passes.
 - MIUI intermittently rejects streamed APK installs over USB/wireless ADB (`INSTALL_FAILED_USER_RESTRICTED`); retry or install manually with `adb install -r -t`.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## Next recommended task
-P0.8: Myanmar OCR model feasibility benchmark. Evaluate on-device Myanmar OCR candidates against a committed synthetic/real corpus, measure accuracy/latency/size/licensing and record the result in an ADR. Do not integrate OCR into the app yet.
+P0.9: Rich text editing and Unicode/IME spike. Evaluate Compose text editing for Myanmar clusters, combining marks, ZWSP and mixed Burmese/English input, cursor/selection and IME behaviour, and record the result in an ADR. Do not build the full editor.

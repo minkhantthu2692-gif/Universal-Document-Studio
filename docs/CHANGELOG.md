@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-13 — P0.8 Myanmar OCR model feasibility benchmark
+- Added a reproducible synthetic Myanmar/English OCR corpus and harness under `tools/ocr_bench/`: headless-Chrome rendering with Noto Sans Myanmar, 10 clean/degraded PNGs with ground truth, a Tesseract.js LSTM runner and a CER/WER scorer. No production OCR code, UI or dependency was added.
+- Surveyed candidates: Tesseract 5 via Tesseract4Android 4.9.0 is the only ready-made offline Myanmar recognizer; ML Kit Text Recognition v2, PaddleOCR PP-OCRv5/v6 and EasyOCR do not support Burmese recognition.
+- Measured Tesseract `tessdata_fast/mya` on desktop WASM: 30.8% mean CER / 38.1% WER over nine Myanmar samples, 61.7% mean confidence, with spurious mark lines and missing combining marks; `mya+eng` reached 14.0% CER on the mixed sample and the English control was exact. `tessdata_best` could not initialize in this WASM build.
+- Recorded that Android latency/memory were not measured (no device attached), that the corpus is synthetic, and that OCR support must not be claimed until a real-world corpus meets the provisional P2.7 gate.
+- Added `docs/spikes/MYANMAR_OCR_FEASIBILITY.md`, ADR-0010 and `tools/ocr_bench/BENCHMARK.md`.
+
 ## 2026-12-13 — P0.7 PPTX OOXML feasibility spike
 - Added a spike-only native PPTX pipeline (`java.util.zip.ZipFile` + streaming SAX) that maps slide order and EMU slide size, title/body runs and bullets, preset shapes, group transforms, pictures, chart parts and tables into Document IR v1 fixed-layout pages with source mappings. No production UI, renderer, editor, exporter or dependency was added.
 - Added a reproducible raw-PresentationML corpus generator and one committed 22-part sample covering layouts/master/theme rels, notes, a hidden slide, Myanmar text, a video relationship, transition/animation, a bar chart, a table and grouped shapes; negative inputs are generated in tests.
