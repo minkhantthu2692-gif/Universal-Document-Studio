@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
@@ -21,6 +22,16 @@ private val LightOnBackground = Color(0xFF191C20)
 private val LightSurfaceVariant = Color(0xFFE0E2EC)
 private val LightOnSurfaceVariant = Color(0xFF44474E)
 private val LightOutline = Color(0xFF74777F)
+private val LightOutlineVariant = Color(0xFFC4C6D0)
+private val LightInverseSurface = Color(0xFF2E3036)
+private val LightInverseOnSurface = Color(0xFFF0F0F7)
+private val LightSurfaceBright = Color(0xFFF9F9FF)
+private val LightSurfaceDim = Color(0xFFD9D9E0)
+private val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
+private val LightSurfaceContainerLow = Color(0xFFF3F3FA)
+private val LightSurfaceContainer = Color(0xFFEDEDF4)
+private val LightSurfaceContainerHigh = Color(0xFFE7E7EE)
+private val LightSurfaceContainerHighest = Color(0xFFE2E2E9)
 private val ErrorLight = Color(0xFFBA1A1A)
 private val OnErrorLight = Color(0xFFFFFFFF)
 private val ErrorContainerLight = Color(0xFFFFDAD6)
@@ -43,6 +54,16 @@ private val DarkOnBackground = Color(0xFFE2E2E9)
 private val DarkSurfaceVariant = Color(0xFF44474E)
 private val DarkOnSurfaceVariant = Color(0xFFC4C6D0)
 private val DarkOutline = Color(0xFF8E9099)
+private val DarkOutlineVariant = Color(0xFF44474E)
+private val DarkInverseSurface = Color(0xFFE2E2E9)
+private val DarkInverseOnSurface = Color(0xFF2E3036)
+private val DarkSurfaceBright = Color(0xFF37393E)
+private val DarkSurfaceDim = Color(0xFF111318)
+private val DarkSurfaceContainerLowest = Color(0xFF0C0E13)
+private val DarkSurfaceContainerLow = Color(0xFF191C20)
+private val DarkSurfaceContainer = Color(0xFF1D2024)
+private val DarkSurfaceContainerHigh = Color(0xFF282A2F)
+private val DarkSurfaceContainerHighest = Color(0xFF33353A)
 private val ErrorDark = Color(0xFFFFB4AB)
 private val OnErrorDark = Color(0xFF690005)
 private val ErrorContainerDark = Color(0xFF93000A)
@@ -53,6 +74,7 @@ internal val StudioLightColorScheme = lightColorScheme(
     onPrimary = IndigoOnPrimary,
     primaryContainer = IndigoContainer,
     onPrimaryContainer = IndigoOnContainer,
+    inversePrimary = IndigoPrimaryDark,
     secondary = SlateSecondary,
     onSecondary = SlateOnSecondary,
     secondaryContainer = SlateContainer,
@@ -67,11 +89,23 @@ internal val StudioLightColorScheme = lightColorScheme(
     onSurface = LightOnBackground,
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightOnSurfaceVariant,
-    outline = LightOutline,
+    surfaceTint = IndigoPrimary,
+    inverseSurface = LightInverseSurface,
+    inverseOnSurface = LightInverseOnSurface,
     error = ErrorLight,
     onError = OnErrorLight,
     errorContainer = ErrorContainerLight,
     onErrorContainer = OnErrorContainerLight,
+    outline = LightOutline,
+    outlineVariant = LightOutlineVariant,
+    scrim = Color.Black,
+    surfaceBright = LightSurfaceBright,
+    surfaceDim = LightSurfaceDim,
+    surfaceContainerLowest = LightSurfaceContainerLowest,
+    surfaceContainerLow = LightSurfaceContainerLow,
+    surfaceContainer = LightSurfaceContainer,
+    surfaceContainerHigh = LightSurfaceContainerHigh,
+    surfaceContainerHighest = LightSurfaceContainerHighest,
 )
 
 internal val StudioDarkColorScheme = darkColorScheme(
@@ -79,6 +113,7 @@ internal val StudioDarkColorScheme = darkColorScheme(
     onPrimary = IndigoOnPrimaryDark,
     primaryContainer = IndigoContainerDark,
     onPrimaryContainer = IndigoOnContainerDark,
+    inversePrimary = IndigoPrimary,
     secondary = SlateSecondaryDark,
     onSecondary = SlateOnSecondaryDark,
     secondaryContainer = SlateContainerDark,
@@ -93,9 +128,24 @@ internal val StudioDarkColorScheme = darkColorScheme(
     onSurface = DarkOnBackground,
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = DarkOnSurfaceVariant,
-    outline = DarkOutline,
+    surfaceTint = IndigoPrimaryDark,
+    inverseSurface = DarkInverseSurface,
+    inverseOnSurface = DarkInverseOnSurface,
     error = ErrorDark,
     onError = OnErrorDark,
     errorContainer = ErrorContainerDark,
     onErrorContainer = OnErrorContainerDark,
+    outline = DarkOutline,
+    outlineVariant = DarkOutlineVariant,
+    scrim = Color.Black,
+    surfaceBright = DarkSurfaceBright,
+    surfaceDim = DarkSurfaceDim,
+    surfaceContainerLowest = DarkSurfaceContainerLowest,
+    surfaceContainerLow = DarkSurfaceContainerLow,
+    surfaceContainer = DarkSurfaceContainer,
+    surfaceContainerHigh = DarkSurfaceContainerHigh,
+    surfaceContainerHighest = DarkSurfaceContainerHighest,
 )
+
+internal fun studioColorScheme(darkTheme: Boolean): ColorScheme =
+    if (darkTheme) StudioDarkColorScheme else StudioLightColorScheme

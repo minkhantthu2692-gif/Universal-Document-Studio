@@ -24,5 +24,8 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 | Serialization | Kotlinx Serialization | Versioned IR serialization |
 | Charts | Custom renderer / evaluated chart library | Editable chart data model remains app-owned |
 | Math | Android-compatible MathML/LaTeX renderer | License and offline support review |
+| Unit tests | JUnit 4.13.2 | JVM token, contrast and behavior tests |
+| UI tests | AndroidX Test Ext JUnit 1.3.0, Test Runner 1.7.0, Compose UI Test (BOM) | Instrumented; requires emulator/device |
+| Screenshot tests | Compose Preview Screenshot Testing 0.0.1-alpha16 via AGP test suites | Experimental; host-side, no emulator; regenerate/review references after visual changes |
 
 Record approved versions and rationale in `gradle/libs.versions.toml` and an ADR.

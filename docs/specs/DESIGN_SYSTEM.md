@@ -3,6 +3,13 @@
 ## Principle
 Every app-owned screen and interaction uses Material 3 Expressive visual language and components. Do not mix in a second design system.
 
+## Implementation status (P0.2)
+- Tokens live in `app/src/main/java/com/universaldocumentstudio/app/ui/theme/`: `Color.kt`, `Type.kt`, `Shape.kt`, `Spacing.kt`, `Theme.kt` and `ThemeMode.kt`.
+- Light and dark schemes map the full Material color-role set, including tonal surface containers and inverse roles. Dynamic color is used on Android 12+ only when enabled.
+- Shape profiles are balanced, rounded and expressive; components must consume `MaterialTheme.shapes` rather than arbitrary radii.
+- The current app screen is a live design-system preview. Theme/shape changes are temporary and explicitly unsaved; the Reset control only restores temporary preview defaults. Persistence, committed Apply/Cancel semantics, custom palettes and pure-color palettes are deferred to settings tasks.
+- JVM tests enforce token ordering and contrast. Host-side screenshot tests cover light, dark, expressive-shape and 1.3x large-text previews. Instrumented UI tests require an emulator/device.
+
 ## Required foundations
 - Material 3 color roles and tonal surfaces.
 - Material typography scale with readable hierarchy.

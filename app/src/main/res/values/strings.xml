@@ -1,9 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Universal Document Studio</string>
-    <string name="home_title">Universal Document Studio</string>
-    <string name="home_subtitle">A local-first studio for extracting, reconstructing, editing and exporting real-world documents.</string>
-    <string name="foundation_status_title">Foundation ready</string>
-    <string name="foundation_status_body">The Android project skeleton, Compose UI and Material 3 theme foundation are in place.</string>
-    <string name="next_step_note">Document import, extraction and editing arrive in later roadmap tasks.</string>
+
+    <string name="design_preview_title">Design system preview</string>
+    <string name="design_preview_note">Live preview only. Theme and shape choices are not saved yet.</string>
+    <string name="design_theme_section">Theme</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="design_dynamic_color_title">Wallpaper dynamic color</string>
+    <string name="design_dynamic_color_description">Uses colors from the system wallpaper on Android 12 and later.</string>
+    <string name="design_dynamic_color_unavailable">Not available on this Android version.</string>
+    <string name="design_shape_section">Shape profile</string>
+    <string name="shape_profile_balanced">Balanced</string>
+    <string name="shape_profile_rounded">Rounded</string>
+    <string name="shape_profile_expressive">Expressive</string>
+    <string name="design_color_roles_section">Color roles</string>
+    <string name="design_typography_section">Typography</string>
+    <string name="design_shape_tokens_section">Shape tokens</string>
+    <string name="design_reset">Reset preview</string>
+
+    <string name="color_role_primary" translatable="false">primary</string>
+    <string name="color_role_on_primary" translatable="false">onPrimary</string>
+    <string name="color_role_primary_container" translatable="false">primaryContainer</string>
+    <string name="color_role_on_primary_container" translatable="false">onPrimaryContainer</string>
+    <string name="color_role_secondary" translatable="false">secondary</string>
+    <string name="color_role_on_secondary" translatable="false">onSecondary</string>
+    <string name="color_role_secondary_container" translatable="false">secondaryContainer</string>
+    <string name="color_role_on_secondary_container" translatable="false">onSecondaryContainer</string>
+    <string name="color_role_tertiary" translatable="false">tertiary</string>
+    <string name="color_role_on_tertiary" translatable="false">onTertiary</string>
+    <string name="color_role_tertiary_container" translatable="false">tertiaryContainer</string>
+    <string name="color_role_on_tertiary_container" translatable="false">onTertiaryContainer</string>
+    <string name="color_role_error" translatable="false">error</string>
+    <string name="color_role_on_error" translatable="false">onError</string>
+    <string name="color_role_error_container" translatable="false">errorContainer</string>
+    <string name="color_role_on_error_container" translatable="false">onErrorContainer</string>
+    <string name="color_role_surface" translatable="false">surface</string>
+    <string name="color_role_on_surface" translatable="false">onSurface</string>
+    <string name="color_role_surface_container_high" translatable="false">surfaceContainerHigh</string>
+    <string name="color_role_surface_variant" translatable="false">surfaceVariant</string>
+    <string name="color_role_on_surface_variant" translatable="false">onSurfaceVariant</string>
+    <string name="color_role_inverse_surface" translatable="false">inverseSurface</string>
+    <string name="color_role_inverse_on_surface" translatable="false">inverseOnSurface</string>
+
+    <string name="typography_display_large" translatable="false">Display large</string>
+    <string name="typography_headline_medium" translatable="false">Headline medium</string>
+    <string name="typography_title_large" translatable="false">Title large</string>
+    <string name="typography_body_large" translatable="false">Body large</string>
+    <string name="typography_label_large" translatable="false">Label large</string>
+    <string name="typography_sample_short" translatable="false">Aa</string>
+
+    <string name="shape_token_extra_small" translatable="false">Extra small</string>
+    <string name="shape_token_small" translatable="false">Small</string>
+    <string name="shape_token_medium" translatable="false">Medium</string>
+    <string name="shape_token_large" translatable="false">Large</string>
+    <string name="shape_token_extra_large" translatable="false">Extra large</string>
+    <string name="shape_radius_dp" translatable="false">%1$d dp</string>
 </resources>

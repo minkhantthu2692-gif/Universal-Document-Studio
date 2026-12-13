@@ -9,6 +9,8 @@ File intake → parser → IR → repository; IR → renderer; IR → exporter; 
 ## UI
 Theme switching and preview, shape/motion preferences, English/Myanmar localization, navigation, contextual toolbars, loading/error/empty states, SAF flows, API key masking, model search/filter/recently-used.
 
+Host-side Compose preview screenshots cover deterministic light, dark, expressive-shape and large-text renders. Instrumented Compose tests cover selection state, reset behavior and control availability; they require an emulator or device. JVM tests enforce design-token ordering and color-role contrast.
+
 ## Golden corpus
 Maintain representative PDF/DOCX/PPTX/images including Myanmar Unicode, mixed script, tables, charts, equations, grouped shapes, headers/footers, multiple columns and malformed files. Store expected structural summaries and visual snapshots; do not commit private user documents.
 

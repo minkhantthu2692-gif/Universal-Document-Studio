@@ -8,5 +8,5 @@
   "storage": "Local-first",
   "ai": "Optional BYOK",
   "workflow": "One bounded feature per coding-agent session",
-  "next_task": "P0.2"
+  "next_task": "P0.3"
 }

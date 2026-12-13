@@ -12,21 +12,21 @@ import androidx.compose.ui.platform.LocalContext
 fun UniversalDocumentStudioTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     dynamicColor: Boolean = true,
+    shapeProfile: ShapeProfile = ShapeProfile.BALANCED,
     content: @Composable () -> Unit,
 ) {
     val darkTheme = resolveDarkTheme(themeMode, isSystemInDarkTheme())
     val context = LocalContext.current
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        darkTheme -> StudioDarkColorScheme
-        else -> StudioLightColorScheme
+    val colorScheme = if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else {
+        studioColorScheme(darkTheme)
     }
 
     MaterialTheme(
         colorScheme = colorScheme,
+        shapes = studioShapes(shapeProfile),
         typography = StudioTypography,
-        shapes = StudioShapes,
         content = content,
     )
 }

@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Universal Document Studio</string>
-    <string name="home_title">Universal Document Studio</string>
-    <string name="home_subtitle">အစစ်အမှန် စာရွက်စာတမ်းများကို ထုတ်ယူ၊ ပြန်လည်တည်ဆောက်၊ တည်းဖြတ်ပြီး ထုတ်ယူနိုင်သည့် စက်တွင်းဦးစားပေး စတူဒီယို။</string>
-    <string name="foundation_status_title">အခြေခံအဆောက်အအုံ အသင့်ဖြစ်ပါပြီ</string>
-    <string name="foundation_status_body">Android ပရောဂျက် အခြေခံ၊ Compose UI နှင့် Material 3 အပြင်အဆင် အခြေခံကို ပြင်ဆင်ပြီးပါပြီ။</string>
-    <string name="next_step_note">စာရွက်စာတမ်း တင်သွင်းခြင်း၊ ထုတ်ယူခြင်းနှင့် တည်းဖြတ်ခြင်းကို နောက်လမ်းပြမြေပုံ အလုပ်များတွင် ထည့်သွင်းမည်။</string>
+
+    <string name="design_preview_title">ဒီဇိုင်းစနစ် အစမ်းကြည့်ရန်</string>
+    <string name="design_preview_note">အပြင်အဆင်နှင့် ပုံသဏ္ဌာန် ရွေးချယ်မှုများကို ယာယီသာ အစမ်းကြည့်နိုင်ပြီး မသိမ်းဆည်းရသေးပါ။</string>
+    <string name="design_theme_section">အပြင်အဆင်</string>
+    <string name="theme_mode_system">စနစ်</string>
+    <string name="theme_mode_light">အလင်း</string>
+    <string name="theme_mode_dark">အမှောင်</string>
+    <string name="design_dynamic_color_title">နောက်ခံပုံမှ အရောင်များ</string>
+    <string name="design_dynamic_color_description">Android 12 နှင့် အထက်တွင် စနစ်၏ နောက်ခံပုံမှ အရောင်များကို အသုံးပြုသည်။</string>
+    <string name="design_dynamic_color_unavailable">ဤ Android ဗားရှင်းတွင် မရနိုင်ပါ။</string>
+    <string name="design_shape_section">ပုံသဏ္ဌာန် ပရိုဖိုင်</string>
+    <string name="shape_profile_balanced">မျှတ</string>
+    <string name="shape_profile_rounded">အဝိုင်း</string>
+    <string name="shape_profile_expressive">ထင်ရှား</string>
+    <string name="design_color_roles_section">အရောင် အခန်းကဏ္ဍများ</string>
+    <string name="design_typography_section">စာလုံးပုံစံ</string>
+    <string name="design_shape_tokens_section">ပုံသဏ္ဌာန် တိုကင်များ</string>
+    <string name="design_reset">အစမ်းကြည့်မှုကို ပြန်လည်သတ်မှတ်ရန်</string>
 </resources>
