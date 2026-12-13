@@ -42,6 +42,17 @@ fun IntakeRegisteredPreview() {
 }
 
 @PreviewTest
+@Preview(name = "library", showBackground = true, widthDp = 412, heightDp = 915)
+@Composable
+fun IntakeLibraryPreview() {
+    Frame(
+        FileIntakeUiState(
+            registrations = listOf(sampleSource),
+        ),
+    )
+}
+
+@PreviewTest
 @Preview(name = "rejected", showBackground = true, widthDp = 412, heightDp = 760)
 @Composable
 fun IntakeRejectedPreview() {

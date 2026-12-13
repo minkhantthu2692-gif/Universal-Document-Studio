@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — Launch splash and intake feedback fix (post-P0.13)
+- Investigated the report that only the file picker responded: no crash or intake regression was found. The Phase 0 app intentionally renders only the intake screen, document cards were non-interactive, and Refresh reloaded the registry without visible state, so the build looked inert.
+- Added a consistent launch splash with `androidx.core:core-splashscreen` 1.2.0 (Apache-2.0), `Theme.UniversalDocumentStudio.Splash`, `installSplashScreen()` and the existing launcher icon plus light/night `window_background`. No new artwork and no artificial delay.
+- Added explicit refresh state and progress (`isRefreshing`, `LinearProgressIndicator`, disabled Choose/Refresh, no premature empty message). Tapping an imported document now opens a Material 3 details sheet with registered name, format, size, MIME type, import time, full SHA-256 and an explicit "viewing and editing not available in this build" note. EN/MY strings added.
+- Verification: 159 unit tests pass; 8 host screenshot previews pass (new `library` reference); `assembleDebug`, `assembleDebugAndroidTest` and `assembleRelease` pass; lint 0 errors / 8 pre-existing warnings. Release APK 9,591,330 B (+109,138 B); 110 runtime modules (+4). Splash, card sheet, Back dismissal and Refresh verified manually on the Redmi Note 13 5G. The new Compose instrumented test is blocked from executing by the known MIUI `Permission Denied Activity` restriction.
+- Documentation: ADR-0015, DESIGN_SYSTEM spec, DEPENDENCIES, README, STATUS and this changelog.
+
 ## 2026-12-14 — P0.13 handwriting recognition feasibility spike
 - Added a reproducible handwriting harness under `tools/handwriting_spike/`: pinned `Teklia/IAM-line` and BHSD fetchers, Tesseract `eng`/`mya` runners, a TrOCR small q8 ONNX runner and a CER/WER/latency scorer. Dataset images, transcriptions, models and raw engine text stay in git-ignored `.local/`; only provenance and scores are committed.
 - Measured desktop, not Android: TrOCR small handwritten (MIT, ~60.7 MB ONNX q8) reached 24.9% mean CER on 20 in-domain IAM English lines, beating a printed Tesseract `eng` control (26.3%) on only 12/20 lines. The printed `mya` model reached 70.9% mean CER on one real Burmese sentence written by 20 BHSD writers (psm 7; 80.6% at psm 13), with 2/20 empty outputs and uncalibrated confidence.

@@ -40,8 +40,15 @@
     <string name="intake_library_empty">တင်သွင်းထားသော စာတမ်း မရှိသေးပါ။</string>
     <string name="intake_load_error">တင်သွင်းထားသော စာတမ်းများကို ဖွင့်၍ မရပါ။</string>
     <string name="intake_refresh">ပြန်လည်စစ်ဆေးရန်</string>
+    <string name="intake_refreshing">ပြန်လည်စစ်ဆေးနေသည်…</string>
     <string name="intake_document_format_size">%1$s • %2$s</string>
     <string name="intake_document_sha">SHA-256 − %1$s</string>
+    <string name="intake_details_title">စာတမ်း အသေးစိတ်</string>
+    <string name="intake_details_format">ဖော်မတ်</string>
+    <string name="intake_details_size">အရွယ်အစား</string>
+    <string name="intake_details_mime">အကြောင်းအရာ အမျိုးအစား</string>
+    <string name="intake_details_imported">တင်သွင်းချိန်</string>
+    <string name="intake_details_note">ဤ build တွင် စာတမ်းများကို ကြည့်ရှုခြင်းနှင့် တည်းဖြတ်ခြင်း မရနိုင်သေးပါ။ မူရင်းဖိုင်ကို ဒေသတွင်း သိမ်းဆည်းထားပြီး မပြောင်းလဲပါ။</string>
 
     <string name="rich_text_spike_title">ကြွယ်ဝစာသား အစမ်း</string>
     <string name="rich_text_spike_note">ရှေ့ပြေးပုံစံသာ ဖြစ်သည်။ စာသား၊ ပုံစံနှင့် မှတ်တမ်းများကို မသိမ်းဆည်းပါ။ Debug build တွင်သာ ရနိုင်သည်။</string>

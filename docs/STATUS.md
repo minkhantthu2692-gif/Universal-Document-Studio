@@ -1,6 +1,6 @@
 # Project Status
 
-- Overall status: Phase 0 in progress; P0.13 complete, P0.14 next
+- Overall status: Phase 0 in progress; P0.13 complete, P0.14 next; post-P0.13 startup/intake feedback fix complete
 - Current phase: Phase 0 - technical validation
 - Current task: None active (P0.14 not started)
 - Last updated: 2026-12-14
@@ -125,7 +125,7 @@
 - Documentation: `docs/DEPENDENCIES.md` rewritten as the measured P0.10 audit. No ADR was needed because no decision changed.
 
 ## Documentation status
-All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
+All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
 
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
@@ -143,6 +143,9 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - The P0.9 rich text spike is host-JVM verified only: no device was available, so Myanmar IME composition, caret movement, backspace over marks, TalkBack, typing latency and on-device rendering are unmeasured. P3.3 requires a device-lab check with at least two Myanmar Unicode IMEs first.
 - The P0.12 layout/table/equation baseline is host-JVM verified only and its corpus is synthetic, single-font, horizontal and clean. Skew, perspective, overlapping/vertical text, ruled and nested tables, merged-cell spans, Burmese/mixed-script layout and all maths recognition remain unmeasured. No layout, table or maths model was benchmarked on Android.
 - The P0.13 handwriting benchmark is desktop-only and small: 20 in-domain IAM English lines plus one Burmese sentence from 20 BHSD writers. Mixed print/handwriting, real scans, multiple styles/fonts, the full BHSD writer-disjoint test split and all Android latency, memory and model-pack cost remain unmeasured. No handwriting engine was adopted; the strongest open Myanmar candidate is non-commercial and not Android-ready.
+- The app still cannot view, parse or edit an imported document. An imported-document tap only opens a metadata sheet that states this limitation; no document content is rendered or fabricated. Viewing/editing remains later roadmap work.
+- The launch splash uses the light/night window background and a static icon; it does not apply dynamic color or a user-selected theme because user settings are not persisted yet.
+- The new Compose instrumented intake test compiles but cannot run on the available Redmi Note 13 5G for the same MIUI reason as the existing Compose suite; the splash, card tap, sheet dismissal and Refresh were verified manually on that device.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## P0.11 verification
@@ -171,6 +174,14 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - Desk-researched only (not executed here): `ethanhan12/burmese_line_level_ocr` (PyTorch CRNN, **CC BY-NC-SA 4.0**, author-reported 21.75% CER on BHSD validation), ML Kit Digital Ink (Burmese `my` but stroke-only, not images), MyScript (commercial), Kraken/PaddleOCR/EasyOCR (no ready Myanmar handwriting model), cloud OCR (rejected for the initial release) and a future BHSD-trained TFLite/ONNX model. Mixed print/handwriting remains unmeasured.
 - No Android device/emulator was attached, so no on-device latency, memory, model-pack or thermal claim is made. No app code, manifest, dependency or production UI changed.
 - Documentation: `docs/spikes/HANDWRITING_RECOGNITION_FEASIBILITY.md`, `docs/DECISIONS/ADR-0014-handwriting-recognition-feasibility.md`, `tools/handwriting_spike/BENCHMARK.md`, and updated status in `docs/specs/OCR_HANDWRITING.md`, README and the dependency register.
+
+## Post-P0.13 startup and intake feedback fix
+- Investigation result: the reported "only the file picker works" behavior was not a crash or regression. `MainActivity` renders only the Phase 0 intake screen; document cards had no click handler, and Refresh reloaded the local registry without visible progress. The app was incomplete and its affordances were misleading, not broken.
+- Added `androidx.core:core-splashscreen` 1.2.0, `Theme.UniversalDocumentStudio.Splash`, `installSplashScreen()` and existing `window_background`/launcher-art reuse, so API 26+ now gets a consistent launch splash before the intake screen.
+- Added explicit `isRefreshing` state, a `LinearProgressIndicator`, disabled Choose/Refresh while loading and suppressed the premature empty message. Tapping a document card now opens a Material 3 details sheet with registered name, format, size, MIME type, locale-formatted import time, full SHA-256 and an explicit note that viewing/editing is not available in this build. English and Myanmar strings were added.
+- `:app:testDebugUnitTest` passed (159 tests, 0 failures). `:app:testDebugScreenshotTestDefaultTestSuite` passed (8 previews; new `library` reference committed). `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:assembleRelease` passed. `:app:lintDebug` reports 0 errors and 8 pre-existing warnings. Release APK: 9,591,330 B (9.1 MiB), +109,138 B vs the P0.10 9,482,192 B baseline; runtime modules 110 (+4).
+- Manual Redmi Note 13 5G (Android 15) verification: cold start showed the new splash in light and dark system modes and then the intake screen; existing imported documents were listed; tapping one showed the details sheet; Back dismissed it and stayed on Documents; Refresh completed without error. The new Compose instrumented test installs and starts but is blocked by MIUI's `Permission Denied Activity` on `androidx.activity.ComponentActivity` (result code 102), consistent with the existing suite limitation.
+- Documentation: ADR-0015, `docs/specs/DESIGN_SYSTEM.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG and this section.
 
 ## Next recommended task
 P0.14: Confidence/uncertainty and human-correction UX prototype. Design and prototype how uncertain or low-confidence extracted content is surfaced and corrected, grounded in the measured confidence limits from P0.8 and P0.13, without inventing confidence scores or adding production editing UI.

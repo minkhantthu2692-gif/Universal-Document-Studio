@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 data class FileIntakeUiState(
     val registrations: List<SourceRegistration> = emptyList(),
     val isImporting: Boolean = false,
+    val isRefreshing: Boolean = false,
     val outcome: IntakeOutcome? = null,
     val showLoadError: Boolean = false,
 )
@@ -39,7 +40,7 @@ class FileIntakeViewModel(application: Application) : AndroidViewModel(applicati
     )
     private val safReader = SafSourceReader(application.contentResolver)
 
-    private val _state = MutableStateFlow(FileIntakeUiState())
+    private val _state = MutableStateFlow(FileIntakeUiState(isRefreshing = true))
     val state: StateFlow<FileIntakeUiState> = _state.asStateFlow()
 
     init {
@@ -48,12 +49,19 @@ class FileIntakeViewModel(application: Application) : AndroidViewModel(applicati
 
     fun refresh() {
         viewModelScope.launch {
+            _state.update { it.copy(isRefreshing = true) }
             runCatching { sourceStore.list() }
                 .onSuccess { registrations ->
-                    _state.update { it.copy(registrations = registrations, showLoadError = false) }
+                    _state.update {
+                        it.copy(
+                            registrations = registrations,
+                            showLoadError = false,
+                            isRefreshing = false,
+                        )
+                    }
                 }
                 .onFailure {
-                    _state.update { it.copy(showLoadError = true) }
+                    _state.update { it.copy(showLoadError = true, isRefreshing = false) }
                 }
         }
     }

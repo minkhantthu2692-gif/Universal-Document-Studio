@@ -19,13 +19,20 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -33,6 +40,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -41,13 +50,18 @@ import com.universaldocumentstudio.app.domain.intake.IntakePolicy
 import com.universaldocumentstudio.app.domain.intake.IntakeRejection
 import com.universaldocumentstudio.app.domain.intake.SourceRegistration
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
+import java.text.DateFormat
+import java.util.Date
 
 object FileIntakeTestTags {
     const val CHOOSE_FILE = "intake-choose-file"
     const val REFRESH = "intake-refresh"
     const val PROGRESS = "intake-progress"
+    const val LIBRARY_PROGRESS = "intake-library-progress"
     const val OUTCOME = "intake-outcome"
     const val EMPTY = "intake-empty"
+    const val DETAILS_SHEET = "intake-details-sheet"
+    const val DETAILS_NOTE = "intake-details-note"
 
     fun source(id: String): String = "intake-source-$id"
 }
@@ -86,6 +100,7 @@ fun FileIntakeScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    var detailsSource by remember { mutableStateOf<SourceRegistration?>(null) }
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -119,7 +134,7 @@ fun FileIntakeScreen(
             )
             Button(
                 onClick = onChooseFile,
-                enabled = !state.isImporting,
+                enabled = !state.isImporting && !state.isRefreshing,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag(FileIntakeTestTags.CHOOSE_FILE),
@@ -160,11 +175,22 @@ fun FileIntakeScreen(
                 )
                 TextButton(
                     onClick = onRefresh,
-                    enabled = !state.isImporting,
+                    enabled = !state.isImporting && !state.isRefreshing,
                     modifier = Modifier.testTag(FileIntakeTestTags.REFRESH),
                 ) {
-                    Text(stringResource(R.string.intake_refresh))
+                    Text(
+                        stringResource(
+                            if (state.isRefreshing) R.string.intake_refreshing else R.string.intake_refresh,
+                        ),
+                    )
                 }
+            }
+            if (state.isRefreshing) {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(FileIntakeTestTags.LIBRARY_PROGRESS),
+                )
             }
             if (state.showLoadError) {
                 Text(
@@ -174,23 +200,121 @@ fun FileIntakeScreen(
                 )
             }
             if (state.registrations.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.intake_library_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag(FileIntakeTestTags.EMPTY),
-                )
+                if (!state.isRefreshing) {
+                    Text(
+                        text = stringResource(R.string.intake_library_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag(FileIntakeTestTags.EMPTY),
+                    )
+                }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium)) {
                     state.registrations.forEach { source ->
                         SourceCard(
                             source = source,
+                            onClick = { detailsSource = source },
                             modifier = Modifier.testTag(FileIntakeTestTags.source(source.id)),
                         )
                     }
                 }
             }
         }
+    }
+    detailsSource?.let { source ->
+        ModalBottomSheet(
+            onDismissRequest = { detailsSource = null },
+            sheetState = rememberBottomSheetState(
+                SheetValue.Hidden,
+                setOf(SheetValue.Hidden, SheetValue.Expanded),
+            ),
+            modifier = Modifier.testTag(FileIntakeTestTags.DETAILS_SHEET),
+        ) {
+            SourceDetailsContent(source = source)
+        }
+    }
+}
+
+@Composable
+private fun SourceDetailsContent(
+    source: SourceRegistration,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val importedAt = remember(source.importedAtEpochMillis) {
+        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+            .format(Date(source.importedAtEpochMillis))
+    }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(
+                start = StudioSpacing.content,
+                end = StudioSpacing.content,
+                bottom = StudioSpacing.extraLarge,
+            ),
+        verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
+    ) {
+        Text(
+            text = stringResource(R.string.intake_details_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = source.displayName,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        DetailRow(
+            label = R.string.intake_details_format,
+            value = source.format.name,
+        )
+        DetailRow(
+            label = R.string.intake_details_size,
+            value = Formatter.formatFileSize(context, source.sizeBytes),
+        )
+        DetailRow(
+            label = R.string.intake_details_mime,
+            value = source.mimeType,
+        )
+        DetailRow(
+            label = R.string.intake_details_imported,
+            value = importedAt,
+        )
+        Text(
+            text = stringResource(R.string.intake_document_sha, source.sha256),
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(R.string.intake_details_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag(FileIntakeTestTags.DETAILS_NOTE),
+        )
+    }
+}
+
+@Composable
+private fun DetailRow(
+    @StringRes label: Int,
+    value: String,
+) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1.5f),
+        )
     }
 }
 
@@ -272,9 +396,13 @@ private fun IntakeOutcomeCard(
 @Composable
 private fun SourceCard(
     source: SourceRegistration,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+    ) {
         Column(
             modifier = Modifier.padding(StudioSpacing.large),
             verticalArrangement = Arrangement.spacedBy(StudioSpacing.extraSmall),
