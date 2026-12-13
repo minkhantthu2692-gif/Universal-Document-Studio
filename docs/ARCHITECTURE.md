@@ -1,5 +1,11 @@
 # Technical Architecture
 
+## Implementation status (P0.9)
+- Implemented: theme/design tokens (`ui.theme`), Document IR v1 (`domain.ir`), SAF intake with an immutable local source store (`domain.intake`, `data.intake`, `ui.intake`) and the intake root screen.
+- Spike-only, not production: PDF platform probe (`androidTest/spike/pdf`), DOCX/PPTX OOXML importers (`spike.docx`, `spike.pptx`), Myanmar OCR benchmark (`tools/ocr_bench`) and the rich text prototype (`spike.text`, `ui.spike.richtext`, debug-only activity). Parser and editor engines are intended to be hardened behind domain contracts in Phases 2–3.
+- Not implemented: repositories/Room, navigation shell, editor, exporters, OCR integration, AI/BYOK, settings and backup.
+- The rich text spike keeps text/style state in an app-owned, Compose-free model and projects it into Compose; that boundary is recorded in ADR-0011.
+
 ## Architecture style
 Modular Clean Architecture + unidirectional data flow + processing pipelines + adapter-based engines.
 

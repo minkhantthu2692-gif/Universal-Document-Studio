@@ -58,3 +58,6 @@ Show exactly what is sent: selected text, selected image, page, excerpt or full 
 
 ## Backup
 Credentials are excluded from normal app backup. Optional encrypted credential export requires explicit opt-in, passphrase and restore verification. Do not store passphrases.
+
+## Implementation status (P0.9)
+No AI client, provider adapter, model catalog, key vault or usage guardrail exists yet; AI is entirely unimplemented and optional. Phase 5 owns this specification.

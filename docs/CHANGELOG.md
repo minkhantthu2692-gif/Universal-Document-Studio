@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 — Documentation synchronized with Phase 0 state
+- Refreshed README, `docs/ARCHITECTURE.md`, `docs/PRODUCT_BRIEF.md` and `docs/SECURITY_PRIVACY.md` with the current Phase 0 implementation status instead of purely aspirational or P0.1-era statements.
+- Replaced the stale "not implemented in P0.1" notes in the OCR, layout, table/figure, preprocessing, quality, confidence, correction and benchmarking specs with the measured P0.8/P0.9 state, and added implementation-status sections to the performance, export, AI/BYOK, settings, backup/restore and OCR language-pack specs.
+- Updated the design-system spec for the intake root screen and the P0.9 components, recorded the adopted-dependency state in the register, added status to the roadmap task prompts, and required doc consistency in the agentic workflow.
+- No application code, tests or behavior changed.
+
 ## 2026-12-13 — P0.9 rich text editing and Unicode/IME spike
 - Added a spike-only, Compose-free Myanmar text layer: extended grapheme segmentation for Myanmar medials, marks and U+1039 stacking, ZWSP/ZWNJ/ZWJ and emoji handling, cluster-boundary snapping, script runs, zero-width counting and NFC/NFD helpers.
 - Added an app-owned rich text document with non-overlapping bold/italic spans, material style toggling across whole clusters, diff-based text replacement that preserves unchanged spans, and a bounded undo/redo snapshot stack.

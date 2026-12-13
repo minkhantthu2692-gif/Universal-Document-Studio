@@ -12,3 +12,8 @@
 - Avoid analytics containing document text, filenames or sensitive metadata.
 - Clear temporary files safely after jobs finish or are cancelled.
 - Document provider data handling differences to users.
+
+## Implementation status (P0.9)
+- Implemented: least-privilege SAF intake, MIME/signature checks, app-private immutable originals with SHA-256, and ZIP/XML safety limits with typed errors in the DOCX/PPTX spikes.
+- Not implemented: AI provider clients, the Keystore-backed key vault, encrypted credential backup, request preview and redaction, cache cleanup jobs and analytics policy. No API key or network code exists yet, so none of the remaining rules are exercised.
+- The rich text and OCR spikes store no documents, keys or personal data and add no network access.

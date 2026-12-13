@@ -45,5 +45,5 @@ Users must be able to review and correct extraction before final reconstruction.
 - Load overlays and previews lazily; bound bitmap caches.
 - Run re-recognition and reanalysis off the main thread with cancellation.
 
-## Out of scope for the initial skeleton
-No correction UI is implemented in P0.1. Prototype belongs to P0.14; implementation to P2.15.
+## Implementation status (P0.9)
+No correction workflow or UI exists as of P0.9. The rich text spike demonstrates cluster-snapped selection, inline styling and undo/redo, but it is not a correction surface and shows no confidence. Prototype belongs to P0.14; implementation to P2.15.

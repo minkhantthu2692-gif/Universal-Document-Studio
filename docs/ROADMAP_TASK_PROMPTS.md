@@ -2,6 +2,8 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
+**Status (2026-12-13):** P0.1–P0.9 are complete. Next task is P0.10. Completed prompts stay below for reference; do not rerun them.
+
 ## P0.1 — Android project skeleton
 Create only a compiling native Android Gradle project with Kotlin, Compose, version catalog, package namespace, one app module, baseline Material 3 Expressive theme and basic test setup. No document features, no settings screens, no AI. Verify build and document toolchain versions.
 

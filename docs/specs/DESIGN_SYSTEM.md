@@ -3,12 +3,14 @@
 ## Principle
 Every app-owned screen and interaction uses Material 3 Expressive visual language and components. Do not mix in a second design system.
 
-## Implementation status (P0.2)
+## Implementation status (P0.2, refreshed P0.9)
 - Tokens live in `app/src/main/java/com/universaldocumentstudio/app/ui/theme/`: `Color.kt`, `Type.kt`, `Shape.kt`, `Spacing.kt`, `Theme.kt` and `ThemeMode.kt`.
 - Light and dark schemes map the full Material color-role set, including tonal surface containers and inverse roles. Dynamic color is used on Android 12+ only when enabled.
 - Shape profiles are balanced, rounded and expressive; components must consume `MaterialTheme.shapes` rather than arbitrary radii.
-- The current app screen is a live design-system preview. Theme/shape changes are temporary and explicitly unsaved; the Reset control only restores temporary preview defaults. Persistence, committed Apply/Cancel semantics, custom palettes and pure-color palettes are deferred to settings tasks.
-- JVM tests enforce token ordering and contrast. Host-side screenshot tests cover light, dark, expressive-shape and 1.3x large-text previews. Instrumented UI tests require an emulator/device.
+- The app root screen is SAF document intake. The live design-system preview screen remains available in code and host-side screenshot tests but is not wired into the root navigation; its theme/shape changes are temporary and unsaved. Persistence, committed Apply/Cancel semantics, custom palettes and pure-color palettes are deferred to settings tasks.
+- P0.9 added the first interactive Material components beyond the preview: an `OutlinedTextField`, `FilterChip` toggles, text buttons and a measurement card in the debug-only rich text spike. They follow the token, shape and typography rules above; no second design system was introduced.
+- English and provisional Myanmar string resources exist for every app-owned screen, including the spike. An in-app language selector is not built; it follows the system locale.
+- JVM tests enforce token ordering and contrast. Host-side screenshot tests cover light, dark, expressive-shape and 1.3x large-text previews plus intake states; the rich text spike has no committed screenshot because host Myanmar font coverage is unverified. Instrumented UI tests require an emulator/device.
 
 ## Required foundations
 - Material 3 color roles and tonal surfaces.

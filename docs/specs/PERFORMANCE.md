@@ -13,3 +13,6 @@
 - Debounced autosave and transactional commits.
 - Avoid excessive wake locks and foreground services.
 - Expose diagnostics for memory, job failures and cache sizes without collecting document content.
+
+## Implementation status (P0.9)
+No extraction/export pipeline implements these rules yet. The PDF, DOCX, PPTX and text spikes run on the caller thread; Phase 2 tasks must add cooperative cancellation, stage progress, streaming ZIP/XML, page virtualization and bounded caches before any of these limits can be claimed.

@@ -4,6 +4,12 @@
 **Baseline:** Kotlin + Jetpack Compose + Material 3 Expressive, local-first, modular, cloud-ready.  
 **Working style:** Implement exactly one bounded feature/part at a time. Do not generate the whole application in one pass.
 
+## Current status (2026-12-13)
+- Phase 0 (technical validation) in progress: P0.1–P0.9 complete, P0.10 dependency/license/size audit next. Authoritative detail is in `docs/STATUS.md`.
+- Working today: Material 3 theme/tokens with host-side screenshot previews, Document IR v1 with codec/validator/round-trip tests, SAF file intake with immutable local originals, and spike-only PDF, DOCX, PPTX, Myanmar OCR and rich-text validation code.
+- Not built yet: production PDF/DOCX/PPTX extraction, OCR integration, the document editor, export, AI/BYOK and settings. Spike code is deliberately isolated under `spike.*` packages and debug-only source sets.
+- Myanmar OCR and Myanmar IME/rich-text behaviour are **not** claimed as supported; both remain benchmark- and device-gated (ADR-0010, ADR-0011).
+
 ## Start here
 1. Read `AGENTS.md` completely.
 2. Read `docs/PRODUCT_BRIEF.md` and `docs/ARCHITECTURE.md`.

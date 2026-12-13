@@ -46,5 +46,5 @@ For each recognized element retain:
 - Avoid automatically retrying uncertain paid AI requests; local engine retries must be bounded.
 - Report engine unavailability separately from authentication, quota and network errors.
 
-## Out of scope for the initial skeleton
-No OCR or handwriting engine is implemented in P0.1. Feasibility tasks are P0.8, P0.12 and P0.13; integration tasks are P2.5-P2.7 and P2.13.
+## Implementation status (P0.9)
+No OCR or handwriting engine is integrated as of P0.9. P0.8 completed the printed-OCR benchmark: Tesseract 5 via Tesseract4Android 4.9.0 with `tessdata_fast/mya` (4.64 MB) is the only ready-made offline Myanmar candidate, and its desktop-WASM mean CER of 30.8% on a synthetic corpus is far from a shippable threshold. Handwriting remains unmeasured. Integration tasks are P2.5–P2.7 (printed OCR) and P2.13 (handwriting); P0.13 holds the handwriting feasibility check (see also ADR-0010).

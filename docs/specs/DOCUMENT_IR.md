@@ -1,6 +1,6 @@
 # Universal Document IR — v1 (Approved)
 
-Status: approved in P0.3. Implemented in `com.universaldocumentstudio.app.domain.ir`.
+Status: approved in P0.3. Implemented in `com.universaldocumentstudio.app.domain.ir`; the DOCX and PPTX spikes map into it and round-trip through the JSON codec. Rich text editing state stays outside the IR (ADR-0011), and no production parser or editor maps to it yet.
 
 The IR is the canonical, format-independent document model. It must not depend on Compose, Android
 UI or a concrete PDF/DOCX/PPTX parser. Original bytes stay outside the IR and are referenced by

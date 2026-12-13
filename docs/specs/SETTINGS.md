@@ -58,3 +58,6 @@
 - Separate explicit encrypted AI credential backup with passphrase confirmation.
 - Validate archive before restore; preview contents; detect conflicts; never overwrite without confirmation.
 - Support restore rollback or staging before commit.
+
+## Implementation status (P0.9)
+No settings screen or persisted preference exists yet. Theme and shape options are preview-only, and the app follows the system locale. Phase 1 and Phase 6 own these sections.

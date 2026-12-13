@@ -18,3 +18,6 @@
 ## Restore flow
 Choose archive → validate → show contents and conflicts → choose restore scope → stage into temporary location → verify → commit → report results.
 Never silently overwrite existing projects. Support rollback on failed restore.
+
+## Implementation status (P0.9)
+No backup or restore flow exists yet, and no AI credentials are stored. Phase 6 owns this specification.

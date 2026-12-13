@@ -13,3 +13,6 @@
 
 ## Myanmar-specific validation
 Test Unicode Myanmar, stacked characters, combining marks, Myanmar-English mixed lines, rotated scans, tables, low-resolution scans and multiple columns. Preserve raw OCR output, normalized text, bounding boxes and confidence.
+
+## Implementation status (P0.9)
+No language-pack manager exists yet. P0.8 identified the first candidate payload (`tessdata_fast/mya`, 4.64 MB, SHA-256 recorded in `tools/ocr_bench/BENCHMARK.md`) and confirmed the need for versioning, checksums and license records; P2.5 owns the manager.

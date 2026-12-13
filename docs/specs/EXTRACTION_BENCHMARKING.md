@@ -45,5 +45,5 @@ Do not commit private documents. Use synthetic degradations, licensed samples or
 - Update benchmarks when engines, models or preprocessing change.
 - Never present benchmark results as universal accuracy guarantees.
 
-## Out of scope for the initial skeleton
-No benchmark harness is implemented in P0.1. Design is P0.15; implementation is P2.16.
+## Implementation status (P0.9)
+No document-extraction benchmark harness exists as of P0.9. P0.8 added a small committed OCR harness under `tools/ocr_bench` (corpus generator, runner, CER/WER scorer) that this design should generalize to the full extraction pipeline. Design is P0.15; implementation is P2.16.

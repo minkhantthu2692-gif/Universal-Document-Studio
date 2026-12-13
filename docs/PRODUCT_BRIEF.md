@@ -3,6 +3,8 @@
 ## Product vision
 A native Android studio that extracts structured content from PDF, DOCX, PPTX and image documents, reconstructs it into editable document projects, supports hybrid flow/page editing, and exports to common formats. AI is an optional BYOK enhancement, never a requirement for core functionality.
 
+**Implementation status:** Phase 0 feasibility. Only design tokens, Document IR v1, SAF intake and validation spikes exist; extraction, editing, export and AI are not built. See `docs/STATUS.md` for the current task and `docs/ROADMAP.md` for what remains.
+
 ## Product decisions
 | Area | Decision |
 |---|---|

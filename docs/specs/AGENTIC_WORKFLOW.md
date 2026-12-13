@@ -44,7 +44,7 @@ Repository: `https://github.com/minkhantthu2692-gif/Universal-Document-Studio.gi
 1. Run the available build, tests and lint.
 2. Inspect `git diff` and `git status`; stage only intended files.
 3. Scan for secrets, API keys, passwords, tokens, credentials, personal documents, `local.properties`, keystores and generated build artifacts.
-4. Update `docs/STATUS.md` and `docs/CHANGELOG.md`.
+4. Update `docs/STATUS.md` and `docs/CHANGELOG.md`, and keep affected specs, ADRs, dependency, security and test docs consistent with the new state.
 5. Verify the implementation scope matches exactly one roadmap task.
 
 ### Commit and push

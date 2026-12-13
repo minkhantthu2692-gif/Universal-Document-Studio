@@ -111,6 +111,9 @@
 - `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed; lint reports 0 errors and 8 warnings. Screenshot tests were not rerun because no committed preview changed and no new reference was added.
 - Documentation: `docs/spikes/RICH_TEXT_EDITING.md` and `docs/DECISIONS/ADR-0011-rich-text-editing.md`.
 
+## Documentation status
+All documentation was reviewed and synchronized at P0.9 (2026-12-13): README, architecture, product brief, security/privacy, dependency register, roadmap and task prompts, test strategy, every `docs/specs/*` implementation-status note, the spike reports and ADRs 0001–0011. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
+
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
 - On the physical Redmi Note 13 5G, MIUI blocks the Compose test host activity launch (`androidx.activity.ComponentActivity`, "Permission Denied Activity"), so the Compose instrumented suite hangs; manual end-to-end SAF verification was used instead. Plain `AndroidJUnitRunner` tests that do not launch `createComposeRule` work on this device, as demonstrated by the P0.5 PDF probe.

@@ -40,5 +40,5 @@ A quality result is not a single opaque score. It contains:
 - Benchmark on low/mid-range devices for runtime and memory.
 - Validate that quality assessment does not depend on network or AI.
 
-## Out of scope for the initial skeleton
-No quality engine is implemented in P0.1. Acceptance criteria belong to P0.11 and P2.9.
+## Implementation status (P0.9)
+No quality engine is implemented as of P0.9. Quality is not measured anywhere in the app; the P0.8 benchmark varied resolution, blur, noise, rotation and contrast only to observe OCR sensitivity. Acceptance criteria belong to P0.11 and P2.9.

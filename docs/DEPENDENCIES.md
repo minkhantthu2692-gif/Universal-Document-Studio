@@ -2,6 +2,8 @@
 
 Do not treat this as a pre-approved fixed version list. Verify current stable releases, Android compatibility, license, maintenance, minSdk, transitive dependency conflicts and binary size before adding.
 
+**Adopted as of P0.9:** only Jetpack Compose + Material 3, AndroidX core/lifecycle/activity, Kotlinx Serialization/Coroutines and the test libraries below. Every other row is an evaluated candidate or a recorded rejection and is not in the build; `gradle/libs.versions.toml` is the source of truth.
+
 | Area | Candidate | Notes |
 |---|---|---|
 | UI | Jetpack Compose + Material 3 | Primary native UI |

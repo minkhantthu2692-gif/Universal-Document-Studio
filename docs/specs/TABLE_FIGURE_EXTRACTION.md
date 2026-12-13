@@ -47,5 +47,5 @@ Rules:
 - Include charts with legends, axes and partial capture.
 - Measure structure accuracy, text accuracy, runtime and memory.
 
-## Out of scope for the initial skeleton
-No table/figure extraction is implemented in P0.1. Feasibility is P0.12; integration is P2.11-P2.12.
+## Implementation status (P0.9)
+No table or figure recognition is implemented as of P0.9. The DOCX spike preserves `gridSpan`/`vMerge` flags, the PPTX spike maps native table cells and chart series/values, and both report unsupported objects; there is no borderless/merged-cell detection, figure analysis or chart-data reconstruction from images. Feasibility is P0.12; integration is P2.11–P2.12.

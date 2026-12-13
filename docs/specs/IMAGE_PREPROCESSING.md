@@ -55,5 +55,5 @@ Each stage is a replaceable component with explicit inputs, outputs, parameters 
 - Keep a documented benchmark corpus; do not commit private documents.
 - Evaluate licenses and Android support before adopting OpenCV or another processing library.
 
-## Out of scope for the initial skeleton
-No preprocessing implementation is part of P0.1. This specification defines the contract and acceptance criteria for later tasks (P0.11, P2.9).
+## Implementation status (P0.9)
+No preprocessing implementation exists as of P0.9. The P0.8 OCR corpus applies fixed degradations to measure recognition sensitivity; it is not an adaptive pipeline, and no source image is modified. This specification defines the contract and acceptance criteria for P0.11 and P2.9.

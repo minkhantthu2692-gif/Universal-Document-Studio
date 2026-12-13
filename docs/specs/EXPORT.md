@@ -19,3 +19,6 @@ Before completion, report:
 - output file verification
 
 Never claim perfect fidelity. Preserve source parts where possible and make conversion loss visible.
+
+## Implementation status (P0.9)
+No exporter exists yet. Document IR v1 and the format spikes are the only inputs available; PDF/DOCX/PPTX/HTML/Markdown export and the fidelity report belong to Phase 4.

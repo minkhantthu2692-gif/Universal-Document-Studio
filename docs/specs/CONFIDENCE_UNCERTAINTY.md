@@ -45,5 +45,5 @@ Every content element must record how it was obtained:
 - Verify that low-confidence content is surfaced and cannot be silently treated as verified.
 - Test serialization and migration of provenance/confidence fields.
 
-## Out of scope for the initial skeleton
-No confidence model is implemented in P0.1. Definition belongs to P0.14 and P2.14.
+## Implementation status (P0.9)
+No confidence model is implemented as of P0.9. The P0.8 benchmark recorded Tesseract confidence and found it uncalibrated, so engine confidence must stay one signal among several rather than a user-facing score. Definition belongs to P0.14 and P2.14.

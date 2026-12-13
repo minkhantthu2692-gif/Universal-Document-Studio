@@ -52,5 +52,5 @@ For each region:
 - Include borderless tables, multi-column Burmese/English, mixed handwriting and equations.
 - Measure runtime and memory on target devices.
 
-## Out of scope for the initial skeleton
-No layout engine is implemented in P0.1. Feasibility is P0.12; integration is P2.10-P2.12.
+## Implementation status (P0.9)
+No layout engine is implemented as of P0.9. The DOCX and PPTX spikes only map format-native structure (paragraph styles, slide geometry, table cells) and report unsupported layout concepts; there is no region detection, reading-order inference or column analysis. Feasibility is P0.12; integration is P2.10–P2.12.
