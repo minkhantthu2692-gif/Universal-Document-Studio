@@ -42,4 +42,20 @@
     <string name="intake_refresh">ပြန်လည်စစ်ဆေးရန်</string>
     <string name="intake_document_format_size">%1$s • %2$s</string>
     <string name="intake_document_sha">SHA-256 − %1$s</string>
+
+    <string name="rich_text_spike_title">ကြွယ်ဝစာသား အစမ်း</string>
+    <string name="rich_text_spike_note">ရှေ့ပြေးပုံစံသာ ဖြစ်သည်။ စာသား၊ ပုံစံနှင့် မှတ်တမ်းများကို မသိမ်းဆည်းပါ။ Debug build တွင်သာ ရနိုင်သည်။</string>
+    <string name="rich_text_spike_editor_label">မြန်မာနှင့် English စာသား</string>
+    <string name="rich_text_spike_bold">စာလုံးအထူ</string>
+    <string name="rich_text_spike_italic">စာလုံးစောင်း</string>
+    <string name="rich_text_spike_undo">နောက်ပြန်</string>
+    <string name="rich_text_spike_redo">ရှေ့ဆက်</string>
+    <string name="rich_text_spike_load_sample">နမူနာ ဖွင့်ရန်</string>
+    <string name="rich_text_spike_clear">ရှင်းလင်းရန်</string>
+    <string name="rich_text_spike_stats_title">စာသား တိုင်းတာချက်များ</string>
+    <string name="rich_text_spike_stats_units">ကုဒ်ယူနစ် %1$d · ကုဒ်ပွိုင့် %2$d · အစုအဖွဲ့ %3$d</string>
+    <string name="rich_text_spike_stats_zero_width">အကျယ်မရှိ စာလုံးများ − %1$d</string>
+    <string name="rich_text_spike_stats_selection">ရွေးချယ်မှု %1$d–%2$d · ချိန်ညှိပြီး %3$s</string>
+    <string name="rich_text_spike_stats_runs">စာလုံးစနစ် အပိုင်းများ − %1$d</string>
+    <string name="rich_text_spike_selection_collapsed">မရှိ</string>
 </resources>

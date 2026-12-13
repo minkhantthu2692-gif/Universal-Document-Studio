@@ -5,6 +5,7 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 | Area | Candidate | Notes |
 |---|---|---|
 | UI | Jetpack Compose + Material 3 | Primary native UI |
+| Rich text editing | Compose text APIs with an app-owned span/cluster model | Approved for P0.9: no editor dependency. The value-based text field is required for visible spans; cluster segmentation is app-owned because host `BreakIterator` split Myanmar clusters. P3.3 must validate IME, caret and TalkBack on device. |
 | DI | Hilt | Verify current Android Gradle compatibility |
 | DB | Room | Local metadata and structured records |
 | Settings | DataStore | Preferences |

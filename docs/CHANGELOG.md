@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 — P0.9 rich text editing and Unicode/IME spike
+- Added a spike-only, Compose-free Myanmar text layer: extended grapheme segmentation for Myanmar medials, marks and U+1039 stacking, ZWSP/ZWNJ/ZWJ and emoji handling, cluster-boundary snapping, script runs, zero-width counting and NFC/NFD helpers.
+- Added an app-owned rich text document with non-overlapping bold/italic spans, material style toggling across whole clusters, diff-based text replacement that preserves unchanged spans, and a bounded undo/redo snapshot stack.
+- Added a debug-only Material 3 Compose rich text screen and activity with a `KeyboardType.Text` text field, Bold/Italic filter chips, undo/redo, sample/clear actions and live code-unit, code-point, cluster, zero-width, script-run and snapped-selection measurements. The release app and navigation are unchanged and no dependency was added.
+- Added 32 JVM tests (123 total, 0 failures) and an instrumented Compose probe. The probe compiled but was not executed: no device or emulator was attached.
+- Measured on the host JVM that `BreakIterator` splits a Myanmar vowel sign and a virama stack that are visually one cluster, and that NFC composes U+1025 U+102E into U+1026, shifting offsets; recorded why the app owns segmentation and normalizes only at ingestion.
+- Recorded in ADR-0011 and `docs/spikes/RICH_TEXT_EDITING.md`; Myanmar IME composition, caret/backspace, TalkBack, latency and on-device rendering remain unmeasured and are a P3.3 gate.
+- Verified `assembleDebug`, `assembleDebugAndroidTest` and `lintDebug` (0 errors, 8 warnings).
+
 ## 2026-12-13 — P0.8 Myanmar OCR model feasibility benchmark
 - Added a reproducible synthetic Myanmar/English OCR corpus and harness under `tools/ocr_bench/`: headless-Chrome rendering with Noto Sans Myanmar, 10 clean/degraded PNGs with ground truth, a Tesseract.js LSTM runner and a CER/WER scorer. No production OCR code, UI or dependency was added.
 - Surveyed candidates: Tesseract 5 via Tesseract4Android 4.9.0 is the only ready-made offline Myanmar recognizer; ML Kit Text Recognition v2, PaddleOCR PP-OCRv5/v6 and EasyOCR do not support Burmese recognition.

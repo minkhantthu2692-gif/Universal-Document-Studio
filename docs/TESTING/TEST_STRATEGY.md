@@ -9,6 +9,8 @@ File intake → parser → IR → repository; IR → renderer; IR → exporter; 
 ## UI
 Theme switching and preview, shape/motion preferences, English/Myanmar localization, navigation, contextual toolbars, loading/error/empty states, SAF flows, API key masking, model search/filter/recently-used.
 
+Rich text testing separates a Compose-free Unicode/span model with JVM tests from a debug-only Compose probe for input, chips, history and measurements; Myanmar IME and caret behaviour must be verified on a device.
+
 Host-side Compose preview screenshots cover deterministic light, dark, expressive-shape and large-text renders. Instrumented Compose tests cover selection state, reset behavior and control availability; they require an emulator or device. JVM tests enforce design-token ordering and color-role contrast.
 
 ## Golden corpus

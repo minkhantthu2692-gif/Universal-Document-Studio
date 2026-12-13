@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 0 in progress; P0.8 complete, P0.9 next
+- Overall status: Phase 0 in progress; P0.9 complete, P0.10 next
 - Current phase: Phase 0 - technical validation
-- Current task: None active (P0.9 not started)
+- Current task: None active (P0.10 not started)
 - Last updated: 2026-12-13
 
 ## Completed
@@ -20,6 +20,7 @@
 - [x] DOCX OOXML parsing compatibility spike (P0.6)
 - [x] PPTX OOXML parsing compatibility spike (P0.7)
 - [x] Myanmar OCR model feasibility benchmark (P0.8)
+- [x] Rich text editing and Unicode/IME spike (P0.9)
 - [ ] Dependency compatibility prototype completed
 
 ## P0.1 verification
@@ -101,6 +102,15 @@
 - No Android latency, memory, model download or Tesseract4Android packaging measurement is claimed; no device/emulator was attached.
 - Documentation: `docs/spikes/MYANMAR_OCR_FEASIBILITY.md`, `docs/DECISIONS/ADR-0010-myanmar-ocr-candidate.md` and `tools/ocr_bench/BENCHMARK.md`.
 
+## P0.9 verification
+- Added a spike-only, Compose-free rich text layer in `com.universaldocumentstudio.app.spike.text`: Myanmar-aware cluster segmentation (medials/marks, U+1039 stacking, ZWSP/ZWNJ/ZWJ, emoji ZWJ and regional-indicator pairs), cluster-boundary snapping, script classification/runs, zero-width counting and NFC/NFD helpers; plus a plain-text document with non-overlapping bold/italic spans, cluster-safe style toggling, diff-based text replacement and a bounded undo/redo stack. No production editor, persistence or dependency was added.
+- Added a debug-only Material 3 Compose rich text screen and activity (`ui.spike.richtext` / `spike.text.RichTextSpikeActivity`): `OutlinedTextField` with `KeyboardType.Text`, Bold/Italic `FilterChip`s, Undo/Redo, sample/clear actions and live code-unit, code-point, cluster, zero-width, script-run and snapped-selection measurements. It is not reachable from the release app or `MainActivity`.
+- Added 32 JVM tests (123 total, 0 failures) for segmentation, snapping, script runs, normalization, span normalization/toggling/remapping and history bounds; added an instrumented Compose probe for cluster counting, snapped bold and undo/redo state.
+- Measured on the host JVM: မြန်မာ is 6 code units but 3 clusters; `BreakIterator` split a Myanmar vowel sign (`0,2,4,5,6`) and a virama stack (`0,2,3`), so the app must own its segmentation rules. NFC composes U+1025 U+102E into U+1026, changing offsets by one.
+- Not measured: no device or emulator was attached, so the instrumented probe compiled but did not run. Myanmar IME composition, caret/backspace behaviour, autocorrect, TalkBack, typing latency, recomposition cost and on-device rendering remain unverified.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed; lint reports 0 errors and 8 warnings. Screenshot tests were not rerun because no committed preview changed and no new reference was added.
+- Documentation: `docs/spikes/RICH_TEXT_EDITING.md` and `docs/DECISIONS/ADR-0011-rich-text-editing.md`.
+
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
 - On the physical Redmi Note 13 5G, MIUI blocks the Compose test host activity launch (`androidx.activity.ComponentActivity`, "Permission Denied Activity"), so the Compose instrumented suite hangs; manual end-to-end SAF verification was used instead. Plain `AndroidJUnitRunner` tests that do not launch `createComposeRule` work on this device, as demonstrated by the P0.5 PDF probe.
@@ -114,7 +124,8 @@
 - PaddleOCR/EasyOCR were not run because their published language/model sets exclude Burmese; ML Kit recognition excludes Myanmar by design.
 - The screenshot test engine is experimental and emits slow-render warnings on this machine; the suite still passes.
 - MIUI intermittently rejects streamed APK installs over USB/wireless ADB (`INSTALL_FAILED_USER_RESTRICTED`); retry or install manually with `adb install -r -t`.
+- The P0.9 rich text spike is host-JVM verified only: no device was available, so Myanmar IME composition, caret movement, backspace over marks, TalkBack, typing latency and on-device rendering are unmeasured. P3.3 requires a device-lab check with at least two Myanmar Unicode IMEs first.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## Next recommended task
-P0.9: Rich text editing and Unicode/IME spike. Evaluate Compose text editing for Myanmar clusters, combining marks, ZWSP and mixed Burmese/English input, cursor/selection and IME behaviour, and record the result in an ADR. Do not build the full editor.
+P0.10: Dependency/license/size audit. Audit every selected library for current stable versions, Android compatibility, licenses, maintenance, transitive dependencies and APK size, and update the dependency register only. Do not add features.
