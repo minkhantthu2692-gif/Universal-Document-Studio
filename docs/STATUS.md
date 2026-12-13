@@ -50,10 +50,12 @@
 - `:app:testDebugUnitTest` passed: 62 tests, 0 failures (30 new intake tests).
 - `:app:testDebugScreenshotTestDefaultTestSuite` passed: 6 previews (4 unchanged design previews plus empty/registered/rejected intake previews); references committed.
 - `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed; lint reports 0 errors and 8 warnings (version-update notices plus the existing adaptive-icon `-v26` folder).
+- Physical-device verification on a Redmi Note 13 5G (Android 15) over wireless ADB: installed and launched; imported real PDF, TXT and DOCX selections; rejected a ZIP payload declared as PDF; confirmed the registry entries, read-only `0400` original file, and that the stored SHA-256 matches the source byte-for-byte.
 - Documentation: `docs/DECISIONS/ADR-0006-saf-document-intake.md` and `docs/DEPENDENCIES.md`.
 
 ## Current blockers
-- No Android emulator/AVD is available, so the instrumented Compose UI tests are compiled but not executed locally; runtime launch, SAF picker interaction and accessibility checks remain pending.
+- No Android emulator/AVD is available, so instrumented Compose UI tests are compiled but not executed in CI locally.
+- On the physical Redmi Note 13 5G, MIUI blocks the Compose test host activity launch (`androidx.activity.ComponentActivity`, "Permission Denied Activity"), so the instrumented suite hangs; manual end-to-end SAF verification was used instead. Automated instrumented runs need an emulator or a non-MIUI device.
 - The screenshot test engine is experimental and emits slow-render warnings on this machine; the suite still passes.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 

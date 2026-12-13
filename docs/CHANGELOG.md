@@ -8,6 +8,7 @@
 - Added the intake Compose screen, ViewModel, test tags, English/Myanmar strings and host-side screenshot previews for empty, registered and rejected states.
 - Added 30 JVM tests for signature detection, validation, storage and intake orchestration; added ADR-0006 and updated the dependency register with Coroutines 1.9.0 and Lifecycle 2.11.1.
 - Verified 62 unit tests, 6 screenshot previews, `assembleDebug`, `assembleDebugAndroidTest` and `lintDebug`.
+- Verified on a physical Redmi Note 13 5G (Android 15) over wireless ADB: PDF/TXT/DOCX imports, signature-mismatch rejection, read-only storage and SHA-256 integrity. MIUI blocks the Compose test host activity, so instrumented UI tests remain emulator/non-MIUI only.
 
 ## 2026-12-13 — P0.3 Document IR v1 schema and serialization
 - Added the versioned, UI-independent Document IR v1 model: document, source info, settings, sections, pages, assets, metadata, revisions, common element fields and typed payloads for text, list, image, figure, shape, connector, group, table, chart, equation and annotation families.
