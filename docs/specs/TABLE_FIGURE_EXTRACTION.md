@@ -47,5 +47,5 @@ Rules:
 - Include charts with legends, axes and partial capture.
 - Measure structure accuracy, text accuracy, runtime and memory.
 
-## Implementation status (P0.9)
-No table or figure recognition is implemented as of P0.9. The DOCX spike preserves `gridSpan`/`vMerge` flags, the PPTX spike maps native table cells and chart series/values, and both report unsupported objects; there is no borderless/merged-cell detection, figure analysis or chart-data reconstruction from images. Feasibility is P0.12; integration is P2.11–P2.12.
+## Implementation status (P0.12)
+P0.12 adds a pure-Kotlin, host-JVM whitespace-projection table baseline under `com.universaldocumentstudio.app.spike.layout`. Given a caller-supplied table box it recovers the outer grid and separator positions: a 4x5 borderless table is exact (column/row separator recall 1.0/1.0) and a 3x4 merged sample keeps its grid, but **0/2 merged-cell spans are recovered** (`mergedCellsDetected` is always false). Ruled tables, nested tables, cell text and region detection are not handled. An equation **region prior** routes display-equation crops (4/5 crops, 1.0 precision, 0 false positives on text) but does **not** recognise any maths. No figure/chart analysis exists. No production table/figure UI, model or dependency was added; integration is P2.11-P2.12. See `docs/spikes/LAYOUT_TABLE_MATH_FEASIBILITY.md` and `docs/DECISIONS/ADR-0013-layout-table-math-feasibility.md`.

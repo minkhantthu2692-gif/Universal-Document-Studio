@@ -2,7 +2,7 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-13):** P0.1–P0.10 are complete. Next task is P0.11. Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-13):** P0.1–P0.12 are complete. Next task is P0.13. Completed prompts stay below for reference; do not rerun them.
 
 ## P0.1 — Android project skeleton
 Create only a compiling native Android Gradle project with Kotlin, Compose, version catalog, package namespace, one app module, baseline Material 3 Expressive theme and basic test setup. No document features, no settings screens, no AI. Verify build and document toolchain versions.
@@ -36,6 +36,12 @@ Audit all selected libraries for current stable versions, Android compatibility,
 
 ## P0.11 — Image quality and adaptive preprocessing feasibility spike
 Build a small measurable corpus of degraded document images, evaluate quality signals and candidate adaptive preprocessing steps on measurable accuracy and performance, and record what should not be applied. Do not add production preprocessing UI or a library before that measurement.
+
+## P0.12 — Layout analysis, table and math engine feasibility spike
+Build a small corpus with multi-column text, borderless tables, merged cells and equations, evaluate at least two Android-compatible candidate approaches per area plus an optional on-device option, and record accuracy, unsupported structures and memory behavior. Do not add production layout UI or adopt a library/model before that measurement.
+
+## P0.13 — Handwriting recognition feasibility spike (Myanmar and mixed script)
+Build a small handwriting and mixed print/handwriting corpus, benchmark candidate Android-compatible recognition approaches, and record accuracy, script coverage, license and device cost. Do not assume printed-OCR parity and do not add production handwriting UI.
 
 ## Settings tasks (later phase)
 Implement one settings section at a time, following docs/specs/SETTINGS.md. Do not create a monolithic settings screen.

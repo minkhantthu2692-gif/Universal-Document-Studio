@@ -52,5 +52,5 @@ For each region:
 - Include borderless tables, multi-column Burmese/English, mixed handwriting and equations.
 - Measure runtime and memory on target devices.
 
-## Implementation status (P0.9)
-No layout engine is implemented as of P0.9. The DOCX and PPTX spikes only map format-native structure (paragraph styles, slide geometry, table cells) and report unsupported layout concepts; there is no region detection, reading-order inference or column analysis. Feasibility is P0.12; integration is P2.10–P2.12.
+## Implementation status (P0.12)
+P0.12 adds a pure-Kotlin, host-JVM projection baseline under `com.universaldocumentstudio.app.spike.layout`: Otsu binarization, body-band column detection, per-column line recovery and column-major reading order, plus a reproducible 7-sample synthetic corpus (`tools/layout_spike/corpus/`). On clean horizontal samples it recovers 1/2/3 columns with region F1 1.0, mean IoU 0.9988-1.0 and reading-order accuracy 1.0. It does **not** type headings, figures, footers or equations as regions, does not handle skew, overlap, vertical text or full-width gutter bridging, and emits no confidence. No production layout UI, model or dependency was added. Real-world and Burmese layout, on-device runtime and memory remain unmeasured; integration is P2.10. See `docs/spikes/LAYOUT_TABLE_MATH_FEASIBILITY.md` and `docs/DECISIONS/ADR-0013-layout-table-math-feasibility.md`.

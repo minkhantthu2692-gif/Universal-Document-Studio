@@ -14,7 +14,7 @@ Each task is a separate coding-agent session. Do not combine adjacent tasks.
 - [x] P0.9 Rich text editing and Unicode/IME spike
 - [x] P0.10 Dependency/license/size audit
 - [x] P0.11 Image quality and adaptive preprocessing feasibility spike
-- [ ] P0.12 Layout analysis, table and math engine feasibility spike
+- [x] P0.12 Layout analysis, table and math engine feasibility spike
 - [ ] P0.13 Handwriting recognition feasibility spike (Myanmar and mixed script)
 - [ ] P0.14 Confidence/uncertainty and human-correction UX prototype
 - [ ] P0.15 Extraction benchmark corpus and harness design

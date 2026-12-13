@@ -4,7 +4,7 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 
 **Audited at P0.10 (2026-12-13).** The audit measured the resolved build, not the intent of the catalog: `releaseRuntimeClasspath` (106 modules), `debugUnitTestRuntimeClasspath` (115) and `debugAndroidTestRuntimeClasspath` (103) were resolved through Gradle, release and debug APKs were built and measured, and POM/Gradle-module metadata and artifact license files in the Gradle cache were inspected. `gradle/libs.versions.toml` remains the source of truth. **No version was changed and no dependency was added in P0.10**; this task only recorded the findings.
 
-**Adopted as of P0.10:** only Jetpack Compose + Material 3, AndroidX core/lifecycle/activity, Kotlinx Serialization/Coroutines and the test libraries below. No third-party runtime library beyond AndroidX and JetBrains artifacts is in the release APK. Every other row is an evaluated candidate or a recorded rejection and is not in the build.
+**Adopted as of P0.10:** only Jetpack Compose + Material 3, AndroidX core/lifecycle/activity, Kotlinx Serialization/Coroutines and the test libraries below. No third-party runtime library beyond AndroidX and JetBrains artifacts is in the release APK. Every other row is an evaluated candidate or a recorded rejection and is not in the build. **P0.11 and P0.12 added no dependency**; P0.12's layout/table/math candidates were desk-reviewed only (see §7).
 
 ## 1. Adopted runtime dependencies (shipped)
 
@@ -111,12 +111,17 @@ P0.10 deliberately changed no version: an audit that silently upgrades cannot di
 | OCR | EasyOCR | Apache-2.0, PyTorch-oriented, no Burmese model, not Android-first. Rejected. |
 | OCR alternative | Custom-trained recognizer / ONNX Runtime Mobile / TFLite | Fallback if Tesseract fails the P2.7 gate; needs a licensed corpus and a separate benchmark. |
 | Handwriting | Dedicated on-device handwriting model | Benchmark-gated; do not assume English/Myanmar parity. |
-| Layout/table/math | Replaceable analysis engines | No single-library commitment; measure accuracy and memory. |
+| Layout/table/math | Pure-Kotlin projection baseline (P0.12) | **Measured host-JVM baseline**, not a shipped engine and not a dependency. Column reading order F1 1.0 on clean synthetic pages; 4x5 borderless table exact; 0/2 merged spans; equation region prior 4/5 with 0 false positives on text. No APK size, no native code. Kept as the interim detector shape for P2.10/P2.11. |
+| Layout | Tesseract 5 via Tesseract4Android 4.9.0 | Apache-2.0, desk-reviewed only. Reuses the P0.8 runtime; AAR size and Android memory/latency unmeasured. P0.8 measured 30.8% mean Myanmar CER. Viable as a line/word-box source after P2.7, not a layout authority. |
+| Layout/table | PaddleOCR PP-StructureV3 / PP-DocLayout (Apache-2.0); DocLayout-YOLO (license to verify); Table Transformer (MIT) | Desk-reviewed only; no model size, Android memory, latency, conversion cost or real-data accuracy measured. ONNX Runtime Mobile or TFLite plus conversion required. Benchmark in P2.10/P2.11 before adoption. |
+| Layout/table/math | Replaceable analysis engines | No single-library commitment; measure accuracy, memory and on-device size before adopting anything. |
+| Math | pix2tex / LaTeX-OCR (MIT, verify weight terms) | Desk-reviewed only; PyTorch-first, needs ONNX/TFLite conversion; model size, Android memory, latency and formula accuracy unmeasured. Defer to P2.12. |
+| Math | Cloud maths OCR (e.g. Mathpix-class API) | Proprietary and network-based; sends document content off-device without a scope preview, against the local-first default. Rejected for the initial release. |
+| Math | Android-compatible MathML/LaTeX renderer | Display only, not recognition. License and offline support review at P3.6. |
 | Image processing | OpenCV / Android graphics / ONNX preprocessing | Add only if required; preserve originals and variants. |
 | Quality assessment | Custom metrics or evaluated engine | Must run offline and explain degradation reasons. |
 | Network | OkHttp / Retrofit or Ktor | Select one coherent stack when AI/BYOK starts (P4.x); none in the build. |
 | Charts | Custom renderer / evaluated chart library | Editable chart data model stays app-owned. |
-| Math | Android-compatible MathML/LaTeX renderer | License and offline support review. |
 
 ## 8. Maintenance, compatibility and risk assessment
 
