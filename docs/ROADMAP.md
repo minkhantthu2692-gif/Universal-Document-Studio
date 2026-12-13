@@ -6,7 +6,7 @@ Each task is a separate coding-agent session. Do not combine adjacent tasks.
 - [x] P0.1 Android Gradle skeleton and compiling app
 - [x] P0.2 Material 3 Expressive design tokens and theme preview shell
 - [x] P0.3 Document IR v1 schema and serialization tests
-- [ ] P0.4 File intake via Storage Access Framework
+- [x] P0.4 File intake via Storage Access Framework
 - [ ] P0.5 PDF parser/rendering compatibility spike
 - [ ] P0.6 DOCX OOXML parsing compatibility spike
 - [ ] P0.7 PPTX OOXML parsing compatibility spike

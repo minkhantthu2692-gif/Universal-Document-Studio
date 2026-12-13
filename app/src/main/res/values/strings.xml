@@ -20,6 +20,29 @@
     <string name="design_shape_tokens_section">Shape tokens</string>
     <string name="design_reset">Reset preview</string>
 
+    <string name="intake_title">Documents</string>
+    <string name="intake_headline">Import a document</string>
+    <string name="intake_description">Choose a PDF, Word, PowerPoint, image or text file. The app copies it into private storage and keeps the original unchanged.</string>
+    <string name="intake_limit_note">Maximum file size: %1$s</string>
+    <string name="intake_choose_file">Choose document</string>
+    <string name="intake_importing">Importing…</string>
+    <string name="intake_outcome_registered_title">Document imported</string>
+    <string name="intake_outcome_registered_body">Stored locally. The original file is unchanged.</string>
+    <string name="intake_outcome_rejected_title">Document not imported</string>
+    <string name="intake_outcome_failed_title">Import failed</string>
+    <string name="intake_outcome_failed_body">The document could not be copied. Try again.</string>
+    <string name="intake_rejected_invalid_name">The selected file has no usable name.</string>
+    <string name="intake_rejected_empty_file">The selected file is empty.</string>
+    <string name="intake_rejected_too_large">The selected file is larger than the allowed limit.</string>
+    <string name="intake_rejected_unsupported_format">This file type is not supported yet.</string>
+    <string name="intake_rejected_signature_mismatch">The file contents do not match the declared file type.</string>
+    <string name="intake_library_title">Imported documents</string>
+    <string name="intake_library_empty">No documents imported yet.</string>
+    <string name="intake_load_error">Imported documents could not be loaded.</string>
+    <string name="intake_refresh">Refresh</string>
+    <string name="intake_document_format_size">%1$s • %2$s</string>
+    <string name="intake_document_sha">SHA-256: %1$s</string>
+
     <string name="color_role_primary" translatable="false">primary</string>
     <string name="color_role_on_primary" translatable="false">onPrimary</string>
     <string name="color_role_primary_container" translatable="false">primaryContainer</string>

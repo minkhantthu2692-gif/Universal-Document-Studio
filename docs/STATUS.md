@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 0 in progress; P0.3 complete, P0.4 next
+- Overall status: Phase 0 in progress; P0.4 complete, P0.5 next
 - Current phase: Phase 0 - technical validation
-- Current task: None active (P0.4 not started)
+- Current task: None active (P0.5 not started)
 - Last updated: 2026-12-13
 
 ## Completed
@@ -15,6 +15,7 @@
 - [x] Android repository initialized with compiling app (P0.1)
 - [x] Material 3 Expressive design tokens and theme preview shell (P0.2)
 - [x] Universal Document IR v1 schema approved (P0.3)
+- [x] Storage Access Framework document intake (P0.4)
 - [ ] Dependency compatibility prototype completed
 
 ## P0.1 verification
@@ -41,10 +42,20 @@
 - `:app:testDebugScreenshotTestDefaultTestSuite` passed: 4 previews unchanged.
 - Documentation: `docs/specs/DOCUMENT_IR.md`, `docs/DECISIONS/ADR-0005-document-ir-v1.md`, `docs/DEPENDENCIES.md` and `gradle/libs.versions.toml`.
 
+## P0.4 verification
+- Added SAF intake in `com.universaldocumentstudio.app.domain.intake`, `data.intake` and `ui.intake`: `SourceFormat`, `IntakePolicy`/`IntakeSource`/`IntakeResult`, `FileSignatureDetector`, `SourceValidator`, `SourceIntakeService`, `SafSourceReader`, `LocalSourceStore`, `FileIntakeViewModel` and `FileIntakeScreen`.
+- Accepts PDF, DOCX, PPTX, PNG, JPEG, WEBP, TIFF and plain text; rejects empty, oversized (>200 MiB), unsupported and signature-conflicting selections with typed reasons.
+- Copies each selection once into `filesDir/sources/<id>/original.<ext>` with a hard byte limit, SHA-256 digest, atomic move and read-only flag; metadata persists in `sources/index.json`.
+- Root screen now opens the intake flow; English and provisional Myanmar strings, semantic labels and test tags added.
+- `:app:testDebugUnitTest` passed: 62 tests, 0 failures (30 new intake tests).
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed: 6 previews (4 unchanged design previews plus empty/registered/rejected intake previews); references committed.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed; lint reports 0 errors and 8 warnings (version-update notices plus the existing adaptive-icon `-v26` folder).
+- Documentation: `docs/DECISIONS/ADR-0006-saf-document-intake.md` and `docs/DEPENDENCIES.md`.
+
 ## Current blockers
-- No Android emulator/AVD is available, so the instrumented Compose UI tests are compiled but not executed locally; runtime launch, interaction and accessibility checks remain pending.
+- No Android emulator/AVD is available, so the instrumented Compose UI tests are compiled but not executed locally; runtime launch, SAF picker interaction and accessibility checks remain pending.
 - The screenshot test engine is experimental and emits slow-render warnings on this machine; the suite still passes.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## Next recommended task
-P0.4: file intake via Storage Access Framework. Register an immutable source, detect size/type safely and create a project reference; no parsing or editor UI.
+P0.5: PDF parser/rendering compatibility spike. Evaluate on-device PDF text extraction and page rendering against real malformed, scanned and large PDFs before committing to a library.
