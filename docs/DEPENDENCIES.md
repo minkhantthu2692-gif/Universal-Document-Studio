@@ -21,7 +21,7 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 | Image processing | OpenCV / Android graphics / ONNX preprocessing | Add only if required; preserve originals and variants |
 | Quality assessment | Custom metrics or evaluated engine | Must run offline and explain degradation reasons |
 | Network | OkHttp / Retrofit or Ktor | Select one coherent stack |
-| Serialization | Kotlinx Serialization | Versioned IR serialization |
+| Serialization | Kotlinx Serialization | Versioned IR serialization; JSON 1.9.0 approved for P0.3 |
 | Charts | Custom renderer / evaluated chart library | Editable chart data model remains app-owned |
 | Math | Android-compatible MathML/LaTeX renderer | License and offline support review |
 | Unit tests | JUnit 4.13.2 | JVM token, contrast and behavior tests |

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 — P0.3 Document IR v1 schema and serialization
+- Added the versioned, UI-independent Document IR v1 model: document, source info, settings, sections, pages, assets, metadata, revisions, common element fields and typed payloads for text, list, image, figure, shape, connector, group, table, chart, equation and annotation families.
+- Added source mapping, confidence, editability, style references and `extensions` preservation fields, with assets referenced by external storage keys rather than embedded bytes.
+- Added Kotlinx Serialization JSON codec, schema-version gate, migration registry and typed IR errors.
+- Added a structural validator for duplicate IDs, unknown parent/asset references, payload/type mismatches, out-of-range confidence and invalid bounds/sizes.
+- Added 22 JVM tests covering round-trip, unknown-field tolerance, large documents, version rejection, migration application and validation.
+- Added ADR-0005 and updated the Document IR specification, dependencies register and dependency catalog (`org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0`).
+- Verified `testDebugUnitTest`, `assembleDebug`, `assembleDebugAndroidTest`, `lintDebug` and screenshot tests.
+
 ## 2026-12-13 — P0.2 Material 3 Expressive design foundation
 - Added complete Material 3 color-role mappings for light and dark schemes, including tonal surface containers and inverse roles.
 - Added the full Material typography scale, spacing tokens and balanced/rounded/expressive shape profiles.

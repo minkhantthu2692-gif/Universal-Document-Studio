@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 0 in progress; P0.2 complete, P0.3 next
+- Overall status: Phase 0 in progress; P0.3 complete, P0.4 next
 - Current phase: Phase 0 - technical validation
-- Current task: None active (P0.3 not started)
+- Current task: None active (P0.4 not started)
 - Last updated: 2026-12-13
 
 ## Completed
@@ -14,8 +14,8 @@
 - [x] GitHub repository initialized locally and `origin` configured
 - [x] Android repository initialized with compiling app (P0.1)
 - [x] Material 3 Expressive design tokens and theme preview shell (P0.2)
+- [x] Universal Document IR v1 schema approved (P0.3)
 - [ ] Dependency compatibility prototype completed
-- [ ] Universal Document IR schema approved
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -31,10 +31,20 @@
 - `:app:lintDebug` passed: 0 errors, 4 warnings (newer Gradle/Kotlin/screenshot-engine versions available; adaptive-icon `-v26` folder required by AAPT).
 - Design-system decisions recorded in `docs/DECISIONS/ADR-0004-design-system-foundation.md`.
 
+## P0.3 verification
+- Added `com.universaldocumentstudio.app.domain.ir` with no Compose or Android UI imports: `DocumentIr`, source/settings/metadata/revision types, sections, pages, assets and element payload families.
+- Added common element fields (`id`, `type`, `parentId`, `order`, `layoutMode`, `bounds`, `style`, `sourceMapping`, `confidence`, `editability`, `extensions`), source coordinates/units, raw OCR text, style extensions and external asset references.
+- Added `DocumentIrJson`, `DocumentIrCodec`, schema-version gating, `SchemaMigration`/`IrMigrator` and typed errors for missing/newer versions and missing migrations.
+- Added `DocumentIrValidator` for duplicate IDs, unknown parent/asset references, payload/type mismatches, invalid confidence and invalid bounds/page sizes.
+- `:app:testDebugUnitTest` passed: 32 tests, 0 failures (22 new IR tests).
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed; lint reports 0 errors and 6 warnings (version-update notices plus the existing adaptive-icon `-v26` folder).
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed: 4 previews unchanged.
+- Documentation: `docs/specs/DOCUMENT_IR.md`, `docs/DECISIONS/ADR-0005-document-ir-v1.md`, `docs/DEPENDENCIES.md` and `gradle/libs.versions.toml`.
+
 ## Current blockers
 - No Android emulator/AVD is available, so the instrumented Compose UI tests are compiled but not executed locally; runtime launch, interaction and accessibility checks remain pending.
 - The screenshot test engine is experimental and emits slow-render warnings on this machine; the suite still passes.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## Next recommended task
-P0.3: define Document IR v1 with serializable types, versioning, migration strategy and round-trip tests. No parser or editor UI.
+P0.4: file intake via Storage Access Framework. Register an immutable source, detect size/type safely and create a project reference; no parsing or editor UI.
