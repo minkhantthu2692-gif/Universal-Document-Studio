@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 0 in progress; P0.4 complete, P0.5 next
+- Overall status: Phase 0 in progress; P0.5 complete, P0.6 next
 - Current phase: Phase 0 - technical validation
-- Current task: None active (P0.5 not started)
+- Current task: None active (P0.6 not started)
 - Last updated: 2026-12-13
 
 ## Completed
@@ -16,6 +16,7 @@
 - [x] Material 3 Expressive design tokens and theme preview shell (P0.2)
 - [x] Universal Document IR v1 schema approved (P0.3)
 - [x] Storage Access Framework document intake (P0.4)
+- [x] PDF renderer/parser feasibility spike (P0.5)
 - [ ] Dependency compatibility prototype completed
 
 ## P0.1 verification
@@ -53,11 +54,24 @@
 - Physical-device verification on a Redmi Note 13 5G (Android 15) over wireless ADB: installed and launched; imported real PDF, TXT and DOCX selections; rejected a ZIP payload declared as PDF; confirmed the registry entries, read-only `0400` original file, and that the stored SHA-256 matches the source byte-for-byte.
 - Documentation: `docs/DECISIONS/ADR-0006-saf-document-intake.md` and `docs/DEPENDENCIES.md`.
 
+## P0.5 verification
+- Added a test-only instrumented feasibility probe at `app/src/androidTest/java/com/universaldocumentstudio/app/spike/pdf/PdfFeasibilityProbeTest.kt`; no production PDF UI or parser was added.
+- Added a reproducible synthetic corpus generator (`tools/pdf_spike/generate_corpus.py`) and four committed PDF assets: two-page text, links, image-only and AES-256 encrypted. The probe also generates text, 40-page, image-only, large-page and corrupt PDFs at runtime.
+- Probed two external public PDFs without committing them: W3C dummy (1 page) and arXiv 1706.03762v7 (15 pages, 2.2 MB).
+- On the Redmi Note 13 5G (Android 15, API 35, S extension 13), the probe passed: page count/size, text extraction, search, line selection, links, rendering, AES-256 password handling and graceful rejection of empty/random/truncated PDFs.
+- `getTextContents()` returned text but empty bounds on every sample; `searchText()`/`selectContent()` returned valid line bounds (56/56 lines on the arXiv first page, 149 ms). Image APIs expose alt text only, not image bytes or embedded fonts.
+- Rendering was fast: 0-6 ms for a 595x842 page and 20 ms for a 2000x3000 page at 1080x1620. Complex text extraction raised PSS by about 16 MB; render peak was about 18 MB above baseline and stayed about 13 MB above baseline after close. Six open/render/close cycles stayed around 123-124 MB with no OOM.
+- API tiers recorded: API 35+ full rewritten renderer (feature-flagged text), API 30-34 `PdfRendererPreV` with S extension >= 13 (compile-verified only), API 26-29 legacy render-only. API 26-29 must degrade explicitly or use OCR/another parser.
+- Documentation: `docs/spikes/PDF_FEASIBILITY.md`, `docs/DECISIONS/ADR-0007-pdf-platform-renderer.md` and `docs/DEPENDENCIES.md`.
+- No new production dependency was added. PDFBox-Android was desk-rejected (last release 2023, vulnerable transitive BouncyCastle); a maintained PDFium wrapper is deferred to P2.4 if original assets/fonts are required.
+
 ## Current blockers
-- No Android emulator/AVD is available, so instrumented Compose UI tests are compiled but not executed in CI locally.
-- On the physical Redmi Note 13 5G, MIUI blocks the Compose test host activity launch (`androidx.activity.ComponentActivity`, "Permission Denied Activity"), so the instrumented suite hangs; manual end-to-end SAF verification was used instead. Automated instrumented runs need an emulator or a non-MIUI device.
+- No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
+- On the physical Redmi Note 13 5G, MIUI blocks the Compose test host activity launch (`androidx.activity.ComponentActivity`, "Permission Denied Activity"), so the Compose instrumented suite hangs; manual end-to-end SAF verification was used instead. Plain `AndroidJUnitRunner` tests that do not launch `createComposeRule` work on this device, as demonstrated by the P0.5 PDF probe.
+- `PdfRendererPreV` for API 30-34 is compile-verified only; no API 30-34 device or emulator was available to execute it.
+- The P0.5 corpus is synthetic plus two public PDFs. Real-world scanned, low-quality, complex-layout and Myanmar PDFs still need a dedicated fidelity and performance corpus.
 - The screenshot test engine is experimental and emits slow-render warnings on this machine; the suite still passes.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## Next recommended task
-P0.5: PDF parser/rendering compatibility spike. Evaluate on-device PDF text extraction and page rendering against real malformed, scanned and large PDFs before committing to a library.
+P0.6: DOCX OOXML parsing compatibility spike. Evaluate ZIP/XML package parsing and a candidate library against a small sample of paragraphs, styles, tables and media into temporary IR, preserving unknown parts and reporting limitations.

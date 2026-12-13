@@ -14,6 +14,7 @@ Modular Clean Architecture + unidirectional data flow + processing pipelines + a
 - UI never parses files directly.
 - Parser engines never depend on Compose.
 - Document IR is independent of PDF/DOCX/PPTX.
+- PDF preview/extraction uses a Compose-free platform capability facade; API 26-29 is render-only and must report text extraction as unavailable rather than returning empty content (ADR-0007).
 - AI providers implement a common contract and are selected through a task router.
 - Repository interfaces isolate local storage from future cloud storage.
 - Exporters consume IR and emit format-specific outputs.
@@ -64,6 +65,7 @@ Rules:
 - Parse ZIP/XML streams rather than loading entire packages into memory.
 - Render visible pages plus a small prefetch window.
 - Bounded LRU bitmap/thumbnail caches.
+- PDF: cap render width/height, extract page-by-page, drop text references promptly, recycle bitmaps defensively and close pages/renderers; isolate untrusted PDF work in a separate process for production (ADR-0007).
 - Use WorkManager for deferrable persistent jobs; coroutines for in-process cancellable work.
 - Progress is stage-based and cancellable.
 - Autosave is debounced and transactional.

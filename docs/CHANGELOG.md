@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-13 — P0.5 PDF feasibility spike
+- Added a test-only instrumented PDF probe covering rendering, text, search/selection geometry, links, AES-256 passwords, malformed input, memory and repeated open/render/close cycles.
+- Added a reproducible synthetic corpus generator and four committed PDF assets (text, links, image-only, encrypted); runtime generation covers multipage, large-page, image-only and corrupt inputs.
+- Probed two external public PDFs (W3C dummy and arXiv 1706.03762v7) without committing them.
+- On Redmi Note 13 5G (Android 15, API 35, S extension 13), rendering and text extraction passed; `getTextContents()` bounds were empty, while `searchText()`/`selectContent()` returned line geometry (56/56 lines on the arXiv page, 149 ms). Platform image APIs expose alt text only, not image bytes.
+- Recorded API tiers: API 35+ full renderer (feature-flagged text), API 30-34 `PdfRendererPreV` with S extension >= 13 (compile-verified only), API 26-29 render-only. Complex text extraction raised PSS by about 16 MB; render peak about 18 MB above baseline. Bitmaps were not closed by `render` despite API docs, so the probe recycles defensively.
+- Added `docs/spikes/PDF_FEASIBILITY.md` and ADR-0007. No production PDF UI or dependency was added; PDFBox-Android was desk-rejected and a maintained PDFium wrapper is deferred to P2.4.
+
 ## 2026-12-13 — P0.4 SAF document intake
 - Added Storage Access Framework intake for PDF, DOCX, PPTX, PNG, JPEG, WEBP, TIFF and plain-text documents, with a MIME allowlist and no broad storage permission or persistable URI grant.
 - Added magic-byte signature detection, OOXML disambiguation, plain-text heuristics and typed rejection reasons for empty, oversized, unsupported and signature-conflicting files.

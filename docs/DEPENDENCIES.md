@@ -10,8 +10,10 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 | Settings | DataStore | Preferences |
 | Jobs | WorkManager | Persistent deferrable work |
 | Images | Coil / Android ImageDecoder | Preview and image loading |
-| PDF preview | Android PdfRenderer | Rendering, not full extraction |
-| PDF parsing | PDFBox Android port / alternatives | Compatibility spike required |
+| PDF preview | Android `PdfRenderer` / `PdfRendererPreV` | API 26+ rendering; API 35+ full text/search/selection/links; API 30-34 `PdfRendererPreV` requires S extension >= 13; probe feature-flagged text. Approved for P0.5. |
+| PDF text/geometry | Platform `PdfRenderer` text/search/selection | `getTextContents()` bounds were empty on the tested device; use `searchText()`/`selectContent()` for line/word bounds. No app dependency. |
+| PDF embedded assets/fonts | Platform image alt text only; maintained PDFium wrapper / PDFBox evaluation | Platform exposes alt text only, not image bytes or font files. `com.tom-roush:pdfbox-android:2.0.27.0` desk-rejected (last release Jan 2023, 3.1 MB AAR, vulnerable BouncyCastle). Evaluate a maintained PDFium wrapper in P2.4 only if original assets/fonts are required. |
+| PDF parsing | PDFBox Android port / alternatives | No third-party parser adopted in P0.5; platform APIs cover the supported tiers. |
 | DOCX/PPTX | Kotlin OOXML parser; Apache POI evaluation | Android compatibility and memory spike |
 | OCR | ML Kit | Supported scripts only |
 | OCR alternative | Tesseract / compatible LSTM models | Myanmar model evaluation and license review |
