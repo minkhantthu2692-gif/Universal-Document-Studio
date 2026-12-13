@@ -1,0 +1,85 @@
+# Incremental Roadmap
+
+Each task is a separate coding-agent session. Do not combine adjacent tasks.
+
+## Phase 0 — Feasibility and foundation
+- [ ] P0.1 Android Gradle skeleton and compiling app
+- [ ] P0.2 Material 3 Expressive design tokens and theme preview shell
+- [ ] P0.3 Document IR v1 schema and serialization tests
+- [ ] P0.4 File intake via Storage Access Framework
+- [ ] P0.5 PDF parser/rendering compatibility spike
+- [ ] P0.6 DOCX OOXML parsing compatibility spike
+- [ ] P0.7 PPTX OOXML parsing compatibility spike
+- [ ] P0.8 Myanmar OCR model feasibility benchmark
+- [ ] P0.9 Rich text editing and Unicode/IME spike
+- [ ] P0.10 Dependency/license/size audit
+- [ ] P0.11 Image quality and adaptive preprocessing feasibility spike
+- [ ] P0.12 Layout analysis, table and math engine feasibility spike
+- [ ] P0.13 Handwriting recognition feasibility spike (Myanmar and mixed script)
+- [ ] P0.14 Confidence/uncertainty and human-correction UX prototype
+- [ ] P0.15 Extraction benchmark corpus and harness design
+
+## Phase 1 — App foundation
+- [ ] P1.1 Navigation shell and dashboard
+- [ ] P1.2 Local project repository and Room schema
+- [ ] P1.3 Project/file management
+- [ ] P1.4 Background job framework and progress state
+- [ ] P1.5 App settings foundation
+
+## Phase 2 — Extraction
+- [ ] P2.1 PDF text and geometry extraction
+- [ ] P2.2 DOCX paragraphs, styles and tables
+- [ ] P2.3 PPTX slides, text and basic shapes
+- [ ] P2.4 Embedded image extraction
+- [ ] P2.5 OCR language pack manager
+- [ ] P2.6 English OCR integration
+- [ ] P2.7 Myanmar OCR integration
+- [ ] P2.8 Table/layout detection and review
+- [ ] P2.9 Document quality assessment and adaptive preprocessing pipeline
+- [ ] P2.10 Layout analysis, reading order and region classification
+- [ ] P2.11 Table structure and borderless/merged-cell recognition
+- [ ] P2.12 Mathematical expression recognition
+- [ ] P2.13 Handwriting recognition integration (benchmark-gated)
+- [ ] P2.14 Confidence, uncertainty and low-confidence region model
+- [ ] P2.15 Human-in-the-loop text, region, table and reading-order correction
+- [ ] P2.16 Extraction benchmarking harness and golden corpus
+
+## Phase 3 — Reconstruction and editor
+- [ ] P3.1 IR normalization and source mapping
+- [ ] P3.2 Page renderer and virtualization
+- [ ] P3.3 Rich text editor
+- [ ] P3.4 Table editor
+- [ ] P3.5 Figure/image editor
+- [ ] P3.6 Equation editor
+- [ ] P3.7 Vector shapes and diagrams
+- [ ] P3.8 Data-driven chart editor
+- [ ] P3.9 Command-based undo/redo and autosave
+
+## Phase 4 — Export
+- [ ] P4.1 PDF export
+- [ ] P4.2 DOCX export
+- [ ] P4.3 PPTX export
+- [ ] P4.4 HTML/Markdown export
+- [ ] P4.5 Fidelity and unsupported-element report
+
+## Phase 5 — Optional AI
+- [ ] P5.1 Secure API key vault
+- [ ] P5.2 Provider adapter contract
+- [ ] P5.3 Dynamic model catalog discovery
+- [ ] P5.4 Multiple keys per provider
+- [ ] P5.5 Global AI defaults and task overrides
+- [ ] P5.6 API health/status diagnostics
+- [ ] P5.7 Usage guardrails and request preview
+- [ ] P5.8 Writing and translation tools
+- [ ] P5.9 Document Q&A
+- [ ] P5.10 Figure/table/chart AI assistance
+
+## Phase 6 — Settings and production
+- [ ] P6.1 App icon and shape preferences
+- [ ] P6.2 Animation and transition preferences
+- [ ] P6.3 Backup and restore
+- [ ] P6.4 File path management
+- [ ] P6.5 Cache management
+- [ ] P6.6 Font manager
+- [ ] P6.7 English/Myanmar localization
+- [ ] P6.8 Performance, security and compatibility testing

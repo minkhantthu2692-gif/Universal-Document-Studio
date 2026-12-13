@@ -1,0 +1,49 @@
+# Human-in-the-Loop Correction Specification
+
+## Purpose
+Users must be able to review and correct extraction before final reconstruction. Recognition is assistive; the user remains in control of uncertain content.
+
+## Review workflow
+1. Show extraction summary: pages, regions, detected content and uncertainty counts.
+2. Present low-confidence, inferred, missing and unsupported items first.
+3. Let the user inspect the original source and processed variant side by side.
+4. Allow text, region, structure, reading-order and classification correction.
+5. Confirm or explicitly accept remaining uncertainty.
+6. Reconstruct and export only from reviewed/confirmed state, with unresolved items reported.
+
+## Correction capabilities
+- OCR text correction with raw/normalized comparison.
+- Region selection, split/merge and reclassification (text, handwriting, table, figure, equation, annotation).
+- Reading-order adjustment.
+- Layout boundary and crop adjustment without modifying the original asset.
+- Table structure correction: headers, spans, merged/split cells, row/column operations.
+- Handwriting review with alternatives and confidence.
+- Equation symbol correction.
+- Marking content as intentionally missing or exclude-from-export.
+- Add user notes/annotations separate from source content.
+
+## Original/processed comparison
+- Always keep access to the immutable original.
+- Provide a toggle or synchronized comparison between original and processed variants.
+- Show the preprocessing variant used for the current recognition result.
+- Do not present processed output as the source.
+
+## Audit and persistence
+- Record correction type, before/after values, timestamp and element ID.
+- Keep user corrections separate from engine output so they can be re-run or reverted.
+- Autosave review state transactionally and recover after process death.
+- Undo/redo applies to review commands without destroying source data.
+
+## Accessibility and localization
+- All review controls have semantic labels, accessible touch targets and keyboard/focus support.
+- Do not rely on color alone for confidence or selection.
+- Support English and Myanmar UI; keep content text independent from UI language.
+- Respect reduced-motion settings for overlays and transitions.
+
+## Performance
+- Virtualize large documents and regions.
+- Load overlays and previews lazily; bound bitmap caches.
+- Run re-recognition and reanalysis off the main thread with cancellation.
+
+## Out of scope for the initial skeleton
+No correction UI is implemented in P0.1. Prototype belongs to P0.14; implementation to P2.15.

@@ -1,0 +1,49 @@
+# Extraction Benchmarking Specification
+
+## Purpose
+Benchmark extraction engines and preprocessing on documented, representative data before claiming support. Accuracy claims must be reproducible and scoped to the tested corpus, device and configuration.
+
+## Corpus
+Include:
+- clean digital PDFs/DOCX/PPTX and scanned PDFs
+- low/high resolution, blur, motion blur, noise and compression
+- low light, shadows, glare, faded/low-contrast text
+- rotated, perspective, curved/book-bound and partial captures
+- multi-column, irregular, borderless-table and merged-cell layouts
+- printed English, printed Myanmar, mixed Burmese/English and other supported scripts
+- handwriting, mixed handwriting/print, numbers, symbols and equations
+- charts, diagrams, stamps and annotations
+- malformed, truncated and unsupported files
+
+Do not commit private documents. Use synthetic degradations, licensed samples or explicitly consented data. Store expected structural summaries and provenance.
+
+## Metrics
+- Text: character error rate (CER), word error rate (WER), exact match where meaningful.
+- Layout: region detection precision/recall/IoU and reading-order accuracy.
+- Tables: cell detection, structure similarity and cell text accuracy; report merged/borderless cases separately.
+- Math: expression exact/normalized match and symbol accuracy.
+- Handwriting: CER/WER by style and script.
+- Confidence calibration: whether reported confidence correlates with correctness.
+- Performance: latency, peak memory, model size, startup cost and cancellation latency.
+- Robustness: failure rate and unsupported-element rate.
+
+## Myanmar-specific requirements
+- Report stacked characters, combining marks, ZWSP and mixed-script results separately.
+- Test multiple handwriting styles and low-resolution scans.
+- Compare against a documented baseline; do not assume parity with printed English.
+- Do not claim support until the benchmark meets an agreed threshold and limitations are disclosed.
+
+## Devices and configuration
+- Record device class, Android version, CPU/ABI, RAM, engine version, model/pack version, preprocessing variant and settings.
+- Test at least one low/mid-range device profile where available.
+- Separate cold-start, warm-start and batch performance.
+- Distinguish on-device, downloadable-model and optional AI-assisted modes.
+
+## Reporting
+- Publish a benchmark report with corpus description, metrics, configuration, date and known limitations.
+- Keep raw results and scripts reproducible.
+- Update benchmarks when engines, models or preprocessing change.
+- Never present benchmark results as universal accuracy guarantees.
+
+## Out of scope for the initial skeleton
+No benchmark harness is implemented in P0.1. Design is P0.15; implementation is P2.16.

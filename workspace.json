@@ -1,0 +1,12 @@
+{
+  "name": "Universal Document Studio",
+  "workspace_version": "1.0",
+  "created": "2026-12-13",
+  "platform": "Android",
+  "language": "Kotlin",
+  "ui": "Jetpack Compose + Material 3 Expressive",
+  "storage": "Local-first",
+  "ai": "Optional BYOK",
+  "workflow": "One bounded feature per coding-agent session",
+  "next_task": "P0.1"
+}

@@ -1,0 +1,36 @@
+# Roadmap Task Prompts
+
+Use one prompt per session. Never chain all tasks in one instruction.
+
+## P0.1 — Android project skeleton
+Create only a compiling native Android Gradle project with Kotlin, Compose, version catalog, package namespace, one app module, baseline Material 3 Expressive theme and basic test setup. No document features, no settings screens, no AI. Verify build and document toolchain versions.
+
+## P0.2 — Design system foundation
+Implement only design tokens, Material 3 Expressive theme setup, system/light/dark modes, color role mapping, typography, shape tokens and a small preview screen. Do not build all app screens or custom palette editor yet. Add screenshot/UI tests.
+
+## P0.3 — Document IR v1
+Define serializable, versioned IR data types for document/page/section/text/table/image/figure/equation/shape/chart/source mapping. Add serialization, schema migration strategy and round-trip tests. No parser or editor UI.
+
+## P0.4 — File intake
+Implement SAF-based file selection, MIME/signature validation, metadata extraction and immutable original-file registration. No parsing, OCR or editor.
+
+## P0.5 — PDF feasibility spike
+Evaluate PdfRenderer for preview and candidate parser for text/geometry/assets. Use test corpus, report Android compatibility, memory, limitations and license. Do not build production PDF feature UI.
+
+## P0.6 — DOCX feasibility spike
+Evaluate OOXML package parsing and candidate library compatibility. Extract a small sample of paragraphs, styles, tables and media into a temporary IR. Preserve unknown parts. Report limitations.
+
+## P0.7 — PPTX feasibility spike
+Evaluate slide/package parsing, relationships, text, basic shapes, images and chart parts. Report unsupported features and memory behavior. No full slide editor.
+
+## P0.8 — Myanmar OCR feasibility
+Benchmark candidate offline OCR models on a documented test set: Unicode Myanmar, mixed English, stacked characters, low-resolution and tables. Report model license, size, speed and accuracy. Do not claim support until tests pass.
+
+## P0.9 — Rich text feasibility
+Prototype Compose text editing with Myanmar Unicode IME, selection, cursor, text runs, undo/redo and accessibility. Compare native interop only if needed. No full document editor.
+
+## P0.10 — Dependency audit
+Audit all selected libraries for current stable versions, Android compatibility, licenses, maintenance, transitive dependencies and APK size. Update dependency register only.
+
+## Settings tasks (later phase)
+Implement one settings section at a time, following docs/specs/SETTINGS.md. Do not create a monolithic settings screen.

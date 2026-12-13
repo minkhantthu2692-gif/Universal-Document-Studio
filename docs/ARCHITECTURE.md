@@ -1,0 +1,73 @@
+# Technical Architecture
+
+## Architecture style
+Modular Clean Architecture + unidirectional data flow + processing pipelines + adapter-based engines.
+
+## Layers
+- Presentation: Compose screens, navigation, Material 3 Expressive design system, ViewModels.
+- Domain: use cases, entities, repository interfaces, engine/provider contracts.
+- Data: Room/local repositories, file metadata, settings, encrypted key vault.
+- Engines: format parsers, OCR, layout analysis, reconstruction, renderer, editor primitives, exporters.
+- Infrastructure: Android SAF, WorkManager, Keystore, networking, cache, logging/redaction.
+
+## Key boundaries
+- UI never parses files directly.
+- Parser engines never depend on Compose.
+- Document IR is independent of PDF/DOCX/PPTX.
+- AI providers implement a common contract and are selected through a task router.
+- Repository interfaces isolate local storage from future cloud storage.
+- Exporters consume IR and emit format-specific outputs.
+- Original source files are immutable; project working state is separate.
+
+## Processing pipeline
+1. File intake: SAF URI, MIME/type detection, size and archive safety checks.
+2. Source registration: keep the original immutable; create separate project references and derived assets.
+3. Quality assessment: measure resolution, blur, noise, contrast, lighting, skew and content type to choose a processing strategy.
+4. Adaptive preprocessing: selectively apply orientation, boundary detection, deskew, dewarp, lighting normalization, denoising and thresholding; record every applied step and its parameters.
+5. Native parse: format-native structure and embedded assets before OCR or inference.
+6. Layout analysis: text regions, reading order, paragraphs, headings, tables, figures, equations, headers/footers, handwriting and annotations.
+7. Recognition routing: dispatch regions to replaceable engines by capability (printed OCR, handwriting, table, math, figure/chart) and user/provider choice.
+8. Normalize: convert detected and recognized content into the versioned Universal Document IR, preserving raw text, source coordinates, method and confidence.
+9. Validate and classify: distinguish detected, recognized, reconstructed, inferred, uncertain and missing content; report unsupported parts.
+10. Human review: surface low-confidence regions and allow text, region, table, reading-order and layout correction before final reconstruction.
+11. Reconstruct: build the editable model and page/object layout accepted during review.
+12. Export: format adapter, validation and fidelity report.
+
+## Extraction and recognition subsystem
+Recognition is a set of replaceable engine contracts, not a single OCR dependency. Engines are selected per region and capability from measured quality, script/language, content type, offline availability, user choice and benchmark evidence.
+
+Required contracts:
+- `DocumentQualityAssessor`: quality signals, degradation classification and recommended strategy.
+- `ImagePreprocessor`: non-destructive variant generation with recorded operations and provenance.
+- `LayoutAnalyzer`: regions, reading order, structural roles and confidence.
+- `PrintedOcrEngine`: raw and normalized text, bounding boxes, script/language and confidence.
+- `HandwritingRecognitionEngine`: handwriting regions, alternatives and confidence.
+- `TableRecognitionEngine`: cell structure, merged cells, headers and borderless-table handling.
+- `MathRecognitionEngine`: expressions, symbols and source representation.
+- `FigureChartAnalyzer`: figure/chart regions, chart type and extracted data where supported.
+- `RecognitionRouter`: capability- and constraint-based dispatch without silent provider/engine switching.
+
+Rules:
+- Original source assets and processed variants are stored separately with provenance; preprocessing never overwrites the source.
+- Raw engine output, normalized output, confidence, source mapping and extraction method are retained.
+- Unsupported or uncertain content is preserved or flagged; it is never silently invented.
+- Burmese and mixed-script recognition require dedicated benchmarks before support is claimed.
+- Engine selection must respect offline-first operation, licensing, model size, device performance and privacy. AI providers are optional and never required for core extraction.
+
+## Layout model
+- Flow layout for reflowable text and paragraphs.
+- Fixed layout for PDF pages, PPTX slides, figures, shapes and charts.
+- Hybrid documents can contain both modes.
+- Internal geometry uses points (pt), top-left origin, with original units retained in source metadata.
+
+## Performance
+- Parse ZIP/XML streams rather than loading entire packages into memory.
+- Render visible pages plus a small prefetch window.
+- Bounded LRU bitmap/thumbnail caches.
+- Use WorkManager for deferrable persistent jobs; coroutines for in-process cancellable work.
+- Progress is stage-based and cancellable.
+- Autosave is debounced and transactional.
+- Avoid foreground services unless justified by a user-visible long-running task and current Android policy.
+
+## Cloud readiness
+Initial implementation is local-only. Define repository interfaces and stable IDs; do not ship cloud UI or cloud dependencies until a future approved phase. Future sync must define conflict resolution, encryption, account identity and offline merge behavior.
