@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 — P0.7 PPTX OOXML feasibility spike
+- Added a spike-only native PPTX pipeline (`java.util.zip.ZipFile` + streaming SAX) that maps slide order and EMU slide size, title/body runs and bullets, preset shapes, group transforms, pictures, chart parts and tables into Document IR v1 fixed-layout pages with source mappings. No production UI, renderer, editor, exporter or dependency was added.
+- Added a reproducible raw-PresentationML corpus generator and one committed 22-part sample covering layouts/master/theme rels, notes, a hidden slide, Myanmar text, a video relationship, transition/animation, a bar chart, a table and grouped shapes; negative inputs are generated in tests.
+- Reported unsupported features as typed codes (layouts/themes not applied, notes not imported, hidden slides, media clips, transitions, animations, fields, SmartArt, OLE, external images) and preserved unknown parts byte-for-byte with SHA-256.
+- Added package safety limits and typed errors for non-ZIP/truncated/empty input, path traversal, absolute/backslash entry names, entry-count/size abuse, compression-ratio bombs, oversized slide counts, missing/malformed presentation or slide parts, and DTD/external entities.
+- Added 17 JVM tests (91 total, 0 failures) plus an instrumented Android probe. The probe compiled but was not executed because no device/emulator was attached; no Android performance or memory claim is made.
+- Rejected Apache POI/XSLF, docx4j and commercial SDKs for import; recorded the decision in ADR-0009 and findings in `docs/spikes/PPTX_FEASIBILITY.md`.
+- Verified `assembleDebug`, `assembleDebugAndroidTest`, screenshot tests and `lintDebug` (0 errors, 8 warnings).
+
 ## 2026-12-13 — P0.6 DOCX OOXML feasibility spike
 - Added a spike-only native DOCX pipeline (`java.util.zip.ZipFile` + streaming SAX) that maps paragraphs, runs/inline styles, style-based headings, hyperlinks, numbered paragraphs, tables with `gridSpan`/`vMerge`, inline images and section page size into Document IR v1 with source mappings. No production UI, export or dependency was added.
 - Added a reproducible raw-OOXML corpus generator and two committed samples covering styles, tables, links, media, unknown parts, Myanmar/English text, content controls, footnotes, comments, OMML and vertical merges; negative inputs are generated in tests.

@@ -18,7 +18,8 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 | DOCX library | Apache POI / `poi-on-android` | `poi-ooxml` needs StAX/`java.awt`; the maintained shaded port (base 5.2.5) needs startup `System.setProperty` overrides and adds XMLBeans, Commons Compress/IO and a large method count. Rejected in P0.6. |
 | DOCX library | docx4j | JAXB-heavy; public Android sample pins 3.3.4 (2017, API 23/26). Rejected in P0.6. |
 | DOCX library | `org.zwobble.mammoth:mammoth` 1.13.0 (BSD-2-Clause) | Clean DOCX-to-HTML converter, but discards unknown parts and source mappings; had a traversal CVE fixed in 1.11.0. Rejected as the import engine; optional preview adapter only. |
-| PPTX | Kotlin OOXML parser; Apache POI evaluation | Evaluate in P0.7; reuse the native package/relationship layer where possible |
+| PPTX parsing | Native `java.util.zip` + SAX (JDK/Android platform) | Approved for P0.7: no dependency, streaming, direct source mapping and byte-for-byte unknown-part preservation. Spike parser lives under `spike.pptx`; P2.3 hardens it (shared OOXML package layer, layout/theme resolution, notes, hyperlinks, merges, cancellation) before production use. |
+| PPTX library | Apache POI `XSLF` / docx4j / commercial SDK | Same Android StAX/`java.awt`/XMLBeans/JAXB limitations recorded for DOCX, plus large method counts or licensing cost. Rejected in P0.7. |
 | OCR | ML Kit | Supported scripts only |
 | OCR alternative | Tesseract / compatible LSTM models | Myanmar model evaluation and license review |
 | OCR alternative | PaddleOCR / ONNX Runtime Mobile / TFLite engines | Evaluate offline models, license, size and Android support |

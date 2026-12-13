@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 0 in progress; P0.6 complete, P0.7 next
+- Overall status: Phase 0 in progress; P0.7 complete, P0.8 next
 - Current phase: Phase 0 - technical validation
-- Current task: None active (P0.7 not started)
+- Current task: None active (P0.8 not started)
 - Last updated: 2026-12-13
 
 ## Completed
@@ -18,6 +18,7 @@
 - [x] Storage Access Framework document intake (P0.4)
 - [x] PDF renderer/parser feasibility spike (P0.5)
 - [x] DOCX OOXML parsing compatibility spike (P0.6)
+- [x] PPTX OOXML parsing compatibility spike (P0.7)
 - [ ] Dependency compatibility prototype completed
 
 ## P0.1 verification
@@ -78,16 +79,30 @@
 - Android instrumentation APK installation required manual `adb install` because MIUI intermittently rejects Gradle's streamed install with `INSTALL_FAILED_USER_RESTRICTED`.
 - Documentation: `docs/spikes/DOCX_FEASIBILITY.md` and `docs/DECISIONS/ADR-0008-docx-native-ooxml-parsing.md`.
 
+## P0.7 verification
+- Added a spike-only, Compose-free PPTX pipeline in `com.universaldocumentstudio.app.spike.pptx`: native package reader (`java.util.zip.ZipFile`), SAX presentation/slide/chart parser and a Document IR v1 mapper. No production PPTX UI, renderer, editor, exporter or dependency was added.
+- Added a deterministic raw-PresentationML corpus generator (`tools/pptx_spike/generate_corpus.py`) and one committed 10,244 B/22-part sample covering slide order and 16:9 size, master/layout/theme rels, title/body text, bullets, filled shape, picture, grouped shapes, bar chart, table, notes, hidden slide, media clip, transition/animation and `customXml`. Negative cases are generated in tests.
+- Mapping: slides become fixed-layout pages with `ppt/slides/slideN.xml` source mappings; title placeholders become headings; runs keep bold/italic/underline/size/colour; preset shapes keep geometry, fill and stroke; group child coordinates are transformed into slide coordinates; pictures become external assets (MIME, size, SHA-256, PNG dimensions); chart parts map kind/title/categories/series/values; tables map rows/cells.
+- Unsupported features are reported as typed codes (`SLIDE_LAYOUT_NOT_APPLIED`, `THEME_NOT_APPLIED`, `NOTES_SLIDE_NOT_IMPORTED`, `HIDDEN_SLIDE`, `MEDIA_CLIP`, `SLIDE_TRANSITION`, `ANIMATION`, `SLIDE_FIELD`, `SMARTART`, `OLE_EMBEDDED`, `EXTERNAL_IMAGE`). Unknown parts (layouts, masters, themes, notes, custom XML) are reported and preservable byte-for-byte with SHA-256.
+- Package safety: 4,096 entries, 64 MiB per entry, 256 MiB total, 200:1 compression ratio above 1 MiB, 32M text characters and 2,000 slides; entry-name traversal/absolute/backslash checks; DTDs and external entities disabled.
+- `:app:testDebugUnitTest` passed: 91 tests, 0 failures (17 new PPTX tests: 7 extraction/preservation, 10 safety guards). IR validator reported 0 issues and the document round-tripped through the JSON codec.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest`, `:app:testDebugScreenshotTestDefaultTestSuite` and `:app:lintDebug` passed; lint reports 0 errors, 8 warnings (version-update notices plus the adaptive-icon `-v26` folder).
+- `PptxFeasibilityProbeTest` (corpus assertions, 80-slide/1,600-text-element generated deck, six repeated imports with PSS sampling) compiled but was **not executed**: no Android device/emulator was attached and the previous wireless endpoint was offline. No Android performance or memory claim is made for PPTX.
+- Library evaluation: Apache POI/XSLF and docx4j rejected for the same Android StAX/`java.awt`/XMLBeans/JAXB reasons recorded for DOCX; commercial SDKs rejected for licensing and IR control. No dependency added.
+- Documentation: `docs/spikes/PPTX_FEASIBILITY.md` and `docs/DECISIONS/ADR-0009-pptx-native-ooxml-parsing.md`.
+
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
 - On the physical Redmi Note 13 5G, MIUI blocks the Compose test host activity launch (`androidx.activity.ComponentActivity`, "Permission Denied Activity"), so the Compose instrumented suite hangs; manual end-to-end SAF verification was used instead. Plain `AndroidJUnitRunner` tests that do not launch `createComposeRule` work on this device, as demonstrated by the P0.5 PDF probe.
 - `PdfRendererPreV` for API 30-34 is compile-verified only; no API 30-34 device or emulator was available to execute it.
+- The P0.7 PPTX probe is compile-verified only: no device/emulator was attached during the task. Its Android timing and memory numbers are therefore unmeasured.
 - The P0.5 corpus is synthetic plus two public PDFs. Real-world scanned, low-quality, complex-layout and Myanmar PDFs still need a dedicated fidelity and performance corpus.
 - The P0.6 DOCX corpus is synthetic raw OOXML plus a generated stress package. Real-world Word, Google Docs, LibreOffice, bilingual, tracked-change, header/footer and malformed DOCX files are still needed before claiming compatibility. Headers/footers, notes, comments, numbering definitions, style inheritance, vertical-merge resolution and content-control semantics are not modeled yet.
-- The DOCX spike parses on the caller thread; P2.2 must add cooperative cancellation, progress and WorkManager integration.
+- The DOCX and PPTX spikes parse on the caller thread; P2.2/P2.3 must add cooperative cancellation, progress and WorkManager integration.
+- The PPTX spike is partial: layout/master inheritance, theme colours/fonts, backgrounds, effects, freeform geometry, hyperlinks, merged-table resolution, notes content, chart workbook data and strict z-order are not modeled. The corpus is synthetic; real PowerPoint/Google Slides/LibreOffice files are still needed before claiming compatibility.
 - The screenshot test engine is experimental and emits slow-render warnings on this machine; the suite still passes.
 - MIUI intermittently rejects streamed APK installs over USB/wireless ADB (`INSTALL_FAILED_USER_RESTRICTED`); retry or install manually with `adb install -r -t`.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## Next recommended task
-P0.7: PPTX OOXML parsing compatibility spike. Evaluate slide/package parsing, relationships, text, basic shapes, images and chart parts; report unsupported features and memory behaviour. Do not build a slide editor.
+P0.8: Myanmar OCR model feasibility benchmark. Evaluate on-device Myanmar OCR candidates against a committed synthetic/real corpus, measure accuracy/latency/size/licensing and record the result in an ADR. Do not integrate OCR into the app yet.
