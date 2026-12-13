@@ -1,0 +1,153 @@
+{
+  "dataset": "Teklia/IAM-line",
+  "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+  "config": "default",
+  "split": "test",
+  "offset": 0,
+  "count": 20,
+  "license": "mit",
+  "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; line images and transcriptions are downloaded locally and are not committed or redistributed by this repository.",
+  "retrieval": "node tools/handwriting_spike/fetch_iam_lines.js; rows are fetched in fixed order from the datasets-server API, so the same indices reproduce the measurement.",
+  "samples": [
+    {
+      "id": "iam_test_0",
+      "row_idx": 0,
+      "width": 2611,
+      "height": 128,
+      "sha256": "2b7c98bbd7c5d1a566b5fdee8b19dd5f2b83392f60e31ca29a49ca402d9b23da"
+    },
+    {
+      "id": "iam_test_1",
+      "row_idx": 1,
+      "width": 2403,
+      "height": 128,
+      "sha256": "399153df34c8d880a52ade9920bdb512a0231af6d7a2bab7246c81a8ad555777"
+    },
+    {
+      "id": "iam_test_2",
+      "row_idx": 2,
+      "width": 3500,
+      "height": 128,
+      "sha256": "cb89900e557fcc6352c4af8cda521e9416ba5cab6a0df944e005708c8a51a484"
+    },
+    {
+      "id": "iam_test_3",
+      "row_idx": 3,
+      "width": 2795,
+      "height": 128,
+      "sha256": "a4db4c8ebe3baa62190ba381c5b361be67418d26a92bf5bf2f3e17d31f7baf65"
+    },
+    {
+      "id": "iam_test_4",
+      "row_idx": 4,
+      "width": 3271,
+      "height": 128,
+      "sha256": "fdf368804aa1bae60657d1faea9f73ec5d3f8dbc2078e265c1e25d854a3aa970"
+    },
+    {
+      "id": "iam_test_5",
+      "row_idx": 5,
+      "width": 2566,
+      "height": 128,
+      "sha256": "d943a937e03b1ea9db9924f01c935f0ff9cf42c6b2a88f1943e191204425dcad"
+    },
+    {
+      "id": "iam_test_6",
+      "row_idx": 6,
+      "width": 3232,
+      "height": 128,
+      "sha256": "54dac31c942b03cb5c9f16df5b7ba282a356db3818d255f335565ffb868a8257"
+    },
+    {
+      "id": "iam_test_7",
+      "row_idx": 7,
+      "width": 3278,
+      "height": 128,
+      "sha256": "e4a96c73c803a9d84782a886d47cc0bc978436ca5d106ea648906553a282d716"
+    },
+    {
+      "id": "iam_test_8",
+      "row_idx": 8,
+      "width": 2009,
+      "height": 128,
+      "sha256": "cb049cad9cf12acd5c0255b307da7068740623d921bfe63adb2136f520893633"
+    },
+    {
+      "id": "iam_test_9",
+      "row_idx": 9,
+      "width": 1692,
+      "height": 128,
+      "sha256": "e7aa51b4eb4ebd433a343ec9c5f5b9cd537ff63abb7b31f3944c76f6fbcd7e9a"
+    },
+    {
+      "id": "iam_test_10",
+      "row_idx": 10,
+      "width": 1552,
+      "height": 128,
+      "sha256": "185a1e9659cd80f30f708e845d24453eaa9cb5c7bcd8644ad89f5da0cb1bd7f7"
+    },
+    {
+      "id": "iam_test_11",
+      "row_idx": 11,
+      "width": 959,
+      "height": 128,
+      "sha256": "157e8c7b3c87b9cce0b82e4e3407f261f8d30a50c648b0f1adbe1e5e2928230d"
+    },
+    {
+      "id": "iam_test_12",
+      "row_idx": 12,
+      "width": 1903,
+      "height": 128,
+      "sha256": "3035f96cf228ac98bbf07be31e4aa0a4ee038d31811a6fa6cdb8b5657f6a4107"
+    },
+    {
+      "id": "iam_test_13",
+      "row_idx": 13,
+      "width": 524,
+      "height": 128,
+      "sha256": "3d6597828da84b71c65c18d55cf7f20f789b670590142acce6ecb841d4206b15"
+    },
+    {
+      "id": "iam_test_14",
+      "row_idx": 14,
+      "width": 1394,
+      "height": 128,
+      "sha256": "9172e273d3c435ebc3f3bda4511a5002347cfbf45b31461e596545104939830e"
+    },
+    {
+      "id": "iam_test_15",
+      "row_idx": 15,
+      "width": 1394,
+      "height": 128,
+      "sha256": "a3dfaf7d90f5ec499b5f5ae993cdff1b034d33add3c2b7b1670fa1fbc12b52e2"
+    },
+    {
+      "id": "iam_test_16",
+      "row_idx": 16,
+      "width": 1923,
+      "height": 128,
+      "sha256": "d20497e8db24f918f66fa07f4bd90b6102b2bba26ae4294fc7c47eab266bda7b"
+    },
+    {
+      "id": "iam_test_17",
+      "row_idx": 17,
+      "width": 1826,
+      "height": 128,
+      "sha256": "002761ad7c1d660b874b62a9e84fece117831b3cfaa38485466d809eb688b765"
+    },
+    {
+      "id": "iam_test_18",
+      "row_idx": 18,
+      "width": 2209,
+      "height": 128,
+      "sha256": "dc10ff527755c1703b92f6f52e2e65ca27a04c2be3ceef8a8273f9353a22693f"
+    },
+    {
+      "id": "iam_test_19",
+      "row_idx": 19,
+      "width": 2028,
+      "height": 128,
+      "sha256": "fe4e35c82f44176ab6f848e5c1485f99d06ca8b92587efbdb5c806880054fd31"
+    }
+  ]
+}

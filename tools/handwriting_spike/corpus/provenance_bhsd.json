@@ -1,0 +1,193 @@
+{
+  "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+  "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+  "config": "default",
+  "split": "train",
+  "label": "NAT_01",
+  "count": 20,
+  "license": "cc-by-4.0",
+  "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded locally and are not committed or redistributed by this repository.",
+  "retrieval": "node tools/handwriting_spike/fetch_bhsd_lines.js; one fixed sentence (NAT_01) from Writer01..Writer20 at a pinned dataset revision, so the same samples reproduce the measurement.",
+  "samples": [
+    {
+      "id": "bhsd_Writer01_NAT_01",
+      "writer": "Writer01",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 1235,
+      "height": 242,
+      "sha256": "0ce0ca90b435b70e0b6425cfb32477ff379dfc4b063fabc7238e2d64b831e0de"
+    },
+    {
+      "id": "bhsd_Writer02_NAT_01",
+      "writer": "Writer02",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 716,
+      "height": 99,
+      "sha256": "b9a86818760e36ad0e8c3bf682a8204b985da5a04a6767e791fbbeb480aa982b"
+    },
+    {
+      "id": "bhsd_Writer03_NAT_01",
+      "writer": "Writer03",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 2049,
+      "height": 172,
+      "sha256": "203f1677b8ebeb208b9083e96bdf3d538b4025ccea3948162f4a03e886f41b4c"
+    },
+    {
+      "id": "bhsd_Writer04_NAT_01",
+      "writer": "Writer04",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 2429,
+      "height": 467,
+      "sha256": "137f9eb84b4bc6f8c7f49faf6382acf1c7906372b18f95fdf2de479bd3eca5c6"
+    },
+    {
+      "id": "bhsd_Writer05_NAT_01",
+      "writer": "Writer05",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 1164,
+      "height": 164,
+      "sha256": "60994a1d8e1428336caa42a13244e0ee8379465f22de44c3f34338b532528aaa"
+    },
+    {
+      "id": "bhsd_Writer06_NAT_01",
+      "writer": "Writer06",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 2731,
+      "height": 453,
+      "sha256": "bf403df344e59b6e6707a82f6762ba892da8ff6aaff881a0a92291bff41dfb0b"
+    },
+    {
+      "id": "bhsd_Writer07_NAT_01",
+      "writer": "Writer07",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 2225,
+      "height": 385,
+      "sha256": "47cf1bd87832a56083d82dc4b1ebc2957bfc4a4d7d831c080d39ade2697f23af"
+    },
+    {
+      "id": "bhsd_Writer08_NAT_01",
+      "writer": "Writer08",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 2422,
+      "height": 149,
+      "sha256": "5060860c0673021b4b741f4d2934ca29ad6a132be6b27953252f03c1b4aac347"
+    },
+    {
+      "id": "bhsd_Writer09_NAT_01",
+      "writer": "Writer09",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 787,
+      "height": 165,
+      "sha256": "6c3d71912dc7692c34b80c777aaead4e4860c12057e79e4ebbfa04e37905da15"
+    },
+    {
+      "id": "bhsd_Writer10_NAT_01",
+      "writer": "Writer10",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 2502,
+      "height": 411,
+      "sha256": "436a67ba40b7d902b6f8c6c81f171db559283fa97c1c537988a854f198a6d97c"
+    },
+    {
+      "id": "bhsd_Writer11_NAT_01",
+      "writer": "Writer11",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 3182,
+      "height": 392,
+      "sha256": "769fc66833b2f5b48248807e332726cb355272f27fdd8d42883ede32091c9969"
+    },
+    {
+      "id": "bhsd_Writer12_NAT_01",
+      "writer": "Writer12",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 2235,
+      "height": 176,
+      "sha256": "a5bd796cc74074b75cbfb655c2843f865fed197576898dc39c7460ad4b6b5f86"
+    },
+    {
+      "id": "bhsd_Writer13_NAT_01",
+      "writer": "Writer13",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 2382,
+      "height": 173,
+      "sha256": "0d06be93444888b4e19fac5f1ecb0004e7b1947467ac7795a40d6d93bc9c4d16"
+    },
+    {
+      "id": "bhsd_Writer14_NAT_01",
+      "writer": "Writer14",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 2855,
+      "height": 408,
+      "sha256": "36686f619cdef6243bfc70333b4b6b093dc93b3c09cb6c56f54b819b0b6fbd56"
+    },
+    {
+      "id": "bhsd_Writer15_NAT_01",
+      "writer": "Writer15",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 1817,
+      "height": 208,
+      "sha256": "e1b27d65bcde7a0b6f5b1290e76cdbc82bea24d6be2a26b428a6bea2b1af4b08"
+    },
+    {
+      "id": "bhsd_Writer16_NAT_01",
+      "writer": "Writer16",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 2823,
+      "height": 292,
+      "sha256": "aebbfbe6bd4236b850164093138ed8f2d4f934985c368e66da475e2281e57fe8"
+    },
+    {
+      "id": "bhsd_Writer17_NAT_01",
+      "writer": "Writer17",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 3336,
+      "height": 276,
+      "sha256": "985159cd8cc56bd887dc0932df88ae8f5e9a8d6879e0f06d801c1162e6fff812"
+    },
+    {
+      "id": "bhsd_Writer18_NAT_01",
+      "writer": "Writer18",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 1060,
+      "height": 136,
+      "sha256": "09d6a73f34472c6315ce00f0ae5a32c9711aca0b150998fda2e8b7c530ce0ce0"
+    },
+    {
+      "id": "bhsd_Writer19_NAT_01",
+      "writer": "Writer19",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 2468,
+      "height": 377,
+      "sha256": "f7e96492af0e230156c4a85a1e262cf36d265692d1bab0dd5ce6fbd5cba206a8"
+    },
+    {
+      "id": "bhsd_Writer20_NAT_01",
+      "writer": "Writer20",
+      "label": "NAT_01",
+      "category": "NAT",
+      "width": 1112,
+      "height": 169,
+      "sha256": "545a47de6c324a3e7357fc2aa16e6af5f3a57fa7ce7931840a58bc9291cf0e32"
+    }
+  ]
+}

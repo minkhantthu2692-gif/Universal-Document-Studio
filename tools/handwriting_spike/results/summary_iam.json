@@ -1,0 +1,522 @@
+{
+  "corpus": "iam",
+  "title": "IAM-line, English handwriting (Teklia/IAM-line, MIT card)",
+  "dataset": {
+    "id": "Teklia/IAM-line",
+    "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+    "split": "test",
+    "count": 20,
+    "license": "mit"
+  },
+  "metric": {
+    "cer": "NFC-normalized characters with whitespace removed (code points)",
+    "wer": "NFC-normalized whitespace tokens"
+  },
+  "engines": [
+    {
+      "label": "Tesseract control",
+      "engine": {
+        "name": "Tesseract 5 LSTM (tesseract.js WASM)",
+        "tesseractJs": "7.0.0",
+        "dataVariant": "tessdata_fast/eng",
+        "host": "Windows desktop, Node v24.21.0",
+        "caveat": "Printed-text engine, not a handwriting model; WASM desktop, not Android."
+      },
+      "dataset": {
+        "id": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "offset": 0,
+        "count": 20
+      },
+      "runs": [
+        {
+          "id": "eng_fast_psm7",
+          "engine": "tesseract.js",
+          "langs": "eng",
+          "psm": 7,
+          "notes": "English LSTM fast, single text line",
+          "overallCer": 0.3032,
+          "overallWer": 0.3217,
+          "medianCer": 0.3431,
+          "exactMatchRate": 0.0,
+          "meanLatencyMs": 108.16,
+          "meanConfidence": 56.2,
+          "samples": [
+            {
+              "sample_id": "iam_test_0",
+              "cer": 0.0921,
+              "wer": 0.1183,
+              "latencyMs": 250.39,
+              "confidence": 62
+            },
+            {
+              "sample_id": "iam_test_1",
+              "cer": 0.1803,
+              "wer": 0.1772,
+              "latencyMs": 115.45,
+              "confidence": 78
+            },
+            {
+              "sample_id": "iam_test_2",
+              "cer": 0.0517,
+              "wer": 0.1408,
+              "latencyMs": 156.66,
+              "confidence": 65
+            },
+            {
+              "sample_id": "iam_test_3",
+              "cer": 0.0923,
+              "wer": 0.1325,
+              "latencyMs": 122.92,
+              "confidence": 80
+            },
+            {
+              "sample_id": "iam_test_4",
+              "cer": 0.058,
+              "wer": 0.0778,
+              "latencyMs": 144.94,
+              "confidence": 80
+            },
+            {
+              "sample_id": "iam_test_5",
+              "cer": 0.25,
+              "wer": 0.2787,
+              "latencyMs": 108.6,
+              "confidence": 55
+            },
+            {
+              "sample_id": "iam_test_6",
+              "cer": 0.0303,
+              "wer": 0.0465,
+              "latencyMs": 149.76,
+              "confidence": 83
+            },
+            {
+              "sample_id": "iam_test_7",
+              "cer": 0.1944,
+              "wer": 0.2088,
+              "latencyMs": 167.69,
+              "confidence": 75
+            },
+            {
+              "sample_id": "iam_test_8",
+              "cer": 0.4902,
+              "wer": 0.5231,
+              "latencyMs": 104.85,
+              "confidence": 53
+            },
+            {
+              "sample_id": "iam_test_9",
+              "cer": 0.4043,
+              "wer": 0.381,
+              "latencyMs": 78.05,
+              "confidence": 49
+            },
+            {
+              "sample_id": "iam_test_10",
+              "cer": 0.5098,
+              "wer": 0.4262,
+              "latencyMs": 81.03,
+              "confidence": 55
+            },
+            {
+              "sample_id": "iam_test_11",
+              "cer": 0.3889,
+              "wer": 0.3182,
+              "latencyMs": 47.37,
+              "confidence": 48
+            },
+            {
+              "sample_id": "iam_test_12",
+              "cer": 0.4375,
+              "wer": 0.4386,
+              "latencyMs": 90.49,
+              "confidence": 48
+            },
+            {
+              "sample_id": "iam_test_13",
+              "cer": 0.3333,
+              "wer": 0.5263,
+              "latencyMs": 34.55,
+              "confidence": 17
+            },
+            {
+              "sample_id": "iam_test_14",
+              "cer": 0.4792,
+              "wer": 0.4918,
+              "latencyMs": 74.89,
+              "confidence": 43
+            },
+            {
+              "sample_id": "iam_test_15",
+              "cer": 0.3529,
+              "wer": 0.4286,
+              "latencyMs": 61.21,
+              "confidence": 25
+            },
+            {
+              "sample_id": "iam_test_16",
+              "cer": 0.283,
+              "wer": 0.2656,
+              "latencyMs": 89.69,
+              "confidence": 61
+            },
+            {
+              "sample_id": "iam_test_17",
+              "cer": 0.5818,
+              "wer": 0.619,
+              "latencyMs": 91.84,
+              "confidence": 43
+            },
+            {
+              "sample_id": "iam_test_18",
+              "cer": 0.3636,
+              "wer": 0.3429,
+              "latencyMs": 97.13,
+              "confidence": 52
+            },
+            {
+              "sample_id": "iam_test_19",
+              "cer": 0.4898,
+              "wer": 0.4915,
+              "latencyMs": 95.71,
+              "confidence": 52
+            }
+          ]
+        },
+        {
+          "id": "eng_fast_psm13",
+          "engine": "tesseract.js",
+          "langs": "eng",
+          "psm": 13,
+          "notes": "English LSTM fast, raw line",
+          "overallCer": 0.2631,
+          "overallWer": 0.2777,
+          "medianCer": 0.2426,
+          "exactMatchRate": 0.0,
+          "meanLatencyMs": 102.83,
+          "meanConfidence": 55.95,
+          "samples": [
+            {
+              "sample_id": "iam_test_0",
+              "cer": 0.1184,
+              "wer": 0.172,
+              "latencyMs": 217.1,
+              "confidence": 66
+            },
+            {
+              "sample_id": "iam_test_1",
+              "cer": 0.2131,
+              "wer": 0.2025,
+              "latencyMs": 105.86,
+              "confidence": 66
+            },
+            {
+              "sample_id": "iam_test_2",
+              "cer": 0.0517,
+              "wer": 0.1408,
+              "latencyMs": 155.81,
+              "confidence": 65
+            },
+            {
+              "sample_id": "iam_test_3",
+              "cer": 0.0615,
+              "wer": 0.0964,
+              "latencyMs": 114.71,
+              "confidence": 91
+            },
+            {
+              "sample_id": "iam_test_4",
+              "cer": 0.0725,
+              "wer": 0.0889,
+              "latencyMs": 136.19,
+              "confidence": 83
+            },
+            {
+              "sample_id": "iam_test_5",
+              "cer": 0.25,
+              "wer": 0.2787,
+              "latencyMs": 183.9,
+              "confidence": 55
+            },
+            {
+              "sample_id": "iam_test_6",
+              "cer": 0.0303,
+              "wer": 0.0465,
+              "latencyMs": 139.13,
+              "confidence": 81
+            },
+            {
+              "sample_id": "iam_test_7",
+              "cer": 0.0417,
+              "wer": 0.0879,
+              "latencyMs": 145.69,
+              "confidence": 75
+            },
+            {
+              "sample_id": "iam_test_8",
+              "cer": 0.2353,
+              "wer": 0.2769,
+              "latencyMs": 70.76,
+              "confidence": 52
+            },
+            {
+              "sample_id": "iam_test_9",
+              "cer": 0.3404,
+              "wer": 0.3651,
+              "latencyMs": 63.36,
+              "confidence": 54
+            },
+            {
+              "sample_id": "iam_test_10",
+              "cer": 0.2941,
+              "wer": 0.2623,
+              "latencyMs": 58.82,
+              "confidence": 57
+            },
+            {
+              "sample_id": "iam_test_11",
+              "cer": 0.4444,
+              "wer": 0.4091,
+              "latencyMs": 66.3,
+              "confidence": 41
+            },
+            {
+              "sample_id": "iam_test_12",
+              "cer": 0.3333,
+              "wer": 0.3333,
+              "latencyMs": 85.97,
+              "confidence": 49
+            },
+            {
+              "sample_id": "iam_test_13",
+              "cer": 0.75,
+              "wer": 0.7895,
+              "latencyMs": 46.44,
+              "confidence": 31
+            },
+            {
+              "sample_id": "iam_test_14",
+              "cer": 0.4583,
+              "wer": 0.459,
+              "latencyMs": 49.94,
+              "confidence": 44
+            },
+            {
+              "sample_id": "iam_test_15",
+              "cer": 0.2647,
+              "wer": 0.3095,
+              "latencyMs": 53.84,
+              "confidence": 24
+            },
+            {
+              "sample_id": "iam_test_16",
+              "cer": 0.2075,
+              "wer": 0.1719,
+              "latencyMs": 70.69,
+              "confidence": 55
+            },
+            {
+              "sample_id": "iam_test_17",
+              "cer": 0.5273,
+              "wer": 0.5397,
+              "latencyMs": 89.49,
+              "confidence": 13
+            },
+            {
+              "sample_id": "iam_test_18",
+              "cer": 0.2,
+              "wer": 0.1857,
+              "latencyMs": 88.41,
+              "confidence": 59
+            },
+            {
+              "sample_id": "iam_test_19",
+              "cer": 0.3673,
+              "wer": 0.339,
+              "latencyMs": 114.13,
+              "confidence": 58
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "TrOCR",
+      "engine": {
+        "name": "TrOCR small handwritten (ONNX, Transformers.js)",
+        "model": "Xenova/trocr-small-handwritten",
+        "revision": "02bea33ca09a70e2e2d91140a7e6e1a729606a5b",
+        "dtype": "q8",
+        "device": "cpu",
+        "host": "Windows desktop, Node v24.21.0",
+        "caveat": "Desktop CPU; not an Android measurement. Model was trained on IAM."
+      },
+      "dataset": {
+        "id": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "offset": 0,
+        "count": 20
+      },
+      "runs": [
+        {
+          "id": "trocr_small_handwritten_q8",
+          "engine": "transformers.js",
+          "langs": "",
+          "psm": null,
+          "notes": "",
+          "overallCer": 0.2486,
+          "overallWer": 0.2593,
+          "medianCer": 0.2297,
+          "exactMatchRate": 0.05,
+          "meanLatencyMs": 2074.62,
+          "meanConfidence": null,
+          "samples": [
+            {
+              "sample_id": "iam_test_0",
+              "cer": 0.2368,
+              "wer": 0.2258,
+              "latencyMs": 2000.46,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_1",
+              "cer": 0.1803,
+              "wer": 0.2025,
+              "latencyMs": 2270.97,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_2",
+              "cer": 0.2241,
+              "wer": 0.3239,
+              "latencyMs": 2031.99,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_3",
+              "cer": 0.3385,
+              "wer": 0.3494,
+              "latencyMs": 2350.78,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_4",
+              "cer": 0.2899,
+              "wer": 0.2889,
+              "latencyMs": 2385.96,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_5",
+              "cer": 0.2083,
+              "wer": 0.2131,
+              "latencyMs": 1475.9,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_6",
+              "cer": 0.1212,
+              "wer": 0.1395,
+              "latencyMs": 1574.62,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_7",
+              "cer": 0.1806,
+              "wer": 0.1978,
+              "latencyMs": 1742.42,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_8",
+              "cer": 0.1373,
+              "wer": 0.1538,
+              "latencyMs": 2299.05,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_9",
+              "cer": 0.2766,
+              "wer": 0.2698,
+              "latencyMs": 1800.52,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_10",
+              "cer": 0.2353,
+              "wer": 0.1967,
+              "latencyMs": 2799.67,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_11",
+              "cer": 0.7222,
+              "wer": 0.6364,
+              "latencyMs": 2605.25,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_12",
+              "cer": 0.1875,
+              "wer": 0.1579,
+              "latencyMs": 2327.72,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_13",
+              "cer": 0.3333,
+              "wer": 0.5263,
+              "latencyMs": 2136.94,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_14",
+              "cer": 0.3958,
+              "wer": 0.3934,
+              "latencyMs": 2594.32,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_15",
+              "cer": 0.4706,
+              "wer": 0.4762,
+              "latencyMs": 1905.24,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_16",
+              "cer": 0.0755,
+              "wer": 0.0625,
+              "latencyMs": 1826.61,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_17",
+              "cer": 0.2364,
+              "wer": 0.2381,
+              "latencyMs": 1696.11,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_18",
+              "cer": 0.0,
+              "wer": 0.0143,
+              "latencyMs": 1606.21,
+              "confidence": null
+            },
+            {
+              "sample_id": "iam_test_19",
+              "cer": 0.1224,
+              "wer": 0.1186,
+              "latencyMs": 2061.57,
+              "confidence": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

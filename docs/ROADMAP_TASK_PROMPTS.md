@@ -2,7 +2,7 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-13):** P0.1–P0.12 are complete. Next task is P0.13. Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-14):** P0.1–P0.13 are complete. Next task is P0.14. Completed prompts stay below for reference; do not rerun them.
 
 ## P0.1 — Android project skeleton
 Create only a compiling native Android Gradle project with Kotlin, Compose, version catalog, package namespace, one app module, baseline Material 3 Expressive theme and basic test setup. No document features, no settings screens, no AI. Verify build and document toolchain versions.
@@ -42,6 +42,9 @@ Build a small corpus with multi-column text, borderless tables, merged cells and
 
 ## P0.13 — Handwriting recognition feasibility spike (Myanmar and mixed script)
 Build a small handwriting and mixed print/handwriting corpus, benchmark candidate Android-compatible recognition approaches, and record accuracy, script coverage, license and device cost. Do not assume printed-OCR parity and do not add production handwriting UI.
+
+## P0.14 — Confidence/uncertainty and human-correction UX prototype
+Prototype how low-confidence, unreadable or uncertain extracted content is surfaced, reviewed and corrected, grounded in the measured limits of engine confidence. Define the confidence/uncertainty model and a human-in-the-loop correction flow; do not fabricate confidence scores, do not add production editing UI, and do not assume any engine's confidence is calibrated.
 
 ## Settings tasks (later phase)
 Implement one settings section at a time, following docs/specs/SETTINGS.md. Do not create a monolithic settings screen.

@@ -1,9 +1,9 @@
 # Project Status
 
-- Overall status: Phase 0 in progress; P0.12 complete, P0.13 next
+- Overall status: Phase 0 in progress; P0.13 complete, P0.14 next
 - Current phase: Phase 0 - technical validation
-- Current task: None active (P0.13 not started)
-- Last updated: 2026-12-13
+- Current task: None active (P0.14 not started)
+- Last updated: 2026-12-14
 
 ## Completed
 - [x] Product decisions captured
@@ -24,6 +24,7 @@
 - [x] Dependency compatibility prototype completed (P0.10 audit)
 - [x] Image quality and adaptive preprocessing feasibility spike (P0.11)
 - [x] Layout analysis, table and math engine feasibility spike (P0.12)
+- [x] Handwriting recognition feasibility spike (P0.13)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -124,7 +125,7 @@
 - Documentation: `docs/DEPENDENCIES.md` rewritten as the measured P0.10 audit. No ADR was needed because no decision changed.
 
 ## Documentation status
-All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
+All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
 
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
@@ -141,6 +142,7 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - MIUI intermittently rejects streamed APK installs over USB/wireless ADB (`INSTALL_FAILED_USER_RESTRICTED`); retry or install manually with `adb install -r -t`.
 - The P0.9 rich text spike is host-JVM verified only: no device was available, so Myanmar IME composition, caret movement, backspace over marks, TalkBack, typing latency and on-device rendering are unmeasured. P3.3 requires a device-lab check with at least two Myanmar Unicode IMEs first.
 - The P0.12 layout/table/equation baseline is host-JVM verified only and its corpus is synthetic, single-font, horizontal and clean. Skew, perspective, overlapping/vertical text, ruled and nested tables, merged-cell spans, Burmese/mixed-script layout and all maths recognition remain unmeasured. No layout, table or maths model was benchmarked on Android.
+- The P0.13 handwriting benchmark is desktop-only and small: 20 in-domain IAM English lines plus one Burmese sentence from 20 BHSD writers. Mixed print/handwriting, real scans, multiple styles/fonts, the full BHSD writer-disjoint test split and all Android latency, memory and model-pack cost remain unmeasured. No handwriting engine was adopted; the strongest open Myanmar candidate is non-commercial and not Android-ready.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## P0.11 verification
@@ -162,5 +164,13 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - Desk-researched only (not executed here): Tesseract 5/Tesseract4Android, PaddleOCR PP-Structure/PP-DocLayout, DocLayout-YOLO, Table Transformer, pix2tex and cloud maths OCR. No model size, Android memory, latency or real-data accuracy is claimed. Cloud maths OCR is rejected for the initial release.
 - No dependency, manifest or production UI changed. Documentation: `docs/spikes/LAYOUT_TABLE_MATH_FEASIBILITY.md`, `docs/DECISIONS/ADR-0013-layout-table-math-feasibility.md`, and updated status in `docs/specs/LAYOUT_ANALYSIS.md` and `docs/specs/TABLE_FIGURE_EXTRACTION.md`.
 
+## P0.13 verification
+- Added a reproducible handwriting harness under `tools/handwriting_spike/` (not shipped): two pinned-corpus fetchers, Tesseract `eng`/`mya` runners, a TrOCR ONNX runner and a CER/WER scorer. No production handwriting UI, engine, model or dependency was added.
+- Corpora: 20 `Teklia/IAM-line` `test` rows at revision `fbdad975` (HF card MIT; underlying IAM research terms) and Burmese sentence `NAT_01` from BHSD `Writer01`..`Writer20` at revision `7e5b96a1` (CC BY 4.0). Dataset images and transcriptions stay in git-ignored `.local/`; only provenance (sample IDs, dimensions, SHA-256) and scores are committed.
+- Measured (desktop, not Android): TrOCR small handwritten q8 (MIT, revision `02bea33c`, 60.7 MB ONNX + 4.3 MB tokenizer) scored 24.9% mean CER / 23.0% median / 1 exact match on 20 in-domain IAM lines; the printed Tesseract `eng` control scored 26.3% (psm 13) and 30.3% (psm 7), and TrOCR beat it on only 12/20 lines. The printed `mya` model scored **70.9%** mean CER (psm 7; median 75.6%, 2/20 empty, mean confidence 28%) on the Burmese handwriting sentence, versus 80.6% at psm 13.
+- Desk-researched only (not executed here): `ethanhan12/burmese_line_level_ocr` (PyTorch CRNN, **CC BY-NC-SA 4.0**, author-reported 21.75% CER on BHSD validation), ML Kit Digital Ink (Burmese `my` but stroke-only, not images), MyScript (commercial), Kraken/PaddleOCR/EasyOCR (no ready Myanmar handwriting model), cloud OCR (rejected for the initial release) and a future BHSD-trained TFLite/ONNX model. Mixed print/handwriting remains unmeasured.
+- No Android device/emulator was attached, so no on-device latency, memory, model-pack or thermal claim is made. No app code, manifest, dependency or production UI changed.
+- Documentation: `docs/spikes/HANDWRITING_RECOGNITION_FEASIBILITY.md`, `docs/DECISIONS/ADR-0014-handwriting-recognition-feasibility.md`, `tools/handwriting_spike/BENCHMARK.md`, and updated status in `docs/specs/OCR_HANDWRITING.md`, README and the dependency register.
+
 ## Next recommended task
-P0.13: Handwriting recognition feasibility spike (Myanmar and mixed script). Build a small handwriting and mixed print/handwriting corpus, benchmark candidate Android-compatible recognition approaches, and record accuracy, script coverage, license and device cost. Do not assume printed-OCR parity and do not add production handwriting UI.
+P0.14: Confidence/uncertainty and human-correction UX prototype. Design and prototype how uncertain or low-confidence extracted content is surfaced and corrected, grounded in the measured confidence limits from P0.8 and P0.13, without inventing confidence scores or adding production editing UI.

@@ -4,11 +4,11 @@
 **Baseline:** Kotlin + Jetpack Compose + Material 3 Expressive, local-first, modular, cloud-ready.  
 **Working style:** Implement exactly one bounded feature/part at a time. Do not generate the whole application in one pass.
 
-## Current status (2026-12-13)
-- Phase 0 (technical validation) in progress: P0.1–P0.12 complete, P0.13 handwriting-recognition spike next. Authoritative detail is in `docs/STATUS.md`.
-- Working today: Material 3 theme/tokens with host-side screenshot previews, Document IR v1 with codec/validator/round-trip tests, SAF file intake with immutable local originals, and spike-only PDF, DOCX, PPTX, Myanmar OCR, rich-text, image-preprocessing and layout/table/equation validation code. The dependency register records a measured audit: 106 runtime modules, no third-party runtime library beyond AndroidX/Kotlin, 9.0 MiB unminified release APK.
-- Not built yet: production PDF/DOCX/PPTX extraction, OCR integration, layout/table/math recognition, the document editor, export, AI/BYOK and settings. Spike code is deliberately isolated under `spike.*` packages and debug-only source sets.
-- Myanmar OCR, Myanmar IME/rich-text, merged-cell spans and maths recognition are **not** claimed as supported; they remain benchmark- and device-gated (ADR-0010, ADR-0011, ADR-0013).
+## Current status (2026-12-14)
+- Phase 0 (technical validation) in progress: P0.1–P0.13 complete, P0.14 confidence/uncertainty and human-correction prototype next. Authoritative detail is in `docs/STATUS.md`.
+- Working today: Material 3 theme/tokens with host-side screenshot previews, Document IR v1 with codec/validator/round-trip tests, SAF file intake with immutable local originals, and spike-only PDF, DOCX, PPTX, Myanmar OCR, rich-text, image-preprocessing, layout/table/equation and handwriting validation code. The dependency register records a measured audit: 106 runtime modules, no third-party runtime library beyond AndroidX/Kotlin, 9.0 MiB unminified release APK.
+- Not built yet: production PDF/DOCX/PPTX extraction, OCR integration, layout/table/math recognition, handwriting recognition, the document editor, export, AI/BYOK and settings. Spike code is deliberately isolated under `spike.*` packages and debug-only source sets.
+- Myanmar OCR, Myanmar IME/rich-text, handwriting, merged-cell spans and maths recognition are **not** claimed as supported; they remain benchmark- and device-gated (ADR-0010, ADR-0011, ADR-0013, ADR-0014). Measured handwriting CER (desktop only) is 24.9% for in-domain English TrOCR and 70.9% for the printed `mya` model on real Burmese handwriting.
 
 ## Start here
 1. Read `AGENTS.md` completely.

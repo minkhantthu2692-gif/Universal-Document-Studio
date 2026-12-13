@@ -1,0 +1,346 @@
+{
+  "corpus": "bhsd",
+  "title": "BHSD, Burmese handwriting, sentence NAT_01 across 20 writers (CC BY 4.0)",
+  "dataset": {
+    "id": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+    "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+    "split": "train",
+    "count": 20,
+    "license": "cc-by-4.0"
+  },
+  "metric": {
+    "cer": "NFC-normalized characters with whitespace removed (code points)",
+    "wer": "NFC-normalized whitespace tokens"
+  },
+  "engines": [
+    {
+      "label": "Tesseract mya control",
+      "engine": {
+        "name": "Tesseract 5 LSTM (tesseract.js WASM)",
+        "tesseractJs": "7.0.0",
+        "dataVariant": "tessdata_fast/mya",
+        "host": "Windows desktop, Node v24.21.0",
+        "caveat": "Printed-text engine, not a Myanmar handwriting model; WASM desktop, not Android."
+      },
+      "dataset": {
+        "id": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "label": "NAT_01",
+        "count": 20
+      },
+      "runs": [
+        {
+          "id": "mya_fast_psm7",
+          "engine": "tesseract.js",
+          "langs": "mya",
+          "psm": 7,
+          "notes": "Burmese LSTM fast, single text line",
+          "overallCer": 0.7085,
+          "overallWer": 0.7092,
+          "medianCer": 0.7561,
+          "exactMatchRate": 0.0,
+          "meanLatencyMs": 154.77,
+          "meanConfidence": 28.15,
+          "samples": [
+            {
+              "sample_id": "bhsd_Writer01_NAT_01",
+              "cer": 1.0,
+              "wer": 0.977,
+              "latencyMs": 323.85,
+              "confidence": 31
+            },
+            {
+              "sample_id": "bhsd_Writer02_NAT_01",
+              "cer": 0.9146,
+              "wer": 0.8736,
+              "latencyMs": 108.79,
+              "confidence": 46
+            },
+            {
+              "sample_id": "bhsd_Writer03_NAT_01",
+              "cer": 0.4268,
+              "wer": 0.4943,
+              "latencyMs": 203.88,
+              "confidence": 52
+            },
+            {
+              "sample_id": "bhsd_Writer04_NAT_01",
+              "cer": 0.9634,
+              "wer": 0.9195,
+              "latencyMs": 140.32,
+              "confidence": 22
+            },
+            {
+              "sample_id": "bhsd_Writer05_NAT_01",
+              "cer": 0.6463,
+              "wer": 0.6322,
+              "latencyMs": 109.55,
+              "confidence": 55
+            },
+            {
+              "sample_id": "bhsd_Writer06_NAT_01",
+              "cer": 0.7927,
+              "wer": 0.7816,
+              "latencyMs": 169.49,
+              "confidence": 35
+            },
+            {
+              "sample_id": "bhsd_Writer07_NAT_01",
+              "cer": 1.0,
+              "wer": 1.0,
+              "latencyMs": 71.02,
+              "confidence": 0
+            },
+            {
+              "sample_id": "bhsd_Writer08_NAT_01",
+              "cer": 0.3902,
+              "wer": 0.4368,
+              "latencyMs": 185.08,
+              "confidence": 40
+            },
+            {
+              "sample_id": "bhsd_Writer09_NAT_01",
+              "cer": 0.6098,
+              "wer": 0.6207,
+              "latencyMs": 118.97,
+              "confidence": 34
+            },
+            {
+              "sample_id": "bhsd_Writer10_NAT_01",
+              "cer": 0.7439,
+              "wer": 0.7241,
+              "latencyMs": 122.19,
+              "confidence": 23
+            },
+            {
+              "sample_id": "bhsd_Writer11_NAT_01",
+              "cer": 0.7683,
+              "wer": 0.7816,
+              "latencyMs": 166.17,
+              "confidence": 33
+            },
+            {
+              "sample_id": "bhsd_Writer12_NAT_01",
+              "cer": 0.3659,
+              "wer": 0.3793,
+              "latencyMs": 141.77,
+              "confidence": 9
+            },
+            {
+              "sample_id": "bhsd_Writer13_NAT_01",
+              "cer": 0.4634,
+              "wer": 0.4828,
+              "latencyMs": 176.24,
+              "confidence": 13
+            },
+            {
+              "sample_id": "bhsd_Writer14_NAT_01",
+              "cer": 1.0,
+              "wer": 1.0,
+              "latencyMs": 173.21,
+              "confidence": 0
+            },
+            {
+              "sample_id": "bhsd_Writer15_NAT_01",
+              "cer": 0.3415,
+              "wer": 0.3793,
+              "latencyMs": 133.56,
+              "confidence": 42
+            },
+            {
+              "sample_id": "bhsd_Writer16_NAT_01",
+              "cer": 0.9756,
+              "wer": 0.9425,
+              "latencyMs": 219.09,
+              "confidence": 47
+            },
+            {
+              "sample_id": "bhsd_Writer17_NAT_01",
+              "cer": 0.4512,
+              "wer": 0.4713,
+              "latencyMs": 233.96,
+              "confidence": 26
+            },
+            {
+              "sample_id": "bhsd_Writer18_NAT_01",
+              "cer": 0.5366,
+              "wer": 0.5287,
+              "latencyMs": 82.5,
+              "confidence": 24
+            },
+            {
+              "sample_id": "bhsd_Writer19_NAT_01",
+              "cer": 0.9024,
+              "wer": 0.8851,
+              "latencyMs": 115.56,
+              "confidence": 31
+            },
+            {
+              "sample_id": "bhsd_Writer20_NAT_01",
+              "cer": 0.878,
+              "wer": 0.8736,
+              "latencyMs": 100.17,
+              "confidence": 0
+            }
+          ]
+        },
+        {
+          "id": "mya_fast_psm13",
+          "engine": "tesseract.js",
+          "langs": "mya",
+          "psm": 13,
+          "notes": "Burmese LSTM fast, raw line",
+          "overallCer": 0.8061,
+          "overallWer": 0.7908,
+          "medianCer": 0.9268,
+          "exactMatchRate": 0.0,
+          "meanLatencyMs": 138.05,
+          "meanConfidence": 30.6,
+          "samples": [
+            {
+              "sample_id": "bhsd_Writer01_NAT_01",
+              "cer": 1.0,
+              "wer": 0.977,
+              "latencyMs": 304.95,
+              "confidence": 11
+            },
+            {
+              "sample_id": "bhsd_Writer02_NAT_01",
+              "cer": 0.9268,
+              "wer": 0.9195,
+              "latencyMs": 121.69,
+              "confidence": 42
+            },
+            {
+              "sample_id": "bhsd_Writer03_NAT_01",
+              "cer": 0.4878,
+              "wer": 0.4713,
+              "latencyMs": 168.13,
+              "confidence": 25
+            },
+            {
+              "sample_id": "bhsd_Writer04_NAT_01",
+              "cer": 0.9878,
+              "wer": 0.954,
+              "latencyMs": 114.73,
+              "confidence": 49
+            },
+            {
+              "sample_id": "bhsd_Writer05_NAT_01",
+              "cer": 0.9878,
+              "wer": 0.9885,
+              "latencyMs": 91.99,
+              "confidence": 25
+            },
+            {
+              "sample_id": "bhsd_Writer06_NAT_01",
+              "cer": 0.9024,
+              "wer": 0.8736,
+              "latencyMs": 124.24,
+              "confidence": 25
+            },
+            {
+              "sample_id": "bhsd_Writer07_NAT_01",
+              "cer": 0.9268,
+              "wer": 0.8966,
+              "latencyMs": 125.44,
+              "confidence": 40
+            },
+            {
+              "sample_id": "bhsd_Writer08_NAT_01",
+              "cer": 0.2317,
+              "wer": 0.2529,
+              "latencyMs": 111.29,
+              "confidence": 39
+            },
+            {
+              "sample_id": "bhsd_Writer09_NAT_01",
+              "cer": 1.0,
+              "wer": 0.977,
+              "latencyMs": 69.54,
+              "confidence": 59
+            },
+            {
+              "sample_id": "bhsd_Writer10_NAT_01",
+              "cer": 0.9268,
+              "wer": 0.9195,
+              "latencyMs": 112.11,
+              "confidence": 40
+            },
+            {
+              "sample_id": "bhsd_Writer11_NAT_01",
+              "cer": 0.878,
+              "wer": 0.8391,
+              "latencyMs": 152.21,
+              "confidence": 31
+            },
+            {
+              "sample_id": "bhsd_Writer12_NAT_01",
+              "cer": 0.3659,
+              "wer": 0.3678,
+              "latencyMs": 88.63,
+              "confidence": 12
+            },
+            {
+              "sample_id": "bhsd_Writer13_NAT_01",
+              "cer": 0.5,
+              "wer": 0.4828,
+              "latencyMs": 181.96,
+              "confidence": 6
+            },
+            {
+              "sample_id": "bhsd_Writer14_NAT_01",
+              "cer": 0.9878,
+              "wer": 0.977,
+              "latencyMs": 229.87,
+              "confidence": 54
+            },
+            {
+              "sample_id": "bhsd_Writer15_NAT_01",
+              "cer": 0.8537,
+              "wer": 0.8276,
+              "latencyMs": 156.45,
+              "confidence": 11
+            },
+            {
+              "sample_id": "bhsd_Writer16_NAT_01",
+              "cer": 0.9878,
+              "wer": 0.9885,
+              "latencyMs": 207.62,
+              "confidence": 52
+            },
+            {
+              "sample_id": "bhsd_Writer17_NAT_01",
+              "cer": 0.5,
+              "wer": 0.4713,
+              "latencyMs": 107.85,
+              "confidence": 20
+            },
+            {
+              "sample_id": "bhsd_Writer18_NAT_01",
+              "cer": 0.7927,
+              "wer": 0.7816,
+              "latencyMs": 88.65,
+              "confidence": 18
+            },
+            {
+              "sample_id": "bhsd_Writer19_NAT_01",
+              "cer": 0.9268,
+              "wer": 0.908,
+              "latencyMs": 115.21,
+              "confidence": 28
+            },
+            {
+              "sample_id": "bhsd_Writer20_NAT_01",
+              "cer": 0.9512,
+              "wer": 0.9425,
+              "latencyMs": 88.51,
+              "confidence": 25
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
