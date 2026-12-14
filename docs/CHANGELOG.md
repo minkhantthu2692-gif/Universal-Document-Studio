@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — P2.1 PDF text and geometry extraction
+- Added a Compose-free PDF extraction contract (`domain.pdf`) and a platform adapter (`data.pdf`) with typed success, unsupported and failure outcomes. API 35+ uses `PdfRenderer`; API 30-34 requires `PdfRendererPreV` and S SDK extension 13+; API 26-29 explicitly reports text unavailable.
+- Extracts page size and non-blank text lines with source-page mappings. It derives line bounds only from platform selection rectangles, keeps text with null bounds when geometry is unavailable, and distinguishes an empty-text success from unsupported capability. Page and line caps mark partial results as truncated.
+- Runs on an IO dispatcher, opens one page at a time, closes resources defensively, propagates cancellation and avoids logging document text/passwords. Added focused model, CR/LF offset, cap/truncation and platform corpus tests. No OCR, UI, Room schema change or dependency was added.
+- Verification: 279 JVM tests pass; screenshot suite, debug/androidTest/release builds and `lintDebug` pass. Release APK 10,920,521 B (10.41 MiB); runtime modules remain 143. The instrumented suite compiled, but the requested device was not connected (`adb: device not found`), so no fresh on-device timing/PSS or API-35 bounds result is claimed.
+- Documentation: ADR-0023, STATUS, ROADMAP, task prompts, ARCHITECTURE, TEST_STRATEGY, DEPENDENCIES and README. Next task: P2.2 DOCX paragraphs, styles and tables.
+
 ## 2026-12-14 — Device verification for P1.2–P1.5
 - Installed the P1.5 debug and test APKs over USB on the Redmi Note 13 5G and ran the non-Compose instrumented suites directly: 12/12 passed (`ProjectDatabaseTest` 4, `ProjectSchemaTest` 1, `WorkManagerJobRepositoryTest` 4, `DataStoreSettingsPersistenceTest` 3). This covers real SQLite, the exported schema asset, WorkManager with `work-testing` and a real preference DataStore file.
 - Manually verified the P1.3 project path on device: Material 3 create dialog, rendered card with timestamp, persistence across `force-stop` and cold restart, and confirmed deletion. No `FATAL EXCEPTION` was logged; cold launch took about 2.0 s.

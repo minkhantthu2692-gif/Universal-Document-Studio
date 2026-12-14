@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 1 complete; P2.1 next
-- Current phase: Phase 2 - extraction (not started)
-- Current task: None active (P1.5 complete)
+- Overall status: Phase 2 in progress; P2.2 next
+- Current phase: Phase 2 - extraction (in progress)
+- Current task: None active (P2.1 complete)
 - Last updated: 2026-12-14
 
 ## Completed
@@ -32,6 +32,7 @@
 - [x] Project management (P1.3)
 - [x] Background job framework and progress state (P1.4)
 - [x] App settings foundation (P1.5)
+- [x] PDF text and geometry extraction (P2.1)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -278,5 +279,14 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - Cold launch succeeded (`am start -W`: status ok, ~2.0 s) and the Home dashboard rendered correctly with the expected empty/project states. Created a project through the Material 3 dialog using ADB input; the card showed the entered name and timestamp, survived `force-stop` plus a cold relaunch, and was removed through the delete confirmation. No `FATAL EXCEPTION` was logged.
 - Not covered: Compose test-host suites (still blocked by MIUI), TalkBack, focus order, a real Myanmar IME, SAF import in this session, cancellation/backoff timing, and process-death progress persistence.
 
+## P2.1 verification
+- Added a Compose-free `domain.pdf` extraction contract and platform adapter in `data.pdf`. Outcomes are typed `Success`, `Unsupported` or `Failure`; an image-only PDF is a successful document with no text runs, distinct from unsupported text capability. Source page, page size, raw line text, selection-derived bounds and extraction method are retained without invented text or geometry.
+- Platform tiers: API 35+ uses `PdfRenderer`; API 30-34 uses `PdfRendererPreV` only with S SDK extension >= 13; API 26-29 and unavailable text APIs report `TEXT_API_UNAVAILABLE`. No OCR fallback, UI, Room schema change or dependency was added.
+- Extraction runs on IO, opens one page at a time, closes platform resources defensively, propagates coroutine cancellation and applies page/line caps. Hitting a cap is explicit in the document/page `truncated` flags. Failure details are bounded class names; content and passwords are not logged.
+- `:app:testDebugUnitTest` passed: 279 tests, 0 failures. `:app:testDebugScreenshotTestDefaultTestSuite`, `:app:assembleDebugAndroidTest`, `:app:assembleDebug`, `:app:assembleRelease` and `:app:lintDebug` passed. The API-35 test now uses `@SdkSuppress`; lint reports no errors.
+- Release APK: 10,920,521 B (10.41 MiB), +16,384 B from P1.5; `releaseRuntimeClasspath` remains at 143 modules.
+- Instrumented execution was attempted using the requested serial, but `adb devices -l` showed no connected device and all three commands returned `device not found`. The instrumented suite compiled, but fresh P2.1 timing/PSS logs, API-35 selection-bounds probe and runtime behavior are not verified. API 30-34 remains compile-verified only.
+- ADR: `docs/DECISIONS/ADR-0023-platform-pdf-text-extraction.md`. No device-specific performance or geometry claim is added to the P0.5 feasibility measurements.
+
 ## Next recommended task
-P2.1: PDF text and geometry extraction. Build only the production PDF extraction contract and platform implementation behind a replaceable engine, with page/text/geometry source mapping, typed unsupported cases and tests; do not add OCR, editing, export or AI.
+P2.2: DOCX paragraphs, styles and tables. Implement only production DOCX paragraph, run/style and table extraction behind a replaceable, Compose-free domain contract, preserving source mappings and unknown parts with archive/XML safety, bounded memory, cancellation and typed results. Do not add editing, export, OCR, AI or UI.

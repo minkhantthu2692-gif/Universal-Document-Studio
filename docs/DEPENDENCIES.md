@@ -10,6 +10,8 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 
 **P1.5 added the settings stack: Preferences DataStore 1.3.0** (Apache-2.0, verified from the Google Maven POM) for the versioned settings envelope. It resolves `datastore`, `datastore-core`, `datastore-core-okio`, `datastore-preferences-core`, the preferences protobuf artifacts, `okio`/`okio-jvm` 3.17.0, `atomicfu`/`atomicfu-jvm` 0.28.0 and upgrades `tracing`/`tracing-ktx` to 2.0.1. Measured after P1.5: release APK **10,904,137 B (10.40 MiB)** and `releaseRuntimeClasspath` **143 modules (+17)**. No OCR, PDF, network or image-processing library was added, and no new native library shipped.
 
+**P2.1 implemented PDF text/line-geometry extraction with Android platform APIs only** behind `domain.pdf.PdfTextExtractor`; no dependency, version, runtime module or native library was added. The release APK measured **10,920,521 B (10.41 MiB)**, +16,384 B from P1.5; `releaseRuntimeClasspath` remains at 143 modules.
+
 **P1.4 added the scheduling stack: WorkManager 2.12.0** (`work-runtime`, `work-runtime-ktx`) with `work-testing` as an instrumented-test-only artifact. WorkManager is Apache-2.0 (verified from the Google Maven POM) and pulls `concurrent-futures-ktx`, `lifecycle-livedata`, `lifecycle-livedata-core-ktx`, `lifecycle-service` and `tracing-ktx`; its Room/SQLite, startup and coroutines needs were already resolved by P1.2. Measured after P1.4: release APK **10,225,459 B (9.75 MiB)** and `releaseRuntimeClasspath` **126 modules (+7)**. The merged release manifest contains `androidx.startup.InitializationProvider`, so WorkManager initializes in production. No OCR, PDF, network or image-processing library was added.
 
 ## 1. Adopted runtime dependencies (shipped)
@@ -112,10 +114,10 @@ P0.10 deliberately changed no version: an audit that silently upgrades cannot di
 | Settings | DataStore | **Adopted in P1.5** (Preferences DataStore 1.3.0, Apache-2.0) behind `domain.settings.SettingsRepository`; see §1 and ADR-0022. |
 | Jobs | WorkManager | **Adopted in P1.4** (2.12.0, Apache-2.0) behind `domain.job.JobRepository`; see §1 and ADR-0021. |
 | Images | Coil / Android `ImageDecoder` | Not adopted. Prefer platform decoding until a real caching need appears. |
-| PDF preview | Android `PdfRenderer` / `PdfRendererPreV` | Approved for P0.5. API 26+ rendering; API 35+ full text/search/selection/links; API 30-34 `PdfRendererPreV` requires S extension >= 13 (compile-verified only); API 26-29 render-only. |
-| PDF text/geometry | Platform `getTextContents()` / `searchText()` / `selectContent()` | `getTextContents()` bounds were empty on the tested device; use search/selection for line geometry. No app dependency. |
+| PDF preview | Android `PdfRenderer` / `PdfRendererPreV` | API 26+ rendering; API 35+ text/selection APIs; API 30-34 uses `PdfRendererPreV` only with S extension >= 13 (P2.1 compile-verified, not device-tested); API 26-29 render-only. |
+| PDF text/geometry | Platform `getTextContents()` / `selectContent()` via P2.1 `PlatformPdfTextExtractor` | Compose-free, typed platform adapter. `getTextContents()` bounds were empty in P0.5; selection supplies line bounds where available. Line/page caps flag partial success. No app dependency. |
 | PDF embedded assets/fonts | Platform alt text only; maintained PDFium wrapper / PDFBox | Platform exposes alt text only. `com.tom-roush:pdfbox-android:2.0.27.0` desk-rejected (last release Jan 2023, 3.1 MB AAR, vulnerable BouncyCastle). Evaluate PDFium in P2.4 only if original assets/fonts are required. |
-| PDF parsing | PDFBox Android port / alternatives | No third-party parser adopted in P0.5; platform APIs cover the supported tiers. |
+| PDF parsing | PDFBox Android port / alternatives | No third-party parser adopted; P2.1 uses platform APIs for supported tiers and reports text unavailable on render-only tiers. |
 | DOCX parsing | Native `java.util.zip` + SAX | Approved for P0.6: no dependency, streaming, direct source mapping and byte-for-byte unknown-part preservation. P2.2 hardens it. |
 | DOCX library | Apache POI / `poi-on-android` | `poi-ooxml` needs StAX/`java.awt`; the shaded port needs startup property overrides and adds XMLBeans, Commons Compress/IO and a large method count. Rejected in P0.6. |
 | DOCX library | docx4j | JAXB-heavy; the public Android sample pins 3.3.4 (2017, API 23/26). Rejected in P0.6. |

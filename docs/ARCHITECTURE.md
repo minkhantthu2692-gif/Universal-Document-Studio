@@ -1,7 +1,7 @@
 # Technical Architecture
 
-## Implementation status (P1.5)
-- Implemented: theme/design tokens (`ui.theme`), Document IR v1 (`domain.ir`), SAF intake with an immutable local source store (`domain.intake`, `data.intake`, `ui.intake`), the production navigation shell with a Home dashboard and Documents intake destination (`ui.navigation`, `ui.dashboard`), the local project repository with Room persistence (`domain.project`, `data.project`), project management on the Home dashboard (`ui.projects`), the deferrable-job framework with WorkManager (`domain.job`, `data.job`), and the persisted settings foundation with Preferences DataStore (`domain.settings`, `data.settings`).
+## Implementation status (P2.1)
+- Implemented: theme/design tokens (`ui.theme`), Document IR v1 (`domain.ir`), SAF intake with an immutable local source store (`domain.intake`, `data.intake`, `ui.intake`), the production navigation shell with a Home dashboard and Documents intake destination (`ui.navigation`, `ui.dashboard`), the local project repository with Room persistence (`domain.project`, `data.project`), project management on the Home dashboard (`ui.projects`), the deferrable-job framework with WorkManager (`domain.job`, `data.job`), the persisted settings foundation with Preferences DataStore (`domain.settings`, `data.settings`), and the Compose-free PDF text extraction contract/platform adapter (`domain.pdf`, `data.pdf`).
 - Spike-only, not production: PDF platform probe (`androidTest/spike/pdf`), DOCX/PPTX OOXML importers (`spike.docx`, `spike.pptx`), Myanmar OCR benchmark (`tools/ocr_bench`) and the rich text prototype (`spike.text`, `ui.spike.richtext`, debug-only activity). Parser and editor engines are intended to be hardened behind domain contracts in Phases 2–3.
 - Not implemented: document-to-project linking, file management actions, editor, exporters, OCR integration, AI/BYOK, the settings screen and theme apply flow, job UI/handlers and backup. Settings are persisted but not yet honoured by the theme or any feature.
 - The rich text spike keeps text/style state in an app-owned, Compose-free model and projects it into Compose; that boundary is recorded in ADR-0011.
@@ -24,6 +24,7 @@ Modular Clean Architecture + unidirectional data flow + processing pipelines + a
 - Parser engines never depend on Compose.
 - Document IR is independent of PDF/DOCX/PPTX.
 - PDF preview/extraction uses a Compose-free platform capability facade; API 26-29 is render-only and must report text extraction as unavailable rather than returning empty content (ADR-0007).
+- `domain.pdf.PdfTextExtractor` exposes only Java/Kotlin domain values and typed outcomes. `data.pdf.PlatformPdfTextExtractor` uses API 35+ `PdfRenderer`, API 30-34 `PdfRendererPreV` only with S SDK extension 13+, and typed unsupported results on render-only tiers. It extracts page text and selection-derived line bounds with page/line caps, reports capped results, and opens one page at a time (ADR-0023).
 - AI providers implement a common contract and are selected through a task router.
 - Repository interfaces isolate local storage from future cloud storage.
 - Exporters consume IR and emit format-specific outputs.

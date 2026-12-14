@@ -2,10 +2,13 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-14):** P0.1–P0.15 and P1.1–P1.5 are complete; Phase 1 is complete. Next task is Phase 2 P2.1 (PDF text and geometry extraction). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-14):** P0.1–P0.15, P1.1–P1.5 and P2.1 are complete; Phase 2 is in progress. Next task is P2.2 (DOCX paragraphs, styles and tables). Completed prompts stay below for reference; do not rerun them.
 
-## P2.1 — PDF text and geometry extraction
+## P2.1 — PDF text and geometry extraction (complete)
 Introduce only the production PDF extraction contract and its platform implementation behind a replaceable engine interface: page count/size, text runs with source geometry and mappings, typed unsupported or unavailable cases (for example API 26-29 text extraction), cancellation and bounded memory, and tests against the existing committed corpus plus a synthetic probe. Reuse the P0.5 findings where they apply. Do not add OCR, layout reconstruction, editing, export or AI in this task.
+
+## P2.2 — DOCX paragraphs, styles and tables
+Implement only production DOCX paragraph, run/style and table extraction behind a replaceable, Compose-free domain contract, reusing the P0.6 native OOXML findings where applicable. Preserve source-part mappings and unknown package parts; enforce archive/XML safety limits, bounded memory and cancellation; return typed success, unsupported and failure outcomes without inventing content. Add focused tests against committed corpus and malformed/oversized packages. Do not add editing, export, OCR, AI, UI or unrelated dependencies/schema changes.
 
 ## P1.5 — App settings foundation
 Introduce only the local settings foundation: a versioned settings contract and DataStore-backed persistence for theme mode (system/light/dark), dynamic color, palette, shape and motion preferences, plus sound/haptic and notification preferences with typed defaults. Record defaults without changing the active theme until the user applies them, add English/Myanmar strings only for surfaces you actually build, and use tests for serialization, defaults and invalid persisted values. Do not add cloud, AI, backup/restore, account or inactive placeholder screens in this task.
