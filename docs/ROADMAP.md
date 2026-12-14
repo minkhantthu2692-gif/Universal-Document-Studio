@@ -19,14 +19,14 @@ Each task is a separate coding-agent session. Do not combine adjacent tasks.
 - [x] P0.14 Confidence/uncertainty and human-correction UX prototype
 - [x] P0.15 Extraction benchmark corpus and harness design
 
-Phase 0 is complete. Phase 1 is in progress; prompts are added per task.
+Phase 0 and Phase 1 are complete. Phase 2 is next; prompts are added per task.
 
 ## Phase 1 — App foundation
 - [x] P1.1 Navigation shell and dashboard
 - [x] P1.2 Local project repository and Room schema
 - [x] P1.3 Project/file management
 - [x] P1.4 Background job framework and progress state
-- [ ] P1.5 App settings foundation
+- [x] P1.5 App settings foundation
 
 ## Phase 2 — Extraction
 - [ ] P2.1 PDF text and geometry extraction

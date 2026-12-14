@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 1 in progress; P1.4 complete, P1.5 next
-- Current phase: Phase 1 - app foundation
-- Current task: None active (P1.4 complete)
+- Overall status: Phase 1 complete; P2.1 next
+- Current phase: Phase 2 - extraction (not started)
+- Current task: None active (P1.5 complete)
 - Last updated: 2026-12-14
 
 ## Completed
@@ -31,6 +31,7 @@
 - [x] Local project repository and Room schema (P1.2)
 - [x] Project management (P1.3)
 - [x] Background job framework and progress state (P1.4)
+- [x] App settings foundation (P1.5)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -131,7 +132,7 @@
 - Documentation: `docs/DEPENDENCIES.md` rewritten as the measured P0.10 audit. No ADR was needed because no decision changed.
 
 ## Documentation status
-All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. P1.2 added ADR-0019 and updated the architecture, dependency register, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.3 added ADR-0020 and updated the design-system spec, architecture, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.4 added ADR-0021 and updated the architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
+All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. P1.2 added ADR-0019 and updated the architecture, dependency register, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.3 added ADR-0020 and updated the design-system spec, architecture, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.4 added ADR-0021 and updated the architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P1.5 added ADR-0022 and updated the settings spec, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts; Phase 1 is now complete. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
 
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
@@ -159,6 +160,7 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - The P1.2 schema is version 1 with no historical migration, so migration correctness is unexercised until the first schema change.
 - The P1.3 project management UI is JVM- and screenshot-verified only: no emulator was available and MIUI blocks the Compose test host activity, so on-device dialog rendering, TalkBack traversal, focus handling, Myanmar name entry through an IME and the save/retry paths against real Room were not executed. The project list is not yet linked to imported documents, and deleting a project has no undo.
 - The P1.4 job framework is JVM- and compile-verified only: no device/emulator was attached, so real WorkManager scheduling, retry backoff, cancellation, progress persistence across process death and the instrumented `WorkManagerJobRepositoryTest` were not executed. No production job handler exists yet, so every enqueued job currently ends in `NO_HANDLER`; no progress or failure text is localized until a job surface exists. The handler registry is process-wide mutable state pending dependency injection, and finished WorkManager records are eventually pruned, after which `observe` emits null.
+- The P1.5 settings foundation is JVM- and compile-verified only: the real-file instrumented `DataStoreSettingsPersistenceTest` compiles but was not executed because no device/emulator was attached. No screen or theme wiring consumes the repository yet, so persisted settings have no visible effect; sound, haptics and notification preferences are inert until their features exist. The DataStore dependency costs +678,678 B and +17 modules, and the size has not been re-measured with R8/shrinking enabled.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## P0.11 verification
@@ -260,5 +262,15 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - Release APK 10,225,459 B (9.75 MiB), +247,801 B vs the 9,977,658 B P1.3 baseline; `releaseRuntimeClasspath` resolves 126 modules (+7: `work-runtime`, `work-runtime-ktx`, `concurrent-futures-ktx` 1.1.0, `lifecycle-livedata` 2.11.1, `lifecycle-livedata-core-ktx` 2.11.1, `lifecycle-service` 2.11.1, `tracing-ktx` 1.2.0). The merged release manifest contains WorkManager's `androidx.startup.InitializationProvider`.
 - Documentation: ADR-0021, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG, ROADMAP and task prompts.
 
+## P1.5 verification
+- Added `domain.settings`: immutable serializable `AppSettings` with typed `ThemePreference`, `ShapePreference` and `MotionPreference` enums, dynamic color, sound-effects, haptics and notification flags, and defaults matching current app behaviour (system theme, dynamic color on, balanced shapes, system motion, sound off, haptics on, notifications off). Added the `SettingsRepository` contract (`settings` Flow, atomic `update(transform)`, `reset`) with no Android, DataStore or JSON types.
+- Added `data.settings`: a versioned JSON envelope (`SettingsCodec`, version 1) with unknown-field tolerance and defaults for malformed JSON, unknown enum values and unsupported versions; `DataStoreSettingsRepository` uses Preferences DataStore 1.3.0 with a corruption replacement handler, IO-dispatched atomic writes, distinct Flow emissions and a process-wide `settings` store via `create(context)`.
+- No settings screen, theme wiring, strings or placeholder UI were added. The active theme still uses hard-coded defaults; sound, haptics and notification preferences are persisted ahead of the features that will honour them. Custom/pure-color palettes and the remaining SETTINGS.md sections remain future work.
+- `:app:testDebugUnitTest` passed: 241 tests, 0 failures, 0 errors across 32 suites (227 baseline + 14 new: 2 `AppSettingsTest`, 6 `SettingsCodecTest`, 6 `DataStoreSettingsRepositoryTest` with an in-memory DataStore).
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed with all 18 previews unchanged.
+- `:app:assembleDebugAndroidTest`, `:app:assembleDebug`, `:app:assembleRelease` and `:app:lintDebug` passed; lint reports 0 errors and the 8 pre-existing warnings (no new warning).
+- Release APK 10,904,137 B (10.40 MiB), +678,678 B vs the 10,225,459 B P1.4 baseline; `releaseRuntimeClasspath` resolves 143 modules (+17: DataStore 1.3.0 artifacts, `okio`/`okio-jvm` 3.17.0, `atomicfu`/`atomicfu-jvm` 0.28.0, and tracing upgraded to 2.0.1). No new native library.
+- Documentation: ADR-0022, `docs/specs/SETTINGS.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG, ROADMAP and task prompts.
+
 ## Next recommended task
-P1.5: App settings foundation. Introduce the local, versioned settings contract and DataStore persistence for theme (system/light/dark, dynamic color, palette, shape and motion), sound/haptic and notification preferences, with typed defaults and tests; do not add cloud, AI, backup/restore or inactive placeholder screens.
+P2.1: PDF text and geometry extraction. Build only the production PDF extraction contract and platform implementation behind a replaceable engine, with page/text/geometry source mapping, typed unsupported cases and tests; do not add OCR, editing, export or AI.
