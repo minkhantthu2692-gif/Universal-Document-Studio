@@ -5,10 +5,11 @@
 **Working style:** Implement exactly one bounded feature/part at a time. Do not generate the whole application in one pass.
 
 ## Current status (2026-12-14)
-- Phase 0 (technical validation) in progress: P0.1–P0.13 complete, P0.14 confidence/uncertainty and human-correction prototype next. Authoritative detail is in `docs/STATUS.md`.
-- Working today: a launch splash, Material 3 theme/tokens with host-side screenshot previews, Document IR v1 with codec/validator/round-trip tests, SAF file intake with immutable local originals and a metadata details sheet for imported documents, plus spike-only PDF, DOCX, PPTX, Myanmar OCR, rich-text, image-preprocessing, layout/table/equation and handwriting validation code. The intake screen is intentionally the whole app for now; cards show registry metadata only. The dependency register records a measured audit: 110 runtime modules, no third-party runtime library beyond AndroidX/Kotlin, 9.1 MiB unminified release APK.
+- Phase 0 (technical validation) in progress: P0.1–P0.14 complete, P0.15 extraction benchmark corpus and harness design next. Authoritative detail is in `docs/STATUS.md`.
+- Working today: a launch splash, Material 3 theme/tokens with host-side screenshot previews, Document IR v1 with codec/validator/round-trip tests, SAF file intake with immutable local originals and a metadata details sheet for imported documents, plus spike-only PDF, DOCX, PPTX, Myanmar OCR, rich-text, image-preprocessing, layout/table/equation, handwriting and confidence/human-correction validation code. The intake screen is intentionally the whole app for now; cards show registry metadata only. The dependency register records a measured audit: 110 runtime modules, no third-party runtime library beyond AndroidX/Kotlin, 9.1 MiB unminified release APK.
 - Not built yet: in-app document viewing/editing, production PDF/DOCX/PPTX extraction, OCR integration, layout/table/math recognition, handwriting recognition, the document editor, export, AI/BYOK and settings. Spike code is deliberately isolated under `spike.*` packages and debug-only source sets.
 - Myanmar OCR, Myanmar IME/rich-text, handwriting, merged-cell spans and maths recognition are **not** claimed as supported; they remain benchmark- and device-gated (ADR-0010, ADR-0011, ADR-0013, ADR-0014). Measured handwriting CER (desktop only) is 24.9% for in-domain English TrOCR and 70.9% for the printed `mya` model on real Burmese handwriting.
+- The confidence/human-correction review prototype (P0.14) uses synthetic sample data only; its confidence values are illustrative and uncalibrated, and it does not parse or render documents (ADR-0016).
 
 ## Start here
 1. Read `AGENTS.md` completely.

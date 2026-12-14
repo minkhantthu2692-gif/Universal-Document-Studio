@@ -7,6 +7,11 @@
             android:exported="false"
             android:label="@string/rich_text_spike_title"
             android:theme="@style/Theme.UniversalDocumentStudio" />
+        <activity
+            android:name=".spike.review.ConfidenceReviewSpikeActivity"
+            android:exported="false"
+            android:label="@string/review_spike_title"
+            android:theme="@style/Theme.UniversalDocumentStudio" />
     </application>
 
 </manifest>

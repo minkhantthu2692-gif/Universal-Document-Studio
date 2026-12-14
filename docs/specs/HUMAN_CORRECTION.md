@@ -45,5 +45,16 @@ Users must be able to review and correct extraction before final reconstruction.
 - Load overlays and previews lazily; bound bitmap caches.
 - Run re-recognition and reanalysis off the main thread with cancellation.
 
-## Implementation status (P0.9)
-No correction workflow or UI exists as of P0.9. The rich text spike demonstrates cluster-snapped selection, inline styling and undo/redo, but it is not a correction surface and shows no confidence. Prototype belongs to P0.14; implementation to P2.15.
+## Implementation status (P0.14 spike)
+P0.14 added a debug-only, spike-only review prototype (`ui.spike.review` plus
+`spike.review.ConfidenceReviewSpikeActivity`) over the synthetic review model. It demonstrates the
+core review flow: summary counts, low-confidence/inferred/missing items ordered first, plain-language
+uncertainty, provenance filtering, original/processed comparison placeholders, confirm, text
+correction and mark-as-missing actions, and an auditable before/after correction history. Missing
+content is shown as missing rather than filled, and an item is verified only after an explicit
+confirm or correction.
+
+This is a UX prototype, not a production correction surface. It does not render documents, integrate
+OCR/handwriting, persist review state, add real timestamps, or support region/table/reading-order
+correction, undo/redo or recovery after process death. Those, plus versioned IR provenance and
+calibration, belong to P2.14/P2.15 (see ADR-0016 and `docs/spikes/CONFIDENCE_CORRECTION_UX.md`).

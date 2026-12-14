@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 0 in progress; P0.13 complete, P0.14 next; post-P0.13 startup/intake feedback fix complete
+- Overall status: Phase 0 in progress; P0.14 complete, P0.15 next
 - Current phase: Phase 0 - technical validation
-- Current task: None active (P0.14 not started)
+- Current task: None active (P0.15 not started)
 - Last updated: 2026-12-14
 
 ## Completed
@@ -25,6 +25,7 @@
 - [x] Image quality and adaptive preprocessing feasibility spike (P0.11)
 - [x] Layout analysis, table and math engine feasibility spike (P0.12)
 - [x] Handwriting recognition feasibility spike (P0.13)
+- [x] Confidence/uncertainty and human-correction UX prototype (P0.14)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -125,7 +126,7 @@
 - Documentation: `docs/DEPENDENCIES.md` rewritten as the measured P0.10 audit. No ADR was needed because no decision changed.
 
 ## Documentation status
-All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
+All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
 
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
@@ -146,6 +147,7 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - The app still cannot view, parse or edit an imported document. An imported-document tap only opens a metadata sheet that states this limitation; no document content is rendered or fabricated. Viewing/editing remains later roadmap work.
 - The launch splash uses the light/night window background and a static icon; it does not apply dynamic color or a user-selected theme because user settings are not persisted yet.
 - The new Compose instrumented intake test compiles but cannot run on the available Redmi Note 13 5G for the same MIUI reason as the existing Compose suite; the splash, card tap, sheet dismissal and Refresh were verified manually on that device.
+- The P0.14 confidence/correction prototype is host-JVM and screenshot verified only: no device/emulator was attached, so on-device rendering, TalkBack, IME and the debug activity were not executed. Confidence calibration, real engine integration, persistence and versioned IR provenance remain unmeasured; sample data is synthetic.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## P0.11 verification
@@ -183,5 +185,14 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - Manual Redmi Note 13 5G (Android 15) verification: cold start showed the new splash in light and dark system modes and then the intake screen; existing imported documents were listed; tapping one showed the details sheet; Back dismissed it and stayed on Documents; Refresh completed without error. The new Compose instrumented test installs and starts but is blocked by MIUI's `Permission Denied Activity` on `androidx.activity.ComponentActivity` (result code 102), consistent with the existing suite limitation.
 - Documentation: ADR-0015, `docs/specs/DESIGN_SYSTEM.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG and this section.
 
+## P0.14 verification
+- Added a spike-only, Compose-free, serializable model under `com.universaldocumentstudio.app.spike.review`: `Confidence` (explicit `Unknown` versus `Reported(value, scale)` for probability, percent and unbounded logit), `ProvenanceState`, engine/model/pack/preprocessing `EngineProvenance`, per-element plus optional per-field confidence, `ReviewField`/`ReviewItem`, `CorrectionEvent`, immutable `ReviewSession`, filters and `ConfidenceAggregator`. Document IR v1 was not changed.
+- Aggregation uses the worst critical value, never the mean, and becomes `Unknown` when any critical value is unknown or non-comparable; the mean is informational only. `MISSING` content must have an empty current value, so invented text cannot be attached. An item is verified only after an explicit `CONFIRMED`/`CORRECTED` decision, so uncertain content cannot be silently treated as verified.
+- Added a debug-only Material 3 screen (`ui.spike.review.ConfidenceReviewSpikeScreen`, hosted by `spike.review.ConfidenceReviewSpikeActivity`) and English/Myanmar strings. It shows summary counts, low-confidence/inferred/missing-first ordering, plain-language confidence, provenance filters, original/processed placeholders, confirm, text correction, mark-as-missing and a before/after correction history. Sample data is synthetic and labelled; no document is parsed or rendered.
+- `:app:testDebugUnitTest` passed: 178 tests, 0 failures (159 baseline + 19 new review tests: provenance transitions, missing/uncertain distinction, explicit unknown, scale normalization, worst-case aggregation, ordering, filters, export-readiness gating and JSON round-trip).
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed; lint reports 0 errors and 8 pre-existing warnings. `:app:testDebugScreenshotTestDefaultTestSuite` passed 13 deterministic previews (4 design + 4 intake + 5 review); the five review references are committed.
+- No Android device/emulator was attached, so no on-device rendering, accessibility, IME, latency or memory claim is made, and the debug activity was not executed on device. Confidence calibration, real engine integration and production persistence remain unmeasured.
+- Documentation: `docs/spikes/CONFIDENCE_CORRECTION_UX.md`, `docs/DECISIONS/ADR-0016-confidence-correction-ux.md`, updated implementation status in `docs/specs/CONFIDENCE_UNCERTAINTY.md` and `docs/specs/HUMAN_CORRECTION.md`, plus README, CHANGELOG, ROADMAP and task prompts. No dependency was added.
+
 ## Next recommended task
-P0.14: Confidence/uncertainty and human-correction UX prototype. Design and prototype how uncertain or low-confidence extracted content is surfaced and corrected, grounded in the measured confidence limits from P0.8 and P0.13, without inventing confidence scores or adding production editing UI.
+P0.15: Extraction benchmark corpus and harness design. Design the corpus and harness that generalize the P0.8/P0.11/P0.12/P0.13 spikes into a reproducible extraction benchmark, with metrics, configuration and reporting, before any engine is adopted. Do not implement it in P0.14.

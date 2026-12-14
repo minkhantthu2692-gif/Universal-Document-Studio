@@ -45,5 +45,21 @@ Every content element must record how it was obtained:
 - Verify that low-confidence content is surfaced and cannot be silently treated as verified.
 - Test serialization and migration of provenance/confidence fields.
 
-## Implementation status (P0.9)
-No confidence model is implemented as of P0.9. The P0.8 benchmark recorded Tesseract confidence and found it uncalibrated, so engine confidence must stay one signal among several rather than a user-facing score. Definition belongs to P0.14 and P2.14.
+## Implementation status (P0.14 spike)
+P0.14 defined a spike-only, serializable confidence/provenance model under
+`app/src/main/java/com/universaldocumentstudio/app/spike/review/` and a debug-only Material 3 review
+screen (`ui.spike.review`, hosted by `spike.review.ConfidenceReviewSpikeActivity`). The model
+implements all provenance states, explicit `Confidence.Unknown` versus a scale-tagged reported value
+(`PROBABILITY_0_1`, `PERCENT_0_100`, `LOGIT_UNBOUNDED`), per-element plus optional per-field
+confidence, engine/model/pack/preprocessing provenance, and the `MISSING` versus `UNCERTAIN`
+distinction. Aggregation uses the worst critical value and propagates unknown/non-comparable values,
+so a strong field cannot hide a critical low-confidence field. `ReviewField` rejects a non-empty
+value for missing content.
+
+This is a prototype, not production IR: Document IR v1 is unchanged and its
+`domain.ir.Confidence.score` still cannot express an explicit unknown. Confidence is not calibrated;
+the P0.8 and P0.13 findings that engine confidence is uncalibrated remain explicit, and the spike
+treats every reported score as evidence only. No real engine is integrated, no private document is
+used, and the sample data is synthetic. Versioned IR provenance/confidence, migration, calibration,
+persistence and the full review surface belong to P2.14/P2.15 (see ADR-0016 and
+`docs/spikes/CONFIDENCE_CORRECTION_UX.md`).
