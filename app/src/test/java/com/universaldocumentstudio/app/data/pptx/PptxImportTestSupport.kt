@@ -13,11 +13,13 @@ internal class PptxImportTestSupport(
 ) {
     private val engine = NativePptxImportEngine()
     private var preservationIndex = 0
+    private var assetsIndex = 0
 
     fun outcome(
         file: File,
         limits: PptxReadLimits = PptxReadLimits(),
         preserveTo: File = temporaryFolder.newFolder("preserved-${preservationIndex++}"),
+        assetsTo: File = temporaryFolder.newFolder("assets-${assetsIndex++}"),
         request: (PptxImportRequest) -> PptxImportRequest = { it },
     ): PptxImportOutcome = runBlocking {
         engine.extract(
@@ -25,6 +27,7 @@ internal class PptxImportTestSupport(
                 PptxImportRequest(
                     sourceFile = file,
                     preserveUnknownPartsTo = preserveTo,
+                    embeddedAssetsTo = assetsTo,
                     limits = limits,
                 ),
             ),
@@ -35,7 +38,8 @@ internal class PptxImportTestSupport(
         file: File,
         limits: PptxReadLimits = PptxReadLimits(),
         preserveTo: File = temporaryFolder.newFolder("preserved-${preservationIndex++}"),
-    ): PptxImportResult = when (val result = outcome(file, limits, preserveTo)) {
+        assetsTo: File = temporaryFolder.newFolder("assets-${assetsIndex++}"),
+    ): PptxImportResult = when (val result = outcome(file, limits, preserveTo, assetsTo)) {
         is PptxImportOutcome.Success -> result.extraction
         is PptxImportOutcome.Unsupported -> error("Expected success but was unsupported: $result")
         is PptxImportOutcome.Failure -> error("Expected success but failed: $result")
@@ -45,7 +49,8 @@ internal class PptxImportTestSupport(
         file: File,
         limits: PptxReadLimits = PptxReadLimits(),
         preserveTo: File = temporaryFolder.newFolder("preserved-${preservationIndex++}"),
-    ): PptxImportOutcome.Failure = when (val result = outcome(file, limits, preserveTo)) {
+        assetsTo: File = temporaryFolder.newFolder("assets-${assetsIndex++}"),
+    ): PptxImportOutcome.Failure = when (val result = outcome(file, limits, preserveTo, assetsTo)) {
         is PptxImportOutcome.Failure -> result
         is PptxImportOutcome.Success -> error("Expected failure but succeeded")
         is PptxImportOutcome.Unsupported -> error("Expected failure but was unsupported: $result")

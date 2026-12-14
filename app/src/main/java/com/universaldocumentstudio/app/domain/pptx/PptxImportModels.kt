@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.domain.pptx
 
+import com.universaldocumentstudio.app.domain.image.EmbeddedImageLimits
 import com.universaldocumentstudio.app.domain.ir.DocumentIr
 
 sealed class PptxImportException(message: String, cause: Throwable? = null) :
@@ -25,6 +26,7 @@ data class PptxReadLimits(
     val compressionRatioCheckThresholdBytes: Long = 1024L * 1024,
     val maxXmlCharacters: Int = 32 * 1024 * 1024,
     val maxSlideCount: Int = 2_000,
+    val imageLimits: EmbeddedImageLimits = EmbeddedImageLimits(),
 ) {
     init {
         require(maxSourceBytes > 0) { "maxSourceBytes must be positive" }
@@ -63,6 +65,7 @@ data class PptxImportStats(
     val unknownPartCount: Int,
     val slideCount: Int,
     val shapeCount: Int,
+    val imageCount: Int,
     val textElementCount: Int,
     val characterCount: Int,
     val elapsedMs: Long,
@@ -106,6 +109,8 @@ enum class PptxFailureReason {
 data class PptxImportRequest(
     val sourceFile: java.io.File,
     val preserveUnknownPartsTo: java.io.File,
+    /** Destination for extracted embedded image originals. Never overwrites existing files. */
+    val embeddedAssetsTo: java.io.File,
     val limits: PptxReadLimits = PptxReadLimits(),
     val progressReporter: PptxImportProgressReporter = PptxImportProgressReporter {},
 )

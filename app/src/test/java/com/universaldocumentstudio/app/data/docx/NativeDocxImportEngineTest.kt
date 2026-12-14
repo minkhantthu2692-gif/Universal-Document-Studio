@@ -1,5 +1,7 @@
 package com.universaldocumentstudio.app.data.docx
 
+import com.universaldocumentstudio.app.domain.docx.DocxReadLimits
+import com.universaldocumentstudio.app.domain.image.EmbeddedImageLimits
 import com.universaldocumentstudio.app.domain.ir.DocumentIrCodec
 import com.universaldocumentstudio.app.domain.ir.DocumentIrValidator
 import com.universaldocumentstudio.app.domain.ir.ElementType
@@ -12,6 +14,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -19,7 +22,9 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.security.MessageDigest
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 class NativeDocxImportEngineTest {
 
@@ -38,7 +43,9 @@ class NativeDocxImportEngineTest {
 
     @Test
     fun `basic document is imported into valid flow IR`() {
-        val result = importer.success(corpus("spike_basic.docx"))
+        val assetsDirectory = temporaryFolder.newFolder("assets")
+        val source = corpus("spike_basic.docx")
+        val result = importer.success(source, assetsTo = assetsDirectory)
         val document = result.document
 
         assertEquals(emptyList<String>(), DocumentIrValidator.validate(document).map { it.message })
@@ -56,7 +63,7 @@ class NativeDocxImportEngineTest {
 
         val elements = document.sections.single().elements
         val types = elements.map { it.type }
-        assertEquals(9, elements.size)
+        assertEquals(10, elements.size)
         assertEquals(
             listOf(
                 ElementType.HEADING,
@@ -65,6 +72,7 @@ class NativeDocxImportEngineTest {
                 ElementType.PARAGRAPH,
                 ElementType.PARAGRAPH,
                 ElementType.TABLE,
+                ElementType.IMAGE,
                 ElementType.PARAGRAPH,
                 ElementType.HEADING,
                 ElementType.PARAGRAPH,
@@ -127,8 +135,35 @@ class NativeDocxImportEngineTest {
             table?.rows?.get(1)?.cells?.map { it.text?.plainText },
         )
         assertNotNull(mergedHeader?.sourceMapping?.elementRef)
-        assertTrue(document.assets.isEmpty())
-        assertTrue(result.unsupportedFeatures.any { it.code == "EMBEDDED_IMAGE_NOT_EXTRACTED" })
+
+        val image = elements[6]
+        assertEquals(ElementType.IMAGE, image.type)
+        assertEquals(72.0, image.bounds?.width ?: 0.0, 0.01)
+        assertEquals(72.0, image.bounds?.height ?: 0.0, 0.01)
+        assertEquals("Spike red square", image.image?.altText)
+        assertEquals("w:drawing#1", image.sourceMapping?.elementRef)
+        assertEquals(
+            "word/media/spike.png",
+            image.sourceMapping?.extensions?.get("mediaPart")?.jsonPrimitive?.content,
+        )
+        val asset = document.assets.single()
+        assertEquals(image.image?.assetId, asset.id)
+        assertEquals(com.universaldocumentstudio.app.domain.ir.AssetKind.EMBEDDED_IMAGE, asset.kind)
+        assertEquals("image/png", asset.mediaType)
+        assertEquals(4, asset.widthPx)
+        assertEquals(4, asset.heightPx)
+        assertEquals("word/media/spike.png",
+            asset.provenance?.parameters?.get("packagePart"))
+        val stored = File(assetsDirectory, asset.storageRef)
+        assertTrue(stored.isFile)
+        assertEquals(asset.byteSize ?: -1, stored.length())
+        ZipFile(source).use { zip ->
+            val expected = zip.getInputStream(zip.getEntry("word/media/spike.png"))
+                .use { it.readBytes() }
+            assertEquals(expected.sha256(), asset.sha256)
+            assertTrue(expected.contentEquals(stored.readBytes()))
+        }
+        assertFalse(result.unsupportedFeatures.any { it.code == "EMBEDDED_IMAGE_NOT_EXTRACTED" })
         assertTrue(result.unsupportedFeatures.any { it.code == "NUMBERING_NOT_EXTRACTED" })
         assertTrue(result.unknownParts.any { it.name == "word/media/spike.png" })
         assertTrue(result.unknownParts.any { it.name == "word/numbering.xml" })
@@ -142,7 +177,7 @@ class NativeDocxImportEngineTest {
         assertEquals(PageOrientation.PORTRAIT, pageSize?.orientation)
         assertEquals(11, result.stats.paragraphCount)
         assertEquals(1, result.stats.tableCount)
-        assertEquals(0, result.stats.imageCount)
+        assertEquals(1, result.stats.imageCount)
         assertTrue(result.stats.characterCount > 200)
 
         val json = DocumentIrCodec.encode(document)
@@ -230,6 +265,85 @@ class NativeDocxImportEngineTest {
         val before = source.readBytes().sha256()
         importer.success(source)
         assertEquals(before, source.readBytes().sha256())
+    }
+
+    @Test
+    fun `malformed embedded image is reported without an asset`() {
+        val source = corpusWithReplacedEntry(
+            "word/media/spike.png",
+            byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A),
+        )
+        val assets = temporaryFolder.newFolder("assets")
+        val result = importer.success(source, assetsTo = assets)
+
+        assertEquals(0, result.stats.imageCount)
+        assertTrue(result.document.assets.isEmpty())
+        assertTrue(result.document.sections.single().elements.none { it.type == ElementType.IMAGE })
+        assertTrue(result.unsupportedFeatures.any { it.code == "EMBEDDED_IMAGE_MALFORMED" })
+        assertEquals(emptyList<String>(), assets.list()?.toList())
+    }
+
+    @Test
+    fun `oversized embedded image is rejected without an asset`() {
+        val assets = temporaryFolder.newFolder("assets")
+        val result = importer.success(
+            corpus("spike_basic.docx"),
+            limits = DocxReadLimits(
+                imageLimits = EmbeddedImageLimits(maxImageBytes = 10),
+            ),
+            assetsTo = assets,
+        )
+
+        assertEquals(0, result.stats.imageCount)
+        assertTrue(result.document.assets.isEmpty())
+        assertTrue(result.unsupportedFeatures.any { it.code == "EMBEDDED_IMAGE_TOO_LARGE" })
+        assertEquals(emptyList<String>(), assets.list()?.toList())
+    }
+
+    @Test
+    fun `embedded image pixel limits are enforced`() {
+        val assets = temporaryFolder.newFolder("assets")
+        val result = importer.success(
+            corpus("spike_basic.docx"),
+            limits = DocxReadLimits(
+                imageLimits = EmbeddedImageLimits(maxDimensionPx = 2),
+            ),
+            assetsTo = assets,
+        )
+
+        assertEquals(0, result.stats.imageCount)
+        assertTrue(result.document.assets.isEmpty())
+        assertTrue(result.unsupportedFeatures.any { it.code == "EMBEDDED_IMAGE_TOO_LARGE" })
+    }
+
+    @Test
+    fun `repeated import into the same asset directory reuses the stored image`() {
+        val source = corpus("spike_basic.docx")
+        val assets = temporaryFolder.newFolder("assets")
+        val first = importer.success(source, assetsTo = assets)
+        val second = importer.success(source, assetsTo = assets)
+
+        assertEquals(first.document.assets.single().storageRef, second.document.assets.single().storageRef)
+        assertEquals(1, assets.list()?.size)
+        assertTrue(first.document.assets.single().sha256 == second.document.assets.single().sha256)
+    }
+
+    private fun corpusWithReplacedEntry(name: String, replacement: ByteArray): File {
+        val target = temporaryFolder.newFile("replaced-${System.nanoTime()}.docx")
+        ZipFile(corpus("spike_basic.docx")).use { zip ->
+            ZipOutputStream(target.outputStream()).use { output ->
+                for (entry in zip.entries()) {
+                    output.putNextEntry(ZipEntry(entry.name))
+                    if (entry.name == name) {
+                        output.write(replacement)
+                    } else {
+                        zip.getInputStream(entry).use { input -> input.copyTo(output) }
+                    }
+                    output.closeEntry()
+                }
+            }
+        }
+        return target
     }
 
     private fun ByteArray.sha256(): String =

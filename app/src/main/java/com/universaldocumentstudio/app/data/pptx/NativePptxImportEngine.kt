@@ -1,5 +1,7 @@
 package com.universaldocumentstudio.app.data.pptx
 
+import com.universaldocumentstudio.app.data.image.NativeEmbeddedImageExtractor
+import com.universaldocumentstudio.app.domain.image.EmbeddedImageExtractor
 import com.universaldocumentstudio.app.domain.ir.DocumentIr
 import com.universaldocumentstudio.app.domain.ir.DocumentIrValidator
 import com.universaldocumentstudio.app.domain.ir.DocumentMetadata
@@ -39,6 +41,7 @@ import org.xml.sax.SAXException
  */
 class NativePptxImportEngine(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val imageExtractor: EmbeddedImageExtractor = NativeEmbeddedImageExtractor(),
 ) : PptxImportEngine {
 
     override suspend fun extract(request: PptxImportRequest): PptxImportOutcome =
@@ -64,6 +67,7 @@ class NativePptxImportEngine(
                     file,
                     request.limits,
                     request.preserveUnknownPartsTo,
+                    request.embeddedAssetsTo,
                     checkCancellation,
                 )
                 request.progressReporter.report(PptxImportProgress(PptxImportStage.COMPLETED))
@@ -107,13 +111,20 @@ class NativePptxImportEngine(
         file: File,
         limits: PptxReadLimits,
         preserveUnknownPartsTo: File,
+        embeddedAssetsTo: File,
         checkCancellation: () -> Unit,
     ): PptxImportResult {
         val startedAt = System.nanoTime()
         val sourceHash = sha256OfFile(file, checkCancellation)
         PptxPackage.open(file, limits, checkCancellation).use { packageRef ->
             checkCancellation()
-            val parser = PptxDocumentParser(packageRef, limits, checkCancellation)
+            val parser = PptxDocumentParser(
+                packageRef,
+                limits,
+                embeddedAssetsTo,
+                imageExtractor,
+                checkCancellation,
+            )
             val parsed = parser.parse()
             val core = readPptxCoreProperties(packageRef, checkCancellation)
             val title = core.title
@@ -137,7 +148,7 @@ class NativePptxImportEngine(
                     pageSize = parsed.slideSize,
                 ),
                 pages = parsed.pages,
-                assets = emptyList(),
+                assets = parsed.assets,
                 metadata = DocumentMetadata(
                     author = core.author,
                     subject = core.subject,
@@ -175,6 +186,7 @@ class NativePptxImportEngine(
                     unknownPartCount = packageRef.parts.count { !it.isKnown },
                     slideCount = parsed.slideCount,
                     shapeCount = parsed.shapeCount,
+                    imageCount = parsed.imageCount,
                     textElementCount = parsed.textElementCount,
                     characterCount = parsed.characterCount,
                     elapsedMs = (System.nanoTime() - startedAt) / 1_000_000L,

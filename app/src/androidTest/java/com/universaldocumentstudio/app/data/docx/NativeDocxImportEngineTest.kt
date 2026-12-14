@@ -56,8 +56,9 @@ class DocxFeasibilityProbeTest {
         val elements = document.sections.flatMap { it.elements }
         check(elements.count { it.type == ElementType.HEADING } == 2)
         check(elements.count { it.type == ElementType.TABLE } == 1)
-        check(elements.none { it.type == ElementType.IMAGE })
-        check(result.unsupportedFeatures.any { it.code == "EMBEDDED_IMAGE_NOT_EXTRACTED" })
+        assertEquals(1, elements.count { it.type == ElementType.IMAGE })
+        assertEquals(1, document.assets.size)
+        check(result.unsupportedFeatures.none { it.code == "EMBEDDED_IMAGE_NOT_EXTRACTED" })
         check(result.preservedUnknownParts.isNotEmpty())
         result.preservedUnknownParts.forEach { part ->
             val preserved = File(preservationRoot, part.relativePath)
@@ -249,10 +250,15 @@ class DocxFeasibilityProbeTest {
     ): DocxImportResult = runBlocking {
         val preservationDirectory = preserveTo
             ?: File(workDir, "preserved-${System.nanoTime()}")
+        val assetsDirectory = File(workDir, "assets-${System.nanoTime()}")
         try {
             when (
                 val outcome = NativeDocxImportEngine().extract(
-                    DocxImportRequest(file, preservationDirectory),
+                    DocxImportRequest(
+                        sourceFile = file,
+                        preserveUnknownPartsTo = preservationDirectory,
+                        embeddedAssetsTo = assetsDirectory,
+                    ),
                 )
             ) {
                 is DocxImportOutcome.Success -> outcome.extraction
@@ -263,6 +269,7 @@ class DocxFeasibilityProbeTest {
             }
         } finally {
             if (preserveTo == null) preservationDirectory.deleteRecursively()
+            assetsDirectory.deleteRecursively()
         }
     }
 

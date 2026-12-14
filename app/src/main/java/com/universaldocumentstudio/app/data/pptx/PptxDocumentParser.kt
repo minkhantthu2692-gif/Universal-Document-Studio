@@ -1,14 +1,23 @@
 package com.universaldocumentstudio.app.data.pptx
 
+import com.universaldocumentstudio.app.data.image.NativeEmbeddedImageExtractor
+import com.universaldocumentstudio.app.domain.image.EmbeddedImageExtractor
+import com.universaldocumentstudio.app.domain.image.MalformedEmbeddedImageException
+import com.universaldocumentstudio.app.domain.image.OversizedEmbeddedImageException
+import com.universaldocumentstudio.app.domain.ir.AssetKind
+import com.universaldocumentstudio.app.domain.ir.AssetProvenance
 import com.universaldocumentstudio.app.domain.ir.Bounds
 import com.universaldocumentstudio.app.domain.ir.Confidence
 import com.universaldocumentstudio.app.domain.ir.ConfidenceSource
+import com.universaldocumentstudio.app.domain.ir.DocumentAsset
 import com.universaldocumentstudio.app.domain.ir.DocumentElement
 import com.universaldocumentstudio.app.domain.ir.Editability
 import com.universaldocumentstudio.app.domain.ir.ElementStyle
 import com.universaldocumentstudio.app.domain.ir.ElementType
 import com.universaldocumentstudio.app.domain.ir.ExtractionMethod
 import com.universaldocumentstudio.app.domain.ir.GroupPayload
+import com.universaldocumentstudio.app.domain.ir.ImageFit
+import com.universaldocumentstudio.app.domain.ir.ImagePayload
 import com.universaldocumentstudio.app.domain.ir.InlineStyle
 import com.universaldocumentstudio.app.domain.ir.LayoutMode
 import com.universaldocumentstudio.app.domain.ir.LengthUnit
@@ -29,6 +38,7 @@ import com.universaldocumentstudio.app.domain.pptx.MalformedPptxPackageException
 import com.universaldocumentstudio.app.domain.pptx.PptxReadLimits
 import com.universaldocumentstudio.app.domain.pptx.PptxUnsupportedFeature
 import com.universaldocumentstudio.app.domain.pptx.UnsafePptxPackageException
+import java.io.File
 import java.io.InputStream
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
@@ -53,8 +63,10 @@ internal data class ParsedPptxDocument(
     val slideSize: PageSize,
     val slideCount: Int,
     val shapeCount: Int,
+    val imageCount: Int,
     val textElementCount: Int,
     val characterCount: Int,
+    val assets: List<DocumentAsset>,
     val title: String?,
     val unsupported: List<PptxUnsupportedFeature>,
     val warnings: List<String>,
@@ -64,16 +76,22 @@ internal data class ParsedPptxDocument(
  * Streaming PresentationML parser for the production slide/text/basic-shape subset.
  *
  * It models slide order and size, title/body paragraphs with runs and bullets, preset-shape
- * geometry with fill/stroke, connectors and group transforms. Pictures, charts, tables, notes,
- * layouts, themes, media, transitions and animations are reported rather than extracted.
+ * geometry with fill/stroke, connectors, group transforms and inline embedded pictures. Charts,
+ * tables, notes, layouts, themes, media, transitions and animations are reported rather than
+ * extracted.
  */
 internal class PptxDocumentParser(
     private val packageRef: PptxPackage,
     private val limits: PptxReadLimits,
+    private val assetDirectory: File,
+    private val imageExtractor: EmbeddedImageExtractor = NativeEmbeddedImageExtractor(),
     private val checkCancellation: () -> Unit,
 ) {
     private val unsupported = linkedMapOf<String, PptxUnsupportedFeature>()
     private val warnings = mutableListOf<String>()
+    private val assets = mutableListOf<DocumentAsset>()
+    private val imageAssetByPart = mutableMapOf<String, DocumentAsset>()
+    private var extractedImageBytes = 0L
 
     private fun note(code: String, detail: String, part: String? = null) {
         unsupported.putIfAbsent(code, PptxUnsupportedFeature(code, detail, part))
@@ -103,8 +121,10 @@ internal class PptxDocumentParser(
             slideSize = presentation.slideSize,
             slideCount = pages.size,
             shapeCount = slideResults.sumOf { it.shapeCount },
+            imageCount = slideResults.sumOf { it.imageCount },
             textElementCount = slideResults.sumOf { it.textCount },
             characterCount = slideResults.sumOf { it.characterCount },
+            assets = assets,
             title = slideResults.firstNotNullOfOrNull { it.title },
             unsupported = unsupported.values.toList(),
             warnings = warnings,
@@ -218,6 +238,7 @@ internal class PptxDocumentParser(
         val elements: List<DocumentElement>,
         val title: String?,
         val shapeCount: Int,
+        val imageCount: Int,
         val textCount: Int,
         val characterCount: Int,
     )
@@ -250,6 +271,7 @@ internal class PptxDocumentParser(
             relationships = relationships,
             limits = limits,
             checkCancellation = checkCancellation,
+            resolveImageAsset = ::resolveImageAsset,
             onUnsupported = ::note,
             onWarning = { warnings += it },
         )
@@ -276,9 +298,75 @@ internal class PptxDocumentParser(
             elements = parsed.elements,
             title = parsed.title,
             shapeCount = parsed.shapeCount,
+            imageCount = parsed.imageCount,
             textCount = parsed.textCount,
             characterCount = parsed.characterCount,
         )
+    }
+
+    private fun resolveImageAsset(partName: String): String? {
+        imageAssetByPart[partName]?.let { asset -> return asset.id }
+        val remaining = limits.imageLimits.maxTotalImageBytes - extractedImageBytes
+        if (remaining <= 0) {
+            note(
+                "EMBEDDED_IMAGE_TOO_LARGE",
+                "Total embedded image byte limit reached; the image was not stored.",
+                partName,
+            )
+            return null
+        }
+        val input = packageRef.openPart(partName)
+        if (input == null) {
+            warnings += "Image part '$partName' is missing"
+            return null
+        }
+        val extracted = try {
+            input.use { stream ->
+                imageExtractor.extract(
+                    input = stream,
+                    destinationDirectory = assetDirectory,
+                    baseName = "pptx-image-${assets.size + 1}",
+                    declaredMediaType = packageRef.contentTypeOf(partName),
+                    limits = limits.imageLimits.copy(
+                        maxImageBytes = minOf(limits.imageLimits.maxImageBytes, remaining),
+                    ),
+                    checkCancellation = checkCancellation,
+                )
+            }
+        } catch (oversized: OversizedEmbeddedImageException) {
+            note(
+                "EMBEDDED_IMAGE_TOO_LARGE",
+                "Embedded image exceeds the configured byte or pixel limit.",
+                partName,
+            )
+            return null
+        } catch (malformed: MalformedEmbeddedImageException) {
+            note(
+                "EMBEDDED_IMAGE_MALFORMED",
+                "Embedded image header is unsupported or malformed; no asset was stored.",
+                partName,
+            )
+            return null
+        }
+        extractedImageBytes += extracted.byteSize
+        val asset = DocumentAsset(
+            id = "pptx-image-${assets.size + 1}",
+            kind = AssetKind.EMBEDDED_IMAGE,
+            storageRef = extracted.storageRef,
+            mediaType = extracted.mediaType,
+            byteSize = extracted.byteSize,
+            sha256 = extracted.sha256,
+            widthPx = extracted.widthPx,
+            heightPx = extracted.heightPx,
+            provenance = AssetProvenance(
+                operation = "embedded-image-extraction",
+                parameters = mapOf("packagePart" to partName),
+                engine = "pptx-native",
+            ),
+        )
+        assets += asset
+        imageAssetByPart[partName] = asset
+        return asset.id
     }
 
     private companion object {
@@ -375,6 +463,7 @@ private class PptxSlideParser(
     private val relationships: Map<String, PptxRelationship>,
     private val limits: PptxReadLimits,
     private val checkCancellation: () -> Unit,
+    private val resolveImageAsset: (String) -> String?,
     private val onUnsupported: (String, String, String?) -> Unit,
     private val onWarning: (String) -> Unit,
 ) {
@@ -384,6 +473,7 @@ private class PptxSlideParser(
     private var order = 0
     private var elementId = 0
     private var shapeCount = 0
+    private var imageCount = 0
     private var textCount = 0
     private var characterCount = 0
     private var hidden = false
@@ -403,6 +493,7 @@ private class PptxSlideParser(
     data class ParsedSlide(
         val elements: List<DocumentElement>,
         val shapeCount: Int,
+        val imageCount: Int,
         val textCount: Int,
         val characterCount: Int,
         val hidden: Boolean,
@@ -445,6 +536,7 @@ private class PptxSlideParser(
         return ParsedSlide(
             elements = elements,
             shapeCount = shapeCount,
+            imageCount = imageCount,
             textCount = textCount,
             characterCount = characterCount,
             hidden = hidden,
@@ -742,7 +834,7 @@ private class PptxSlideParser(
         val chain = groups.toList()
         when (frame) {
             is SpFrame -> emitTextShape(frame, parent, chain)
-            is PicFrame -> emitPicture(frame)
+            is PicFrame -> emitPicture(frame, parent, chain)
             is ConnectorFrame -> emitConnector(frame, parent, chain)
             is GraphicFrame -> emitGraphicFrame(frame)
             is GroupFrame -> Unit
@@ -811,13 +903,18 @@ private class PptxSlideParser(
         if (parent != null) parent.childElementIds += childIds
     }
 
-    private fun emitPicture(frame: PicFrame) {
+    private fun emitPicture(
+        frame: PicFrame,
+        parent: GroupFrame?,
+        chain: List<GroupFrame>,
+    ) {
         if (frame.mediaLink) {
             onUnsupported(
                 "MEDIA_CLIP",
                 "Picture frame hosts an audio/video clip; the clip is not extracted.",
                 partName,
             )
+            return
         }
         val relationshipId = frame.imageRelationshipId
         val relationship = relationshipId?.let { relationships[it] }
@@ -832,11 +929,31 @@ private class PptxSlideParser(
                 partName,
             )
 
-            else -> onUnsupported(
-                "EMBEDDED_IMAGE_NOT_EXTRACTED",
-                "Embedded image bytes and placement are not part of this extraction (P2.4).",
-                relationship.target,
-            )
+            else -> {
+                val assetId = resolveImageAsset(relationship.target) ?: return
+                val id = nextElementId()
+                val bounds = transformBounds(frame.bounds, chain)
+                elements += DocumentElement(
+                    id = id,
+                    type = ElementType.IMAGE,
+                    parentId = parent?.id,
+                    order = nextOrder(),
+                    layoutMode = LayoutMode.FIXED,
+                    bounds = bounds,
+                    image = ImagePayload(
+                        assetId = assetId,
+                        altText = frame.description,
+                        title = frame.name,
+                        fit = ImageFit.CONTAIN,
+                        sourceBounds = bounds,
+                    ),
+                    sourceMapping = sourceMapping("p:pic#${frame.id}"),
+                    confidence = NATIVE_CONFIDENCE,
+                    editability = Editability.NATIVE,
+                )
+                imageCount += 1
+                parent?.childElementIds?.add(id)
+            }
         }
     }
 

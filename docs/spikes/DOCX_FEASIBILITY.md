@@ -202,3 +202,23 @@ and malformed files) before claiming general compatibility.
   device was connected, so the instrumented timing/PSS probe was not run.
 - Implementation decision:
   `docs/DECISIONS/ADR-0024-native-docx-text-style-table-extraction.md`.
+
+## P2.4 production follow-up (2026-12-15)
+
+P2.4 now extracts inline DOCX drawings in body paragraphs through the shared bounded image writer
+(`domain.image.EmbeddedImageExtractor` / `data.image.NativeEmbeddedImageExtractor`):
+
+- `wp:inline` + `wp:extent` + `wp:docPr` + `a:blip r:embed` becomes an `IMAGE` element with point
+  bounds, alt text/title, `w:drawing#{n}` source reference and a package-part source mapping.
+- Image bytes are streamed to the caller's `embeddedAssetsTo` directory with MIME type, pixel
+  dimensions, SHA-256, size and extraction provenance; repeated imports reuse a byte-identical file.
+- Anchored/floating images (`FLOATING_IMAGE`), table-cell images (`EMBEDDED_IMAGE_IN_TABLE`),
+  external/linked images (`EXTERNAL_IMAGE`) and unmodeled blips (`EMBEDDED_IMAGE_NOT_EXTRACTED`)
+  are reported, not reconstructed. Malformed/oversized images report `EMBEDDED_IMAGE_MALFORMED` or
+  `EMBEDDED_IMAGE_TOO_LARGE` without storing an asset.
+- SVG/EMF/WMF/ICO bytes are stored by declared type without rasterization or dimensions, TIFF
+  dimensions are not parsed, JPEG header scanning is bounded to 1 MiB, and EXIF orientation/cropping
+  and decoding are not handled. Extracted media parts remain in the preserved unknown-part set.
+- Verification: 322 JVM tests (7 extractor, 4 DOCX/PPTX additions among them) and builds/lint pass;
+  no Android device was attached, so the updated instrumentation probe compiles only. Decision:
+  `docs/DECISIONS/ADR-0026-native-embedded-image-extraction.md`.

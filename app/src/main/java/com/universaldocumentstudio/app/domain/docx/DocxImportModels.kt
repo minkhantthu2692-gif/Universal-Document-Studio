@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.domain.docx
 
+import com.universaldocumentstudio.app.domain.image.EmbeddedImageLimits
 import com.universaldocumentstudio.app.domain.ir.DocumentIr
 
 sealed class DocxImportException(message: String, cause: Throwable? = null) :
@@ -24,6 +25,7 @@ data class DocxReadLimits(
     val maxCompressionRatio: Double = 200.0,
     val compressionRatioCheckThresholdBytes: Long = 1024L * 1024,
     val maxXmlCharacters: Int = 32 * 1024 * 1024,
+    val imageLimits: EmbeddedImageLimits = EmbeddedImageLimits(),
 ) {
     init {
         require(maxSourceBytes > 0) { "maxSourceBytes must be positive" }
@@ -104,6 +106,8 @@ enum class DocxFailureReason {
 data class DocxImportRequest(
     val sourceFile: java.io.File,
     val preserveUnknownPartsTo: java.io.File,
+    /** Destination for extracted embedded image originals. Never overwrites existing files. */
+    val embeddedAssetsTo: java.io.File,
     val limits: DocxReadLimits = DocxReadLimits(),
     val progressReporter: DocxImportProgressReporter = DocxImportProgressReporter {},
 )

@@ -202,3 +202,23 @@ following ways:
 - Verification: 308 JVM tests (23 PPTX), screenshot suite, debug/androidTest/release builds and lint
   passed. The plain `AndroidJUnitRunner` probe compiles but no device was attached, so timing/PSS
   remain unmeasured.
+
+## P2.4 production follow-up (2026-12-15)
+
+P2.4 replaces the P2.3 `EMBEDDED_IMAGE_NOT_EXTRACTED` reporting for non-media pictures with bounded
+external asset extraction through the shared `domain.image`/`data.image` writer:
+
+- A `p:pic` frame with an embedded image relationship becomes a fixed-layout `IMAGE` element with
+  group-transformed point bounds, alt text/title from `cNvPr`, `p:pic#{id}` source reference and a
+  package-part mapping. Assets are deduplicated per package part and carry MIME, pixel dimensions,
+  SHA-256, size and `embedded-image-extraction` provenance.
+- Media-clip frames still report `MEDIA_CLIP` and are not extracted. `EXTERNAL_IMAGE`, malformed
+  headers and byte/dimension/pixel overages are reported (`EMBEDDED_IMAGE_MALFORMED`,
+  `EMBEDDED_IMAGE_TOO_LARGE`) without storing an asset. Extracted media parts remain in the
+  immutable unknown-part inventory.
+- Header metadata is read only from PNG/JPEG/GIF/BMP/WebP; SVG/EMF/WMF/ICO are stored by declared
+  type without rasterization or dimensions, TIFF dimensions are unparsed, JPEG scanning is bounded
+  to 1 MiB, and decoding/EXIF orientation/cropping remain later work.
+- Verification: 322 JVM tests and builds/lint pass; no device was attached, so the updated
+  `PptxImportProbeTest` compiles only and no on-device timing/PSS is claimed. Decision:
+  `docs/DECISIONS/ADR-0026-native-embedded-image-extraction.md`.

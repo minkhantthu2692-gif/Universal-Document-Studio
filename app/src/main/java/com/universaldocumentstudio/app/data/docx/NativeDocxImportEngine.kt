@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.data.docx
 
+import com.universaldocumentstudio.app.data.image.NativeEmbeddedImageExtractor
 import com.universaldocumentstudio.app.domain.docx.DocxFailureReason
 import com.universaldocumentstudio.app.domain.docx.DocxImportEngine
 import com.universaldocumentstudio.app.domain.docx.DocxImportOutcome
@@ -13,6 +14,7 @@ import com.universaldocumentstudio.app.domain.docx.DocxUnsupportedReason
 import com.universaldocumentstudio.app.domain.docx.MalformedDocxPackageException
 import com.universaldocumentstudio.app.domain.docx.NotADocxPackageException
 import com.universaldocumentstudio.app.domain.docx.UnsafeDocxPackageException
+import com.universaldocumentstudio.app.domain.image.EmbeddedImageExtractor
 import com.universaldocumentstudio.app.domain.ir.DocumentIr
 import com.universaldocumentstudio.app.domain.ir.DocumentIrValidator
 import com.universaldocumentstudio.app.domain.ir.DocumentMetadata
@@ -40,6 +42,7 @@ import org.xml.sax.SAXException
  */
 class NativeDocxImportEngine(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val imageExtractor: EmbeddedImageExtractor = NativeEmbeddedImageExtractor(),
 ) : DocxImportEngine {
 
     override suspend fun extract(request: DocxImportRequest): DocxImportOutcome =
@@ -65,6 +68,7 @@ class NativeDocxImportEngine(
                     file,
                     request.limits,
                     request.preserveUnknownPartsTo,
+                    request.embeddedAssetsTo,
                     checkCancellation,
                 )
                 request.progressReporter.report(DocxImportProgress(DocxImportStage.COMPLETED))
@@ -108,6 +112,7 @@ class NativeDocxImportEngine(
         file: File,
         limits: DocxReadLimits,
         preserveUnknownPartsTo: File,
+        embeddedAssetsTo: File,
         checkCancellation: () -> Unit,
     ): DocxImportResult {
         val startedAt = System.nanoTime()
@@ -115,7 +120,14 @@ class NativeDocxImportEngine(
         DocxPackage.open(file, limits, checkCancellation).use { packageRef ->
             checkCancellation()
             val relationships = readDocumentRelationships(packageRef, checkCancellation)
-            val parser = DocxDocumentParser(packageRef, relationships, limits, checkCancellation)
+            val parser = DocxDocumentParser(
+                packageRef,
+                relationships,
+                limits,
+                embeddedAssetsTo,
+                imageExtractor,
+                checkCancellation,
+            )
             val body = parser.parse()
             val core = readCoreProperties(packageRef, checkCancellation)
             val firstHeading = body.elements

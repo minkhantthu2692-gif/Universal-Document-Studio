@@ -4,17 +4,27 @@ import com.universaldocumentstudio.app.domain.docx.DocxReadLimits
 import com.universaldocumentstudio.app.domain.docx.DocxUnsupportedFeature
 import com.universaldocumentstudio.app.domain.docx.MalformedDocxPackageException
 import com.universaldocumentstudio.app.domain.docx.UnsafeDocxPackageException
+import com.universaldocumentstudio.app.domain.image.EmbeddedImageExtractor
+import com.universaldocumentstudio.app.domain.image.MalformedEmbeddedImageException
+import com.universaldocumentstudio.app.domain.image.OversizedEmbeddedImageException
+import com.universaldocumentstudio.app.domain.ir.AssetKind
+import com.universaldocumentstudio.app.domain.ir.AssetProvenance
+import com.universaldocumentstudio.app.domain.ir.Bounds
 import com.universaldocumentstudio.app.domain.ir.Confidence
 import com.universaldocumentstudio.app.domain.ir.ConfidenceSource
 import com.universaldocumentstudio.app.domain.ir.DocumentAsset
 import com.universaldocumentstudio.app.domain.ir.DocumentElement
+import com.universaldocumentstudio.app.domain.ir.Editability
 import com.universaldocumentstudio.app.domain.ir.ElementStyle
 import com.universaldocumentstudio.app.domain.ir.ElementType
 import com.universaldocumentstudio.app.domain.ir.ExtractionMethod
 import com.universaldocumentstudio.app.domain.ir.Hyperlink
 import com.universaldocumentstudio.app.domain.ir.HyperlinkKind
+import com.universaldocumentstudio.app.domain.ir.ImageFit
+import com.universaldocumentstudio.app.domain.ir.ImagePayload
 import com.universaldocumentstudio.app.domain.ir.InlineStyle
 import com.universaldocumentstudio.app.domain.ir.LayoutMode
+import com.universaldocumentstudio.app.domain.ir.LengthUnit
 import com.universaldocumentstudio.app.domain.ir.PageOrientation
 import com.universaldocumentstudio.app.domain.ir.PageSize
 import com.universaldocumentstudio.app.domain.ir.SourceKind
@@ -34,6 +44,7 @@ import kotlinx.serialization.json.put
 import org.xml.sax.Attributes
 import org.xml.sax.SAXParseException
 import org.xml.sax.helpers.DefaultHandler
+import java.io.File
 import java.time.Instant
 
 internal data class DocxCoreProperties(
@@ -62,26 +73,36 @@ internal data class ParsedDocxBody(
  *
  * It intentionally models a small, explicit subset of WordprocessingML: paragraphs, runs and
  * inline formatting, heading styles, hyperlinks, tables (with `gridSpan` and `vMerge` source data),
- * core properties and section page size. Numbering and embedded image content are not extracted;
- * those structures are reported and their package parts are preserved.
+ * core properties, section page size and inline embedded images. Numbering semantics and floating
+ * images are not extracted; those structures are reported and their package parts are preserved.
  */
 internal class DocxDocumentParser(
     private val packageRef: DocxPackage,
     private val relationships: Map<String, DocxRelationship>,
     private val limits: DocxReadLimits,
+    private val assetDirectory: File,
+    private val imageExtractor: EmbeddedImageExtractor,
     private val checkCancellation: () -> Unit,
 ) {
 
     private val warnings = mutableListOf<String>()
     private val unsupported = mutableListOf<DocxUnsupportedFeature>()
     private val reportedMediaParts = mutableSetOf<String>()
+    private val assets = mutableListOf<DocumentAsset>()
+    private val imageAssetByPart = mutableMapOf<String, DocumentAsset>()
+    private var extractedImageBytes = 0L
 
     private val bodyElements = mutableListOf<DocumentElement>()
     private var elementSequence = 0
     private var paragraphSequence = 0
     private var runSequence = 0
     private var tableSequence = 0
+    private var imageElementSequence = 0
+    private var imageCount = 0
     private var characterCount = 0
+    private var drawingSequence = 0
+    private var drawingDepth = 0
+    private var drawing: DrawingContext? = null
 
     private var paragraph: ParagraphBuilder? = null
     private var paragraphNestingDepth = 0
@@ -168,9 +189,9 @@ internal class DocxDocumentParser(
             pageSize = pageSize,
             paragraphCount = paragraphSequence,
             tableCount = tableSequence,
-            imageCount = 0,
+            imageCount = imageCount,
             characterCount = characterCount,
-            assets = emptyList(),
+            assets = assets,
             unsupported = unsupported,
             warnings = warnings,
         )
@@ -230,6 +251,31 @@ internal class DocxDocumentParser(
             "t", "tab", "br" -> startTextRun(name, attributes)
 
             "hyperlink" -> startHyperlink(attributes)
+
+            "drawing" -> {
+                if (drawingDepth == 0) {
+                    drawingSequence += 1
+                    drawing = DrawingContext(elementRef = "w:drawing#$drawingSequence")
+                }
+                drawingDepth += 1
+            }
+
+            "inline" -> drawing?.let { it.anchored = false }
+
+            "anchor" -> drawing?.let { it.anchored = true }
+
+            "extent" -> drawing?.let { context ->
+                if (context.widthEmu == null) {
+                    context.widthEmu = attributes.value("cx")?.toLongOrNull()
+                    context.heightEmu = attributes.value("cy")?.toLongOrNull()
+                }
+            }
+
+            "docPr" -> drawing?.let { context ->
+                context.description = attributes.value("descr") ?: context.description
+                context.title = attributes.value("title") ?: context.title
+                context.name = attributes.value("name") ?: context.name
+            }
 
             "blip" -> onBlip(attributes)
 
@@ -362,6 +408,11 @@ internal class DocxDocumentParser(
             "tbl" -> finishTable()
 
             "del" -> if (deletedDepth > 0) deletedDepth -= 1
+
+            "drawing" -> if (drawingDepth > 0) {
+                drawingDepth -= 1
+                if (drawingDepth == 0) drawing = null
+            }
         }
     }
 
@@ -454,26 +505,193 @@ internal class DocxDocumentParser(
     }
 
     private fun onBlip(attributes: Attributes) {
+        val context = drawing
+        if (context == null || context.handled) {
+            reportUnmodeledImage(attributes)
+            return
+        }
+        context.handled = true
+
         val relationshipId = attributes.value(RELATIONSHIP_NS, "embed")
-            ?: attributes.value(RELATIONSHIP_NS, "link")
-            ?: return
+        if (relationshipId == null) {
+            if (attributes.value(RELATIONSHIP_NS, "link") != null) {
+                unsupported += DocxUnsupportedFeature(
+                    code = "EXTERNAL_IMAGE",
+                    detail = "Linked external images are not fetched for privacy and offline safety.",
+                    packagePart = "word/document.xml",
+                )
+            } else {
+                warnings += "Drawing at ${context.elementRef} has no image relationship"
+            }
+            return
+        }
         val relationship = relationships[relationshipId]
-        if (relationship == null || relationship.isExternal) {
+        if (relationship == null) {
+            warnings += "Image relationship '$relationshipId' is missing"
+            return
+        }
+        if (relationship.isExternal) {
             unsupported += DocxUnsupportedFeature(
-                code = "EMBEDDED_IMAGE_NOT_EXTRACTED",
-                detail = "Embedded image bytes and image placement are not part of this extraction.",
+                code = "EXTERNAL_IMAGE",
+                detail = "Linked external images are not fetched for privacy and offline safety.",
                 packagePart = "word/document.xml",
             )
             return
         }
         val partName = resolveTarget("word/document.xml", relationship.target)
+        if (context.anchored) {
+            unsupported += DocxUnsupportedFeature(
+                code = "FLOATING_IMAGE",
+                detail = "Anchored/floating images are reported but not extracted or positioned.",
+                packagePart = partName,
+            )
+            return
+        }
+        if (cell != null) {
+            unsupported += DocxUnsupportedFeature(
+                code = "EMBEDDED_IMAGE_IN_TABLE",
+                detail = "Images inside table cells are reported but not extracted.",
+                packagePart = partName,
+            )
+            return
+        }
+        val asset = imageAssetByPart[partName] ?: extractImageAsset(partName) ?: return
+        val pending = PendingImage(
+            assetId = asset.id,
+            bounds = boundsOf(context),
+            altText = context.description,
+            title = context.title,
+            elementRef = context.elementRef,
+            mediaPart = partName,
+        )
+        val targetParagraph = paragraph
+        if (targetParagraph == null) {
+            emitImage(pending)
+        } else {
+            targetParagraph.images += pending
+        }
+    }
+
+    private fun reportUnmodeledImage(attributes: Attributes) {
+        val relationshipId = attributes.value(RELATIONSHIP_NS, "embed") ?: return
+        val relationship = relationships[relationshipId] ?: return
+        if (relationship.isExternal) return
+        val partName = resolveTarget("word/document.xml", relationship.target)
         if (reportedMediaParts.add(partName)) {
             unsupported += DocxUnsupportedFeature(
                 code = "EMBEDDED_IMAGE_NOT_EXTRACTED",
-                detail = "Embedded image bytes and image placement are not part of this extraction.",
+                detail = "Image outside a modeled drawing placement is not extracted.",
                 packagePart = partName,
             )
         }
+    }
+
+    private fun extractImageAsset(partName: String): DocumentAsset? {
+        val remaining = limits.imageLimits.maxTotalImageBytes - extractedImageBytes
+        if (remaining <= 0) {
+            unsupported += DocxUnsupportedFeature(
+                code = "EMBEDDED_IMAGE_TOO_LARGE",
+                detail = "Total embedded image byte limit reached; the image was not stored.",
+                packagePart = partName,
+            )
+            return null
+        }
+        val input = packageRef.openPart(partName)
+        if (input == null) {
+            warnings += "Image part '$partName' is missing"
+            return null
+        }
+        val extracted = try {
+            input.use { stream ->
+                imageExtractor.extract(
+                    input = stream,
+                    destinationDirectory = assetDirectory,
+                    baseName = "docx-image-${assets.size + 1}",
+                    declaredMediaType = packageRef.contentTypeOf(partName),
+                    limits = limits.imageLimits.copy(
+                        maxImageBytes = minOf(limits.imageLimits.maxImageBytes, remaining),
+                    ),
+                    checkCancellation = checkCancellation,
+                )
+            }
+        } catch (oversized: OversizedEmbeddedImageException) {
+            unsupported += DocxUnsupportedFeature(
+                code = "EMBEDDED_IMAGE_TOO_LARGE",
+                detail = "Embedded image exceeds the configured byte or pixel limit.",
+                packagePart = partName,
+            )
+            return null
+        } catch (malformed: MalformedEmbeddedImageException) {
+            unsupported += DocxUnsupportedFeature(
+                code = "EMBEDDED_IMAGE_MALFORMED",
+                detail = "Embedded image header is unsupported or malformed; no asset was stored.",
+                packagePart = partName,
+            )
+            return null
+        }
+        extractedImageBytes += extracted.byteSize
+        val asset = DocumentAsset(
+            id = "docx-image-${assets.size + 1}",
+            kind = AssetKind.EMBEDDED_IMAGE,
+            storageRef = extracted.storageRef,
+            mediaType = extracted.mediaType,
+            byteSize = extracted.byteSize,
+            sha256 = extracted.sha256,
+            widthPx = extracted.widthPx,
+            heightPx = extracted.heightPx,
+            provenance = AssetProvenance(
+                operation = "embedded-image-extraction",
+                parameters = mapOf("packagePart" to partName),
+                engine = "docx-native",
+            ),
+        )
+        assets += asset
+        imageAssetByPart[partName] = asset
+        return asset
+    }
+
+    private fun boundsOf(context: DrawingContext): Bounds? {
+        val widthEmu = context.widthEmu?.takeIf { it > 0 } ?: return null
+        val heightEmu = context.heightEmu?.takeIf { it > 0 } ?: return null
+        return Bounds(
+            x = 0.0,
+            y = 0.0,
+            width = widthEmu / EMU_PER_POINT,
+            height = heightEmu / EMU_PER_POINT,
+            unit = LengthUnit.POINT,
+        )
+    }
+
+    private fun emitImage(pending: PendingImage) {
+        checkCancellation()
+        imageElementSequence += 1
+        imageCount += 1
+        bodyElements += DocumentElement(
+            id = "image-$imageElementSequence",
+            type = ElementType.IMAGE,
+            order = nextOrder(),
+            layoutMode = LayoutMode.FLOW,
+            bounds = pending.bounds,
+            image = ImagePayload(
+                assetId = pending.assetId,
+                altText = pending.altText,
+                title = pending.title,
+                fit = ImageFit.CONTAIN,
+                sourceBounds = pending.bounds,
+            ),
+            sourceMapping = SourceMapping(
+                sourceKind = SourceKind.DOCX,
+                packagePart = "word/document.xml",
+                elementRef = pending.elementRef,
+                bounds = pending.bounds,
+                extractionMethod = ExtractionMethod.NATIVE_STRUCTURE,
+                extensions = buildJsonObject {
+                    put("mediaPart", JsonPrimitive(pending.mediaPart))
+                },
+            ),
+            confidence = NATIVE_CONFIDENCE,
+            editability = Editability.NATIVE,
+        )
     }
 
     private fun finishParagraph() {
@@ -485,6 +703,7 @@ internal class DocxDocumentParser(
             cell?.paragraphs += payload
             return
         }
+        builder.images.forEach { emitImage(it) }
         val styleName = builder.styleId?.let { styleNames[it] } ?: builder.styleId
         val headingLevel = headingLevelOf(builder.styleId, styleName)
         val elementType = if (headingLevel != null) ElementType.HEADING else ElementType.PARAGRAPH
@@ -719,10 +938,30 @@ internal class DocxDocumentParser(
         val elementRef: String,
     )
 
+    private data class PendingImage(
+        val assetId: String,
+        val bounds: Bounds?,
+        val altText: String?,
+        val title: String?,
+        val elementRef: String,
+        val mediaPart: String,
+    )
+
+    private class DrawingContext(val elementRef: String) {
+        var anchored: Boolean = false
+        var widthEmu: Long? = null
+        var heightEmu: Long? = null
+        var description: String? = null
+        var title: String? = null
+        var name: String? = null
+        var handled: Boolean = false
+    }
+
     private class ParagraphBuilder(val sequence: Int) {
         var styleId: String? = null
         var alignment: TextAlignment? = null
         val runs = mutableListOf<PendingRun>()
+        val images = mutableListOf<PendingImage>()
 
         fun toTextPayload(): TextPayload = TextPayload(
             plainText = runs.joinToString("") { it.text },
@@ -791,6 +1030,7 @@ internal class DocxDocumentParser(
 
     companion object {
         private const val TWIPS_PER_POINT = 20.0
+        private const val EMU_PER_POINT = 12_700.0
         private val NATIVE_CONFIDENCE = Confidence(1.0, ConfidenceSource.NATIVE)
 
         fun headingLevelOf(styleId: String?, styleName: String?): Int? {

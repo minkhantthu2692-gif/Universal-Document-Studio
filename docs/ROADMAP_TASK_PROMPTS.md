@@ -2,7 +2,7 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-15):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.3 are complete; Phase 2 is in progress. Next task is P2.4 (embedded image extraction). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-15):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.4 are complete; Phase 2 is in progress. Next task is P2.5 (OCR language pack manager). Completed prompts stay below for reference; do not rerun them.
 
 ## P2.1 — PDF text and geometry extraction (complete)
 Introduce only the production PDF extraction contract and its platform implementation behind a replaceable engine interface: page count/size, text runs with source geometry and mappings, typed unsupported or unavailable cases (for example API 26-29 text extraction), cancellation and bounded memory, and tests against the existing committed corpus plus a synthetic probe. Reuse the P0.5 findings where they apply. Do not add OCR, layout reconstruction, editing, export or AI in this task.
@@ -13,8 +13,11 @@ Implement only production DOCX paragraph, run/style and table extraction behind 
 ## P2.3 — PPTX slides, text and basic shapes (complete)
 Implement only production PPTX slide text, order, basic shape geometry and source mappings behind a replaceable, Compose-free domain contract, reusing P0.7 OOXML findings where applicable. Preserve unknown package parts; enforce archive/XML safety limits, bounded memory and cancellation; return typed success, unsupported and failure outcomes without inventing content. Add focused tests against the committed corpus and malformed/oversized packages. Do not add editing, export, OCR, AI, UI or unrelated dependencies/schema changes.
 
-## P2.4 — Embedded image extraction
+## P2.4 - Embedded image extraction (complete)
 Implement only production embedded-image extraction behind a replaceable, Compose-free contract: decode image metadata and bounded bytes from DOCX/PPTX media parts into external Document IR assets with MIME type, pixel dimensions, SHA-256, size and source mappings, including placement bounds where the format provides them. Reuse existing package-safety limits, reject oversized or malformed images without inventing content, and keep unknown parts and the source package immutable. Add focused tests for committed and malformed images. Do not add OCR, editing, export, AI or UI in this task.
+
+## P2.5 - OCR language pack manager
+Implement only the local OCR language-pack contract and manager: language/script, engine and minimum-app compatibility, version, size, SHA-256 checksum, source/license metadata, verified atomic install, installed/update/remove state with project-dependency warnings, offline availability, cancellation and integrity failure handling. Add focused tests for checksum failure, incompatible packs, atomic replacement, cancellation and removal. Use English/Myanmar resources only if a real surface is built. Do not add OCR engine integration, document parsing, cloud/AI, editing or export, and do not download from an unreviewed source.
 
 ## P1.5 — App settings foundation
 Introduce only the local settings foundation: a versioned settings contract and DataStore-backed persistence for theme mode (system/light/dark), dynamic color, palette, shape and motion preferences, plus sound/haptic and notification preferences with typed defaults. Record defaults without changing the active theme until the user applies them, add English/Myanmar strings only for surfaces you actually build, and use tests for serialization, defaults and invalid persisted values. Do not add cloud, AI, backup/restore, account or inactive placeholder screens in this task.

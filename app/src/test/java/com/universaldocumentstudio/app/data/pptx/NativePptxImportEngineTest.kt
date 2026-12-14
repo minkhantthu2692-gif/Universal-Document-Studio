@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.data.pptx
 
+import com.universaldocumentstudio.app.domain.image.EmbeddedImageLimits
 import com.universaldocumentstudio.app.domain.ir.DocumentIrCodec
 import com.universaldocumentstudio.app.domain.ir.DocumentIrValidator
 import com.universaldocumentstudio.app.domain.ir.ElementType
@@ -11,9 +12,12 @@ import com.universaldocumentstudio.app.domain.ir.ShapeKind
 import com.universaldocumentstudio.app.domain.ir.SourceKind
 import com.universaldocumentstudio.app.domain.ir.SourceType
 import com.universaldocumentstudio.app.domain.ir.TextRole
+import com.universaldocumentstudio.app.domain.pptx.PptxReadLimits
 import java.io.File
 import java.security.MessageDigest
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -50,6 +54,15 @@ class NativePptxImportEngineTest {
         assertEquals("EMU", document.sourceInfo.originalUnits)
         assertEquals(SourceType.PPTX, document.sourceInfo.sourceType)
         assertEquals(3, result.stats.slideCount)
+        assertEquals(1, result.stats.imageCount)
+        val asset = document.assets.single()
+        assertEquals(com.universaldocumentstudio.app.domain.ir.AssetKind.EMBEDDED_IMAGE, asset.kind)
+        assertEquals("image/png", asset.mediaType)
+        assertEquals(4, asset.widthPx)
+        assertEquals(4, asset.heightPx)
+        assertEquals("ppt/media/spike.png",
+            asset.provenance?.parameters?.get("packagePart"))
+        assertTrue(asset.storageRef.endsWith(".png"))
         document.pages.forEach { page ->
             assertEquals(960.0, page.size.width, 0.01)
             assertEquals(540.0, page.size.height, 0.01)
@@ -62,7 +75,6 @@ class NativePptxImportEngineTest {
         assertEquals(LayoutMode.FIXED, document.documentSettings.defaultLayoutMode)
         assertEquals(960.0, document.documentSettings.pageSize?.width ?: 0.0, 0.01)
         assertEquals(540.0, document.documentSettings.pageSize?.height ?: 0.0, 0.01)
-        assertTrue(document.assets.isEmpty())
         assertTrue(document.sections.isEmpty())
 
         val json = DocumentIrCodec.encode(document)
@@ -160,7 +172,16 @@ class NativePptxImportEngineTest {
 
         assertEquals(5, result.stats.shapeCount)
         assertEquals(9, result.stats.textElementCount)
-        assertTrue(elements.none { it.type == ElementType.IMAGE })
+        assertEquals(1, result.stats.imageCount)
+        val image = elements.single { it.type == ElementType.IMAGE }
+        assertEquals(66.0, image.bounds?.x ?: 0.0, 0.01)
+        assertEquals(410.0, image.bounds?.y ?: 0.0, 0.01)
+        assertEquals(72.0, image.bounds?.width ?: 0.0, 0.01)
+        assertEquals(72.0, image.bounds?.height ?: 0.0, 0.01)
+        assertEquals("p:pic#8", image.sourceMapping?.elementRef)
+        assertEquals("Spike red square", image.image?.altText)
+        assertEquals("spike.png", image.image?.title)
+        assertEquals(result.document.assets.single().id, image.image?.assetId)
         assertTrue(elements.none { it.type == ElementType.CHART })
         assertTrue(elements.none { it.type == ElementType.TABLE })
     }
@@ -179,7 +200,6 @@ class NativePptxImportEngineTest {
             "MEDIA_CLIP",
             "SLIDE_TRANSITION",
             "ANIMATION",
-            "EMBEDDED_IMAGE_NOT_EXTRACTED",
             "CHART_NOT_EXTRACTED",
             "TABLE_NOT_EXTRACTED",
         )
@@ -281,8 +301,70 @@ class NativePptxImportEngineTest {
         val result = importer.success(source)
 
         assertEquals(before, source.readBytes().sha256())
-        assertTrue(result.document.assets.isEmpty())
+        assertEquals(1, result.document.assets.size)
         assertTrue(result.stats.elapsedMs >= 0)
+    }
+
+    @Test
+    fun `malformed embedded image is reported without an asset`() {
+        val source = corpusWithReplacedEntry(
+            "ppt/media/spike.png",
+            byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A),
+        )
+        val assets = temporaryFolder.newFolder("assets")
+        val result = importer.success(source, assetsTo = assets)
+
+        assertEquals(0, result.stats.imageCount)
+        assertTrue(result.document.assets.isEmpty())
+        assertTrue(result.unsupportedFeatures.any { it.code == "EMBEDDED_IMAGE_MALFORMED" })
+        assertEquals(emptyList<String>(), assets.list()?.toList())
+    }
+
+    @Test
+    fun `oversized embedded image is rejected without an asset`() {
+        val assets = temporaryFolder.newFolder("assets")
+        val result = importer.success(
+            importer.corpus("spike_basic.pptx"),
+            limits = PptxReadLimits(
+                imageLimits = EmbeddedImageLimits(maxImageBytes = 10),
+            ),
+            assetsTo = assets,
+        )
+
+        assertEquals(0, result.stats.imageCount)
+        assertTrue(result.document.assets.isEmpty())
+        assertTrue(result.unsupportedFeatures.any { it.code == "EMBEDDED_IMAGE_TOO_LARGE" })
+        assertEquals(emptyList<String>(), assets.list()?.toList())
+    }
+
+    @Test
+    fun `repeated import into the same asset directory reuses the stored image`() {
+        val source = importer.corpus("spike_basic.pptx")
+        val assets = temporaryFolder.newFolder("assets")
+        val first = importer.success(source, assetsTo = assets)
+        val second = importer.success(source, assetsTo = assets)
+
+        assertEquals(first.document.assets.single().storageRef, second.document.assets.single().storageRef)
+        assertEquals(1, assets.list()?.size)
+        assertTrue(first.document.assets.single().sha256 == second.document.assets.single().sha256)
+    }
+
+    private fun corpusWithReplacedEntry(name: String, replacement: ByteArray): File {
+        val target = temporaryFolder.newFile("replaced-${System.nanoTime()}.pptx")
+        ZipFile(importer.corpus("spike_basic.pptx")).use { zip ->
+            ZipOutputStream(target.outputStream()).use { output ->
+                for (entry in zip.entries()) {
+                    output.putNextEntry(ZipEntry(entry.name))
+                    if (entry.name == name) {
+                        output.write(replacement)
+                    } else {
+                        zip.getInputStream(entry).use { input -> input.copyTo(output) }
+                    }
+                    output.closeEntry()
+                }
+            }
+        }
+        return target
     }
 
     private fun ByteArray.sha256(): String =

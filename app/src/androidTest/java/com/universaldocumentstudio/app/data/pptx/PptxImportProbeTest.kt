@@ -57,11 +57,12 @@ class PptxImportProbeTest {
         assertEquals(3, document.pages.size)
         assertEquals(5, result.stats.shapeCount)
         assertEquals(9, result.stats.textElementCount)
-        check(elements.none { it.type == ElementType.IMAGE })
+        assertEquals(1, result.stats.imageCount)
+        assertEquals(1, elements.count { it.type == ElementType.IMAGE })
         check(elements.none { it.type == ElementType.CHART })
         check(elements.none { it.type == ElementType.TABLE })
-        check(document.assets.isEmpty())
-        check(result.unsupportedFeatures.any { it.code == "EMBEDDED_IMAGE_NOT_EXTRACTED" })
+        assertEquals(1, document.assets.size)
+        check(result.unsupportedFeatures.none { it.code == "EMBEDDED_IMAGE_NOT_EXTRACTED" })
         check(result.unsupportedFeatures.any { it.code == "HIDDEN_SLIDE" })
         check(result.unsupportedFeatures.any { it.code == "MEDIA_CLIP" })
         assertEquals(11, result.preservedUnknownParts.size)
@@ -252,12 +253,14 @@ class PptxImportProbeTest {
     ): PptxImportResult = runBlocking {
         val preservationDirectory = preserveTo
             ?: File(workDir, "preserved-${System.nanoTime()}")
+        val assetsDirectory = File(workDir, "assets-${System.nanoTime()}")
         try {
             when (
                 val outcome = NativePptxImportEngine().extract(
                     PptxImportRequest(
                         sourceFile = file,
                         preserveUnknownPartsTo = preservationDirectory,
+                        embeddedAssetsTo = assetsDirectory,
                     ),
                 )
             ) {
@@ -269,6 +272,7 @@ class PptxImportProbeTest {
             }
         } finally {
             if (preserveTo == null) preservationDirectory.deleteRecursively()
+            assetsDirectory.deleteRecursively()
         }
     }
 

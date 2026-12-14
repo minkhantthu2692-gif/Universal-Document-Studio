@@ -13,11 +13,13 @@ internal class DocxImportTestSupport(
 ) {
     private val engine = NativeDocxImportEngine()
     private var preservationIndex = 0
+    private var assetsIndex = 0
 
     fun outcome(
         file: File,
         limits: DocxReadLimits = DocxReadLimits(),
         preserveTo: File = temporaryFolder.newFolder("preserved-${preservationIndex++}"),
+        assetsTo: File = temporaryFolder.newFolder("assets-${assetsIndex++}"),
         request: (DocxImportRequest) -> DocxImportRequest = { it },
     ): DocxImportOutcome = runBlocking {
         engine.extract(
@@ -25,6 +27,7 @@ internal class DocxImportTestSupport(
                 DocxImportRequest(
                     sourceFile = file,
                     preserveUnknownPartsTo = preserveTo,
+                    embeddedAssetsTo = assetsTo,
                     limits = limits,
                 ),
             ),
@@ -35,7 +38,8 @@ internal class DocxImportTestSupport(
         file: File,
         limits: DocxReadLimits = DocxReadLimits(),
         preserveTo: File = temporaryFolder.newFolder("preserved-${preservationIndex++}"),
-    ): DocxImportResult = when (val result = outcome(file, limits, preserveTo)) {
+        assetsTo: File = temporaryFolder.newFolder("assets-${assetsIndex++}"),
+    ): DocxImportResult = when (val result = outcome(file, limits, preserveTo, assetsTo)) {
         is DocxImportOutcome.Success -> result.extraction
         is DocxImportOutcome.Unsupported -> error("Expected success but was unsupported: $result")
         is DocxImportOutcome.Failure -> error("Expected success but failed: $result")
@@ -45,7 +49,8 @@ internal class DocxImportTestSupport(
         file: File,
         limits: DocxReadLimits = DocxReadLimits(),
         preserveTo: File = temporaryFolder.newFolder("preserved-${preservationIndex++}"),
-    ): DocxImportOutcome.Failure = when (val result = outcome(file, limits, preserveTo)) {
+        assetsTo: File = temporaryFolder.newFolder("assets-${assetsIndex++}"),
+    ): DocxImportOutcome.Failure = when (val result = outcome(file, limits, preserveTo, assetsTo)) {
         is DocxImportOutcome.Failure -> result
         is DocxImportOutcome.Success -> error("Expected failure but succeeded")
         is DocxImportOutcome.Unsupported -> error("Expected failure but was unsupported: $result")
