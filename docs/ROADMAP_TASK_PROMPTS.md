@@ -2,7 +2,10 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-14):** P0.1–P0.15 and P1.1–P1.3 are complete. Next task is Phase 1 P1.4 (background job framework and progress state). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-14):** P0.1–P0.15 and P1.1–P1.4 are complete. Next task is Phase 1 P1.5 (app settings foundation). Completed prompts stay below for reference; do not rerun them.
+
+## P1.5 — App settings foundation
+Introduce only the local settings foundation: a versioned settings contract and DataStore-backed persistence for theme mode (system/light/dark), dynamic color, palette, shape and motion preferences, plus sound/haptic and notification preferences with typed defaults. Record defaults without changing the active theme until the user applies them, add English/Myanmar strings only for surfaces you actually build, and use tests for serialization, defaults and invalid persisted values. Do not add cloud, AI, backup/restore, account or inactive placeholder screens in this task.
 
 ## P1.4 — Background job framework and progress state
 Introduce only the deferrable-job foundation: a WorkManager-based job contract, typed job states and observable progress that survive process death, with tests and documentation. Do not add parsing engines, OCR, AI, editor or export UI in this task.

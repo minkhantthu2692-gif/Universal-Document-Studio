@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 1 in progress; P1.3 complete, P1.4 next
+- Overall status: Phase 1 in progress; P1.4 complete, P1.5 next
 - Current phase: Phase 1 - app foundation
-- Current task: None active (P1.3 complete)
+- Current task: None active (P1.4 complete)
 - Last updated: 2026-12-14
 
 ## Completed
@@ -30,6 +30,7 @@
 - [x] Navigation shell and dashboard (P1.1)
 - [x] Local project repository and Room schema (P1.2)
 - [x] Project management (P1.3)
+- [x] Background job framework and progress state (P1.4)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -130,7 +131,7 @@
 - Documentation: `docs/DEPENDENCIES.md` rewritten as the measured P0.10 audit. No ADR was needed because no decision changed.
 
 ## Documentation status
-All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. P1.2 added ADR-0019 and updated the architecture, dependency register, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.3 added ADR-0020 and updated the design-system spec, architecture, test strategy, README, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
+All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. P1.2 added ADR-0019 and updated the architecture, dependency register, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.3 added ADR-0020 and updated the design-system spec, architecture, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.4 added ADR-0021 and updated the architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
 
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
@@ -157,6 +158,7 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - The P1.2 Room work is JVM- and compile-verified only: the JVM suite uses a fake DAO, and the instrumented `ProjectDatabaseTest`/`ProjectSchemaTest` were not executed because no device or emulator was attached. Real SQLite behaviour, the in-memory database, `MigrationTestHelper` schema opening and schema JSON loading from test assets therefore remain unverified on device; no on-device latency or storage claim is made.
 - The P1.2 schema is version 1 with no historical migration, so migration correctness is unexercised until the first schema change.
 - The P1.3 project management UI is JVM- and screenshot-verified only: no emulator was available and MIUI blocks the Compose test host activity, so on-device dialog rendering, TalkBack traversal, focus handling, Myanmar name entry through an IME and the save/retry paths against real Room were not executed. The project list is not yet linked to imported documents, and deleting a project has no undo.
+- The P1.4 job framework is JVM- and compile-verified only: no device/emulator was attached, so real WorkManager scheduling, retry backoff, cancellation, progress persistence across process death and the instrumented `WorkManagerJobRepositoryTest` were not executed. No production job handler exists yet, so every enqueued job currently ends in `NO_HANDLER`; no progress or failure text is localized until a job surface exists. The handler registry is process-wide mutable state pending dependency injection, and finished WorkManager records are eventually pruned, after which `observe` emits null.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## P0.11 verification
@@ -246,5 +248,17 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - Release APK 9,977,658 B (9.51 MiB), +45,448 B vs the 9,932,210 B P1.2 baseline; `releaseRuntimeClasspath` still resolves 119 modules (no new dependency).
 - Documentation: ADR-0020, `docs/specs/DESIGN_SYSTEM.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, README, CHANGELOG, ROADMAP and task prompts.
 
+## P1.4 verification
+- Added a domain-only job contract in `com.universaldocumentstudio.app.domain.job`: opaque `JobId`, validated `JobSpec` (handler type, small string input, attempt budget, per-attempt timeout), sealed `JobState` (`Queued`, `Running(progress)`, `Succeeded`, `Failed(reason, message)`, `Cancelled`), bounded `JobProgress`, sealed `JobFailureReason` with stable wire codes (`RETRYABLE`, `PERMANENT`, `TIMEOUT`, `NO_HANDLER`, `RETRY_EXHAUSTED`, `UNKNOWN`), `JobResult`, `JobHandler`/`JobExecutionContext` and the `JobRepository` (`enqueue`, `observe`, `cancel`, `observeAll`) contract. No Android or WorkManager type crosses the boundary.
+- Added WorkManager 2.12.0 persistence in `com.universaldocumentstudio.app.data.job`: `WorkManagerJobRepository` enqueues one tagged `OneTimeWorkRequest` per job, observes through `getWorkInfosByTagFlow`, cancels by tag on an injectable IO dispatcher, and maps through the pure `JobStateMapper`. `JobWorker` resolves a registered handler, runs it under `withTimeout`, forwards `setProgress` (persisted by WorkManager), retries only while the attempt budget remains, and returns typed failures without logging input or document content. `JobHandlers` is a thread-safe process-wide registry; no production handler is registered, so jobs fail explicitly with `NO_HANDLER`.
+- `observe` returns `Flow<JobState?>`: null means no persisted record (never enqueued or pruned), which is distinct from a job failure. Job input is capped at 32 entries/3,000 characters and must contain identifiers or settings, not document content.
+- Added 21 JVM tests: `JobStateMapperTest` (6), `JobProgressMapperTest` (5), `JobFailureReasonMapperTest` (2) and `WorkRequestValidationTest` (8). The instrumented `WorkManagerJobRepositoryTest` covers handler success, missing handler, permanent failure and an exhausted retry budget but compiles only.
+- No UI, string, parsing, OCR, AI, export or settings code was added; no user-visible surface consumes jobs yet.
+- `:app:testDebugUnitTest` passed: 227 tests, 0 failures, 0 errors across 29 suites (206 baseline + 21 new).
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed with all 18 existing previews unchanged.
+- `:app:assembleDebugAndroidTest`, `:app:assembleDebug`, `:app:assembleRelease` and `:app:lintDebug` passed; lint reports 0 errors and the 8 pre-existing warnings (no new warning).
+- Release APK 10,225,459 B (9.75 MiB), +247,801 B vs the 9,977,658 B P1.3 baseline; `releaseRuntimeClasspath` resolves 126 modules (+7: `work-runtime`, `work-runtime-ktx`, `concurrent-futures-ktx` 1.1.0, `lifecycle-livedata` 2.11.1, `lifecycle-livedata-core-ktx` 2.11.1, `lifecycle-service` 2.11.1, `tracing-ktx` 1.2.0). The merged release manifest contains WorkManager's `androidx.startup.InitializationProvider`.
+- Documentation: ADR-0021, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG, ROADMAP and task prompts.
+
 ## Next recommended task
-P1.4: Background job framework and progress state. Introduce the WorkManager-based job contract and observable progress state needed for later extraction work, with persistence across process death and tests; do not add parsing engines, OCR or editor UI in that task.
+P1.5: App settings foundation. Introduce the local, versioned settings contract and DataStore persistence for theme (system/light/dark, dynamic color, palette, shape and motion), sound/haptic and notification preferences, with typed defaults and tests; do not add cloud, AI, backup/restore or inactive placeholder screens.

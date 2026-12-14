@@ -1,11 +1,12 @@
 # Technical Architecture
 
-## Implementation status (P1.3)
-- Implemented: theme/design tokens (`ui.theme`), Document IR v1 (`domain.ir`), SAF intake with an immutable local source store (`domain.intake`, `data.intake`, `ui.intake`), the production navigation shell with a Home dashboard and Documents intake destination (`ui.navigation`, `ui.dashboard`), the local project repository with Room persistence (`domain.project`, `data.project`), and project management on the Home dashboard (`ui.projects`).
+## Implementation status (P1.4)
+- Implemented: theme/design tokens (`ui.theme`), Document IR v1 (`domain.ir`), SAF intake with an immutable local source store (`domain.intake`, `data.intake`, `ui.intake`), the production navigation shell with a Home dashboard and Documents intake destination (`ui.navigation`, `ui.dashboard`), the local project repository with Room persistence (`domain.project`, `data.project`), project management on the Home dashboard (`ui.projects`), and the deferrable-job framework with WorkManager (`domain.job`, `data.job`).
 - Spike-only, not production: PDF platform probe (`androidTest/spike/pdf`), DOCX/PPTX OOXML importers (`spike.docx`, `spike.pptx`), Myanmar OCR benchmark (`tools/ocr_bench`) and the rich text prototype (`spike.text`, `ui.spike.richtext`, debug-only activity). Parser and editor engines are intended to be hardened behind domain contracts in Phases 2–3.
-- Not implemented: document-to-project linking, file management actions, editor, exporters, OCR integration, AI/BYOK, settings, background jobs and backup.
+- Not implemented: document-to-project linking, file management actions, editor, exporters, OCR integration, AI/BYOK, settings, job UI/handlers and backup.
 - The rich text spike keeps text/style state in an app-owned, Compose-free model and projects it into Compose; that boundary is recorded in ADR-0011.
 - Persistence boundary: `domain.project.ProjectRepository` exposes only immutable domain types over `Flow`; Room (`StudioDatabase`, `ProjectDao`, `ProjectEntity`) stays inside `data.project` and its schema is exported to `app/schemas` with no destructive fallback (ADR-0019). `ui.projects.ProjectsViewModel` consumes the interface only and is built from a process-wide `StudioDatabase.getInstance`; dialog, validation and save state are immutable UI state (ADR-0020).
+- Job boundary: `domain.job.JobRepository` exposes `enqueue`, `observe`, `cancel` and `observeAll` over domain types; WorkManager (`JobWorker`, `WorkManagerJobRepository`, `JobStateMapper`) stays inside `data.job`. WorkManager's own database is the durable job store, so progress and typed failure reasons survive process death without a second Room table (ADR-0021). Handlers implement `JobHandler` and register by stable type key; no production handler exists yet, so an enqueued job reports `NO_HANDLER`.
 
 ## Architecture style
 Modular Clean Architecture + unidirectional data flow + processing pipelines + adapter-based engines.
@@ -74,7 +75,8 @@ Rules:
 - Bounded LRU bitmap/thumbnail caches.
 - PDF: cap render width/height, extract page-by-page, drop text references promptly, recycle bitmaps defensively and close pages/renderers; isolate untrusted PDF work in a separate process for production (ADR-0007).
 - Use WorkManager for deferrable persistent jobs; coroutines for in-process cancellable work.
-- Progress is stage-based and cancellable.
+- Jobs are one-time, tagged requests with a bounded attempt budget and a per-attempt timeout below WorkManager's execution limit. Progress is stage-based, persisted by WorkManager and cancellable; handlers must cooperate with cancellation and never embed document content in job input.
+- WorkManager's retention is not app history: a pruned finished job is observed as “no record”, and a future history feature needs its own persisted record.
 - Autosave is debounced and transactional.
 - Avoid foreground services unless justified by a user-visible long-running task and current Android policy.
 

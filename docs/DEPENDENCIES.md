@@ -8,6 +8,8 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 
 **P1.2 added the first persistence stack: Room 2.8.5 (runtime, ktx, compiler) with KSP 2.3.15**, plus `room-testing` as an instrumented-test-only artifact. Room resolves as a KMP artifact set (`room-common-jvm`, `room-runtime-android`) with `androidx.sqlite:sqlite` 2.6.2. Measured after P1.2: release APK **9,932,210 B (9.47 MiB)** and `releaseRuntimeClasspath` **119 modules (+9)**. No OCR, PDF, network or image-processing library was added.
 
+**P1.4 added the scheduling stack: WorkManager 2.12.0** (`work-runtime`, `work-runtime-ktx`) with `work-testing` as an instrumented-test-only artifact. WorkManager is Apache-2.0 (verified from the Google Maven POM) and pulls `concurrent-futures-ktx`, `lifecycle-livedata`, `lifecycle-livedata-core-ktx`, `lifecycle-service` and `tracing-ktx`; its Room/SQLite, startup and coroutines needs were already resolved by P1.2. Measured after P1.4: release APK **10,225,459 B (9.75 MiB)** and `releaseRuntimeClasspath` **126 modules (+7)**. The merged release manifest contains `androidx.startup.InitializationProvider`, so WorkManager initializes in production. No OCR, PDF, network or image-processing library was added.
+
 ## 1. Adopted runtime dependencies (shipped)
 
 All rows resolve into the release APK. Licenses for AndroidX/Compose are Apache-2.0 and were confirmed from POM metadata or the `META-INF/.../LICENSE.txt` entries packaged in the APK.
@@ -25,6 +27,7 @@ All rows resolve into the release APK. Licenses for AndroidX/Compose are Apache-
 | Serialization | `org.jetbrains.kotlinx:kotlinx-serialization-json` | 1.9.0 | Apache-2.0 | Document IR JSON; updatable to 1.13.0 (see §6). |
 | Coroutines | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | 1.9.0 | Apache-2.0 | Async intake work; updatable to 1.11.0 (see §6). |
 | Room | `androidx.room:room-runtime`, `room-ktx` | 2.8.5 | Apache-2.0 | Local SQLite layer adopted in P1.2 (ADR-0019). Resolves `room-runtime-android`, `room-common`, `room-common-jvm` and `androidx.sqlite:sqlite`/`sqlite-android`/`sqlite-framework`/`sqlite-framework-android` 2.6.2; 9 modules total. Schema export, no destructive fallback. |
+| Jobs | `androidx.work:work-runtime`, `work-runtime-ktx` | 2.12.0 | Apache-2.0 | Deferrable-job scheduler adopted in P1.4 (ADR-0021). One-time tagged requests, persisted progress/output, 10-second exponential backoff and cancellation. Pulls `concurrent-futures-ktx` 1.1.0, `lifecycle-livedata`/`lifecycle-livedata-core-ktx`/`lifecycle-service` 2.11.1 and `tracing-ktx` 1.2.0; reuses the existing Room/SQLite stack. No production handler is registered yet. |
 | Kotlin stdlib | `org.jetbrains.kotlin:kotlin-stdlib` | 2.2.20 (resolved) | Apache-2.0 | Not pinned directly: Compose 1.13.1 selects 2.2.20 while the Kotlin plugin is 2.2.10. No conflict was reported, but align both on the next Kotlin upgrade. |
 | Profile installer | `androidx.profileinstaller:profileinstaller` | 1.4.0 | Apache-2.0 | Transitive from Compose; installs the 11.3 KB baseline profile. |
 | Graphics path | `androidx.graphics:graphics-path` | 1.1.0 | Apache-2.0 | Only native code in the APK: `libandroidx.graphics.path.so`, 4 ABIs, 34.8 KB compressed total. |
@@ -52,13 +55,14 @@ All rows resolve into the release APK. Licenses for AndroidX/Compose are Apache-
 | Compose UI tests | `androidx.compose.ui:ui-test-junit4`, `ui-test-manifest` | 1.13.1 (BOM) | Apache-2.0 | Instrumented; requires a device/emulator. |
 | AndroidX Test | `androidx.test.ext:junit` 1.3.0, `androidx.test:runner` 1.7.0 | pinned | Apache-2.0 | `AndroidJUnitRunner` baseline. |
 | Room tests | `androidx.room:room-testing` | 2.8.5 | Apache-2.0 | `MigrationTestHelper` and schema loading for instrumented schema/migration tests. Not packaged in the release APK. |
+| WorkManager tests | `androidx.work:work-testing` | 2.12.0 | Apache-2.0 | `WorkManagerTestInitHelper` and `SynchronousExecutor` for the instrumented job repository test. Not packaged in the release APK. |
 | Espresso | `androidx.test.espresso:espresso-core` | 3.7.0 (transitive) | Apache-2.0 | Pulled by Compose UI test; not used directly. |
 | Screenshot tests | `com.android.tools.screenshot:screenshot-validation-api` | 0.0.1-alpha16 | Apache-2.0 (declared) | Alpha engine; alpha17 available. Host-side only. |
 | Transitive test helpers | `hamcrest-core`/`hamcrest-library` 1.3, `javax.inject` 1, `jsr305` 3.0.2, `error_prone_annotations` 2.30.0 | resolved | Not declared in cached metadata | Test-only and never packaged; confirm licenses before any non-test use. |
 
 ## 4. Resolved transitive surface
 
-- 119 modules on `releaseRuntimeClasspath` after P1.2 (110 after the post-P0.13 fix; 106 at the P0.10 audit). The P1.2 delta is entirely Room/SQLite: `room-runtime`, `room-runtime-android`, `room-common`, `room-common-jvm`, `room-ktx`, `sqlite`, `sqlite-android`, `sqlite-framework`, `sqlite-framework-android`. The graph contains no version conflicts that Gradle had to fail on, and no dependency substitution or forced version is in use.
+- 126 modules on `releaseRuntimeClasspath` after P1.4 (119 after P1.2/P1.3; 110 after the post-P0.13 fix; 106 at the P0.10 audit). The P1.2 delta was entirely Room/SQLite: `room-runtime`, `room-runtime-android`, `room-common`, `room-common-jvm`, `room-ktx`, `sqlite`, `sqlite-android`, `sqlite-framework`, `sqlite-framework-android`. The P1.4 delta is the WorkManager stack: `work-runtime`, `work-runtime-ktx`, `concurrent-futures-ktx` 1.1.0, `lifecycle-livedata` 2.11.1, `lifecycle-livedata-core-ktx` 2.11.1, `lifecycle-service` 2.11.1 and `tracing-ktx` 1.2.0. The graph contains no version conflicts that Gradle had to fail on, and no dependency substitution or forced version is in use.
 - License coverage measured from local artifacts: 86 runtime modules declare Apache-2.0 in POM/Gradle-module metadata, 5 more ship an Apache-2.0 `LICENSE.txt` inside the artifact, and 15 publish neither (mostly small AndroidX POMs without a `<licenses>` block, `kotlinx-coroutines`, `org.jetbrains:annotations`, `jspecify` and the Guava stub below). All are Google/JetBrains/Kotlin projects documented as Apache-2.0; none is GPL/AGPL, proprietary or commercially restricted.
 - `com.google.guava:listenablefuture:1.0` is an intentionally empty stub jar (0 classes) used by `androidx.concurrent`; it contributes no code to the APK.
 - Only one native library ships (`androidx.graphics.path`). No OCR, PDF, network, JSON or image-processing native code is present.
@@ -73,6 +77,7 @@ Measured from the artifacts this build produced (single universal APK, release *
 | `app-release-unsigned.apk` (P0.10) | 9,482,192 B (9.0 MiB) | DEX 8,592.3 KB compressed (2 dex, 24.4 MiB uncompressed), `resources.arsc` 530.6 KB, native 34.8 KB, `META-INF` 18.2 KB, other 14.2 KB, `res` 14.0 KB, assets 11.8 KB |
 | `app-release-unsigned.apk` (P1.2) | 9,932,210 B (9.47 MiB) | +233,912 B vs the P1.1 9,698,298 B measurement; growth is Room + SQLite code and metadata. Room shipped no native library, so `androidx.graphics.path` is still the only native code. |
 | `app-release-unsigned.apk` (P1.3) | 9,977,658 B (9.51 MiB) | +45,448 B vs P1.2, entirely app UI code and localized strings; no new dependency or module (119 unchanged). |
+| `app-release-unsigned.apk` (P1.4) | 10,225,459 B (9.75 MiB) | +247,801 B vs P1.3; WorkManager, lifecycle-livedata/service, concurrent-futures-ktx, tracing-ktx and the job framework code. Still no new native library (`androidx.graphics.path` remains the only one). |
 | `app-debug.apk` (P1.2) | 14,120,430 B (13.47 MiB) | DEX including test/tooling; rest similar to release |
 
 DEX attribution from `apkanalyzer dex packages` (defined class bytes, 11.35 MB total): `androidx` 9.32 MB — Compose 7.65 MB (Material 3 2.63, foundation 2.07, UI 1.86, runtime 0.72, animation 0.35), core 0.60, collection 0.37, window 0.18, lifecycle 0.11 — `kotlin` 0.93 MB, `kotlinx` 0.67 MB, app code 0.37 MB.
@@ -101,7 +106,7 @@ P0.10 deliberately changed no version: an audit that silently upgrades cannot di
 | DI | Hilt | Candidate for Phase 1. Verify current AGP/KSP compatibility before adoption; do not add during Phase 0. |
 | DB | Room | **Adopted in P1.2** (2.8.5 + KSP 2.3.15, Apache-2.0), with committed schema export, `MigrationTestHelper` and no destructive fallback (ADR-0019). |
 | Settings | DataStore | Candidate for P1.5. |
-| Jobs | WorkManager | Candidate for P1.4/P2.2 for deferrable parsing and OCR. |
+| Jobs | WorkManager | **Adopted in P1.4** (2.12.0, Apache-2.0) behind `domain.job.JobRepository`; see §1 and ADR-0021. |
 | Images | Coil / Android `ImageDecoder` | Not adopted. Prefer platform decoding until a real caching need appears. |
 | PDF preview | Android `PdfRenderer` / `PdfRendererPreV` | Approved for P0.5. API 26+ rendering; API 35+ full text/search/selection/links; API 30-34 `PdfRendererPreV` requires S extension >= 13 (compile-verified only); API 26-29 render-only. |
 | PDF text/geometry | Platform `getTextContents()` / `searchText()` / `selectContent()` | `getTextContents()` bounds were empty on the tested device; use search/selection for line geometry. No app dependency. |

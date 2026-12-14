@@ -25,7 +25,7 @@ Phase 0 is complete. Phase 1 is in progress; prompts are added per task.
 - [x] P1.1 Navigation shell and dashboard
 - [x] P1.2 Local project repository and Room schema
 - [x] P1.3 Project/file management
-- [ ] P1.4 Background job framework and progress state
+- [x] P1.4 Background job framework and progress state
 - [ ] P1.5 App settings foundation
 
 ## Phase 2 — Extraction

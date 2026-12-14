@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-14 — P1.4 background job framework
+- Added a domain-only job contract (`domain.job`): opaque `JobId`, validated `JobSpec` (handler type, small string input, bounded attempts and per-attempt timeout), sealed `JobState` (`Queued`, `Running(progress)`, `Succeeded`, `Failed(reason, message)`, `Cancelled`), bounded `JobProgress`, typed `JobFailureReason` wire codes, `JobResult`, `JobHandler`/`JobExecutionContext` and the `JobRepository` contract (`enqueue`, `observe`, `cancel`, `observeAll`). No Android or WorkManager type crosses the domain boundary.
+- Adopted WorkManager 2.12.0 (Apache-2.0) with `work-runtime`, `work-runtime-ktx` and test-only `work-testing`. Added `WorkManagerJobRepository` (one tagged `OneTimeWorkRequest` per job, tag-based observation, IO-dispatched enqueue/cancel), the pure `JobStateMapper`, and `JobWorker`, which runs a registered handler under `withTimeout`, persists progress through `setProgress`, retries only within the attempt budget and reports typed failures without logging job input or document content.
+- Handlers are registered in a thread-safe process-wide registry because WorkManager instantiates workers reflectively; no production handler is registered yet, so enqueued jobs fail explicitly with `NO_HANDLER`. `observe` emits null when no persisted record exists instead of inventing a state.
+- No UI, strings, parsing, OCR, AI, export or settings code was added.
+- Verification: `:app:testDebugUnitTest` 227 tests, 0 failures (206 baseline + 21 mapping/validation cases); all 18 screenshot previews unchanged; `assembleDebugAndroidTest`, `assembleDebug`, `assembleRelease` and `lintDebug` pass (0 errors, 8 pre-existing warnings). Release APK 10,225,459 B (+247,801 B); 126 runtime modules (+7). The instrumented WorkManager test compiles but was not executed because no device/emulator was attached.
+- Documentation: ADR-0021, ARCHITECTURE, TEST_STRATEGY, DEPENDENCIES, README, STATUS, ROADMAP and task prompts.
+
 ## 2026-12-14 — P1.3 project management
 - Added a project management surface on the Home dashboard (`ui.projects`): `ProjectsSection` lists local projects with updated time, an explicit empty state, inline loading, a load-error state with retry, and create/rename/delete actions.
 - Added `ProjectsViewModel` with fully immutable state, including the open dialog, name input, typed validation error and save flags. Names are validated through the domain `ProjectNames` before any write; validation and write failures keep the dialog open, and dialogs cannot be dismissed while a save is in flight. Delete requires an explicit confirmation that names the project.
