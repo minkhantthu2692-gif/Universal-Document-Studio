@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 — Device verification for P1.2–P1.5
+- Installed the P1.5 debug and test APKs over USB on the Redmi Note 13 5G and ran the non-Compose instrumented suites directly: 12/12 passed (`ProjectDatabaseTest` 4, `ProjectSchemaTest` 1, `WorkManagerJobRepositoryTest` 4, `DataStoreSettingsPersistenceTest` 3). This covers real SQLite, the exported schema asset, WorkManager with `work-testing` and a real preference DataStore file.
+- Manually verified the P1.3 project path on device: Material 3 create dialog, rendered card with timestamp, persistence across `force-stop` and cold restart, and confirmed deletion. No `FATAL EXCEPTION` was logged; cold launch took about 2.0 s.
+- Still unverified: Compose test-host suites (MIUI blocks the host activity), TalkBack, focus order, a real Myanmar IME, SAF import in this session, cancellation/backoff timing and process-death progress persistence. Updated STATUS, README and TEST_STRATEGY to replace the previous "not executed" claims.
+
 ## 2026-12-14 — P1.5 app settings foundation
 - Added the domain settings contract (`domain.settings`): immutable `AppSettings` with typed theme/shape/motion enums, dynamic color, sound-effects, haptics and notification flags, defaults matching current app behaviour, and `SettingsRepository` (`settings` Flow, atomic `update(transform)`, `reset`) with no Android, DataStore or JSON types.
 - Added `data.settings`: a versioned JSON envelope (schema version 1) that tolerates unknown fields and falls back to defaults for malformed JSON, unknown enum values and unsupported versions; `DataStoreSettingsRepository` persists it in Preferences DataStore 1.3.0 with a corruption replacement handler, IO-dispatched atomic writes and distinct Flow emissions.
