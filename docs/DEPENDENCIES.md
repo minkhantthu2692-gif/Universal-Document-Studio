@@ -14,6 +14,8 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 
 **P2.2 implemented DOCX paragraph/style/table extraction with platform `java.util.zip` and SAX APIs** behind `domain.docx.DocxImportEngine`. No library, version, runtime module or native library was added. The release APK measured **10,920,521 B (10.41 MiB)** and `releaseRuntimeClasspath` remains at **143 modules**.
 
+**P2.3 implemented PPTX slide/text/basic-shape extraction with the same platform `java.util.zip` and SAX APIs** behind `domain.pptx.PptxImportEngine`, using a PPTX-specific hardened package layer. No library, version, runtime module or native library was added. The release APK measured **10,953,289 B (10.45 MiB)**, +32,768 B from P2.2; `releaseRuntimeClasspath` remains at **143 modules**.
+
 **P1.4 added the scheduling stack: WorkManager 2.12.0** (`work-runtime`, `work-runtime-ktx`) with `work-testing` as an instrumented-test-only artifact. WorkManager is Apache-2.0 (verified from the Google Maven POM) and pulls `concurrent-futures-ktx`, `lifecycle-livedata`, `lifecycle-livedata-core-ktx`, `lifecycle-service` and `tracing-ktx`; its Room/SQLite, startup and coroutines needs were already resolved by P1.2. Measured after P1.4: release APK **10,225,459 B (9.75 MiB)** and `releaseRuntimeClasspath` **126 modules (+7)**. The merged release manifest contains `androidx.startup.InitializationProvider`, so WorkManager initializes in production. No OCR, PDF, network or image-processing library was added.
 
 ## 1. Adopted runtime dependencies (shipped)
@@ -124,7 +126,7 @@ P0.10 deliberately changed no version: an audit that silently upgrades cannot di
 | DOCX library | Apache POI / `poi-on-android` | `poi-ooxml` needs StAX/`java.awt`; the shaded port needs startup property overrides and adds XMLBeans, Commons Compress/IO and a large method count. Rejected in P0.6. |
 | DOCX library | docx4j | JAXB-heavy; the public Android sample pins 3.3.4 (2017, API 23/26). Rejected in P0.6. |
 | DOCX library | `org.zwobble.mammoth:mammoth` 1.13.0 (BSD-2-Clause) | Discards unknown parts and source mappings; traversal CVE fixed in 1.11.0. Rejected as import engine; optional preview adapter only. |
-| PPTX parsing | Native `java.util.zip` + SAX | Approved for P0.7: no dependency, streaming, source mapping, unknown-part preservation. P2.3 hardens it. |
+| PPTX parsing | Native `java.util.zip` + SAX | Implemented in P2.3 behind `domain.pptx.PptxImportEngine` with a PPTX-specific hardened package layer: slide order/size, text, shapes, connectors, groups, typed unsupported reporting and byte-for-byte unknown-part preservation. No dependency added (ADR-0025). |
 | PPTX library | Apache POI `XSLF` / docx4j / commercial SDK | Same Android StAX/`java.awt`/XMLBeans/JAXB limits recorded for DOCX, plus licensing cost. Rejected in P0.7. |
 | OCR | Tesseract 5 via Tesseract4Android 4.9.0 | Apache-2.0 wrapper (Tesseract 5.5.1), custom `tessdata`; `tessdata_fast/mya` 4.64 MB. Only ready-made offline Myanmar candidate; P0.8 measured 30.8% mean CER on a synthetic corpus, so P2.7 must benchmark real data. No dependency added yet. |
 | OCR Myanmar model | `tessdata_fast/mya` / `tessdata_best/mya` | 4.64 MB (measured) vs 14.97 MB (unmeasured; WASM init failed). Apache-2.0; pin version/checksum/license in the P2.5 model-pack manager. |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15 — P2.3 PPTX slides, text and basic shapes
+- Promoted the P0.7 PresentationML approach into a Compose-free `domain.pptx.PptxImportEngine` contract and `data.pptx.NativePptxImportEngine` with a hardened, PPTX-specific ZIP/XML package layer. It maps slide order and size, title/body paragraphs with runs and bullets, preset shapes with fill/stroke, connectors and group transforms into Document IR fixed-layout pages with package-part and element source mappings.
+- Added typed `Success`/`Unsupported`/`Failure` outcomes, stage progress, IO-dispatched parsing and cancellation propagation through SAX. Enforced source, ZIP entry, actual decompression, compression-ratio, XML-character and slide-count caps; DTDs and external entities are blocked. Unknown parts are reported and copied byte-for-byte without overwriting the source.
+- Pictures, charts, tables, notes, layouts, themes, media, transitions, animations, fields, SmartArt and OLE objects are reported as typed unsupported features instead of being reconstructed. No image bytes, chart data or table cells are invented in this task.
+- Added focused corpus, safety and instrumentation coverage, ADR-0025, and updated STATUS, ROADMAP, task prompts, architecture, test strategy, dependency register and the PPTX feasibility report. The shared OOXML layer recommended by ADR-0009 is explicitly deferred to keep this task scoped.
+- Verification: 308 JVM tests pass (285 baseline + 23 PPTX); screenshot suite, debug/androidTest/release builds and `lintDebug` pass (0 errors, 8 existing warnings). Release APK 10,953,289 B (10.45 MiB, +32,768 B); no dependency or module change. No Android device was attached, so instrumentation compiled but was not run and no on-device timing/PSS result is claimed.
+
 ## 2026-12-14 — P2.2 DOCX paragraphs, styles and tables
 - Promoted the P0.6 native OOXML approach into a Compose-free `domain.docx.DocxImportEngine` contract and `data.docx.NativeDocxImportEngine`. It extracts paragraphs, runs/inline styles, heading styles, hyperlinks, tables and page settings into Document IR with source mappings.
 - Added typed `Success`/`Unsupported`/`Failure` outcomes, stage progress, IO-dispatched parsing and cancellation propagation through SAX. Enforced file, archive, actual decompression and extracted-text caps; hardened XML against DTD/external entity access.

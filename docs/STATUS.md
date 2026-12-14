@@ -1,9 +1,9 @@
 # Project Status
 
-- Overall status: Phase 2 in progress; P2.3 next
+- Overall status: Phase 2 in progress; P2.4 next
 - Current phase: Phase 2 - extraction (in progress)
-- Current task: None active (P2.2 complete)
-- Last updated: 2026-12-14
+- Current task: None active (P2.3 complete)
+- Last updated: 2026-12-15
 
 ## Completed
 - [x] Product decisions captured
@@ -34,6 +34,7 @@
 - [x] App settings foundation (P1.5)
 - [x] PDF text and geometry extraction (P2.1)
 - [x] DOCX paragraphs, styles and tables (P2.2)
+- [x] PPTX slides, text and basic shapes (P2.3)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -134,7 +135,7 @@
 - Documentation: `docs/DEPENDENCIES.md` rewritten as the measured P0.10 audit. No ADR was needed because no decision changed.
 
 ## Documentation status
-All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. P1.2 added ADR-0019 and updated the architecture, dependency register, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.3 added ADR-0020 and updated the design-system spec, architecture, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.4 added ADR-0021 and updated the architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P1.5 added ADR-0022 and updated the settings spec, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts; Phase 1 is now complete. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
+All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. P1.2 added ADR-0019 and updated the architecture, dependency register, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.3 added ADR-0020 and updated the design-system spec, architecture, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.4 added ADR-0021 and updated the architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P1.5 added ADR-0022 and updated the settings spec, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts; Phase 1 is now complete. P2.1 added ADR-0023, P2.2 added ADR-0024, and P2.3 added ADR-0025 and updated the PPTX feasibility report, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
 
 ## Current blockers
 - No Android emulator/AVD is available. The Compose test-host suites still cannot run on the Redmi Note 13 5G, but the plain `AndroidJUnitRunner` Room, WorkManager and DataStore suites were executed over USB on 2026-12-14 (12/12 passed).
@@ -143,7 +144,8 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - The P0.7 PPTX probe is compile-verified only: no device/emulator was attached during the task. Its Android timing and memory numbers are therefore unmeasured.
 - The P0.5 corpus is synthetic plus two public PDFs. Real-world scanned, low-quality, complex-layout and Myanmar PDFs still need a dedicated fidelity and performance corpus.
 - The P0.6 DOCX corpus is synthetic raw OOXML plus a generated stress package. Real-world Word, Google Docs, LibreOffice, bilingual, tracked-change, header/footer and malformed DOCX files are still needed before claiming compatibility. Headers/footers, notes, comments, numbering definitions, style inheritance, vertical-merge resolution and content-control semantics are not modeled yet.
-- The DOCX and PPTX spikes parse on the caller thread; P2.2/P2.3 must add cooperative cancellation, progress and WorkManager integration.
+- The DOCX and PPTX production engines dispatch parsing to IO with cancellation and progress; the debug-only P0.6/P0.7 spikes remain caller-thread prototypes and must not be used for production imports.
+- The P2.3 PPTX engine is verified only against the synthetic corpus: real PowerPoint, Google Slides and LibreOffice files, theme/layout inheritance, backgrounds, effects, freeform geometry, hyperlinks, merged tables, notes content, chart workbook data, strict z-order and embedded image/table extraction remain unmodeled. No device/emulator was attached, so Android timing, PSS and rendering are unmeasured.
 - The PPTX spike is partial: layout/master inheritance, theme colours/fonts, backgrounds, effects, freeform geometry, hyperlinks, merged-table resolution, notes content, chart workbook data and strict z-order are not modeled. The corpus is synthetic; real PowerPoint/Google Slides/LibreOffice files are still needed before claiming compatibility.
 - The P0.8 Myanmar OCR benchmark is synthetic (one font, four ground-truth texts) and ran on desktop WASM, not native Android. Tesseract's 30.8% mean CER is far above a shippable threshold; real scans, multiple fonts, camera captures and handwriting still need a dedicated corpus. `tessdata_best` and Tesseract4Android native timing remain unmeasured.
 - PaddleOCR/EasyOCR were not run because their published language/model sets exclude Burmese; ML Kit recognition excludes Myanmar by design.
@@ -298,5 +300,15 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - `adb devices -l` returned no connected devices. Instrumented tests compile but were not executed; no P2.2 on-device timing/PSS result is claimed.
 - No dependencies, Room schema, UI, OCR, editing, export or AI changes. ADR-0024 records the contract and implementation limits.
 
+## P2.3 verification
+- Added a Compose-free `domain.pptx.PptxImportEngine` contract with typed success, unsupported and failure outcomes, stage progress, configurable safety limits, request-level source/preservation targets and cooperative cancellation. `data.pptx.NativePptxImportEngine` uses a hardened PPTX-specific `ZipFile`/SAX package layer on `Dispatchers.IO` and maps slides into Document IR fixed-layout pages.
+- Maps slide order from `p:sldIdLst`, explicit `p:sldSz` size (defaulting to 720x540 pt with `SLIDE_SIZE_DEFAULTED` when absent), title/heading placeholders, body paragraphs with runs/bullets/alignment, non-placeholder preset shapes with fill/stroke, connectors as `ShapeKind.LINE`, and group child transforms into slide coordinates with a `GROUP` parent. Every page and element carries `SourceKind.PPTX`, package part and element/paragraph/run references.
+- Reports pictures (`EMBEDDED_IMAGE_NOT_EXTRACTED`, `EXTERNAL_IMAGE`, `MEDIA_CLIP`), charts (`CHART_NOT_EXTRACTED`), tables (`TABLE_NOT_EXTRACTED`), notes, layouts, themes, hidden slides, transitions, animations, fields, SmartArt, OLE objects and unsupported graphic frames as typed codes instead of fabricating content. Unknown parts are reported and preserved byte-for-byte with SHA-256.
+- Enforced source size, entry count, per-entry and aggregate uncompressed bytes, runtime decompression, compression-ratio, XML-character and slide-count caps. Entry names reject traversal/absolute/backslash/duplicate forms; DTDs and external entities are blocked and SAX exceptions/cancellation are unwrapped to typed outcomes. Preservation never overwrites the source or existing files.
+- `:app:testDebugUnitTest` passed: 308 tests, 0 failures (285 baseline + 23 PPTX: extraction/preservation, IR validation/round-trip, source mappings, malformed/XXE, limits, decompression bounds, progress and cancellation). `:app:testDebugScreenshotTestDefaultTestSuite` passed with all existing previews unchanged (non-fatal slow-render warnings). `:app:assembleDebug`, `:app:assembleDebugAndroidTest`, `:app:assembleRelease` and `:app:lintDebug` passed; lint reports 0 errors and 8 existing warnings.
+- Release APK: 10,953,289 B (10.45 MiB), +32,768 B from P2.2; no dependency, version, runtime module or Room schema change. No new native library.
+- `adb devices -l` returned no connected devices. The plain `AndroidJUnitRunner` `PptxImportProbeTest` (corpus, generated 300-slide deck, repeated imports with PSS sampling) compiles but was not executed, so no P2.3 on-device timing/PSS result is claimed.
+- No UI, editing, export, OCR, AI or cloud change. ADR-0025 records the contract, limits and explicit deferral of the shared OOXML layer recommended by ADR-0009.
+
 ## Next recommended task
-P2.3: PPTX slides, text and basic shapes. Implement only production PPTX slide text/order/basic-shape extraction behind a replaceable, Compose-free domain contract, preserving source mappings and unknown parts with archive/XML safety, bounded memory, cancellation and typed results. Do not add editing, export, OCR, AI or UI.
+P2.4: Embedded image extraction. Implement only production image extraction from DOCX/PPTX media parts behind a replaceable, Compose-free contract, writing bounded bytes to external Document IR assets with MIME, dimensions, SHA-256, size and source mappings, and rejecting malformed/oversized images without inventing content. Reuse the P2.2/P2.3 package-safety limits and keep unknown parts and source files immutable. Do not add OCR, editing, export, AI or UI.

@@ -180,3 +180,25 @@ commercial SDK for import. Do not claim slide-rendering fidelity from this spike
 - `:app:lintDebug` — 0 errors, 8 warnings (pre-existing version-update notices and the adaptive-icon
   `-v26` folder).
 - `PptxFeasibilityProbeTest` — compiled but not executed; no device was attached.
+
+## P2.3 production follow-up (2026-12-15)
+
+P2.3 promoted this spike into `domain.pptx.PptxImportEngine` / `data.pptx.NativePptxImportEngine`
+with a PPTX-specific hardened package layer. Production behaviour differs from the spike in the
+following ways:
+
+- Pictures, charts and tables are **reported, not extracted**: `EMBEDDED_IMAGE_NOT_EXTRACTED`,
+  `EXTERNAL_IMAGE`, `MEDIA_CLIP`, `CHART_NOT_EXTRACTED` and `TABLE_NOT_EXTRACTED` replace the
+  spike's temporary assets, chart payloads and table payloads. Embedded image bytes, chart data and
+  table cells remain P2.4 and later work.
+- Title placeholders become `HEADING`/`TextRole.TITLE`; other placeholders emit text without an
+  invented shape frame. Non-placeholder geometry, connectors and group transforms are preserved.
+- An absent `p:sldSz` defaults to 720x540 pt and is reported as `SLIDE_SIZE_DEFAULTED`.
+- Parsing runs on `Dispatchers.IO` with cooperative cancellation, stage progress, typed outcomes and
+  preservation that never overwrites the source. ZIP metadata, runtime decompression, XML characters
+  and slide count are capped.
+- The shared OOXML package/relationship layer recommended above is **deferred** to keep P2.3 scoped;
+  the PPTX package layer is intentionally duplicated and recorded in ADR-0025.
+- Verification: 308 JVM tests (23 PPTX), screenshot suite, debug/androidTest/release builds and lint
+  passed. The plain `AndroidJUnitRunner` probe compiles but no device was attached, so timing/PSS
+  remain unmeasured.

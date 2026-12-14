@@ -31,7 +31,7 @@ Phase 0 and Phase 1 are complete. Phase 2 is in progress; prompts are added per 
 ## Phase 2 — Extraction
 - [x] P2.1 PDF text and geometry extraction
 - [x] P2.2 DOCX paragraphs, styles and tables
-- [ ] P2.3 PPTX slides, text and basic shapes
+- [x] P2.3 PPTX slides, text and basic shapes
 - [ ] P2.4 Embedded image extraction
 - [ ] P2.5 OCR language pack manager
 - [ ] P2.6 English OCR integration
