@@ -1,11 +1,11 @@
 # Technical Architecture
 
-## Implementation status (P1.2)
-- Implemented: theme/design tokens (`ui.theme`), Document IR v1 (`domain.ir`), SAF intake with an immutable local source store (`domain.intake`, `data.intake`, `ui.intake`), the production navigation shell with a Home dashboard and Documents intake destination (`ui.navigation`, `ui.dashboard`), and the local project repository with Room persistence (`domain.project`, `data.project`).
+## Implementation status (P1.3)
+- Implemented: theme/design tokens (`ui.theme`), Document IR v1 (`domain.ir`), SAF intake with an immutable local source store (`domain.intake`, `data.intake`, `ui.intake`), the production navigation shell with a Home dashboard and Documents intake destination (`ui.navigation`, `ui.dashboard`), the local project repository with Room persistence (`domain.project`, `data.project`), and project management on the Home dashboard (`ui.projects`).
 - Spike-only, not production: PDF platform probe (`androidTest/spike/pdf`), DOCX/PPTX OOXML importers (`spike.docx`, `spike.pptx`), Myanmar OCR benchmark (`tools/ocr_bench`) and the rich text prototype (`spike.text`, `ui.spike.richtext`, debug-only activity). Parser and editor engines are intended to be hardened behind domain contracts in Phases 2–3.
-- Not implemented: project management UI, editor, exporters, OCR integration, AI/BYOK, settings and backup.
+- Not implemented: document-to-project linking, file management actions, editor, exporters, OCR integration, AI/BYOK, settings, background jobs and backup.
 - The rich text spike keeps text/style state in an app-owned, Compose-free model and projects it into Compose; that boundary is recorded in ADR-0011.
-- Persistence boundary: `domain.project.ProjectRepository` exposes only immutable domain types over `Flow`; Room (`StudioDatabase`, `ProjectDao`, `ProjectEntity`) stays inside `data.project` and its schema is exported to `app/schemas` with no destructive fallback (ADR-0019). No UI observes the repository yet.
+- Persistence boundary: `domain.project.ProjectRepository` exposes only immutable domain types over `Flow`; Room (`StudioDatabase`, `ProjectDao`, `ProjectEntity`) stays inside `data.project` and its schema is exported to `app/schemas` with no destructive fallback (ADR-0019). `ui.projects.ProjectsViewModel` consumes the interface only and is built from a process-wide `StudioDatabase.getInstance`; dialog, validation and save state are immutable UI state (ADR-0020).
 
 ## Architecture style
 Modular Clean Architecture + unidirectional data flow + processing pipelines + adapter-based engines.

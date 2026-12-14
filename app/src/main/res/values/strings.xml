@@ -13,6 +13,32 @@
     <string name="dashboard_privacy_body">Your files stay on this device. No cloud account is required.</string>
     <string name="dashboard_documents_hint">Imported documents appear in the Documents tab.</string>
 
+    <string name="projects_title">Projects</string>
+    <string name="projects_description">Projects group your work on this device. Documents can be added to a project in a later build.</string>
+    <string name="projects_create">New project</string>
+    <string name="projects_empty">No projects yet.</string>
+    <string name="projects_empty_body">Create a project to start organizing your workspace.</string>
+    <string name="projects_updated">Updated %1$s</string>
+    <string name="projects_rename">Rename</string>
+    <string name="projects_delete">Delete</string>
+    <string name="projects_load_error">Projects could not be loaded.</string>
+    <string name="projects_retry">Try again</string>
+    <string name="projects_dialog_create_title">New project</string>
+    <string name="projects_dialog_rename_title">Rename project</string>
+    <string name="projects_dialog_delete_title">Delete project?</string>
+    <string name="projects_dialog_delete_body">\"%1$s\" will be removed from this device. This cannot be undone.</string>
+    <string name="projects_name_label">Project name</string>
+    <string name="projects_name_blank">Enter a project name.</string>
+    <string name="projects_name_too_long">Name is too long (maximum %1$d).</string>
+    <string name="projects_action_create">Create</string>
+    <string name="projects_action_save">Save</string>
+    <string name="projects_action_delete">Delete</string>
+    <string name="projects_action_cancel">Cancel</string>
+    <string name="projects_action_failed">The change could not be saved. Try again.</string>
+    <string name="projects_saving">Saving…</string>
+    <string name="projects_rename_description">Rename %1$s</string>
+    <string name="projects_delete_description">Delete %1$s</string>
+
     <string name="design_preview_title">Design system preview</string>
     <string name="design_preview_note">Live preview only. Theme and shape choices are not saved yet.</string>
     <string name="design_theme_section">Theme</string>

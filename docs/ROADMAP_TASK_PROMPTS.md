@@ -2,7 +2,10 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-14):** P0.1–P0.15, P1.1 and P1.2 are complete. Next task is Phase 1 P1.3 (project/file management). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-14):** P0.1–P0.15 and P1.1–P1.3 are complete. Next task is Phase 1 P1.4 (background job framework and progress state). Completed prompts stay below for reference; do not rerun them.
+
+## P1.4 — Background job framework and progress state
+Introduce only the deferrable-job foundation: a WorkManager-based job contract, typed job states and observable progress that survive process death, with tests and documentation. Do not add parsing engines, OCR, AI, editor or export UI in this task.
 
 ## P1.3 — Project/file management
 Build only the project management surface on top of the P1.2 repository: a project list in the existing Home or Documents destination, create/rename/delete flows with Material 3 Expressive dialogs and immutable UI state, empty/loading/error states, English/Myanmar strings and accessibility labels. Keep ViewModels free of Room types and do not add document parsing, viewing/editing, export, AI or settings UI in this task.

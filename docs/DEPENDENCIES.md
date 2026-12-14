@@ -72,6 +72,7 @@ Measured from the artifacts this build produced (single universal APK, release *
 |---|---|---|
 | `app-release-unsigned.apk` (P0.10) | 9,482,192 B (9.0 MiB) | DEX 8,592.3 KB compressed (2 dex, 24.4 MiB uncompressed), `resources.arsc` 530.6 KB, native 34.8 KB, `META-INF` 18.2 KB, other 14.2 KB, `res` 14.0 KB, assets 11.8 KB |
 | `app-release-unsigned.apk` (P1.2) | 9,932,210 B (9.47 MiB) | +233,912 B vs the P1.1 9,698,298 B measurement; growth is Room + SQLite code and metadata. Room shipped no native library, so `androidx.graphics.path` is still the only native code. |
+| `app-release-unsigned.apk` (P1.3) | 9,977,658 B (9.51 MiB) | +45,448 B vs P1.2, entirely app UI code and localized strings; no new dependency or module (119 unchanged). |
 | `app-debug.apk` (P1.2) | 14,120,430 B (13.47 MiB) | DEX including test/tooling; rest similar to release |
 
 DEX attribution from `apkanalyzer dex packages` (defined class bytes, 11.35 MB total): `androidx` 9.32 MB — Compose 7.65 MB (Material 3 2.63, foundation 2.07, UI 1.86, runtime 0.72, animation 0.35), core 0.60, collection 0.37, window 0.18, lifecycle 0.11 — `kotlin` 0.93 MB, `kotlinx` 0.67 MB, app code 0.37 MB.

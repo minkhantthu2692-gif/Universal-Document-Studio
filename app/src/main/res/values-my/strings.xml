@@ -13,6 +13,32 @@
     <string name="dashboard_privacy_body">သင့်ဖိုင်များကို ဤစက်ပစ္စည်းပေါ်တွင်သာ ထားရှိသည်။ Cloud အကောင့် မလိုအပ်ပါ။</string>
     <string name="dashboard_documents_hint">တင်သွင်းထားသော ဖိုင်များကို စာတမ်းများ တက်ဘ်တွင် မြင်ရပါမည်။</string>
 
+    <string name="projects_title">ပရောဂျက်များ</string>
+    <string name="projects_description">ပရောဂျက်များသည် ဤစက်ပစ္စည်းပေါ်ရှိ သင့်အလုပ်ကို အုပ်စုဖွဲ့ထားသည်။ စာတမ်းများကို နောက် build တွင် ပရောဂျက်တစ်ခုထဲ ထည့်နိုင်ပါမည်။</string>
+    <string name="projects_create">ပရောဂျက် အသစ်</string>
+    <string name="projects_empty">ပရောဂျက် မရှိသေးပါ။</string>
+    <string name="projects_empty_body">သင့်အလုပ်ခွင်ကို စီစဉ်ရန် ပရောဂျက်တစ်ခု ဖန်တီးပါ။</string>
+    <string name="projects_updated">နောက်ဆုံးပြင်ဆင်ချိန် %1$s</string>
+    <string name="projects_rename">အမည်ပြောင်းရန်</string>
+    <string name="projects_delete">ဖျက်ရန်</string>
+    <string name="projects_load_error">ပရောဂျက်များကို ဖွင့်၍ မရပါ။</string>
+    <string name="projects_retry">ထပ်မံကြိုးစားပါ</string>
+    <string name="projects_dialog_create_title">ပရောဂျက် အသစ်</string>
+    <string name="projects_dialog_rename_title">ပရောဂျက် အမည်ပြောင်းရန်</string>
+    <string name="projects_dialog_delete_title">ပရောဂျက် ဖျက်မည်လား။</string>
+    <string name="projects_dialog_delete_body">\"%1$s\" ကို ဤစက်ပစ္စည်းမှ ဖယ်ရှားပါမည်။ ပြန်လည်ရယူ၍ မရပါ။</string>
+    <string name="projects_name_label">ပရောဂျက် အမည်</string>
+    <string name="projects_name_blank">ပရောဂျက် အမည် ထည့်ပါ။</string>
+    <string name="projects_name_too_long">အမည် ရှည်လွန်းနေသည် (အများဆုံး %1$d)။</string>
+    <string name="projects_action_create">ဖန်တီးရန်</string>
+    <string name="projects_action_save">သိမ်းရန်</string>
+    <string name="projects_action_delete">ဖျက်ရန်</string>
+    <string name="projects_action_cancel">မလုပ်တော့ပါ</string>
+    <string name="projects_action_failed">ပြောင်းလဲမှုကို သိမ်း၍ မရပါ။ ထပ်မံကြိုးစားပါ။</string>
+    <string name="projects_saving">သိမ်းနေသည်…</string>
+    <string name="projects_rename_description">%1$s ကို အမည်ပြောင်းရန်</string>
+    <string name="projects_delete_description">%1$s ကို ဖျက်ရန်</string>
+
     <string name="design_preview_title">ဒီဇိုင်းစနစ် အစမ်းကြည့်ရန်</string>
     <string name="design_preview_note">အပြင်အဆင်နှင့် ပုံသဏ္ဌာန် ရွေးချယ်မှုများကို ယာယီသာ အစမ်းကြည့်နိုင်ပြီး မသိမ်းဆည်းရသေးပါ။</string>
     <string name="design_theme_section">အပြင်အဆင်</string>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-14 — P1.3 project management
+- Added a project management surface on the Home dashboard (`ui.projects`): `ProjectsSection` lists local projects with updated time, an explicit empty state, inline loading, a load-error state with retry, and create/rename/delete actions.
+- Added `ProjectsViewModel` with fully immutable state, including the open dialog, name input, typed validation error and save flags. Names are validated through the domain `ProjectNames` before any write; validation and write failures keep the dialog open, and dialogs cannot be dismissed while a save is in flight. Delete requires an explicit confirmation that names the project.
+- Wired the section through `DashboardRoute`; the navigation shell still exposes exactly Home and Documents. Added `StudioDatabase.getInstance` for the process-wide Room instance used by the ViewModel factory; no Room type reaches the UI.
+- Accessibility and localization: rename/delete buttons carry per-project `contentDescription`, headings use semantics, and every new label, empty state, error and dialog action has English and provisional Myanmar strings. The section states that document-to-project linking arrives in a later build.
+- Verification: `:app:testDebugUnitTest` 206 tests, 0 failures (196 baseline + 10 ViewModel cases); 18 host screenshot previews pass (16 unchanged plus empty and populated project states, both reviewed); `assembleDebugAndroidTest`, `assembleDebug`, `assembleRelease` and `lintDebug` pass (0 errors, 8 pre-existing warnings). Release APK 9,977,658 B (+45,448 B); 119 runtime modules, no new dependency. A new `PluralsCandidate` lint warning was fixed by rewording.
+- Documentation: ADR-0020, DESIGN_SYSTEM spec, ARCHITECTURE, TEST_STRATEGY, README, STATUS, ROADMAP and task prompts.
+
 ## 2026-12-14 — P1.2 local project repository and Room schema
 - Added a domain-only project contract (`domain.project`): immutable `Project` with an opaque stable id, `ProjectRepository` over `Flow` (`observeProjects`, `observeProject`, `getProject`, `createProject`, `renameProject`, `deleteProject`) and shared `ProjectNames.normalize` with typed `InvalidProjectNameException`/`ProjectNameRejection` (trim, reject blank, 120-character maximum). No Android or Room type crosses the boundary.
 - Added Room persistence (`data.project`): `ProjectEntity` with internal mappers, `ProjectDao` with SQL-side ordering (`updatedAtEpochMillis DESC, id ASC`), indexed timestamps and affected-row results, and `StudioDatabase` version 1 with schema export and **no destructive fallback**. `RoomProjectRepository` takes an injectable dispatcher, clock and id generator, and validates names before writing.

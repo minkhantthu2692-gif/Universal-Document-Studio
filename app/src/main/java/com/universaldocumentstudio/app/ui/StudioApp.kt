@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.universaldocumentstudio.app.ui.dashboard.DashboardScreen
+import com.universaldocumentstudio.app.ui.dashboard.DashboardRoute
 import com.universaldocumentstudio.app.ui.intake.FileIntakeRoute
 import com.universaldocumentstudio.app.ui.navigation.StudioDestination
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationShell
@@ -30,7 +30,7 @@ fun StudioApp(modifier: Modifier = Modifier) {
             modifier = modifier,
         ) { destination ->
             when (destination) {
-                StudioDestination.HOME -> DashboardScreen(
+                StudioDestination.HOME -> DashboardRoute(
                     onImportDocument = {
                         navigation = navigation.select(StudioDestination.DOCUMENTS)
                     },

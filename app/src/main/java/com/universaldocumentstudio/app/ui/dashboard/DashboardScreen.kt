@@ -19,6 +19,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.universaldocumentstudio.app.R
+import com.universaldocumentstudio.app.ui.projects.ProjectsActions
+import com.universaldocumentstudio.app.ui.projects.ProjectsSection
+import com.universaldocumentstudio.app.ui.projects.ProjectsUiState
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 
 object DashboardTestTags {
@@ -37,6 +40,8 @@ object DashboardTestTags {
 @Composable
 fun DashboardScreen(
     onImportDocument: () -> Unit,
+    projectsState: ProjectsUiState,
+    projectsActions: ProjectsActions,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -87,6 +92,7 @@ fun DashboardScreen(
                 }
             }
         }
+        ProjectsSection(state = projectsState, actions = projectsActions)
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(

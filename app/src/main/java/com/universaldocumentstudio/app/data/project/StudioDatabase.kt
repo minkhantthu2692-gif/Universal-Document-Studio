@@ -23,10 +23,25 @@ abstract class StudioDatabase : RoomDatabase() {
     companion object {
         const val FILE_NAME = "studio.db"
 
+        @Volatile
+        private var instance: StudioDatabase? = null
+
         fun create(context: Context): StudioDatabase = Room.databaseBuilder(
             context.applicationContext,
             StudioDatabase::class.java,
             FILE_NAME,
         ).build()
+
+        /**
+         * Process-wide database instance.
+         *
+         * Room recommends a single instance per process; sharing one avoids duplicate connection
+         * pools and keeps Flow invalidation consistent across the UI. Tests keep using
+         * [Room.inMemoryDatabaseBuilder] and never touch this holder.
+         */
+        fun getInstance(context: Context): StudioDatabase =
+            instance ?: synchronized(this) {
+                instance ?: create(context).also { instance = it }
+            }
     }
 }

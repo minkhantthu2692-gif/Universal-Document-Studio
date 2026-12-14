@@ -6,6 +6,8 @@ import com.android.tools.screenshot.PreviewTest
 import com.universaldocumentstudio.app.ui.dashboard.DashboardScreen
 import com.universaldocumentstudio.app.ui.intake.FileIntakeScreen
 import com.universaldocumentstudio.app.ui.intake.FileIntakeUiState
+import com.universaldocumentstudio.app.ui.projects.ProjectsActions
+import com.universaldocumentstudio.app.ui.projects.ProjectsUiState
 import com.universaldocumentstudio.app.ui.theme.ThemeMode
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
 
@@ -41,7 +43,11 @@ private fun ShellPreview(state: StudioNavigationState) {
             onSelectDestination = {},
         ) { destination ->
             when (destination) {
-                StudioDestination.HOME -> DashboardScreen(onImportDocument = {})
+                StudioDestination.HOME -> DashboardScreen(
+                    onImportDocument = {},
+                    projectsState = ProjectsUiState(isLoading = false),
+                    projectsActions = ProjectsActions(),
+                )
                 StudioDestination.DOCUMENTS -> FileIntakeScreen(
                     state = FileIntakeUiState(),
                     onChooseFile = {},

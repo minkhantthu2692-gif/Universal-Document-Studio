@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 1 in progress; P1.2 complete, P1.3 next
+- Overall status: Phase 1 in progress; P1.3 complete, P1.4 next
 - Current phase: Phase 1 - app foundation
-- Current task: None active (P1.2 complete, not committed)
+- Current task: None active (P1.3 complete)
 - Last updated: 2026-12-14
 
 ## Completed
@@ -29,6 +29,7 @@
 - [x] Extraction benchmark corpus and harness design (P0.15)
 - [x] Navigation shell and dashboard (P1.1)
 - [x] Local project repository and Room schema (P1.2)
+- [x] Project management (P1.3)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -129,7 +130,7 @@
 - Documentation: `docs/DEPENDENCIES.md` rewritten as the measured P0.10 audit. No ADR was needed because no decision changed.
 
 ## Documentation status
-All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. P1.2 added ADR-0019 and updated the architecture, dependency register, test strategy, README, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
+All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. P1.2 added ADR-0019 and updated the architecture, dependency register, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.3 added ADR-0020 and updated the design-system spec, architecture, test strategy, README, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
 
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
@@ -154,7 +155,8 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - P0.15 is design-only: no unified benchmark harness, golden corpus, threshold value or engine was implemented or adopted. The existing spike corpora remain synthetic/small, and no accuracy, latency, memory or calibration number is added by P0.15. Implementation is P2.16.
 - The P1.1 navigation shell is host-side and screenshot verified only: the instrumented shell test compiles but cannot run on the available Redmi Note 13 5G for the same MIUI Compose test-host reason, and no emulator is available. On-device rendering, TalkBack, the 600 dp rail transition and system Back behaviour remain unverified on hardware.
 - The P1.2 Room work is JVM- and compile-verified only: the JVM suite uses a fake DAO, and the instrumented `ProjectDatabaseTest`/`ProjectSchemaTest` were not executed because no device or emulator was attached. Real SQLite behaviour, the in-memory database, `MigrationTestHelper` schema opening and schema JSON loading from test assets therefore remain unverified on device; no on-device latency or storage claim is made.
-- The P1.2 schema is version 1 with no historical migration, so migration correctness is unexercised until the first schema change. No production code observes the repository yet, and project data is not visible anywhere in the UI.
+- The P1.2 schema is version 1 with no historical migration, so migration correctness is unexercised until the first schema change.
+- The P1.3 project management UI is JVM- and screenshot-verified only: no emulator was available and MIUI blocks the Compose test host activity, so on-device dialog rendering, TalkBack traversal, focus handling, Myanmar name entry through an IME and the save/retry paths against real Room were not executed. The project list is not yet linked to imported documents, and deleting a project has no undo.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## P0.11 verification
@@ -233,5 +235,16 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - Release APK 9,932,210 B (9.47 MiB), +233,912 B vs the 9,698,298 B P1.1 baseline; `releaseRuntimeClasspath` resolves 119 modules (+9: `room-runtime`, `room-runtime-android`, `room-common`, `room-common-jvm`, `room-ktx`, `sqlite`, `sqlite-android`, `sqlite-framework`, `sqlite-framework-android`).
 - Documentation: ADR-0019, `docs/DEPENDENCIES.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, README, CHANGELOG, ROADMAP and task prompts.
 
+## P1.3 verification
+- Added `ui.projects`: immutable `ProjectsUiState`/`ProjectDialog`, grouped `ProjectsActions`, `ProjectsSection` (list, empty, loading, load-error/retry states with create/rename/delete) and `ProjectsViewModel`. Dialogs are Material 3 `AlertDialog`s with an `OutlinedTextField`; delete requires confirmation that names the project; rename/delete buttons carry per-project `contentDescription`.
+- State and validation are testable without a device: the ViewModel depends only on `ProjectRepository`, pre-validates names through `ProjectNames.normalize`, keeps the dialog open on validation or write failure, blocks dismissal while saving, and re-subscribes on retry.
+- Wired the section into the Home dashboard via `DashboardRoute`; `StudioDestination` still has only Home and Documents. `StudioDatabase.getInstance` now provides the process-wide Room instance used by the ViewModel factory; tests keep using in-memory databases.
+- Added English and provisional Myanmar strings for every new label, empty state, error and dialog action. The section states that documents can be added to a project in a later build and shows no fabricated counts.
+- `:app:testDebugUnitTest` passed: 206 tests, 0 failures, 0 errors across 25 suites (196 baseline + 10 `ProjectsViewModelTest` cases).
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed 18 previews: 16 unchanged plus `projects empty` and `projects list`; both new references were reviewed and the Myanmar project name renders correctly on the host.
+- `:app:assembleDebugAndroidTest`, `:app:assembleDebug`, `:app:assembleRelease` and `:app:lintDebug` passed; lint reports 0 errors and the 8 pre-existing warnings. A new `PluralsCandidate` warning was fixed by rewording the name-length string instead of suppressing it.
+- Release APK 9,977,658 B (9.51 MiB), +45,448 B vs the 9,932,210 B P1.2 baseline; `releaseRuntimeClasspath` still resolves 119 modules (no new dependency).
+- Documentation: ADR-0020, `docs/specs/DESIGN_SYSTEM.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, README, CHANGELOG, ROADMAP and task prompts.
+
 ## Next recommended task
-P1.3: Project/file management. Wire the P1.2 repository into a project list and create/rename/delete flow in the Home/Documents destinations using Material 3 Expressive dialogs and immutable UI state; do not add document parsing, editing, export, AI or settings in that task.
+P1.4: Background job framework and progress state. Introduce the WorkManager-based job contract and observable progress state needed for later extraction work, with persistence across process death and tests; do not add parsing engines, OCR or editor UI in that task.
