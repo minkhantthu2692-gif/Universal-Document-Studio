@@ -15,6 +15,8 @@ Host-side Compose preview screenshots cover deterministic light, dark, expressiv
 
 Navigation uses immutable JVM-tested state (`StudioNavigationState`), host screenshot previews for the compact bottom bar and wide rail, and an instrumented shell test for destination switching; the instrumented test requires an emulator or device that allows the Compose test host activity.
 
+Project persistence is layered: `ProjectNamesTest` covers name normalization and typed rejections on the JVM; `RoomProjectRepositoryTest` drives the repository through a fake `ProjectDao` (ordering, timestamps, rename/delete semantics, no-write-on-invalid-name) so it needs no device; `ProjectSchemaExportTest` asserts the committed exported schema's version, table, columns, primary key and index, so a schema change that is not committed or is left without a migration fails the JVM build. On device, `ProjectDatabaseTest` exercises real Room with an in-memory database and `ProjectSchemaTest` opens version 1 through `MigrationTestHelper` from the test-asset schemas. Both require an emulator or a device that accepts plain `AndroidJUnitRunner` tests; they compile in `:app:assembleDebugAndroidTest` even when they cannot run. Every future schema version must add a migration test instead of relying on destructive fallback.
+
 ## Golden corpus
 Maintain representative PDF/DOCX/PPTX/images including Myanmar Unicode, mixed script, tables, charts, equations, grouped shapes, headers/footers, multiple columns and malformed files. Store expected structural summaries and visual snapshots; do not commit private user documents.
 

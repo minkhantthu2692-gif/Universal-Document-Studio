@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 1 in progress; P1.1 complete, P1.2 next
+- Overall status: Phase 1 in progress; P1.2 complete, P1.3 next
 - Current phase: Phase 1 - app foundation
-- Current task: None active (P1.2 not started)
+- Current task: None active (P1.2 complete, not committed)
 - Last updated: 2026-12-14
 
 ## Completed
@@ -28,6 +28,7 @@
 - [x] Confidence/uncertainty and human-correction UX prototype (P0.14)
 - [x] Extraction benchmark corpus and harness design (P0.15)
 - [x] Navigation shell and dashboard (P1.1)
+- [x] Local project repository and Room schema (P1.2)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -128,7 +129,7 @@
 - Documentation: `docs/DEPENDENCIES.md` rewritten as the measured P0.10 audit. No ADR was needed because no decision changed.
 
 ## Documentation status
-All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
+All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. P1.2 added ADR-0019 and updated the architecture, dependency register, test strategy, README, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
 
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
@@ -152,6 +153,8 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - The P0.14 confidence/correction prototype is host-JVM and screenshot verified only: no device/emulator was attached, so on-device rendering, TalkBack, IME and the debug activity were not executed. Confidence calibration, real engine integration, persistence and versioned IR provenance remain unmeasured; sample data is synthetic.
 - P0.15 is design-only: no unified benchmark harness, golden corpus, threshold value or engine was implemented or adopted. The existing spike corpora remain synthetic/small, and no accuracy, latency, memory or calibration number is added by P0.15. Implementation is P2.16.
 - The P1.1 navigation shell is host-side and screenshot verified only: the instrumented shell test compiles but cannot run on the available Redmi Note 13 5G for the same MIUI Compose test-host reason, and no emulator is available. On-device rendering, TalkBack, the 600 dp rail transition and system Back behaviour remain unverified on hardware.
+- The P1.2 Room work is JVM- and compile-verified only: the JVM suite uses a fake DAO, and the instrumented `ProjectDatabaseTest`/`ProjectSchemaTest` were not executed because no device or emulator was attached. Real SQLite behaviour, the in-memory database, `MigrationTestHelper` schema opening and schema JSON loading from test assets therefore remain unverified on device; no on-device latency or storage claim is made.
+- The P1.2 schema is version 1 with no historical migration, so migration correctness is unexercised until the first schema change. No production code observes the repository yet, and project data is not visible anywhere in the UI.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## P0.11 verification
@@ -218,5 +221,17 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - The instrumented `StudioNavigationShellTest` compiles but was not executed: no device/emulator was attached, and the known MIUI Compose test-host restriction still blocks the suite on the Redmi Note 13 5G. On-device rendering, TalkBack, the rail breakpoint and Back behaviour therefore remain unverified on hardware.
 - Documentation: ADR-0018, updated `docs/specs/DESIGN_SYSTEM.md`, `docs/ARCHITECTURE.md`, README, CHANGELOG, ROADMAP and task prompts.
 
+## P1.2 verification
+- Added a domain-only project contract in `com.universaldocumentstudio.app.domain.project`: immutable `Project` (opaque id, name, created/updated timestamps), `ProjectRepository` (`observeProjects`, `observeProject`, `getProject`, `createProject`, `renameProject`, `deleteProject` over `Flow`) and `ProjectNames.normalize` with typed `InvalidProjectNameException`/`ProjectNameRejection` (trim, reject blank, maximum 120 characters). No Android or Room types cross the boundary.
+- Added Room persistence in `com.universaldocumentstudio.app.data.project`: `ProjectEntity` with internal `toDomain`/`toEntity` mappers, `ProjectDao` (SQL ordering `updatedAtEpochMillis DESC, id ASC`, `ABORT` insert, rename/delete returning affected rows) and `StudioDatabase` (version 1, `exportSchema = true`, `studio.db`, no destructive fallback).
+- Added `RoomProjectRepository` with an injectable `ioDispatcher`, clock and id generator; validation runs before any write, so blank/oversized names never reach SQLite. No UI observes the repository yet; the shell, dashboard and intake screen are unchanged.
+- Adopted Room 2.8.5 (runtime, ktx, compiler) with KSP 2.3.15; `room-testing` is `androidTestImplementation` only. Schema export writes to `app/schemas` and the directory is exposed to `androidTest` assets via the AGP 9 `assets.directories` API (the deprecated `srcDir` call was replaced). Committed schema: `app/schemas/com.universaldocumentstudio.app.data.project.StudioDatabase/1.json`.
+- Tests: 13 new JVM tests — `ProjectNamesTest` (4), `RoomProjectRepositoryTest` (8, fake DAO) and `ProjectSchemaExportTest` (1, validates the exported JSON table, columns, primary key and index). Instrumented `ProjectDatabaseTest` (in-memory CRUD/ordering) and `ProjectSchemaTest` (MigrationTestHelper opens version 1) compile; version 1 has no historical migration yet.
+- `:app:testDebugUnitTest` passed: 196 tests, 0 failures, 0 errors (24 suites; 183 baseline + 13 new).
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed with the existing 16 previews unchanged (no visual change).
+- `:app:assembleDebugAndroidTest` passed and the test APK packages `assets/com.universaldocumentstudio.app.data.project.StudioDatabase/1.json`; `:app:assembleDebug`, `:app:assembleRelease` and `:app:lintDebug` passed with 0 errors and 8 pre-existing warnings.
+- Release APK 9,932,210 B (9.47 MiB), +233,912 B vs the 9,698,298 B P1.1 baseline; `releaseRuntimeClasspath` resolves 119 modules (+9: `room-runtime`, `room-runtime-android`, `room-common`, `room-common-jvm`, `room-ktx`, `sqlite`, `sqlite-android`, `sqlite-framework`, `sqlite-framework-android`).
+- Documentation: ADR-0019, `docs/DEPENDENCIES.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, README, CHANGELOG, ROADMAP and task prompts.
+
 ## Next recommended task
-P1.2: Local project repository and Room schema. Introduce the local project repository contract and Room persistence for projects only, with migration tests, following the architecture and repository-interface rules; do not add document parsing, editors, export, AI or settings UI in this task.
+P1.3: Project/file management. Wire the P1.2 repository into a project list and create/rename/delete flow in the Home/Documents destinations using Material 3 Expressive dialogs and immutable UI state; do not add document parsing, editing, export, AI or settings in that task.

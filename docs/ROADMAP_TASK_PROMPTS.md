@@ -2,7 +2,10 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-14):** P0.1–P0.15 and P1.1 are complete. Next task is Phase 1 P1.2 (local project repository and Room schema). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-14):** P0.1–P0.15, P1.1 and P1.2 are complete. Next task is Phase 1 P1.3 (project/file management). Completed prompts stay below for reference; do not rerun them.
+
+## P1.3 — Project/file management
+Build only the project management surface on top of the P1.2 repository: a project list in the existing Home or Documents destination, create/rename/delete flows with Material 3 Expressive dialogs and immutable UI state, empty/loading/error states, English/Myanmar strings and accessibility labels. Keep ViewModels free of Room types and do not add document parsing, viewing/editing, export, AI or settings UI in this task.
 
 ## P1.1 — Navigation shell and dashboard
 Introduce only the production navigation shell and dashboard: a Material 3 Expressive shell for the existing Home and Documents destinations, responsive bottom navigation or rail, saveable selection, Back behaviour, and a local-first dashboard that reuses the existing intake screen. Do not add document viewing/editing, parsing, export, AI, settings, Room, or placeholder screens for later phases. Verify build, tests, screenshots and lint, and document device limitations.

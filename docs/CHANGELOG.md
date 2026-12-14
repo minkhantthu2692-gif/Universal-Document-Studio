@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-14 — P1.2 local project repository and Room schema
+- Added a domain-only project contract (`domain.project`): immutable `Project` with an opaque stable id, `ProjectRepository` over `Flow` (`observeProjects`, `observeProject`, `getProject`, `createProject`, `renameProject`, `deleteProject`) and shared `ProjectNames.normalize` with typed `InvalidProjectNameException`/`ProjectNameRejection` (trim, reject blank, 120-character maximum). No Android or Room type crosses the boundary.
+- Added Room persistence (`data.project`): `ProjectEntity` with internal mappers, `ProjectDao` with SQL-side ordering (`updatedAtEpochMillis DESC, id ASC`), indexed timestamps and affected-row results, and `StudioDatabase` version 1 with schema export and **no destructive fallback**. `RoomProjectRepository` takes an injectable dispatcher, clock and id generator, and validates names before writing.
+- Adopted Room 2.8.5 (runtime/ktx/compiler) with KSP 2.3.15 and `room-testing` for instrumented tests. The exported schema `app/schemas/…StudioDatabase/1.json` is committed and exposed to `androidTest` assets; the deprecated `assets.srcDir(...)` call was replaced with the AGP 9 `assets.directories` API.
+- No UI is wired: the shell, dashboard and intake screen are unchanged, and no parsing, editing, export, AI or settings code was added.
+- Verification: `:app:testDebugUnitTest` 196 tests, 0 failures (183 baseline + 13 new: 4 name-validation, 8 repository-with-fake-DAO, 1 exported-schema); 16 host screenshot previews unchanged; `assembleDebugAndroidTest`, `assembleDebug`, `assembleRelease` and `lintDebug` pass (0 errors, 8 pre-existing warnings). Release APK 9,932,210 B (+233,912 B); `releaseRuntimeClasspath` 119 modules (+9). The instrumented Room/schema tests compile but were not executed because no device/emulator was attached.
+- Documentation: ADR-0019, DEPENDENCIES, ARCHITECTURE, TEST_STRATEGY, README, STATUS, ROADMAP and task prompts.
+
 ## 2026-12-14 — P1.1 navigation shell and dashboard
 - Added a production navigation shell (`ui.navigation`) with exactly two destinations: Home (dashboard) and the existing Documents intake. Compact widths use a Material 3 `NavigationBar`; widths at or above 600 dp use a `NavigationRail`. The shell owns the single `Scaffold` and top app bar so screens stay content-only.
 - Added immutable `StudioNavigationState` with a saveable `Saver`; selection survives configuration changes and system Back from Documents returns to Home. Added destination titles, selection semantics and test tags.
