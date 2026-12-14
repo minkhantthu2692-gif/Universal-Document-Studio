@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 0 in progress; P0.14 complete, P0.15 next
-- Current phase: Phase 0 - technical validation
-- Current task: None active (P0.15 not started)
+- Overall status: Phase 0 complete; P0.15 complete, Phase 1 (P1.1) next
+- Current phase: Phase 0 - technical validation (complete)
+- Current task: None active (P1.1 not started)
 - Last updated: 2026-12-14
 
 ## Completed
@@ -26,6 +26,7 @@
 - [x] Layout analysis, table and math engine feasibility spike (P0.12)
 - [x] Handwriting recognition feasibility spike (P0.13)
 - [x] Confidence/uncertainty and human-correction UX prototype (P0.14)
+- [x] Extraction benchmark corpus and harness design (P0.15)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -126,7 +127,7 @@
 - Documentation: `docs/DEPENDENCIES.md` rewritten as the measured P0.10 audit. No ADR was needed because no decision changed.
 
 ## Documentation status
-All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
+All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
 
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
@@ -148,6 +149,7 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - The launch splash uses the light/night window background and a static icon; it does not apply dynamic color or a user-selected theme because user settings are not persisted yet.
 - The new Compose instrumented intake test compiles but cannot run on the available Redmi Note 13 5G for the same MIUI reason as the existing Compose suite; the splash, card tap, sheet dismissal and Refresh were verified manually on that device.
 - The P0.14 confidence/correction prototype is host-JVM and screenshot verified only: no device/emulator was attached, so on-device rendering, TalkBack, IME and the debug activity were not executed. Confidence calibration, real engine integration, persistence and versioned IR provenance remain unmeasured; sample data is synthetic.
+- P0.15 is design-only: no unified benchmark harness, golden corpus, threshold value or engine was implemented or adopted. The existing spike corpora remain synthetic/small, and no accuracy, latency, memory or calibration number is added by P0.15. Implementation is P2.16.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## P0.11 verification
@@ -194,5 +196,13 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - No Android device/emulator was attached, so no on-device rendering, accessibility, IME, latency or memory claim is made, and the debug activity was not executed on device. Confidence calibration, real engine integration and production persistence remain unmeasured.
 - Documentation: `docs/spikes/CONFIDENCE_CORRECTION_UX.md`, `docs/DECISIONS/ADR-0016-confidence-correction-ux.md`, updated implementation status in `docs/specs/CONFIDENCE_UNCERTAINTY.md` and `docs/specs/HUMAN_CORRECTION.md`, plus README, CHANGELOG, ROADMAP and task prompts. No dependency was added.
 
+## P0.15 verification
+- Design-only task completed: `docs/spikes/EXTRACTION_BENCHMARK_DESIGN.md` and ADR-0017 define one reproducible benchmark that generalizes P0.8 (printed Myanmar OCR), P0.11 (adaptive preprocessing), P0.12 (layout/table/equation) and P0.13 (handwriting). No engine, model, library, dependency, corpus, harness or production UI was added or adopted.
+- Corpus design: nine tracks (`digital_text`, `printed_ocr`, `preprocessing`, `layout`, `table`, `math`, `handwriting`, `figure_chart`, `malformed`), script/degradation/layout/style/difficulty/expectation labels, a schema-versioned `manifest.json` with provenance/license/SHA-256/ground-truth fields, committed small synthetic smoke fixtures, deterministic generators, and pinned licensed/consented external corpora fetched into git-ignored `.local/`. Private documents are excluded by rule.
+- Harness design: a runner contract `(sample, config) -> RunResult` for transcript/regions/tables/math/confidence/timing/failures; host adapters and a plain `AndroidJUnitRunner` device probe; full config capture (commit, model/pack hashes, preprocessing, device/API/ABI/RAM, seeds); NFC-normalised, byte-stable output; per-area metrics (CER/WER, layout P/R/IoU and reading order, table cell/structure/text with merged/borderless splits, math exact/normalized/symbol, handwriting by style/script, confidence reliability/ECE/Brier/coverage, latency/PSS/model-size/cancellation, robustness); no single headline score; `smoke`/`full`/`device`/`verify`/`record` modes; a required report template.
+- Thresholds are defined as a `proposed`/`ratified` lifecycle with minimum sample counts and a CI rule; P0.15 ratifies no absolute accuracy value and makes no new accuracy, latency, memory or calibration claim.
+- No code or build configuration changed: `:app:testDebugUnitTest` re-confirmed 178 tests, 0 failures; `:app:lintDebug` reports 0 errors and 8 pre-existing warnings. No device/emulator was attached.
+- Documentation: ADR-0017, `docs/spikes/EXTRACTION_BENCHMARK_DESIGN.md`, updated implementation status in `docs/specs/EXTRACTION_BENCHMARKING.md`, plus README, CHANGELOG, ROADMAP and task prompts. Phase 0 is complete.
+
 ## Next recommended task
-P0.15: Extraction benchmark corpus and harness design. Design the corpus and harness that generalize the P0.8/P0.11/P0.12/P0.13 spikes into a reproducible extraction benchmark, with metrics, configuration and reporting, before any engine is adopted. Do not implement it in P0.14.
+P1.1: Navigation shell and dashboard. Introduce the production navigation shell and dashboard only, following the Material 3 Expressive rules and the existing intake screen, without adding document features or placeholder screens for later phases.

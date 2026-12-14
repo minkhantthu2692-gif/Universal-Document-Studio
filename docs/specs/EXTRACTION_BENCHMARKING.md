@@ -45,5 +45,11 @@ Do not commit private documents. Use synthetic degradations, licensed samples or
 - Update benchmarks when engines, models or preprocessing change.
 - Never present benchmark results as universal accuracy guarantees.
 
-## Implementation status (P0.9)
-No document-extraction benchmark harness exists as of P0.9. P0.8 added a small committed OCR harness under `tools/ocr_bench` (corpus generator, runner, CER/WER scorer) that this design should generalize to the full extraction pipeline. Design is P0.15; implementation is P2.16.
+## Implementation status (P0.15)
+The corpus and harness design is complete in `docs/spikes/EXTRACTION_BENCHMARK_DESIGN.md` and
+ADR-0017: a manifest-driven set of tracks, a single host/device runner contract, per-area metrics,
+confidence calibration, robustness and device performance, a `proposed`/`ratified` threshold
+lifecycle, and a required report format. No unified harness or golden corpus exists yet;
+implementation is P2.16. The existing spike harnesses under `tools/ocr_bench`,
+`tools/preprocess_spike`, `tools/layout_spike` and `tools/handwriting_spike` remain the only
+executable benchmarks and are imported, not replaced, by P2.16.

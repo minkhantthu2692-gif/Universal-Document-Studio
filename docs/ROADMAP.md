@@ -17,7 +17,9 @@ Each task is a separate coding-agent session. Do not combine adjacent tasks.
 - [x] P0.12 Layout analysis, table and math engine feasibility spike
 - [x] P0.13 Handwriting recognition feasibility spike (Myanmar and mixed script)
 - [x] P0.14 Confidence/uncertainty and human-correction UX prototype
-- [ ] P0.15 Extraction benchmark corpus and harness design
+- [x] P0.15 Extraction benchmark corpus and harness design
+
+Phase 0 is complete. Phase 1 prompts are added when that phase starts.
 
 ## Phase 1 — App foundation
 - [ ] P1.1 Navigation shell and dashboard
