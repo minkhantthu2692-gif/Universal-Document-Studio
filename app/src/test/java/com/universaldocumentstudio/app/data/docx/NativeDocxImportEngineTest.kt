@@ -1,4 +1,4 @@
-package com.universaldocumentstudio.app.spike.docx
+package com.universaldocumentstudio.app.data.docx
 
 import com.universaldocumentstudio.app.domain.ir.DocumentIrCodec
 import com.universaldocumentstudio.app.domain.ir.DocumentIrValidator
@@ -21,10 +21,11 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.zip.ZipFile
 
-class DocxSpikeImporterTest {
+class NativeDocxImportEngineTest {
 
     @get:Rule
     val temporaryFolder = TemporaryFolder()
+    private val importer by lazy { DocxImportTestSupport(temporaryFolder) }
 
     private fun corpus(name: String): File {
         val stream = requireNotNull(javaClass.classLoader?.getResourceAsStream("docx/$name")) {
@@ -37,7 +38,7 @@ class DocxSpikeImporterTest {
 
     @Test
     fun `basic document is imported into valid flow IR`() {
-        val result = DocxSpikeImporter.import(corpus("spike_basic.docx"))
+        val result = importer.success(corpus("spike_basic.docx"))
         val document = result.document
 
         assertEquals(emptyList<String>(), DocumentIrValidator.validate(document).map { it.message })
@@ -55,7 +56,7 @@ class DocxSpikeImporterTest {
 
         val elements = document.sections.single().elements
         val types = elements.map { it.type }
-        assertEquals(10, elements.size)
+        assertEquals(9, elements.size)
         assertEquals(
             listOf(
                 ElementType.HEADING,
@@ -65,7 +66,6 @@ class DocxSpikeImporterTest {
                 ElementType.PARAGRAPH,
                 ElementType.TABLE,
                 ElementType.PARAGRAPH,
-                ElementType.IMAGE,
                 ElementType.HEADING,
                 ElementType.PARAGRAPH,
             ),
@@ -89,6 +89,12 @@ class DocxSpikeImporterTest {
         )
         assertEquals(listOf("Body text with ", "bold italic", " runs and a ", "underline", "."),
             body?.runs?.map { it.text })
+        assertTrue(
+            body?.runs?.all {
+                it.sourceMapping?.packagePart == "word/document.xml" &&
+                    !it.sourceMapping.elementRef.isNullOrBlank()
+            } == true,
+        )
         assertEquals(true, body?.runs?.get(1)?.style?.bold)
         assertEquals(true, body?.runs?.get(1)?.style?.italic)
         assertEquals(true, body?.runs?.get(3)?.style?.underline)
@@ -105,8 +111,7 @@ class DocxSpikeImporterTest {
             listParagraphs.map { it.text?.plainText },
         )
         listParagraphs.forEach { element ->
-            assertEquals(true, element.text?.listInfo?.ordered)
-            assertEquals(0, element.text?.listInfo?.level)
+            assertEquals(null, element.text?.listInfo)
         }
 
         val table = elements[5].table
@@ -122,17 +127,11 @@ class DocxSpikeImporterTest {
             table?.rows?.get(1)?.cells?.map { it.text?.plainText },
         )
         assertNotNull(mergedHeader?.sourceMapping?.elementRef)
-        assertEquals(emptyList<String>(), result.unsupportedFeatures.map { it.code })
-
-        val image = elements[7].image
-        assertNotNull(image)
-        val asset = document.assets.single()
-        assertEquals(image?.assetId, asset.id)
-        assertEquals("docx:word/media/spike.png", asset.storageRef)
-        assertEquals("image/png", asset.mediaType)
-        assertEquals(4, asset.widthPx)
-        assertEquals(4, asset.heightPx)
-        assertNotNull(asset.sha256)
+        assertTrue(document.assets.isEmpty())
+        assertTrue(result.unsupportedFeatures.any { it.code == "EMBEDDED_IMAGE_NOT_EXTRACTED" })
+        assertTrue(result.unsupportedFeatures.any { it.code == "NUMBERING_NOT_EXTRACTED" })
+        assertTrue(result.unknownParts.any { it.name == "word/media/spike.png" })
+        assertTrue(result.unknownParts.any { it.name == "word/numbering.xml" })
 
         val myanmarParagraph = elements.last()
         assertEquals("Myanmar sample: မြန်မာ စာသား", myanmarParagraph.text?.plainText)
@@ -143,7 +142,7 @@ class DocxSpikeImporterTest {
         assertEquals(PageOrientation.PORTRAIT, pageSize?.orientation)
         assertEquals(11, result.stats.paragraphCount)
         assertEquals(1, result.stats.tableCount)
-        assertEquals(1, result.stats.imageCount)
+        assertEquals(0, result.stats.imageCount)
         assertTrue(result.stats.characterCount > 200)
 
         val json = DocumentIrCodec.encode(document)
@@ -154,16 +153,12 @@ class DocxSpikeImporterTest {
     fun `unknown package parts are reported and preserved byte for byte`() {
         val source = corpus("spike_basic.docx")
         val preservationDirectory = temporaryFolder.newFolder("preserved")
-        val result = DocxSpikeImporter.import(
-            source,
-            preserveUnknownPartsTo = preservationDirectory,
-        )
+        val result = importer.success(source, preserveTo = preservationDirectory)
 
-        assertEquals(
-            listOf("customXml/item1.xml", "word/unknownExtension/sample.bin"),
-            result.unknownParts.map { it.name }.sorted(),
-        )
-        assertEquals(2, result.preservedUnknownParts.size)
+        assertTrue(result.unknownParts.any { it.name == "customXml/item1.xml" })
+        assertTrue(result.unknownParts.any { it.name == "word/unknownExtension/sample.bin" })
+        assertTrue(result.unknownParts.any { it.name == "word/media/spike.png" })
+        assertEquals(result.unknownParts.size, result.preservedUnknownParts.size)
         assertTrue(result.parts.any { it.name == "word/document.xml" && it.isKnown })
 
         val preserved = result.preservedUnknownParts.associateBy { it.entryName }
@@ -184,7 +179,7 @@ class DocxSpikeImporterTest {
 
     @Test
     fun `mixed script document surfaces unsupported structures`() {
-        val result = DocxSpikeImporter.import(corpus("spike_mixed.docx"))
+        val result = importer.success(corpus("spike_mixed.docx"))
         val document = result.document
         assertEquals(emptyList<String>(), DocumentIrValidator.validate(document).map { it.message })
         assertEquals("DOCX spike mixed", document.title)
@@ -233,7 +228,7 @@ class DocxSpikeImporterTest {
     fun `source package is not modified by import`() {
         val source = corpus("spike_basic.docx")
         val before = source.readBytes().sha256()
-        DocxSpikeImporter.import(source)
+        importer.success(source)
         assertEquals(before, source.readBytes().sha256())
     }
 

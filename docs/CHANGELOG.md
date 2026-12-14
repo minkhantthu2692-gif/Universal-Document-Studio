@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — P2.2 DOCX paragraphs, styles and tables
+- Promoted the P0.6 native OOXML approach into a Compose-free `domain.docx.DocxImportEngine` contract and `data.docx.NativeDocxImportEngine`. It extracts paragraphs, runs/inline styles, heading styles, hyperlinks, tables and page settings into Document IR with source mappings.
+- Added typed `Success`/`Unsupported`/`Failure` outcomes, stage progress, IO-dispatched parsing and cancellation propagation through SAX. Enforced file, archive, actual decompression and extracted-text caps; hardened XML against DTD/external entity access.
+- Unknown package parts are reported and copied byte-for-byte without overwriting existing files or the source. Numbering and embedded image content are explicitly reported unsupported; source content is not inferred or fabricated.
+- Updated focused corpus/safety coverage and the Android instrumentation probe. Added ADR-0024 and updated STATUS, ROADMAP, task prompts, architecture, test strategy, dependency register and DOCX feasibility notes.
+- Verification: 285 JVM tests pass; screenshot suite, debug/androidTest/release builds and `lintDebug` pass (0 errors, 8 existing warnings). Release APK 10,920,521 B (10.41 MiB); runtime modules remain 143. No Android device was attached, so instrumentation compiled but was not run and no on-device timing/PSS result is claimed.
+
 ## 2026-12-14 — P2.1 PDF text and geometry extraction
 - Added a Compose-free PDF extraction contract (`domain.pdf`) and a platform adapter (`data.pdf`) with typed success, unsupported and failure outcomes. API 35+ uses `PdfRenderer`; API 30-34 requires `PdfRendererPreV` and S SDK extension 13+; API 26-29 explicitly reports text unavailable.
 - Extracts page size and non-blank text lines with source-page mappings. It derives line bounds only from platform selection rectangles, keeps text with null bounds when geometry is unavailable, and distinguishes an empty-text success from unsupported capability. Page and line caps mark partial results as truncated.

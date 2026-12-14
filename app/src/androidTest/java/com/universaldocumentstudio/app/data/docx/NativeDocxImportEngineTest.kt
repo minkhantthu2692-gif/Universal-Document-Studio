@@ -1,4 +1,4 @@
-package com.universaldocumentstudio.app.spike.docx
+package com.universaldocumentstudio.app.data.docx
 
 import android.os.Build
 import android.os.Debug
@@ -6,8 +6,12 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.universaldocumentstudio.app.domain.docx.DocxImportOutcome
+import com.universaldocumentstudio.app.domain.docx.DocxImportRequest
+import com.universaldocumentstudio.app.domain.docx.DocxImportResult
 import com.universaldocumentstudio.app.domain.ir.DocumentIrValidator
 import com.universaldocumentstudio.app.domain.ir.ElementType
+import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -19,8 +23,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
- * P0.6 feasibility probe: confirms the native ZIP + SAX spike parser runs on Android and records
- * package structure, extraction results, preservation and memory behaviour. Test-only harness.
+ * P2.2 instrumentation probe for native DOCX extraction and bounded-memory behavior.
  */
 @RunWith(AndroidJUnit4::class)
 class DocxFeasibilityProbeTest {
@@ -28,7 +31,7 @@ class DocxFeasibilityProbeTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private val assetContext = instrumentation.context
-    private val workDir = File(context.cacheDir, "docx-spike").apply { mkdirs() }
+    private val workDir = File(context.cacheDir, "docx-p2-2").apply { mkdirs() }
     private val results = mutableListOf<JSONObject>()
 
     @Test
@@ -46,15 +49,16 @@ class DocxFeasibilityProbeTest {
         val file = copyAsset("spike_basic.docx")
         val before = memorySnapshot()
         val preservationRoot = File(workDir, "preserved-basic").apply { deleteRecursively() }
-        val result = DocxSpikeImporter.import(file, preserveUnknownPartsTo = preservationRoot)
+        val result = importDocx(file, preservationRoot)
 
         val document = result.document
         val issues = DocumentIrValidator.validate(document)
         val elements = document.sections.flatMap { it.elements }
         check(elements.count { it.type == ElementType.HEADING } == 2)
         check(elements.count { it.type == ElementType.TABLE } == 1)
-        check(elements.count { it.type == ElementType.IMAGE } == 1)
-        check(result.preservedUnknownParts.size == 2)
+        check(elements.none { it.type == ElementType.IMAGE })
+        check(result.unsupportedFeatures.any { it.code == "EMBEDDED_IMAGE_NOT_EXTRACTED" })
+        check(result.preservedUnknownParts.isNotEmpty())
         result.preservedUnknownParts.forEach { part ->
             val preserved = File(preservationRoot, part.relativePath)
             check(preserved.isFile && preserved.length() == part.byteSize)
@@ -68,7 +72,7 @@ class DocxFeasibilityProbeTest {
 
     private fun probeMixed() {
         val file = copyAsset("spike_mixed.docx")
-        val result = DocxSpikeImporter.import(file)
+        val result = importDocx(file)
         val codes = result.unsupportedFeatures.map { it.code }.toSet()
         check(codes.contains("CONTENT_CONTROL"))
         check(codes.contains("OMML_EQUATION"))
@@ -83,7 +87,7 @@ class DocxFeasibilityProbeTest {
         generateLargeDocx(file, paragraphs = 2_000, tableRows = 200)
         val before = memorySnapshot()
         val start = SystemClock.elapsedRealtimeNanos()
-        val result = DocxSpikeImporter.import(file)
+        val result = importDocx(file)
         val elapsedMs = (SystemClock.elapsedRealtimeNanos() - start) / 1_000_000L
         val after = memorySnapshot()
         assertEquals(emptyList<String>(), DocumentIrValidator.validate(result.document).map { it.message })
@@ -105,7 +109,7 @@ class DocxFeasibilityProbeTest {
         val file = copyAsset("spike_basic.docx")
         val pssPoints = JSONArray()
         repeat(6) { index ->
-            DocxSpikeImporter.import(file)
+            importDocx(file)
             val pss = memorySnapshot().pssKb
             pssPoints.put(pss)
             Log.i(TAG, "REPEAT index=$index pssKb=$pss")
@@ -117,12 +121,12 @@ class DocxFeasibilityProbeTest {
 
     private fun probeExternalSamples() {
         val root = context.getExternalFilesDir(null) ?: return
-        val directory = File(root, "docx-spike/external")
+        val directory = File(root, "docx-p2-2/external")
         if (!directory.isDirectory) return
         directory.listFiles { file -> file.isFile && file.extension.equals("docx", true) }
             ?.sortedBy { it.name }
             ?.forEach { file ->
-                val result = runCatching { DocxSpikeImporter.import(file) }
+                val result = runCatching { importDocx(file) }
                 val entry = JSONObject()
                     .put("name", "external/${file.name}")
                     .put("sizeBytes", file.length())
@@ -239,6 +243,29 @@ class DocxFeasibilityProbeTest {
         return target
     }
 
+    private fun importDocx(
+        file: File,
+        preserveTo: File? = null,
+    ): DocxImportResult = runBlocking {
+        val preservationDirectory = preserveTo
+            ?: File(workDir, "preserved-${System.nanoTime()}")
+        try {
+            when (
+                val outcome = NativeDocxImportEngine().extract(
+                    DocxImportRequest(file, preservationDirectory),
+                )
+            ) {
+                is DocxImportOutcome.Success -> outcome.extraction
+                is DocxImportOutcome.Unsupported ->
+                    error("DOCX import reported unsupported: ${outcome.reason}")
+                is DocxImportOutcome.Failure ->
+                    error("DOCX import failed: ${outcome.reason} (${outcome.detail.orEmpty()})")
+            }
+        } finally {
+            if (preserveTo == null) preservationDirectory.deleteRecursively()
+        }
+    }
+
     private fun memorySnapshot(): MemorySnapshot {
         val info = Debug.MemoryInfo()
         Debug.getMemoryInfo(info)
@@ -254,7 +281,6 @@ class DocxFeasibilityProbeTest {
             .put("sdkInt", Build.VERSION.SDK_INT)
             .put("release", Build.VERSION.RELEASE)
             .put("device", "${Build.MANUFACTURER} ${Build.MODEL}")
-            .put("buildFingerprint", Build.FINGERPRINT)
             .put("parser", "java.util.zip.ZipFile + javax.xml.parsers SAX")
         Log.i(TAG, "ENV $environment")
         results += JSONObject().put("environment", environment)
@@ -266,8 +292,8 @@ class DocxFeasibilityProbeTest {
             .put("results", JSONArray(results))
         val text = payload.toString(2)
         listOfNotNull(context.getExternalFilesDir(null), context.filesDir).forEach { root ->
-            val directory = File(root, "docx-spike").apply { mkdirs() }
-            File(directory, "p0-6-report.json").writeText(text)
+            val directory = File(root, "docx-p2-2").apply { mkdirs() }
+            File(directory, "p2-2-report.json").writeText(text)
         }
         Log.i(TAG, "REPORT $text")
     }
@@ -275,7 +301,7 @@ class DocxFeasibilityProbeTest {
     private data class MemorySnapshot(val pssKb: Int, val javaHeapKb: Long)
 
     private companion object {
-        const val TAG = "DocxSpike"
+        const val TAG = "DocxImport"
         const val WORD_REL_NS =
             "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
     }

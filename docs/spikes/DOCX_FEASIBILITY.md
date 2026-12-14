@@ -5,6 +5,10 @@
 - Toolchain: AGP 9.5.3, Gradle 9.6.0, Kotlin 2.2.10, JVM target 17
 - Outcome: **native ZIP + SAX parsing is viable** for Phase 2; no third-party DOCX dependency adopted
 
+This report records the historical P0.6 spike and its measurements. P2.2 is now implemented as a
+production, bounded text/style/table extractor; its supported subset and verification are recorded
+at the end of this document and in ADR-0024.
+
 ## Scope
 
 Evaluate native OOXML package parsing and candidate libraries; import a small sample of paragraphs,
@@ -86,8 +90,8 @@ bounds every entry first.
   JVM suite.
 - All parsing is callable from a background coroutine/Worker; the spike performs no main-thread work
   and holds no Android `Context`.
-- Parsing is cancellable only between stages in this spike; P2.2 must add cooperative cancellation
-  checks inside the SAX handler and ZIP loop.
+- Parsing was cancellable only between stages in this P0.6 spike. P2.2 now adds cooperative
+  cancellation checks inside SAX handlers, ZIP iteration, hashing and preservation.
 
 ## Extraction results
 
@@ -162,12 +166,13 @@ Not modeled (reported instead of silently dropped):
 
 ## Recommendation
 
-Use native ZIP + SAX for P2.2, behind a Compose-free `DocxImportEngine` facade, with the IR mapping,
-safety limits and unknown-part preservation proven here. Do not add Apache POI, docx4j or mammoth.
-Reuse this spike's parser as the starting point, but split it into package, relationship, styles and
-body layers, add cooperative cancellation/progress, resolve vertical merges and numbering, import
-headers/footers and comments, and build a real-world DOCX corpus (Word, Google Docs, LibreOffice,
-Myanmar/bilingual, scanned-embedded images, malformed files) before claiming compatibility.
+P2.2 implements the bounded native ZIP + SAX approach behind `domain.docx.DocxImportEngine`, with
+typed outcomes, IO dispatch, cooperative cancellation/progress, source mappings, and unknown-part
+preservation. It does not implement image extraction, list numbering semantics, vertical-merge
+resolution, headers/footers or comments; those remain later work and are not claimed as supported.
+Do not add Apache POI, docx4j or mammoth without a new measured requirement. Build a broader
+real-world DOCX corpus (Word, Google Docs, LibreOffice, Myanmar/bilingual, scanned-embedded images
+and malformed files) before claiming general compatibility.
 
 ## Verification commands
 
@@ -177,3 +182,23 @@ Myanmar/bilingual, scanned-embedded images, malformed files) before claiming com
 - `:app:assembleDebug`, `:app:assembleDebugAndroidTest` — passed.
 - `:app:testDebugScreenshotTestDefaultTestSuite` — passed (no UI changes).
 - `:app:lintDebug` — 0 errors, 8 warnings (version-update notices and the adaptive-icon `-v26` folder).
+
+## P2.2 production implementation
+
+- Production code: `domain.docx.DocxImportEngine` defines the Compose-free typed contract;
+  `data.docx.NativeDocxImportEngine` parses native OOXML using platform `ZipFile` and SAX APIs.
+- Extracted: paragraphs, runs and inline styles, heading styles, hyperlinks, basic tables and page
+  settings. Text/table elements and runs retain source package-part and element references.
+- Safety: source/entry-count/per-entry/total-uncompressed/compression-ratio/text limits; actual
+  decompressed bytes are counted while streaming. XML DTD and external entity access are blocked.
+  Cancellation propagates through hashing, SAX callbacks, archive loops and preservation.
+- Unknown package parts (including media) are reported and optionally copied byte-for-byte to a
+  separate destination. Existing destinations and source collisions are rejected; failed preservation
+  removes files created by that attempt. Images and numbering are not extracted or reconstructed.
+- The production instrumented corpus/large-input probe compiles, but is not an on-device measurement
+  unless executed and recorded in `docs/STATUS.md`.
+- Verification: 285 JVM tests pass; screenshot suite, debug/androidTest/release builds and lint pass
+  (0 errors, 8 existing warnings). Release APK: 10,920,521 B; runtime modules: 143. No Android
+  device was connected, so the instrumented timing/PSS probe was not run.
+- Implementation decision:
+  `docs/DECISIONS/ADR-0024-native-docx-text-style-table-extraction.md`.

@@ -1,6 +1,9 @@
-package com.universaldocumentstudio.app.spike.docx
+package com.universaldocumentstudio.app.data.docx
 
-import com.universaldocumentstudio.app.domain.ir.AssetKind
+import com.universaldocumentstudio.app.domain.docx.DocxReadLimits
+import com.universaldocumentstudio.app.domain.docx.DocxUnsupportedFeature
+import com.universaldocumentstudio.app.domain.docx.MalformedDocxPackageException
+import com.universaldocumentstudio.app.domain.docx.UnsafeDocxPackageException
 import com.universaldocumentstudio.app.domain.ir.Confidence
 import com.universaldocumentstudio.app.domain.ir.ConfidenceSource
 import com.universaldocumentstudio.app.domain.ir.DocumentAsset
@@ -10,10 +13,8 @@ import com.universaldocumentstudio.app.domain.ir.ElementType
 import com.universaldocumentstudio.app.domain.ir.ExtractionMethod
 import com.universaldocumentstudio.app.domain.ir.Hyperlink
 import com.universaldocumentstudio.app.domain.ir.HyperlinkKind
-import com.universaldocumentstudio.app.domain.ir.ImagePayload
 import com.universaldocumentstudio.app.domain.ir.InlineStyle
 import com.universaldocumentstudio.app.domain.ir.LayoutMode
-import com.universaldocumentstudio.app.domain.ir.ListInfo
 import com.universaldocumentstudio.app.domain.ir.PageOrientation
 import com.universaldocumentstudio.app.domain.ir.PageSize
 import com.universaldocumentstudio.app.domain.ir.SourceKind
@@ -26,13 +27,13 @@ import com.universaldocumentstudio.app.domain.ir.TextDirection
 import com.universaldocumentstudio.app.domain.ir.TextPayload
 import com.universaldocumentstudio.app.domain.ir.TextRole
 import com.universaldocumentstudio.app.domain.ir.TextRun
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.xml.sax.Attributes
 import org.xml.sax.SAXParseException
 import org.xml.sax.helpers.DefaultHandler
-import java.security.MessageDigest
 import java.time.Instant
 
 internal data class DocxCoreProperties(
@@ -57,29 +58,29 @@ internal data class ParsedDocxBody(
 )
 
 /**
- * Minimal streaming DOCX body parser used only for the P0.6 spike.
+ * Streaming DOCX body parser for the production text/style/table subset.
  *
  * It intentionally models a small, explicit subset of WordprocessingML: paragraphs, runs and
- * inline formatting, heading styles, numbered paragraphs, hyperlinks, tables (with `gridSpan`,
- * `vMerge` recorded), inline images, core properties and section page size. Everything else is
- * surfaced as an unsupported feature instead of being silently dropped.
+ * inline formatting, heading styles, hyperlinks, tables (with `gridSpan` and `vMerge` source data),
+ * core properties and section page size. Numbering and embedded image content are not extracted;
+ * those structures are reported and their package parts are preserved.
  */
 internal class DocxDocumentParser(
     private val packageRef: DocxPackage,
     private val relationships: Map<String, DocxRelationship>,
     private val limits: DocxReadLimits,
+    private val checkCancellation: () -> Unit,
 ) {
 
     private val warnings = mutableListOf<String>()
     private val unsupported = mutableListOf<DocxUnsupportedFeature>()
-    private val assets = mutableListOf<DocumentAsset>()
-    private val assetByRelationship = mutableMapOf<String, DocumentAsset>()
+    private val reportedMediaParts = mutableSetOf<String>()
 
     private val bodyElements = mutableListOf<DocumentElement>()
     private var elementSequence = 0
     private var paragraphSequence = 0
+    private var runSequence = 0
     private var tableSequence = 0
-    private var imageSequence = 0
     private var characterCount = 0
 
     private var paragraph: ParagraphBuilder? = null
@@ -87,7 +88,6 @@ internal class DocxDocumentParser(
     private var runText: StringBuilder? = null
     private var runProps = RunProps()
     private var currentHyperlink: Hyperlink? = null
-    private val pendingImages = mutableListOf<PendingImage>()
 
     private var table: TableBuilder? = null
     private var row: RowBuilder? = null
@@ -101,6 +101,7 @@ internal class DocxDocumentParser(
     private var equationWarned = false
     private var footnoteWarned = false
     private var verticalMergeWarned = false
+    private var numberingWarned = false
 
     private var pageSize: PageSize? = null
 
@@ -120,6 +121,7 @@ internal class DocxDocumentParser(
                             qName: String?,
                             attributes: Attributes,
                         ) {
+                            checkCancellation()
                             onStart(uri.orEmpty(), localName ?: qName.orEmpty(), attributes)
                         }
 
@@ -128,28 +130,32 @@ internal class DocxDocumentParser(
                             localName: String?,
                             qName: String?,
                         ) {
+                            checkCancellation()
                             onEnd(uri.orEmpty(), localName ?: qName.orEmpty())
                         }
 
                         override fun characters(ch: CharArray, start: Int, length: Int) {
+                            checkCancellation()
                             if (deletedDepth > 0) return
                             val target = runText ?: return
                             characterCount += length
                             if (characterCount > limits.maxXmlCharacters) {
-                                throw MalformedDocxPackageException(
-                                    "Document text exceeds ${limits.maxXmlCharacters} characters",
+                                throw UnsafeDocxPackageException(
+                                    "Document text exceeds the configured character limit",
                                 )
                             }
                             target.append(ch, start, length)
                         }
 
                         override fun warning(exception: SAXParseException) {
-                            warnings += "XML warning at line ${exception.lineNumber}: " +
-                                exception.message
+                            warnings += "XML warning at line ${exception.lineNumber}."
                         }
                     },
+                    checkCancellation,
                 )
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: SAXParseException) {
             throw MalformedDocxPackageException(
                 "word/document.xml is malformed at line ${error.lineNumber}: " +
@@ -162,9 +168,9 @@ internal class DocxDocumentParser(
             pageSize = pageSize,
             paragraphCount = paragraphSequence,
             tableCount = tableSequence,
-            imageCount = imageSequence,
+            imageCount = 0,
             characterCount = characterCount,
-            assets = assets,
+            assets = emptyList(),
             unsupported = unsupported,
             warnings = warnings,
         )
@@ -186,11 +192,14 @@ internal class DocxDocumentParser(
 
             "jc" -> paragraph?.alignment = alignmentOf(attributes.value("val"))
 
-            "numPr" -> paragraph?.numbered = true
-
-            "ilvl" -> paragraph?.listLevel = attributes.value("val")?.toIntOrNull() ?: 0
-
-            "numId" -> paragraph?.listId = attributes.value("val")
+            "numPr" -> if (!numberingWarned) {
+                numberingWarned = true
+                unsupported += DocxUnsupportedFeature(
+                    code = "NUMBERING_NOT_EXTRACTED",
+                    detail = "Numbering definitions and list marker semantics are not extracted.",
+                    packagePart = "word/numbering.xml",
+                )
+            }
 
             "r" -> startRun()
 
@@ -413,7 +422,7 @@ internal class DocxDocumentParser(
                 text = text.toString(),
                 style = runProps.toInlineStyle(),
                 hyperlink = currentHyperlink,
-                sourcePart = "word/document.xml",
+                elementRef = "w:p#${paragraph?.sequence}/w:r#${++runSequence}",
             ),
         )
     }
@@ -450,71 +459,21 @@ internal class DocxDocumentParser(
             ?: return
         val relationship = relationships[relationshipId]
         if (relationship == null || relationship.isExternal) {
-            warnings += "Inline image relationship '$relationshipId' is missing or external"
-            return
-        }
-        val partName = resolveTarget("word/document.xml", relationship.target)
-        if (cell != null) {
             unsupported += DocxUnsupportedFeature(
-                code = "IMAGE_IN_TABLE",
-                detail = "Images inside table cells are reported but not placed in the table " +
-                    "payload.",
-                packagePart = partName,
+                code = "EMBEDDED_IMAGE_NOT_EXTRACTED",
+                detail = "Embedded image bytes and image placement are not part of this extraction.",
+                packagePart = "word/document.xml",
             )
             return
         }
-        val asset = assetByRelationship[relationshipId]
-            ?: createMediaAsset(partName)?.also { created ->
-                assetByRelationship[relationshipId] = created
-            }
-            ?: return
-        imageSequence += 1
-        pendingImages += PendingImage(
-            assetId = asset.id,
-            title = partName.substringAfterLast('/'),
-            partName = partName,
-            sequence = imageSequence,
-        )
-    }
-
-    private fun createMediaAsset(partName: String): DocumentAsset? {
-        val stream = packageRef.openPart(partName)
-        if (stream == null) {
-            warnings += "Referenced media part '$partName' is missing from the package"
-            return null
+        val partName = resolveTarget("word/document.xml", relationship.target)
+        if (reportedMediaParts.add(partName)) {
+            unsupported += DocxUnsupportedFeature(
+                code = "EMBEDDED_IMAGE_NOT_EXTRACTED",
+                detail = "Embedded image bytes and image placement are not part of this extraction.",
+                packagePart = partName,
+            )
         }
-        val digest = MessageDigest.getInstance("SHA-256")
-        val header = ByteArray(32)
-        var headerLength = 0
-        var total = 0L
-        stream.use { input ->
-            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                if (headerLength < header.size) {
-                    val copy = minOf(read, header.size - headerLength)
-                    System.arraycopy(buffer, 0, header, headerLength, copy)
-                    headerLength += copy
-                }
-                digest.update(buffer, 0, read)
-                total += read
-            }
-        }
-        val dimensions = pngDimensions(header, headerLength)
-        val id = "asset-media-${assets.size + 1}"
-        val asset = DocumentAsset(
-            id = id,
-            kind = AssetKind.EMBEDDED_IMAGE,
-            storageRef = "docx:$partName",
-            mediaType = packageRef.contentTypeOf(partName),
-            byteSize = total,
-            sha256 = digest.digest().toHex(),
-            widthPx = dimensions?.first,
-            heightPx = dimensions?.second,
-        )
-        assets += asset
-        return asset
     }
 
     private fun finishParagraph() {
@@ -524,7 +483,6 @@ internal class DocxDocumentParser(
         val payload = builder.toTextPayload()
         if (cell != null) {
             cell?.paragraphs += payload
-            pendingImages.clear()
             return
         }
         val styleName = builder.styleId?.let { styleNames[it] } ?: builder.styleId
@@ -554,23 +512,6 @@ internal class DocxDocumentParser(
                 emptyMap()
             },
         )
-        if (pendingImages.isNotEmpty()) {
-            bodyElements += pendingImages.map { image ->
-                DocumentElement(
-                    id = "image-${image.sequence}",
-                    type = ElementType.IMAGE,
-                    order = nextOrder(),
-                    layoutMode = LayoutMode.FLOW,
-                    image = ImagePayload(
-                        assetId = image.assetId,
-                        title = image.title,
-                    ),
-                    sourceMapping = sourceMapping(elementRef = "w:drawing#${image.sequence}"),
-                    confidence = NATIVE_CONFIDENCE,
-                )
-            }
-            pendingImages.clear()
-        }
     }
 
     private fun startTable() {
@@ -727,8 +668,11 @@ internal class DocxDocumentParser(
                             if ((localName ?: qName) == "style") currentStyleId = null
                         }
                     },
+                    checkCancellation,
                 )
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: SAXParseException) {
             warnings += "word/styles.xml is malformed at line ${error.lineNumber}"
         }
@@ -772,22 +716,12 @@ internal class DocxDocumentParser(
         val text: String,
         val style: InlineStyle?,
         val hyperlink: Hyperlink?,
-        val sourcePart: String,
-    )
-
-    private data class PendingImage(
-        val assetId: String,
-        val title: String,
-        val partName: String,
-        val sequence: Int,
+        val elementRef: String,
     )
 
     private class ParagraphBuilder(val sequence: Int) {
         var styleId: String? = null
         var alignment: TextAlignment? = null
-        var numbered: Boolean = false
-        var listLevel: Int = 0
-        var listId: String? = null
         val runs = mutableListOf<PendingRun>()
 
         fun toTextPayload(): TextPayload = TextPayload(
@@ -796,15 +730,16 @@ internal class DocxDocumentParser(
                 TextRun(
                     text = run.text,
                     style = run.style,
+                    sourceMapping = SourceMapping(
+                        sourceKind = SourceKind.DOCX,
+                        packagePart = "word/document.xml",
+                        elementRef = run.elementRef,
+                        extractionMethod = ExtractionMethod.NATIVE_STRUCTURE,
+                    ),
                     hyperlink = run.hyperlink,
                 )
             },
             direction = TextDirection.AUTO,
-            listInfo = if (numbered) {
-                ListInfo(ordered = true, level = listLevel, start = 1)
-            } else {
-                null
-            },
         )
     }
 
@@ -869,23 +804,6 @@ internal class DocxDocumentParser(
             return null
         }
 
-        /** Reads PNG IHDR width/height from the first bytes without decoding the image. */
-        fun pngDimensions(header: ByteArray, length: Int): Pair<Int, Int>? {
-            if (length < 24) return null
-            val signature = byteArrayOf(
-                0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-            )
-            for (index in signature.indices) {
-                if (header[index] != signature[index]) return null
-            }
-            fun readInt(offset: Int): Int =
-                ((header[offset].toInt() and 0xFF) shl 24) or
-                    ((header[offset + 1].toInt() and 0xFF) shl 16) or
-                    ((header[offset + 2].toInt() and 0xFF) shl 8) or
-                    (header[offset + 3].toInt() and 0xFF)
-            return readInt(16) to readInt(20)
-        }
-
         fun resolveTarget(sourcePart: String, target: String): String {
             if (target.startsWith("/")) return target.removePrefix("/")
             val base = sourcePart.substringBeforeLast('/', "")
@@ -905,7 +823,10 @@ internal class DocxDocumentParser(
 }
 
 /** Reads `docProps/core.xml` without loading unrelated metadata parts. */
-internal fun readCoreProperties(packageRef: DocxPackage): DocxCoreProperties {
+internal fun readCoreProperties(
+    packageRef: DocxPackage,
+    checkCancellation: () -> Unit,
+): DocxCoreProperties {
     val stream = packageRef.openPart("docProps/core.xml") ?: return DocxCoreProperties()
     val values = mutableMapOf<String, String>()
     try {
@@ -941,8 +862,11 @@ internal fun readCoreProperties(packageRef: DocxPackage): DocxCoreProperties {
                         }
                     }
                 },
+                checkCancellation,
             )
         }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
     } catch (_: SAXParseException) {
         return DocxCoreProperties()
     }

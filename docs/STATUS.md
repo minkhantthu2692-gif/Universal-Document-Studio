@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 2 in progress; P2.2 next
+- Overall status: Phase 2 in progress; P2.3 next
 - Current phase: Phase 2 - extraction (in progress)
-- Current task: None active (P2.1 complete)
+- Current task: None active (P2.2 complete)
 - Last updated: 2026-12-14
 
 ## Completed
@@ -33,6 +33,7 @@
 - [x] Background job framework and progress state (P1.4)
 - [x] App settings foundation (P1.5)
 - [x] PDF text and geometry extraction (P2.1)
+- [x] DOCX paragraphs, styles and tables (P2.2)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -288,5 +289,14 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - Instrumented execution was attempted using the requested serial, but `adb devices -l` showed no connected device and all three commands returned `device not found`. The instrumented suite compiled, but fresh P2.1 timing/PSS logs, API-35 selection-bounds probe and runtime behavior are not verified. API 30-34 remains compile-verified only.
 - ADR: `docs/DECISIONS/ADR-0023-platform-pdf-text-extraction.md`. No device-specific performance or geometry claim is added to the P0.5 feasibility measurements.
 
+## P2.2 verification
+- Added a Compose-free `domain.docx.DocxImportEngine` contract with typed success, unsupported and failure outcomes, progress stages, configurable safety limits and cooperative cancellation. `data.docx.NativeDocxImportEngine` uses platform `ZipFile` and hardened SAX parsing on `Dispatchers.IO`; it maps paragraphs, run styles, headings, hyperlinks and tables into Document IR with package-part and element source mappings.
+- Enforced source, ZIP entry-count, per-entry, aggregate uncompressed-byte, compression-ratio and extracted-text limits. Runtime decompression is counted in addition to ZIP metadata. XML DTD/external entity resolution is blocked; cancellation and typed package-limit exceptions are unwrapped through SAX. Unknown package parts are reported and copied byte-for-byte to a caller-selected directory without overwriting existing files or the source. Unsupported numbering semantics and embedded image content are reported, not reconstructed.
+- Focused corpus and safety tests cover basic/mixed DOCX, IR validity/round-trip, source mappings, unknown-part preservation and source immutability, unsupported packages, malformed XML/XXE, source/entry/text limits, decompression bounds, collision protection, progress and cancellation.
+- `:app:testDebugUnitTest` passed: 285 tests, 0 failures. `:app:testDebugScreenshotTestDefaultTestSuite` passed with all existing previews unchanged (one non-fatal slow-render warning). `:app:assembleDebugAndroidTest`, `:app:assembleDebug`, `:app:assembleRelease` and `:app:lintDebug` passed; lint reports 0 errors and 8 existing warnings.
+- Release APK: 10,920,521 B (10.41 MiB); `releaseRuntimeClasspath` remains at 143 modules. No dependency or Room schema change.
+- `adb devices -l` returned no connected devices. Instrumented tests compile but were not executed; no P2.2 on-device timing/PSS result is claimed.
+- No dependencies, Room schema, UI, OCR, editing, export or AI changes. ADR-0024 records the contract and implementation limits.
+
 ## Next recommended task
-P2.2: DOCX paragraphs, styles and tables. Implement only production DOCX paragraph, run/style and table extraction behind a replaceable, Compose-free domain contract, preserving source mappings and unknown parts with archive/XML safety, bounded memory, cancellation and typed results. Do not add editing, export, OCR, AI or UI.
+P2.3: PPTX slides, text and basic shapes. Implement only production PPTX slide text/order/basic-shape extraction behind a replaceable, Compose-free domain contract, preserving source mappings and unknown parts with archive/XML safety, bounded memory, cancellation and typed results. Do not add editing, export, OCR, AI or UI.
