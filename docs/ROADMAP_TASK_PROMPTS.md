@@ -2,7 +2,13 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-14):** P0.1–P0.15 are complete, so Phase 0 is complete. Next task is Phase 1 P1.1 (navigation shell and dashboard); its prompt will be added when that phase starts. Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-14):** P0.1–P0.15 and P1.1 are complete. Next task is Phase 1 P1.2 (local project repository and Room schema). Completed prompts stay below for reference; do not rerun them.
+
+## P1.1 — Navigation shell and dashboard
+Introduce only the production navigation shell and dashboard: a Material 3 Expressive shell for the existing Home and Documents destinations, responsive bottom navigation or rail, saveable selection, Back behaviour, and a local-first dashboard that reuses the existing intake screen. Do not add document viewing/editing, parsing, export, AI, settings, Room, or placeholder screens for later phases. Verify build, tests, screenshots and lint, and document device limitations.
+
+## P1.2 — Local project repository and Room schema
+Introduce only the local project repository contract and Room persistence for projects, with schema/migration tests and a repository-interface boundary that can later be backed by another implementation. Do not add document parsing, editor UI, export, AI or settings UI in this task.
 
 ## P0.1 — Android project skeleton
 Create only a compiling native Android Gradle project with Kotlin, Compose, version catalog, package namespace, one app module, baseline Material 3 Expressive theme and basic test setup. No document features, no settings screens, no AI. Verify build and document toolchain versions.

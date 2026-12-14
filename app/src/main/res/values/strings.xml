@@ -2,6 +2,17 @@
 <resources>
     <string name="app_name">Universal Document Studio</string>
 
+    <string name="nav_home">Home</string>
+    <string name="nav_documents">Documents</string>
+    <string name="dashboard_headline">Your local workspace</string>
+    <string name="dashboard_description">Import a PDF, Word, PowerPoint, image or text file. Files are copied into private app storage and the original is never changed.</string>
+    <string name="dashboard_start_title">Start with a document</string>
+    <string name="dashboard_start_body">Choose a file to add it to your local library. Viewing and editing are not available in this build yet.</string>
+    <string name="dashboard_import_action">Import a document</string>
+    <string name="dashboard_privacy_title">Local-first by design</string>
+    <string name="dashboard_privacy_body">Your files stay on this device. No cloud account is required.</string>
+    <string name="dashboard_documents_hint">Imported documents appear in the Documents tab.</string>
+
     <string name="design_preview_title">Design system preview</string>
     <string name="design_preview_note">Live preview only. Theme and shape choices are not saved yet.</string>
     <string name="design_theme_section">Theme</string>

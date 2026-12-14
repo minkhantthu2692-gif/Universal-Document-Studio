@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 0 complete; P0.15 complete, Phase 1 (P1.1) next
-- Current phase: Phase 0 - technical validation (complete)
-- Current task: None active (P1.1 not started)
+- Overall status: Phase 1 in progress; P1.1 complete, P1.2 next
+- Current phase: Phase 1 - app foundation
+- Current task: None active (P1.2 not started)
 - Last updated: 2026-12-14
 
 ## Completed
@@ -27,6 +27,7 @@
 - [x] Handwriting recognition feasibility spike (P0.13)
 - [x] Confidence/uncertainty and human-correction UX prototype (P0.14)
 - [x] Extraction benchmark corpus and harness design (P0.15)
+- [x] Navigation shell and dashboard (P1.1)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -127,7 +128,7 @@
 - Documentation: `docs/DEPENDENCIES.md` rewritten as the measured P0.10 audit. No ADR was needed because no decision changed.
 
 ## Documentation status
-All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
+All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
 
 ## Current blockers
 - No Android emulator/AVD is available, so the full instrumented suite is compiled but not executed in CI locally.
@@ -150,6 +151,7 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - The new Compose instrumented intake test compiles but cannot run on the available Redmi Note 13 5G for the same MIUI reason as the existing Compose suite; the splash, card tap, sheet dismissal and Refresh were verified manually on that device.
 - The P0.14 confidence/correction prototype is host-JVM and screenshot verified only: no device/emulator was attached, so on-device rendering, TalkBack, IME and the debug activity were not executed. Confidence calibration, real engine integration, persistence and versioned IR provenance remain unmeasured; sample data is synthetic.
 - P0.15 is design-only: no unified benchmark harness, golden corpus, threshold value or engine was implemented or adopted. The existing spike corpora remain synthetic/small, and no accuracy, latency, memory or calibration number is added by P0.15. Implementation is P2.16.
+- The P1.1 navigation shell is host-side and screenshot verified only: the instrumented shell test compiles but cannot run on the available Redmi Note 13 5G for the same MIUI Compose test-host reason, and no emulator is available. On-device rendering, TalkBack, the 600 dp rail transition and system Back behaviour remain unverified on hardware.
 - Library compatibility still has to be validated by later Phase 0 spikes.
 
 ## P0.11 verification
@@ -204,5 +206,17 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - No code or build configuration changed: `:app:testDebugUnitTest` re-confirmed 178 tests, 0 failures; `:app:lintDebug` reports 0 errors and 8 pre-existing warnings. No device/emulator was attached.
 - Documentation: ADR-0017, `docs/spikes/EXTRACTION_BENCHMARK_DESIGN.md`, updated implementation status in `docs/specs/EXTRACTION_BENCHMARKING.md`, plus README, CHANGELOG, ROADMAP and task prompts. Phase 0 is complete.
 
+## P1.1 verification
+- Added a production navigation shell in `com.universaldocumentstudio.app.ui.navigation`: `StudioDestination` (Home and Documents only), immutable `StudioNavigationState` with a saveable `Saver`, and `StudioNavigationShell`. Compact widths use a Material 3 `NavigationBar`; widths at or above 600 dp use a `NavigationRail`. The shell owns the single `Scaffold` and top app bar, so screens do not nest scaffolds.
+- Added the Home dashboard (`ui.dashboard.DashboardScreen`): app identity, an import call to action, a local-first privacy card and an explicit note that viewing/editing are unavailable. It shows no fabricated counts and no entries for later roadmap phases.
+- Refactored `FileIntakeScreen` into content-only composition so the shell owns window insets; SAF picking, signature validation, refresh progress and the metadata bottom sheet are unchanged.
+- Selection survives configuration changes via `rememberSaveable`; system Back from Documents returns to Home, and Back on Home uses the platform default. Selected destination semantics, app-bar titles and nav-item test tags are provided for accessibility and tests.
+- Added English and Myanmar strings and two Material vector navigation icons. No dependency, Room schema, settings or placeholder destination was added.
+- `:app:testDebugUnitTest` passed: 183 tests, 0 failures (178 baseline + 5 new navigation-state tests).
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed 16 deterministic previews: the 13 existing previews, 3 new navigation previews (home compact, documents compact, home wide with rail), and 4 regenerated intake references after the top app bar moved into the shell.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest`, `:app:assembleRelease` and `:app:lintDebug` passed; lint reports 0 errors and 8 pre-existing warnings. Release APK 9,698,298 B (9.25 MiB), +106,968 B vs the 9,591,330 B post-P0.13 baseline; no new runtime module.
+- The instrumented `StudioNavigationShellTest` compiles but was not executed: no device/emulator was attached, and the known MIUI Compose test-host restriction still blocks the suite on the Redmi Note 13 5G. On-device rendering, TalkBack, the rail breakpoint and Back behaviour therefore remain unverified on hardware.
+- Documentation: ADR-0018, updated `docs/specs/DESIGN_SYSTEM.md`, `docs/ARCHITECTURE.md`, README, CHANGELOG, ROADMAP and task prompts.
+
 ## Next recommended task
-P1.1: Navigation shell and dashboard. Introduce the production navigation shell and dashboard only, following the Material 3 Expressive rules and the existing intake screen, without adding document features or placeholder screens for later phases.
+P1.2: Local project repository and Room schema. Introduce the local project repository contract and Room persistence for projects only, with migration tests, following the architecture and repository-interface rules; do not add document parsing, editors, export, AI or settings UI in this task.

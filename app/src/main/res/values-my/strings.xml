@@ -2,6 +2,17 @@
 <resources>
     <string name="app_name">Universal Document Studio</string>
 
+    <string name="nav_home">ပင်မ</string>
+    <string name="nav_documents">စာတမ်းများ</string>
+    <string name="dashboard_headline">သင့်ဒေသတွင်း အလုပ်ခွင်</string>
+    <string name="dashboard_description">PDF၊ Word၊ PowerPoint၊ ပုံ သို့မဟုတ် စာသားဖိုင် တင်သွင်းပါ။ ဖိုင်များကို ကိုယ်ပိုင်အက်ပ်သိုလှောင်ခန်းသို့ ကူးယူပြီး မူရင်းဖိုင်ကို မပြောင်းလဲပါ။</string>
+    <string name="dashboard_start_title">စာတမ်းဖြင့် စတင်ပါ</string>
+    <string name="dashboard_start_body">ဖိုင်တစ်ခု ရွေးချယ်ပြီး သင့်ဒေသတွင်း စာကြည့်တိုက်ထဲ ထည့်သွင်းပါ။ ဤ build တွင် ကြည့်ရှုခြင်းနှင့် တည်းဖြတ်ခြင်း မရနိုင်သေးပါ။</string>
+    <string name="dashboard_import_action">စာတမ်း တင်သွင်းရန်</string>
+    <string name="dashboard_privacy_title">ဒေသတွင်း ဦးစားပေး ဒီဇိုင်း</string>
+    <string name="dashboard_privacy_body">သင့်ဖိုင်များကို ဤစက်ပစ္စည်းပေါ်တွင်သာ ထားရှိသည်။ Cloud အကောင့် မလိုအပ်ပါ။</string>
+    <string name="dashboard_documents_hint">တင်သွင်းထားသော ဖိုင်များကို စာတမ်းများ တက်ဘ်တွင် မြင်ရပါမည်။</string>
+
     <string name="design_preview_title">ဒီဇိုင်းစနစ် အစမ်းကြည့်ရန်</string>
     <string name="design_preview_note">အပြင်အဆင်နှင့် ပုံသဏ္ဌာန် ရွေးချယ်မှုများကို ယာယီသာ အစမ်းကြည့်နိုင်ပြီး မသိမ်းဆည်းရသေးပါ။</string>
     <string name="design_theme_section">အပြင်အဆင်</string>

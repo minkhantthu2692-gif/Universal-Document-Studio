@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-14 — P1.1 navigation shell and dashboard
+- Added a production navigation shell (`ui.navigation`) with exactly two destinations: Home (dashboard) and the existing Documents intake. Compact widths use a Material 3 `NavigationBar`; widths at or above 600 dp use a `NavigationRail`. The shell owns the single `Scaffold` and top app bar so screens stay content-only.
+- Added immutable `StudioNavigationState` with a saveable `Saver`; selection survives configuration changes and system Back from Documents returns to Home. Added destination titles, selection semantics and test tags.
+- Added the local-first Home dashboard (`ui.dashboard`): app identity, an import call to action, a privacy card and an explicit statement that viewing/editing are not available. It shows no fabricated counts and no placeholder entries for later phases.
+- Refactored `FileIntakeScreen` into content-only composition; the SAF picker, validation, refresh progress and metadata sheet are unchanged. Added English and Myanmar strings and two Material vector nav icons. No dependency, Room schema, settings or placeholder destination was added.
+- Verification: `:app:testDebugUnitTest` 183 tests, 0 failures (178 baseline + 5 navigation-state tests); 16 host screenshot previews pass (3 new navigation previews and 4 regenerated intake references); `assembleDebug`, `assembleDebugAndroidTest`, `assembleRelease` and `lintDebug` pass (0 errors, 8 pre-existing warnings). Release APK 9,698,298 B (+106,968 B). The instrumented `StudioNavigationShellTest` compiles but was not executed because no device/emulator was attached and the known MIUI Compose test-host restriction remains.
+- Documentation: ADR-0018, DESIGN_SYSTEM spec, ARCHITECTURE, README, STATUS, ROADMAP and task prompts.
+
 ## 2026-12-14 — P0.15 extraction benchmark corpus and harness design
 - Added a design-only blueprint (`docs/spikes/EXTRACTION_BENCHMARK_DESIGN.md`, ADR-0017) for one reproducible extraction benchmark that generalizes the P0.8 printed-OCR, P0.11 preprocessing, P0.12 layout/table/equation and P0.13 handwriting spikes. No engine, model, library, dependency, corpus, harness or production UI was added or adopted.
 - Corpus design: nine tracks, script/degradation/layout/style/difficulty/expectation labels, a schema-versioned manifest with provenance/license/SHA-256/ground-truth fields, committed small synthetic smoke fixtures, deterministic generators, and pinned licensed/consented corpora fetched into a git-ignored `.local/`. Private documents are excluded by rule.

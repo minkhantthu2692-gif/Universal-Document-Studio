@@ -13,6 +13,8 @@ Rich text testing separates a Compose-free Unicode/span model with JVM tests fro
 
 Host-side Compose preview screenshots cover deterministic light, dark, expressive-shape and large-text renders. Instrumented Compose tests cover selection state, reset behavior and control availability; they require an emulator or device. JVM tests enforce design-token ordering and color-role contrast.
 
+Navigation uses immutable JVM-tested state (`StudioNavigationState`), host screenshot previews for the compact bottom bar and wide rail, and an instrumented shell test for destination switching; the instrumented test requires an emulator or device that allows the Compose test host activity.
+
 ## Golden corpus
 Maintain representative PDF/DOCX/PPTX/images including Myanmar Unicode, mixed script, tables, charts, equations, grouped shapes, headers/footers, multiple columns and malformed files. Store expected structural summaries and visual snapshots; do not commit private user documents.
 
