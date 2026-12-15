@@ -139,6 +139,16 @@ class LocalOcrLanguagePackRepository(
         }
     }
 
+    override suspend fun payloadFile(packId: OcrPackId): File? = mutex.withLock {
+        loadLocked()
+        withContext(ioDispatcher) {
+            val pack = state.value.firstOrNull { it.manifest.packId == packId }
+                ?: return@withContext null
+            val file = resolvePackFile(pack) ?: return@withContext null
+            if (file.isFile && file.length() == pack.manifest.byteSize) file else null
+        }
+    }
+
     private suspend fun installLocked(
         request: OcrPackInstallRequest,
         onProgress: (OcrPackInstallProgress) -> Unit,

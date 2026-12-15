@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.domain.ocr
 
+import java.io.File
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -47,4 +48,13 @@ interface OcrLanguagePackRepository {
 
     /** Whether the pack is installed and its payload file is present at the expected size. */
     suspend fun isOfflineAvailable(packId: OcrPackId): Boolean
+
+    /**
+     * The verified on-device payload file for [packId], or `null` when it is not installed.
+     *
+     * Returns the file only when it is present at the expected size; call [verify] first when a
+     * checksum re-check is required before use. The returned file is an immutable input: callers
+     * must not write to or delete it.
+     */
+    suspend fun payloadFile(packId: OcrPackId): File?
 }

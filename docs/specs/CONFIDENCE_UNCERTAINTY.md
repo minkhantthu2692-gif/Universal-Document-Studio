@@ -63,3 +63,11 @@ treats every reported score as evidence only. No real engine is integrated, no p
 used, and the sample data is synthetic. Versioned IR provenance/confidence, migration, calibration,
 persistence and the full review surface belong to P2.14/P2.15 (see ADR-0016 and
 `docs/spikes/CONFIDENCE_CORRECTION_UX.md`).
+
+## Implementation status (P2.6)
+The production printed-OCR contract now carries explicit confidence: `OcrConfidence.Unknown` plus a
+scale-tagged `Reported` value, with `percentOrUnknown` mapping Tesseract's `PERCENT_0_100` score and
+treating out-of-range or non-finite values as unknown. Words/blocks keep confidence per element, and
+the page records engine, version, pack id/version label and preprocessing provenance. This is not
+calibration and is not merged into Document IR yet; low-confidence review, persistence and the
+review UI remain P2.14/P2.15.

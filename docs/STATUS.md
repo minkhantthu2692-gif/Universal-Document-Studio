@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 2 in progress; P2.6 next
+- Overall status: Phase 2 in progress; P2.7 next
 - Current phase: Phase 2 - extraction (in progress)
-- Current task: None active (P2.5 complete)
+- Current task: None active (P2.6 complete)
 - Last updated: 2026-12-15
 
 ## Completed
@@ -37,6 +37,7 @@
 - [x] PPTX slides, text and basic shapes (P2.3)
 - [x] Embedded image extraction (P2.4)
 - [x] OCR language pack manager (P2.5)
+- [x] English printed-OCR integration (P2.6)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -334,5 +335,16 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - No Android device/emulator was used: the manager is host-JVM tested and adds no instrumented test, so no on-device timing/PSS or storage claim is made.
 - Limitations: a corrupt index falls back to empty and leaves orphan payload files for manual recovery; install commits the payload before the index, so a crash between them can orphan a verified payload; compatibility is a single monotonic `versionCode` comparison; no pack is shipped or downloaded, and source/license review of any real payload remains future work. ADR-0027 records the contract and storage policy.
 
+## P2.6 verification
+- Added a Compose-free printed-OCR contract: `PrintedOcrEngine` (blocking, `engineId` + per-call cancellation check), `PrintedOcrRecognizer` (suspend), `PrintedOcrRequest`/`PrintedOcrEngineRequest`, bounded `OcrRecognitionLimits` (64 MiB, 12,000 px per side, 16,000,000 pixels, 200,000 output characters) and `PrintedOcrPage` with raw plus line-ending-normalized text, word/block bounds, confidence, engine/pack version/preprocessing provenance.
+- Confidence is explicit: `OcrConfidence.Unknown` or scale-tagged `Reported` (Tesseract is `PERCENT_0_100`); out-of-range or non-finite engine values become `Unknown` and are never guessed. Outcomes are typed `Success`, `Unsupported(ENGINE_UNAVAILABLE|LANGUAGE_NOT_SUPPORTED)`, `PackNotInstalled`, `PackCorrupted` and `Failure` with bounded detail.
+- `LocalPrintedOcrRecognizer` checks the image file (missing/not-a-file/empty/oversized), re-verifies the installed pack, resolves `payloadFile`, runs the engine on an IO dispatcher with a cooperative cancellation watcher, rethrows `CancellationException`, and rejects output above the character cap instead of silently truncating.
+- Added `data.ocr.tesseract.TesseractPrintedOcrEngine` (Tesseract4Android 4.9.0 / Tesseract 5.5.1, Apache-2.0) consuming the verified P2.5 payload. It maps `en`/`eng` → `eng`, copies the payload to an app-private `<cache>/<packId>-<sha256-16>/tessdata/eng.traineddata`, checks dimensions/pixels/region before decoding, uses `TessBaseAPI` for UTF-8 text, word/block boxes and mean confidence, bounds structured output at 100,000 elements, and recycles in `finally`. A missing native library maps to `ENGINE_UNAVAILABLE`.
+- `OcrLanguagePackRepository` gained `payloadFile(packId)` (implemented by `LocalOcrLanguagePackRepository` under the existing mutex) so engines read the verified payload without exposing storage layout. No downloader, UI, editing, export, cloud or AI was added; Myanmar remains P2.7.
+- `:app:testDebugUnitTest` passed: 370 tests, 0 failures (348 baseline + 22 new: 9 model/normalization, 10 recognizer, 3 Tesseract layout). The device-gated `TesseractPrintedOcrEngineInstrumentedTest` compiles (recognizes `ocr/clean_english_control.png` when `eng.traineddata` is passed via `-e tessdata`) but was not executed because no device/emulator was attached.
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed with the 18 existing previews unchanged. `:app:assembleDebugAndroidTest`, `:app:assembleDebug`, `:app:assembleRelease` and `:app:lintDebug` passed; lint reports 0 errors and 8 existing warnings.
+- Release APK: 39,986,213 B (38.13 MiB), +28,967,388 B from P2.5, from about 28.9 MB of native Tesseract/Leptonica/JPEG/PNG `.so` across arm64-v8a, armeabi-v7a, x86 and x86_64; `releaseRuntimeClasspath` is 144 modules (+1: `cz.adaptech.tesseract4android:tesseract4android`). No Room schema change.
+- Limitations: recognition accuracy, speed, memory and Burmese parity were not measured on a device; only English printed text is wired; the adapter stages a duplicate traineddata copy per installed pack and does not yet prune old cache directories; ABI splits/App Bundle packaging and a reviewed download source remain future work; `tessdata_fast` English is 4.11 MB and is not shipped or committed. ADR-0028 records the decision and limits.
+
 ## Next recommended task
-P2.6: English OCR integration. Implement only a replaceable, Compose-free printed-OCR contract and a local English recognition path that consumes an installed language pack from the P2.5 repository, with bounded input, word/text boxes and confidence where the engine exposes them, cooperative cancellation and typed unsupported or failure outcomes. Reuse the installed-pack repository and keep recognition off the main thread. Do not add Myanmar, layout/table/math recognition, handwriting, editing, export, AI, downloads from an unreviewed source or UI in this task.
+P2.7: Burmese OCR and language-pack wiring. Add the Myanmar (`mya`) pack path through the same repository and recognizer contract, benchmark printed Burmese on the committed corpus before claiming quality, distinguish low-confidence output, and keep handwriting, layout/table/math recognition, editing, export, AI and UI out of scope.
