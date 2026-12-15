@@ -95,3 +95,11 @@ P2.12 adds `MathConfidence.Unknown` and scale-tagged reported-confidence groundw
 maths contract. The unsupported engine emits no result confidence or score. Expression status
 separates recognized, uncertain, unreadable, detected and unsupported content, and only
 `RECOGNIZED` may carry LaTeX. P0.12 ground truth is never mapped to a recognition result.
+
+P2.13 adds a separate handwriting confidence type: engine-reported probability/percent values are
+range-validated and `Unknown` remains explicit. A text result with a reported score is marked
+`RECOGNIZED` or `LOW_CONFIDENCE` by the engine; text without a score is
+`UNKNOWN_CONFIDENCE`; unreadable and unsupported states carry no text. The unsupported-only
+production engine emits no lines or confidence. No handwriting score is calibrated, and P0.13's
+desktop scores are corpus measurements rather than confidence evidence. This contract is not yet
+merged into Document IR or consumed by a review UI (ADR-0035).

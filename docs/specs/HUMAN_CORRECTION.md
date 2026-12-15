@@ -58,3 +58,10 @@ This is a UX prototype, not a production correction surface. It does not render 
 OCR/handwriting, persist review state, add real timestamps, or support region/table/reading-order
 correction, undo/redo or recovery after process death. Those, plus versioned IR provenance and
 calibration, belong to P2.14/P2.15 (see ADR-0016 and `docs/spikes/CONFIDENCE_CORRECTION_UX.md`).
+
+P2.13 provides only a handwriting boundary; no recognizer or review UI consumes it. The current
+engine emits typed unsupported output, while future text results must distinguish recognized,
+low-confidence, unknown-confidence, unreadable and unsupported content and preserve source crop
+mapping. P0.13 does not qualify text for display as recognized content, and its ground truth must
+not appear as a suggested correction. Human review, correction persistence and confidence
+calibration remain future work (P2.14/P2.15).

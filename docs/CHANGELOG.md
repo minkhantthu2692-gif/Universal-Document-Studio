@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16 – P2.13 benchmark-gated handwriting recognition boundary
+- Added Compose-free handwriting models and replaceable engine/decoder/recognizer contracts for crop geometry, source page/region and SHA-256 provenance, script/style capabilities, text/alternatives, engine-reported confidence or explicit `Unknown`, and recognized/low-confidence/unreadable/unknown-confidence/unsupported states.
+- Added `LocalHandwritingRecognizer`, an unsupported-only engine and an Android bounds-only decoder. The coordinator validates bounded local image/crop inputs and engine output, dispatches through IO with cooperative cancellation, and preserves caller-owned source bytes. Typed engine failures and unsupported outcomes remain explicit; fixture ground truth is never returned as recognition.
+- P0.13 does not qualify an Android-ready, appropriately licensed engine: desktop TrOCR q8 reached 24.9% mean CER on 20 in-domain IAM English lines, while printed `mya` scored 70.9% CER on one BHSD sentence across 20 writers. Myanmar handwriting-model accuracy, mixed print/handwriting, calibration and device performance remain unmeasured. No real handwriting text/script/style is supported (ADR-0035).
+- Added host-JVM model/coordinator/corpus tests and an opt-in instrumented bounds-decoder test that skips without its fixture. No UI, printed-OCR consumer, model/download, dependency, Room schema or native library was added.
+- Focused P2.13 host-JVM tests passed: 13 tests across 3 suites, 0 failures, errors or skips. The screenshot suite passed all 18 previews (0 failures, 0 skipped); `assembleDebug`, `assembleDebugAndroidTest`, `assembleRelease` and `lintDebug` passed, with 0 lint errors and 8 existing warnings.
+- The full `:app:testDebugUnitTest` suite did not complete: two attempts stalled in the existing `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine` blocking cancellation test. No full-suite pass is claimed; no unrelated layout code was changed.
+- Release APK: 40,117,285 B (38.26 MiB), +16,384 B from P2.12; 144 resolved release runtime modules and 24 merged native `.so` files. No dependency/version or Room schema changed.
+
 ## 2026-12-16 – P2.12 mathematical-expression recognition boundary
 - Added Compose-free `domain.math` contracts/models for crop rectangles, source mappings with
   SHA-256 provenance, engine ids, expression status (`DETECTED`/`RECOGNIZED`/`INFERRED`/

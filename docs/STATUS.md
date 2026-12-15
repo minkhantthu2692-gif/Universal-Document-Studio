@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 2 in progress; P2.13 next
+- Overall status: Phase 2 in progress; P2.13 complete and P2.14 next
 - Current phase: Phase 2 - extraction (in progress)
-- Current task: None active (P2.12 complete)
+- Current task: None active (P2.13 complete)
 - Last updated: 2026-12-16
 
 ## Completed
@@ -44,6 +44,7 @@
 - [x] Layout analysis, reading order and region classification (P2.10)
 - [x] Table structure and borderless/merged-cell recognition (P2.11)
 - [x] Mathematical expression recognition production boundary (P2.12)
+- [x] Handwriting recognition integration boundary (P2.13)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -404,8 +405,19 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - Release APK: 40,100,901 B (38.24 MiB), +16,384 B from P2.11; `releaseRuntimeClasspath` remains 144 modules, `merged_native_libs/release` remains 24 `.so` files, and no dependency, version or Room schema changed.
 - Limitations: P0.12 is synthetic, clean and single-font; no real recognizer/model is installed, no equation symbols or LaTeX are recognized, inline/matrix/multiline/handwritten/wide-operator math remain unsupported, confidence is uncalibrated/Unknown, and no Android device or emulator ran the device-gated checks.
 
-## Next recommended task
-P2.13: handwriting recognition integration, benchmark-gated. Integrate only a replaceable handwriting recognition contract/engine for a measured supported script and preserve alternatives/confidence/source mappings; do not broaden to other roadmap phases.
+## P2.13 verification
+- Added Compose-free `domain.handwriting` models and replaceable engine/decoder/recognizer contracts for crop geometry, source page/region and SHA-256 provenance, script/style capability declarations, bounded text/alternatives, engine-reported confidence or explicit `Unknown`, and distinct recognized, low-confidence, unreadable, unknown-confidence and unsupported statuses.
+- Added `LocalHandwritingRecognizer` with local-file, byte, dimension, pixel, crop and result validation; source checksumming; injected IO dispatch with cooperative cancellation; engine metadata/source-mapping enforcement; and typed unsupported/failure results. Added `UnsupportedHandwritingRecognitionEngine` plus an Android bounds-only bitmap decoder. P0.13 scores and ground truth are never returned as recognition output.
+- P0.13 evidence gated out real-engine adoption: TrOCR q8 reached 24.9% mean CER on 20 in-domain IAM English lines, beating the printed Tesseract control on 12/20 only; printed `mya` scored 70.9% CER on one BHSD sentence across 20 writers. These are desktop feasibility measurements, not Android or production accuracy. Myanmar handwriting from a handwriting model, mixed print/handwriting, confidence calibration and Android performance remain unmeasured. No script or style is currently supported by a production recognizer; all requests return typed unsupported unless a replaceable test engine is injected.
+- Reused only P0.13 provenance metadata and, when locally present, ignored downloaded images. Tests assert fixture metadata contains no transcription and the unsupported engine emits no text or alternatives; source bytes and mappings remain unchanged. IAM image/transcription files are not committed; BHSD metadata and scores are committed under their stated terms.
+- Device-gated `AndroidHandwritingRecognitionInstrumentedTest` compiles and skips without its opt-in fixture argument; it was not run on a device/emulator. No UI, printed-OCR consumer, layout integration, model, download, AI/cloud call, dependency, Room schema or native library was added (ADR-0035).
+- Focused P2.13 JVM tests passed: 13 tests across 3 suites, with 0 failures, errors or skips. The screenshot suite passed all 18 previews with 0 failures or skips. `:app:assembleDebug`, `:app:assembleDebugAndroidTest`, `:app:assembleRelease` and `:app:lintDebug` passed; lint reports 0 errors and 8 existing warnings.
+- The full `:app:testDebugUnitTest` suite did not complete: two attempts stalled in the existing `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine` blocking cancellation test. No full-suite pass is claimed; layout code was left unchanged and the focused P2.13 suites passed.
+- Release APK: 40,117,285 B (38.26 MiB), +16,384 B from P2.12; `releaseRuntimeClasspath` resolves 144 modules and `merged_native_libs/release` contains 24 `.so` files. No dependency/version or Room schema changed.
+- Limitations: no handwriting script/style is recognized; `RECOGNIZED`/`LOW_CONFIDENCE` are model states for future engines, not current product outputs. Current confidence is `Unknown`; no output is calibrated or accuracy-backed. P0.13 has 20 IAM lines and a single Burmese sentence from 20 writers, no mixed print/handwriting corpus, and no Android measurement. Source image files remain caller-owned; the coordinator reads and hashes the original and the engine contract forbids modifying it.
 
-## Next recommended task (previous, completed)
-P2.12: mathematical expression recognition boundary. Replaceable unsupported-only contract/coordinator, P0.12 crop/LaTeX fixture reuse, source SHA-256 provenance and typed outcomes (ADR-0034).
+## Next recommended task
+P2.14: confidence, uncertainty and low-confidence region model. Keep engine-reported scores distinct from `Unknown`; do not claim calibration without real benchmark evidence.
+
+## Previous recommended task (completed)
+P2.13: benchmark-gated handwriting recognition integration boundary, with typed unsupported-only production behavior because P0.13 did not qualify an Android recognizer (ADR-0035).

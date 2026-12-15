@@ -58,3 +58,11 @@ P2.12 does not add a recognition benchmark or engine. The 5 equation crops and L
 the P0.12 synthetic corpus are reused only to test the unsupported-only contract, source
 immutability and typed outcomes. No exact-match, symbol, confidence, Android timing or memory
 claim is made; those require a measured recognizer and the P2.16 harness.
+
+P2.13 reuses P0.13 provenance and score metadata only; it does not rerun or expand the benchmark.
+The evidence remains limited to 20 in-domain IAM English lines and one BHSD Burmese sentence
+across 20 writers. IAM images/transcriptions are excluded from redistribution; BHSD images and
+transcriptions are local-only although the dataset is CC BY 4.0. No mixed print/handwriting corpus,
+Myanmar handwriting-model result, Android/device metric, confidence calibration, real-document
+accuracy or production engine is available. The P2.13 tests assert unsupported behavior and source
+preservation, not recognition accuracy; P2.16 remains responsible for the unified harness.

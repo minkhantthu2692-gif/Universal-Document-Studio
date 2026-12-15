@@ -2,7 +2,7 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-16):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.12 are complete; Phase 2 is in progress. Next task is P2.13 (handwriting recognition integration, benchmark-gated). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-16):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.13 are complete; Phase 2 is in progress. Next task is P2.14 (confidence, uncertainty and low-confidence region model). Completed prompts stay below for reference; do not rerun them.
 
 ## P2.1 — PDF text and geometry extraction (complete)
 Introduce only the production PDF extraction contract and its platform implementation behind a replaceable engine interface: page count/size, text runs with source geometry and mappings, typed unsupported or unavailable cases (for example API 26-29 text extraction), cancellation and bounded memory, and tests against the existing committed corpus plus a synthetic probe. Reuse the P0.5 findings where they apply. Do not add OCR, layout reconstruction, editing, export or AI in this task.
@@ -39,6 +39,9 @@ Extend only the production table-structure contract and projection engine behind
 
 ## P2.12 - Mathematical expression recognition (complete)
 Implement only the production maths contract/engine behind replaceable, Compose-free interfaces, reusing the committed P0.12 equation crops and LaTeX ground truth, preserving source crops and source mappings, and reporting typed unsupported outcomes without inventing symbols or recognized maths. P0.12 evidence did not support a real recognizer without an unapproved dependency, so P2.12 ships a bounded unsupported-only engine rather than a fake recognizer. Keep OCR/layout/table changes beyond necessary integration, editing, export, AI/cloud, downloads, UI and unrelated dependencies/Room schema changes out of scope. ADR-0034 records the decision.
+
+## P2.13 - Handwriting recognition integration (complete)
+Implement only the production Compose-free handwriting contract, replaceable engine boundary and bounded local coordinator, using P0.13 evidence. No Android-compatible, appropriately licensed engine met the evidence gate, so ship typed unsupported behavior rather than reusing printed OCR, heuristics or fixture ground truth. Preserve source checksum/mapping, expose only real engine confidence/alternatives (otherwise `Unknown`), validate/cap image and output, run off-main with cooperative cancellation, and test the P0.13 metadata/corpus behavior. No UI, OCR consumer, real engine/model, downloads, dependencies, Room schema or unrelated extraction changes; see ADR-0035.
 
 ## P1.5 — App settings foundation
 Introduce only the local settings foundation: a versioned settings contract and DataStore-backed persistence for theme mode (system/light/dark), dynamic color, palette, shape and motion preferences, plus sound/haptic and notification preferences with typed defaults. Record defaults without changing the active theme until the user applies them, add English/Myanmar strings only for surfaces you actually build, and use tests for serialization, defaults and invalid persisted values. Do not add cloud, AI, backup/restore, account or inactive placeholder screens in this task.
