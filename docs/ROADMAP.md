@@ -37,7 +37,7 @@ Phase 0 and Phase 1 are complete. Phase 2 is in progress; prompts are added per 
 - [x] P2.6 English OCR integration
 - [x] P2.7 Myanmar OCR integration
 - [x] P2.8 Table/layout detection and review
-- [ ] P2.9 Document quality assessment and adaptive preprocessing pipeline
+- [x] P2.9 Document quality assessment and adaptive preprocessing pipeline
 - [ ] P2.10 Layout analysis, reading order and region classification
 - [ ] P2.11 Table structure and borderless/merged-cell recognition
 - [ ] P2.12 Mathematical expression recognition

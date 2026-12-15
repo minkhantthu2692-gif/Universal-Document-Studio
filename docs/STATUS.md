@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 2 in progress; P2.9 next
+- Overall status: Phase 2 in progress; P2.10 next
 - Current phase: Phase 2 - extraction (in progress)
-- Current task: None active (P2.8 complete)
+- Current task: None active (P2.9 complete)
 - Last updated: 2026-12-15
 
 ## Completed
@@ -40,6 +40,7 @@
 - [x] English printed-OCR integration (P2.6)
 - [x] Myanmar printed-OCR integration (P2.7)
 - [x] Table/layout detection and review (P2.8)
+- [x] Document quality assessment and adaptive preprocessing pipeline (P2.9)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -368,8 +369,16 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - Release APK: 40,018,981 B (38.16 MiB), +32,768 B from P2.7; `releaseRuntimeClasspath` remains 144 modules, `merged_native_libs/release` remains 24 `.so` files, and no dependency or Room schema changed.
 - Limitations: only clean synthetic horizontal multi-column pages and borderless tables are verified; no confidence is emitted; headings/figures/equations/headers/footers are unclassified; merged/split spans and cell text are unsupported; ruled/bordered tables return `Unsupported`; skew, vertical, overlapping and Burmese/mixed-script layout recognition remain unmeasured; no on-device timing/PSS result is claimed. ADR-0030 records the decision and limits.
 
+## P2.9 verification
+- Added Compose-free `domain.preprocess` contracts and models: immutable one-byte `GrayscaleImage`, bounded `PreprocessLimits` (64 MiB, 12,000 px, 8,000,000 pixels), `ImageProcessingEngineId`, `QualityGrade`/`QualityReason`, explicit `QualityUnsupportedSignal`, configurable provisional `DocumentQualityThresholds`, `DocumentQualitySignals`/`DocumentQualityReport` with engine/version/timestamp provenance, `PreprocessingOperation` in canonical order (`DESKEW`, `ILLUMINATION_NORMALIZATION`, `MEDIAN_DENOISE`, `CONTRAST_STRETCH`, `UNSHARP_MASK`), typed `PreprocessingParameters`, `BinarizationParameters`, `PreprocessingPlannerThresholds`, `PlannedOperation`/`SkippedOperation`, `PreprocessingPlan` with canonical-order/parameter/planned-skipped validation, `VariantRole`/`VariantColorSpace`, `ProcessedImageVariant` with source/output SHA-256 and provenance, `PreprocessedVariants`, explicit `PreprocessingUnsupportedFeature` and typed `Success`/`Unsupported`/`Failure` outcomes with bounded details. Added `DocumentQualityEngine`/`DocumentQualityAssessor`, `PreprocessingPlanner`, `ImagePreprocessingEngine`/`ImagePreprocessor` and suspend coordinators `LocalDocumentQualityAssessor`/`LocalImagePreprocessor`, which validate the local source file, dispatch off the main thread, read the coroutine job state for cooperative cancellation, reject over-cap outputs and never write the source.
+- Added `data.preprocess` adapters: `PreprocessImageDecoder` with `AndroidBitmapPreprocessImageDecoder` (bounds probe before allocation, Rec. 601 luma extraction matching P0.11, bitmap recycled in `finally`), `SignalDocumentQualityEngine` (`signal-document-quality` v1; contrast, relative Laplacian sharpness, background noise, illumination spread/uniformity, ink coverage, skew, grade and reasons; explicit unsupported signals), `SignalPreprocessingPlanner` (`signal-preprocessing-planner` v1; rule-based signal-gated plan with planned/skipped reasons, >8 degree skew skipped rather than rotated, Sauvola binarization recommended only when contrast <55) and `LumaPreprocessingEngine` (`luma-preprocessing-pipeline` v1; bilinear deskew, block illumination normalization, 3x3 median denoise, percentile contrast stretch, box unsharp mask and rolling-window Sauvola; always produces the grey variant and produces the binary variant only when the plan requests it, with deterministic IDs, hashes, parameters and provenance).
+- Reused the committed P0.11 preprocessing corpus through a test-only JVM `ImageIO` decoder. Tests verify all 10 samples' expected grades/reasons and exact planned operation sets, deterministic grey/binary provenance and SHA-256, clean-plan pixel identity, Sauvola equivalence to a naive reference implementation, synthetic operation effects (stretch, illumination normalization, median denoise, unsharp mask, rotation correction), source SHA-256 immutability, typed failures, limits and cooperative cancellation. An opt-in device-gated `AndroidPreprocessInstrumentedTest` requires `-e preprocessFixture <path>`, skips safely without it, and compiles but was not executed because no device/emulator was attached.
+- `:app:testDebugUnitTest` passed: 442 tests, 0 failures across 55 suites (414 baseline + 28 new: 6 model validation, 7 coordinator, 3 quality corpus/thresholds/limits, 12 planner/pipeline/operation tests). `:app:testDebugScreenshotTestDefaultTestSuite` passed with the 18 existing previews unchanged. `:app:assembleDebug`, `:app:assembleDebugAndroidTest`, `:app:assembleRelease` and `:app:lintDebug` passed; lint reports 0 errors and the same 8 existing warnings.
+- Release APK: 40,068,133 B (38.21 MiB), +49,152 B from P2.8; `releaseRuntimeClasspath` remains 144 modules, `merged_native_libs/release` remains 24 `.so` files, and no dependency, version or Room schema changed.
+- Limitations: quality thresholds and planner rules are provisional and calibrated only on the synthetic P0.11 corpus; glare/reflection, perspective/curvature, document boundaries, effective text height, script/handwriting and content-type detection are explicit unsupported signals; orientation/boundary detection, perspective/dewarp, upscaling/super-resolution, region-specific variants and calibrated benefit prediction are explicit unsupported features; variants are in-memory only, not persisted or queued, and not wired to OCR, layout or any UI; no EXIF orientation correction, colour handling beyond luma, or real-world Burmese/mixed-script calibration is claimed; no on-device timing/PSS or OCR-benefit measurement is claimed. ADR-0031 records the decision and limits.
+
 ## Next recommended task
-P2.9: document quality assessment and adaptive preprocessing pipeline. Introduce only the production quality/preprocessing contracts and bounded non-destructive variant generation behind replaceable interfaces, reusing the committed P0.11 corpus and typed outcomes, keeping layout/table/math/handwriting recognition, editing, export, AI, cloud, downloads and UI out of scope.
+P2.10: layout analysis, reading order and region classification. Extend only the production layout contract and projection groundwork behind replaceable interfaces, reusing the committed P0.12 corpus and reporting typed unsupported outcomes without inventing regions, calls or confidence; keep OCR changes, editing, export, AI/cloud, downloads, UI and dependency/schema changes out of scope.
 
 ## Next recommended task (previous, completed)
-P2.8: table/layout detection and review. Production layout/table contracts and projection engines behind replaceable interfaces, reading-order/region-classification groundwork, P0.12 corpus reuse and typed unsupported outcomes (ADR-0030).
+P2.9: document quality assessment and adaptive preprocessing pipeline. Production quality/preprocessing contracts, signal-gated planner, bounded non-destructive variant generation, P0.11 corpus reuse and typed outcomes (ADR-0031).
