@@ -4,6 +4,7 @@ import com.universaldocumentstudio.app.domain.layout.LayoutAnalysisLimits
 import com.universaldocumentstudio.app.domain.layout.LayoutConfidence
 import com.universaldocumentstudio.app.domain.layout.LayoutRect
 import com.universaldocumentstudio.app.domain.layout.LocalTableStructureAnalyzer
+import com.universaldocumentstudio.app.domain.layout.TableCellPosition
 import com.universaldocumentstudio.app.domain.layout.TableCellSpan
 import com.universaldocumentstudio.app.domain.layout.TableFailureReason
 import com.universaldocumentstudio.app.domain.layout.TableStructureOutcome
@@ -82,8 +83,9 @@ class ProjectionTableStructureEngineTest {
             assertTrue("row separator $expected", structure.rowSeparators.any { abs(it - expected) <= 25.0 })
         }
         assertTrue(structure.cells.all { it.hasInk })
-        assertTrue(structure.cells.all { it.span == TableCellSpan.Unknown })
-        assertTrue(structure.warnings.contains(TableUnsupportedFeature.MERGED_OR_SPLIT_CELL_SPANS))
+        assertTrue(structure.cells.all { it.coveredBy == null })
+        assertTrue(structure.cells.all { it.span == TableCellSpan.Inferred(1, 1) })
+        assertTrue(!structure.warnings.contains(TableUnsupportedFeature.MERGED_OR_SPLIT_CELL_SPANS))
         assertTrue(structure.warnings.contains(TableUnsupportedFeature.CELL_TEXT_RECOGNITION))
         assertEquals(LayoutConfidence.Unknown, structure.confidence)
         assertEquals(before, sha256Hex(file))
@@ -94,6 +96,7 @@ class ProjectionTableStructureEngineTest {
         val directory = layoutCorpusDirectory()
         assumeTrue("P0.12 layout corpus not found", directory != null)
         val (file, groundTruth, region) = table(metadata(directory!!), "table_merged")
+        val before = sha256Hex(file)
         val analyzer = LocalTableStructureAnalyzer(
             ProjectionTableStructureEngine(JvmImageDecoder()),
             ioDispatcher = Dispatchers.Unconfined,
@@ -105,8 +108,58 @@ class ProjectionTableStructureEngineTest {
         assertEquals(groundTruth.getValue("columns").jsonPrimitive.int, structure.columns)
         assertEquals(groundTruth.getValue("rows").jsonPrimitive.int, structure.rows)
         assertEquals(12, structure.cells.size)
-        assertTrue(structure.cells.all { it.span == TableCellSpan.Unknown })
+        assertEquals(10, structure.cells.count { it.coveredBy == null })
+        assertEquals(2, structure.cells.count { it.coveredBy != null })
         assertEquals(2, structure.cells.count { !it.hasInk })
+        assertTrue(structure.cells.filter { it.coveredBy == null }.all { it.span is TableCellSpan.Inferred })
+        assertTrue(!structure.warnings.contains(TableUnsupportedFeature.MERGED_OR_SPLIT_CELL_SPANS))
+
+        val header = structure.cells.first { it.row == 0 && it.column == 0 }
+        assertEquals(TableCellSpan.Inferred(1, 2), header.span)
+        val headerCovered = structure.cells.first { it.row == 0 && it.column == 1 }
+        assertEquals(TableCellPosition(0, 0), headerCovered.coveredBy)
+        assertEquals(TableCellSpan.Unknown, headerCovered.span)
+        assertTrue(!headerCovered.hasInk)
+
+        val north = structure.cells.first { it.row == 1 && it.column == 0 }
+        assertEquals(TableCellSpan.Inferred(2, 1), north.span)
+        val northCovered = structure.cells.first { it.row == 2 && it.column == 0 }
+        assertEquals(TableCellPosition(1, 0), northCovered.coveredBy)
+        assertTrue(!northCovered.hasInk)
+        assertEquals(before, sha256Hex(file))
+    }
+
+    @Test
+    fun ambiguousEmptySlotIsNotGuessedAsMerged() = runBlocking {
+        val width = 100
+        val height = 100
+        val luma = ByteArray(width * height) { 255.toByte() }
+        fun black(x0: Int, y0: Int, x1: Int, y1: Int) {
+            for (y in y0 until y1) {
+                for (x in x0 until x1) luma[y * width + x] = 0
+            }
+        }
+        black(10, 10, 30, 20)
+        black(60, 10, 80, 20)
+        black(10, 60, 30, 70)
+
+        val file = temp.newFile("ambiguous.png").apply { writeBytes(byteArrayOf(1)) }
+        val analyzer = LocalTableStructureAnalyzer(
+            ProjectionTableStructureEngine(InMemoryLayoutImageDecoder(LayoutRaster(width, height, luma))),
+            ioDispatcher = Dispatchers.Unconfined,
+        )
+        val outcome = analyzer.detect(TableStructureRequest(file, LayoutRect(0, 0, width, height)))
+        assertTrue("expected success: $outcome", outcome is TableStructureOutcome.Success)
+        val structure = (outcome as TableStructureOutcome.Success).structure
+
+        assertEquals(2, structure.rows)
+        assertEquals(2, structure.columns)
+        assertEquals(4, structure.cells.size)
+        assertTrue(structure.cells.all { it.coveredBy == null })
+        assertTrue(structure.cells.filter { it.hasInk }.all { it.span == TableCellSpan.Inferred(1, 1) })
+        val unresolved = structure.cells.first { it.row == 1 && it.column == 1 }
+        assertTrue(!unresolved.hasInk)
+        assertEquals(TableCellSpan.Unknown, unresolved.span)
         assertTrue(structure.warnings.contains(TableUnsupportedFeature.MERGED_OR_SPLIT_CELL_SPANS))
     }
 

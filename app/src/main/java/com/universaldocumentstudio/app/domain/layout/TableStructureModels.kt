@@ -2,11 +2,23 @@ package com.universaldocumentstudio.app.domain.layout
 
 import java.io.File
 
+/** Zero-based grid position of a table cell anchor. */
+data class TableCellPosition(
+    val row: Int,
+    val column: Int,
+) {
+    init {
+        require(row >= 0) { "row must not be negative" }
+        require(column >= 0) { "column must not be negative" }
+    }
+}
+
 /**
  * Merged/split-cell information for a table grid slot.
  *
- * [Unknown] is explicit: the P2.8 projection engine cannot recover spans, so it must not report
- * a default 1x1 span as if it were verified.
+ * [Unknown] is explicit: a slot either has no verified span or is covered by another anchor.
+ * [Reported] means a structure source supplied the span. [Inferred] means geometry alone
+ * suggested the span and must not be presented as a calibrated or verified structure.
  */
 sealed interface TableCellSpan {
     data object Unknown : TableCellSpan
@@ -20,14 +32,40 @@ sealed interface TableCellSpan {
             require(columnSpan >= 1) { "columnSpan must be at least 1" }
         }
     }
+
+    data class Inferred(
+        val rowSpan: Int,
+        val columnSpan: Int,
+    ) : TableCellSpan {
+        init {
+            require(rowSpan >= 1) { "rowSpan must be at least 1" }
+            require(columnSpan >= 1) { "columnSpan must be at least 1" }
+        }
+    }
 }
+
+private val TableCellSpan.rowCount: Int
+    get() = when (this) {
+        TableCellSpan.Unknown -> 1
+        is TableCellSpan.Reported -> rowSpan
+        is TableCellSpan.Inferred -> rowSpan
+    }
+
+private val TableCellSpan.columnCount: Int
+    get() = when (this) {
+        TableCellSpan.Unknown -> 1
+        is TableCellSpan.Reported -> columnSpan
+        is TableCellSpan.Inferred -> columnSpan
+    }
 
 /**
  * One observed grid slot in a table structure.
  *
  * [hasInk] only records whether source ink falls inside the slot geometry. Cell text is not
- * recognized in P2.8, and an empty slot may be an empty cell or part of an unrecovered merged
- * cell; callers must not invent either interpretation.
+ * recognized, and an empty slot may be an empty cell or part of an inferred merged cell.
+ * [coveredBy] points at the anchor whose span covers this slot; covered slots keep
+ * [TableCellSpan.Unknown] and must not be treated as independent cells. [bounds] is the merged
+ * rectangle for an anchor span and the grid-slot rectangle for a covered slot.
  */
 data class TableCellSlot(
     val row: Int,
@@ -35,10 +73,15 @@ data class TableCellSlot(
     val bounds: LayoutRect,
     val hasInk: Boolean,
     val span: TableCellSpan = TableCellSpan.Unknown,
+    val coveredBy: TableCellPosition? = null,
 ) {
     init {
         require(row >= 0) { "row must not be negative" }
         require(column >= 0) { "column must not be negative" }
+        require(coveredBy == null || span == TableCellSpan.Unknown) {
+            "a covered slot cannot also report a span"
+        }
+        require(coveredBy != TableCellPosition(row, column)) { "a slot cannot cover itself" }
     }
 }
 
@@ -103,6 +146,45 @@ data class TableStructure(
         }) {
             "cell bounds must lie inside the table bounds"
         }
+
+        val byPosition = cells.associateBy { TableCellPosition(it.row, it.column) }
+        val coverage = HashMap<TableCellPosition, TableCellPosition>(cells.size)
+        for (cell in cells) {
+            if (cell.coveredBy != null) {
+                val anchor = byPosition[cell.coveredBy]
+                require(anchor != null && anchor.coveredBy == null) {
+                    "covered slots must point at an anchor cell"
+                }
+                require(anchor.span != TableCellSpan.Unknown) {
+                    "a covered slot must point at an explicit span"
+                }
+                continue
+            }
+            val anchorPosition = TableCellPosition(cell.row, cell.column)
+            val rowSpan = cell.span.rowCount
+            val columnSpan = cell.span.columnCount
+            require(cell.row + rowSpan <= rows && cell.column + columnSpan <= columns) {
+                "cell spans must stay inside the table"
+            }
+            for (row in cell.row until cell.row + rowSpan) {
+                for (column in cell.column until cell.column + columnSpan) {
+                    val covered = TableCellPosition(row, column)
+                    val slot = byPosition[covered]
+                    require(slot != null) { "cell spans must cover every grid slot" }
+                    if (covered == anchorPosition) {
+                        require(slot.coveredBy == null) { "an anchor slot cannot be covered" }
+                    } else {
+                        require(slot.coveredBy == anchorPosition) {
+                            "every slot inside a span must point at its anchor"
+                        }
+                    }
+                    require(coverage.put(covered, anchorPosition) == null) {
+                        "cell spans must not overlap"
+                    }
+                }
+            }
+        }
+        require(coverage.size == cells.size) { "cell spans must cover every grid slot exactly once" }
     }
 }
 

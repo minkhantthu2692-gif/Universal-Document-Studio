@@ -111,8 +111,12 @@ class LayoutModelsTest {
         assertEquals(TableCellSpan.Unknown, TableCellSpan.Unknown)
         val reported = TableCellSpan.Reported(2, 1)
         assertEquals(2, (reported as TableCellSpan.Reported).rowSpan)
+        val inferred = TableCellSpan.Inferred(1, 2)
+        assertEquals(2, (inferred as TableCellSpan.Inferred).columnSpan)
         assertThrows(IllegalArgumentException::class.java) { TableCellSpan.Reported(0, 1) }
         assertThrows(IllegalArgumentException::class.java) { TableCellSpan.Reported(1, 0) }
+        assertThrows(IllegalArgumentException::class.java) { TableCellSpan.Inferred(0, 1) }
+        assertThrows(IllegalArgumentException::class.java) { TableCellSpan.Inferred(1, 0) }
     }
 
     @Test
@@ -163,6 +167,60 @@ class LayoutModelsTest {
                     cells[3],
                 ),
             )
+        }
+    }
+
+    @Test
+    fun tableStructureValidatesInferredSpanCoverage() {
+        val bounds = LayoutRect(0, 0, 100, 100)
+        val anchor = TableCellSlot(
+            row = 0,
+            column = 0,
+            bounds = LayoutRect(0, 0, 100, 40),
+            hasInk = true,
+            span = TableCellSpan.Inferred(1, 2),
+        )
+        val covered = TableCellSlot(
+            row = 0,
+            column = 1,
+            bounds = LayoutRect(60, 0, 100, 40),
+            hasInk = false,
+            coveredBy = TableCellPosition(0, 0),
+        )
+        val cells = listOf(
+            anchor,
+            covered,
+            TableCellSlot(1, 0, LayoutRect(0, 60, 40, 100), true, TableCellSpan.Inferred(1, 1)),
+            TableCellSlot(1, 1, LayoutRect(60, 60, 100, 100), true, TableCellSpan.Inferred(1, 1)),
+        )
+        val structure = TableStructure(
+            bounds = bounds,
+            rows = 2,
+            columns = 2,
+            columnSeparators = listOf(50.0),
+            rowSeparators = listOf(50.0),
+            cells = cells,
+            warnings = emptySet(),
+            confidence = LayoutConfidence.Unknown,
+            engine = LayoutEngineId("fake-table"),
+            engineVersion = "2",
+        )
+        assertEquals(2, (structure.cells[0].span as TableCellSpan.Inferred).columnSpan)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            structure.copy(cells = listOf(anchor, covered.copy(coveredBy = null), cells[2], cells[3]))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            structure.copy(cells = listOf(anchor, covered.copy(coveredBy = TableCellPosition(1, 1)), cells[2], cells[3]))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            structure.copy(cells = listOf(anchor.copy(span = TableCellSpan.Inferred(3, 2)), covered, cells[2], cells[3]))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            covered.copy(span = TableCellSpan.Inferred(1, 1))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            covered.copy(coveredBy = TableCellPosition(0, 1))
         }
     }
 
