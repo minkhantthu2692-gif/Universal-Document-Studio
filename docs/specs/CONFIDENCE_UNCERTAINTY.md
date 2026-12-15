@@ -90,3 +90,8 @@ P2.10 preserves explicit `LayoutConfidence.Unknown` for every classified layout 
 
 ## Implementation status (P2.11)
 P2.11 introduces `TableCellSpan.Inferred` and `TableCellSlot.coveredBy` while preserving explicit uncertainty. An inferred span records geometry-derived structure, not verified merged-cell semantics; covered slots keep `TableCellSpan.Unknown` and point at an anchor, and every table result still carries `LayoutConfidence.Unknown`. Ambiguous empty slots are left unresolved and `MERGED_OR_SPLIT_CELL_SPANS` remains listed; `CALIBRATED_STRUCTURE_CONFIDENCE`, cell text, header semantics and complex/ruled/nested recognition remain unsupported. Empty cells and merges are indistinguishable from ink alone, so consumers must not treat `Inferred` as confidence or truth, and no result is merged into Document IR or the review UI (P2.14/P2.15; ADR-0033).
+
+P2.12 adds `MathConfidence.Unknown` and scale-tagged reported-confidence groundwork to the
+maths contract. The unsupported engine emits no result confidence or score. Expression status
+separates recognized, uncertain, unreadable, detected and unsupported content, and only
+`RECOGNIZED` may carry LaTeX. P0.12 ground truth is never mapped to a recognition result.

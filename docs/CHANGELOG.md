@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-16 – P2.12 mathematical-expression recognition boundary
+- Added Compose-free `domain.math` contracts/models for crop rectangles, source mappings with
+  SHA-256 provenance, engine ids, expression status (`DETECTED`/`RECOGNIZED`/`INFERRED`/
+  `UNCERTAIN`/`UNREADABLE`/`UNSUPPORTED`), bounded LaTeX text, explicit `Unknown`/scale-tagged
+  confidence and typed success/unsupported/failure outcomes.
+- Added `LocalMathRecognizer` and replaceable `MathRecognitionEngine`/`MathImageDecoder`
+  boundaries, plus `UnsupportedMathRecognitionEngine` and
+  `AndroidBitmapMathImageDecoder`. The coordinator validates source files, dimensions, pixel/crop
+  bounds and output caps, hashes source crops/sources, runs off the main thread with cooperative
+  cancellation and never returns ground truth or invented symbols as recognition.
+- Reused all 5 equations in the committed P0.12 synthetic corpus only as crop/LaTeX metadata:
+  tests preserve source SHA-256, verify crops and return `Unsupported(RECOGNIZER_NOT_IMPLEMENTED)`
+  instead of recognized LaTeX. No real recognizer, dependency, model, UI, OCR/layout consumer,
+  Room schema or native-library change was added (ADR-0034).
+- Tests: 460 JVM tests pass, 0 failures, 0 errors across 59 suites (450 baseline + 10 new).
+  Screenshot suite passes with the 18 existing previews unchanged. `assembleDebug`,
+  `assembleDebugAndroidTest`, `assembleRelease` and `lintDebug` pass (0 errors, 8 existing
+  warnings). Release APK 40,100,901 B (38.24 MiB), +16,384 B from P2.11; no dependency,
+  version, Room schema or native-library change (144 modules, 24 `.so` files).
+
 ## 2026-12-15 – P2.11 inferred table spans and covered grid slots
 - Extended the Compose-free table contract with `TableCellSpan.Inferred`, `TableCellPosition` and `TableCellSlot.coveredBy`. `TableStructure` now validates exact once-only grid coverage, anchor rectangles, covered-slot references and explicit spans, while `Unknown` remains valid for unresolved slots. Anchor bounds represent the merged rectangle; covered slots keep their grid-slot bounds and `Unknown` span.
 - Extended `data.layout.ProjectionTableStructureEngine` to version `"2"` with conservative span inference: empty slots are associated only when exactly one adjacent inked anchor is a candidate; rectangles grow through empty, uncovered slots; competing candidates, inked conflicts or out-of-grid expansions remain unresolved and retain `MERGED_OR_SPLIT_CELL_SPANS` in the warnings. Inked non-merged slots are emitted as explicit `Inferred(1,1)`, unresolved empty slots remain `Unknown`, all confidence remains `Unknown`, ruled tables still return `RULED_OR_BORDERED_TABLE_UNSUPPORTED`, and cell text/header/nested/complex spans remain unsupported.

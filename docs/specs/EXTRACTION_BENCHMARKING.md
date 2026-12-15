@@ -53,3 +53,8 @@ lifecycle, and a required report format. No unified harness or golden corpus exi
 implementation is P2.16. The existing spike harnesses under `tools/ocr_bench`,
 `tools/preprocess_spike`, `tools/layout_spike` and `tools/handwriting_spike` remain the only
 executable benchmarks and are imported, not replaced, by P2.16.
+
+P2.12 does not add a recognition benchmark or engine. The 5 equation crops and LaTeX values in
+the P0.12 synthetic corpus are reused only to test the unsupported-only contract, source
+immutability and typed outcomes. No exact-match, symbol, confidence, Android timing or memory
+claim is made; those require a measured recognizer and the P2.16 harness.

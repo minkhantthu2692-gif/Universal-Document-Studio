@@ -63,3 +63,11 @@ P2.10 extends the production, Compose-free layout path behind replaceable `Layou
 
 ## Implementation status (P2.11)
 P2.11 keeps the P2.10 region priors and adds simple table-structure recovery behind the existing `TableStructureEngine` contract. The table engine now emits `TableCellSpan.Inferred` anchors plus explicit `TableCellSlot.coveredBy` links for empty slots that have exactly one adjacent inked anchor; merged bounds are reported on the anchor and ambiguous slots remain unresolved with `MERGED_OR_SPLIT_CELL_SPANS` in the warnings. This reduces (but does not remove) the P2.10 table limitation: grid/region detection and simple axis-aligned spans are available, while ruled/bordered, nested, split-cell, header-semantic and complex/irregular tables, cell text, real-world degraded or mixed-script tables and calibrated confidence remain unsupported/unmeasured. Layout-region output is unchanged, all region/slot confidence remains `Unknown`, sources are immutable and no UI/model/dependency was added (ADR-0033).
+
+## Implementation status (P2.12)
+P2.12 adds no layout-region recognition change. It adds a separate
+`domain.math`/`data.math` contract and unsupported-only engine for equation crops. `EQUATION`
+layout regions and P0.12 crops remain locations only; the current engine does not recognise
+symbols or produce LaTeX. All maths confidence remains `Unknown`, source crops stay immutable,
+source mappings retain page/region/crop/SHA-256 provenance and future recognition engines must
+be replaceable and benchmarked before claims (ADR-0034).

@@ -2,7 +2,7 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-15):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.11 are complete; Phase 2 is in progress. Next task is P2.12 (mathematical expression recognition). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-16):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.12 are complete; Phase 2 is in progress. Next task is P2.13 (handwriting recognition integration, benchmark-gated). Completed prompts stay below for reference; do not rerun them.
 
 ## P2.1 — PDF text and geometry extraction (complete)
 Introduce only the production PDF extraction contract and its platform implementation behind a replaceable engine interface: page count/size, text runs with source geometry and mappings, typed unsupported or unavailable cases (for example API 26-29 text extraction), cancellation and bounded memory, and tests against the existing committed corpus plus a synthetic probe. Reuse the P0.5 findings where they apply. Do not add OCR, layout reconstruction, editing, export or AI in this task.
@@ -36,6 +36,9 @@ Extend only production layout contracts and the projection engine behind replace
 
 ## P2.11 - Table structure and borderless/merged-cell recognition (complete)
 Extend only the production table-structure contract and projection engine behind replaceable, Compose-free interfaces, reusing the committed P0.12 borderless and merged-cell corpus and typed outcomes. Recover simple axis-aligned merged spans only when geometry makes an adjacent inked anchor the sole candidate; distinguish inferred spans from verified structure, preserve explicit unknown/covered slots, keep confidence explicit `Unknown`, list unsupported capabilities, keep sources immutable, run off the main thread with cooperative cancellation and bounded output, and add focused host-JVM corpus/ambiguity tests plus an opt-in device-gated test that skips safely. Do not add OCR wiring changes, cell text recognition, ruled/nested/model-based table recognition, maths recognition, editing, export, AI/cloud, downloads, UI or unrelated dependencies/Room schema changes.
+
+## P2.12 - Mathematical expression recognition (complete)
+Implement only the production maths contract/engine behind replaceable, Compose-free interfaces, reusing the committed P0.12 equation crops and LaTeX ground truth, preserving source crops and source mappings, and reporting typed unsupported outcomes without inventing symbols or recognized maths. P0.12 evidence did not support a real recognizer without an unapproved dependency, so P2.12 ships a bounded unsupported-only engine rather than a fake recognizer. Keep OCR/layout/table changes beyond necessary integration, editing, export, AI/cloud, downloads, UI and unrelated dependencies/Room schema changes out of scope. ADR-0034 records the decision.
 
 ## P1.5 — App settings foundation
 Introduce only the local settings foundation: a versioned settings contract and DataStore-backed persistence for theme mode (system/light/dark), dynamic color, palette, shape and motion preferences, plus sound/haptic and notification preferences with typed defaults. Record defaults without changing the active theme until the user applies them, add English/Myanmar strings only for surfaces you actually build, and use tests for serialization, defaults and invalid persisted values. Do not add cloud, AI, backup/restore, account or inactive placeholder screens in this task.
