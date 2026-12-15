@@ -81,3 +81,6 @@ policy that callers can override; a probability-scale score is converted before 
 record companion pack provenance for mixed Burmese/English recognition. This is still not
 calibration and not merged into Document IR; the review UI, persistence and threshold validation on
 real Burmese output remain P2.14/P2.15 and require an on-device benchmark.
+
+## Implementation status (P2.8)
+P2.8 adds layout/table confidence groundwork: `domain.layout.LayoutConfidence` distinguishes explicit `Unknown` from scale-tagged `Reported` (`PROBABILITY_0_1`, `PERCENT_0_100`) with invalid values mapped to `Unknown` by `percentOrUnknown`. The projection layout and table engines always report `Unknown`, because projection has no calibrated probability. Table cells carry explicit `TableCellSpan.Unknown` rather than a default 1x1 span, and results list typed unsupported capabilities (uncalibrated confidence, merged spans, cell text, region classification). Merged evidence is not rounded up to a verified structure; a review surface must show these gaps, and no result is yet merged into Document IR or the review UI (P2.14/P2.15).
