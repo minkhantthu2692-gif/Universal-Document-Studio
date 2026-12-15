@@ -2,7 +2,7 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-15):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.9 are complete; Phase 2 is in progress. Next task is P2.10 (layout analysis, reading order and region classification). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-15):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.10 are complete; Phase 2 is in progress. Next task is P2.11 (table structure and borderless/merged-cell recognition). Completed prompts stay below for reference; do not rerun them.
 
 ## P2.1 — PDF text and geometry extraction (complete)
 Introduce only the production PDF extraction contract and its platform implementation behind a replaceable engine interface: page count/size, text runs with source geometry and mappings, typed unsupported or unavailable cases (for example API 26-29 text extraction), cancellation and bounded memory, and tests against the existing committed corpus plus a synthetic probe. Reuse the P0.5 findings where they apply. Do not add OCR, layout reconstruction, editing, export or AI in this task.
@@ -30,6 +30,9 @@ Introduce only production layout/table contracts and their engines behind replac
 
 ## P2.9 - Document quality assessment and adaptive preprocessing pipeline (complete)
 Introduce only production quality/preprocessing contracts and bounded non-destructive variant generation behind replaceable, Compose-free interfaces, reusing the committed P0.11 corpus and typed outcomes. Report explicit unsupported signals/features instead of inventing quality, confidence or content; keep the source image immutable, run off the main thread with cooperative cancellation and bounded memory, and add focused host-JVM tests plus an opt-in device-gated test that skips safely. Do not add layout/table/math/handwriting recognition, OCR wiring changes, editing, export, AI/cloud, downloads from unreviewed sources, UI, unrelated dependencies or Room schema changes.
+
+## P2.10 - Layout analysis, reading order and region classification (complete)
+Extend only production layout contracts and the projection engine behind replaceable, Compose-free region-classifier and reading-order interfaces, reusing the committed P0.12 corpus and typed outcomes. Classify only geometry-justified regions (margin headings/footers, body columns/blocks, whitespace-grid tables, centred equation priors), keep confidence explicit `Unknown`, list unsupported capabilities, keep sources immutable, run off the main thread with cooperative cancellation and bounded output, and add focused host-JVM corpus tests plus an opt-in device-gated test that skips safely. Do not add OCR wiring changes, span-aware table recognition, maths recognition, editing, export, AI/cloud, downloads, UI or unrelated dependencies/Room schema changes.
 
 ## P1.5 — App settings foundation
 Introduce only the local settings foundation: a versioned settings contract and DataStore-backed persistence for theme mode (system/light/dark), dynamic color, palette, shape and motion preferences, plus sound/haptic and notification preferences with typed defaults. Record defaults without changing the active theme until the user applies them, add English/Myanmar strings only for surfaces you actually build, and use tests for serialization, defaults and invalid persisted values. Do not add cloud, AI, backup/restore, account or inactive placeholder screens in this task.

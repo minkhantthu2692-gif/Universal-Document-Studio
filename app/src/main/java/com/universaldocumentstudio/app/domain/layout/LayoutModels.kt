@@ -68,9 +68,10 @@ value class LayoutEngineId(val value: String) {
 /**
  * Structural role of a detected region.
  *
- * Region classification is groundwork in P2.8: only [COLUMN] is emitted by the projection
- * baseline. The remaining kinds are modelled so future engines can classify them without
- * guessing in P2.8.
+ * P2.8 modelled every role but the projection baseline emitted only [COLUMN]. P2.10 extends the
+ * projection engine to top-margin [HEADING], bottom-margin [FOOTER], whitespace-grid [TABLE] and
+ * centred [EQUATION] candidates; other roles remain modelled for replaceable engines without being
+ * guessed.
  */
 enum class LayoutRegionKind {
     HEADING,
