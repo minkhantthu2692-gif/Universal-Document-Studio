@@ -83,6 +83,21 @@ class PrintedOcrModelsTest {
         assertTrue(OcrRecognitionLimits().maxOutputChars > 0)
     }
 
+    @Test
+    fun pageRecordsCompanionPackProvenance() {
+        val reference = OcrPackReference(OcrPackId("tesseract-eng"), versionCode = 2, versionLabel = "2")
+        val page = samplePage(rawText = "x", maxWidth = 10)
+            .copy(companionPacks = listOf(reference))
+        assertEquals(listOf(reference), page.companionPacks)
+        assertEquals(emptyList<OcrPackReference>(), samplePage(rawText = "x", maxWidth = 10).companionPacks)
+    }
+
+    @Test
+    fun packReferenceRejectsInvalidVersion() {
+        assertIllegalArgument { OcrPackReference(OcrPackId("tesseract-eng"), versionCode = 0, versionLabel = "1") }
+        assertIllegalArgument { OcrPackReference(OcrPackId("tesseract-eng"), versionCode = 1, versionLabel = " ") }
+    }
+
     private fun samplePage(
         rawText: String,
         maxWidth: Int,

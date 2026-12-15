@@ -14,10 +14,11 @@ import kotlinx.coroutines.withContext
 /**
  * Recognizes one local image with an installed OCR language pack.
  *
- * The pack is re-verified before use, so a corrupted payload is reported as
- * [PrintedOcrResult.PackCorrupted] rather than fed to the engine. Input file size is checked here;
- * image dimensions and pixel count are re-checked by the engine once it can read the header. The
- * engine runs on [ioDispatcher] and is cooperatively cancellable.
+ * The pack and any companion packs are re-verified before use, so a corrupted payload is reported as
+ * [PrintedOcrResult.PackCorrupted] rather than fed to the engine, and a missing companion is
+ * reported instead of being silently dropped. Input file size is checked here; image dimensions and
+ * pixel count are re-checked by the engine once it can read the header. The engine runs on
+ * [ioDispatcher] and is cooperatively cancellable.
  */
 class LocalPrintedOcrRecognizer(
     private val engine: PrintedOcrEngine,
@@ -34,27 +35,46 @@ class LocalPrintedOcrRecognizer(
             image.length() <= 0L -> return failure(PrintedOcrFailureReason.IMAGE_EMPTY)
             image.length() > limits.maxImageBytes -> return failure(PrintedOcrFailureReason.IMAGE_TOO_LARGE)
         }
-        return when (val verification = packs.verify(request.packId)) {
+        val primary = when (val verification = packs.verify(request.packId)) {
             is OcrPackVerification.NotInstalled ->
-                PrintedOcrResult.PackNotInstalled(request.packId)
+                return PrintedOcrResult.PackNotInstalled(request.packId)
 
             is OcrPackVerification.Corrupted ->
-                PrintedOcrResult.PackCorrupted(request.packId, verification.reason)
+                return PrintedOcrResult.PackCorrupted(request.packId, verification.reason)
 
-            is OcrPackVerification.Verified -> {
-                val payload = packs.payloadFile(request.packId)
-                    ?: return PrintedOcrResult.PackCorrupted(request.packId, "Payload file is missing")
-                runEngine(
-                    PrintedOcrEngineRequest(
-                        imageFile = image,
-                        payloadFile = payload,
-                        pack = verification.pack,
-                        region = request.region,
-                        limits = limits,
-                    ),
-                )
-            }
+            is OcrPackVerification.Verified -> verification.pack
         }
+        val primaryPayload = packs.payloadFile(request.packId)
+            ?: return PrintedOcrResult.PackCorrupted(request.packId, "Payload file is missing")
+
+        val companions = ArrayList<OcrEngineLanguageInput>()
+        for (companionId in request.companionPackIds) {
+            if (companionId == request.packId) continue
+            if (companions.any { it.pack.manifest.packId == companionId }) continue
+            val pack = when (val verification = packs.verify(companionId)) {
+                is OcrPackVerification.NotInstalled ->
+                    return PrintedOcrResult.PackNotInstalled(companionId)
+
+                is OcrPackVerification.Corrupted ->
+                    return PrintedOcrResult.PackCorrupted(companionId, verification.reason)
+
+                is OcrPackVerification.Verified -> verification.pack
+            }
+            val payload = packs.payloadFile(companionId)
+                ?: return PrintedOcrResult.PackCorrupted(companionId, "Payload file is missing")
+            companions += OcrEngineLanguageInput(pack, payload)
+        }
+
+        return runEngine(
+            PrintedOcrEngineRequest(
+                imageFile = image,
+                payloadFile = primaryPayload,
+                pack = primary,
+                companions = companions,
+                region = request.region,
+                limits = limits,
+            ),
+        )
     }
 
     private suspend fun runEngine(engineRequest: PrintedOcrEngineRequest): PrintedOcrResult {

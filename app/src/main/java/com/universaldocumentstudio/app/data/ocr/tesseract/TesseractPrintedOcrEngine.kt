@@ -5,6 +5,8 @@ import android.graphics.BitmapFactory
 import com.googlecode.tesseract.android.TessBaseAPI
 import com.universaldocumentstudio.app.domain.ocr.OcrConfidence
 import com.universaldocumentstudio.app.domain.ocr.OcrEngineId
+import com.universaldocumentstudio.app.domain.ocr.OcrEngineLanguageInput
+import com.universaldocumentstudio.app.domain.ocr.OcrPackReference
 import com.universaldocumentstudio.app.domain.ocr.OcrPixelRect
 import com.universaldocumentstudio.app.domain.ocr.OcrPreprocessingVariant
 import com.universaldocumentstudio.app.domain.ocr.OcrTextBlock
@@ -25,11 +27,13 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * Tesseract 5 printed-text engine (Tesseract4Android) that recognizes one local image with the
- * verified payload of an installed language pack.
+ * verified payloads of installed language packs.
  *
- * The pack payload is the raw `<code>.traineddata` bytes. It is copied once into an app-private
- * `tessdata` directory keyed by pack id and checksum prefix, because Tesseract requires the file to
- * be named after the language code. This is a disposable cache, not a second source of truth.
+ * Each pack payload is the raw `<code>.traineddata` bytes. It is copied once into an app-private
+ * `tessdata` directory keyed by the pack ids and checksum prefixes, because Tesseract requires the
+ * file to be named after the language code. Multiple packs (for example `mya` plus `eng`) are staged
+ * together and initialized with a combined specification such as `mya+eng`. This is a disposable
+ * cache, not a second source of truth.
  *
  * The class is blocking: callers must invoke it off the main thread. It never downloads, never
  * writes to the source image and never logs recognized text.
@@ -44,12 +48,19 @@ class TesseractPrintedOcrEngine(
         request: PrintedOcrEngineRequest,
         checkCancellation: () -> Unit,
     ): PrintedOcrResult {
-        val language = request.pack.manifest.language
-        val code = TesseractLanguage.toTessdataCode(language)
-            ?: return PrintedOcrResult.Unsupported(
-                PrintedOcrUnsupportedReason.LANGUAGE_NOT_SUPPORTED,
-                "No Tesseract traineddata mapping for language tag '${language.languageTag}'",
-            )
+        val inputs = (listOf(OcrEngineLanguageInput(request.pack, request.payloadFile)) + request.companions)
+            .distinctBy { it.pack.manifest.packId.value }
+        val staged = ArrayList<Pair<OcrEngineLanguageInput, String>>(inputs.size)
+        for (input in inputs) {
+            val code = TesseractLanguage.toTessdataCode(input.pack.manifest.language)
+                ?: return PrintedOcrResult.Unsupported(
+                    PrintedOcrUnsupportedReason.LANGUAGE_NOT_SUPPORTED,
+                    "No Tesseract traineddata mapping for language tag " +
+                        "'${input.pack.manifest.language.languageTag}'",
+                )
+            staged += input to code
+        }
+        val languageSpec = staged.map { it.second }.distinct().joinToString("+")
         checkCancellation()
 
         val (width, height) = readImageSize(request.imageFile)
@@ -66,7 +77,7 @@ class TesseractPrintedOcrEngine(
         }
 
         val dataRoot = try {
-            prepareDataRoot(request, code, checkCancellation)
+            prepareDataRoot(staged, checkCancellation)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (io: IOException) {
@@ -81,7 +92,7 @@ class TesseractPrintedOcrEngine(
         try {
             val tess = TessBaseAPI()
             api = tess
-            if (!tess.init(dataRoot.absolutePath, code)) {
+            if (!tess.init(dataRoot.absolutePath, languageSpec)) {
                 return failure(
                     PrintedOcrFailureReason.ENGINE_INIT_FAILED,
                     "Tesseract could not load the language pack",
@@ -116,6 +127,13 @@ class TesseractPrintedOcrEngine(
                 preprocessing = OcrPreprocessingVariant.NONE,
                 imageWidthPx = width,
                 imageHeightPx = height,
+                companionPacks = request.companions.map {
+                    OcrPackReference(
+                        packId = it.pack.manifest.packId,
+                        versionCode = it.pack.manifest.versionCode,
+                        versionLabel = it.pack.manifest.versionLabel,
+                    )
+                },
             )
             return PrintedOcrResult.Success(page)
         } catch (cancelled: CancellationException) {
@@ -134,11 +152,13 @@ class TesseractPrintedOcrEngine(
     }
 
     private fun prepareDataRoot(
-        request: PrintedOcrEngineRequest,
-        code: String,
+        staged: List<Pair<OcrEngineLanguageInput, String>>,
         checkCancellation: () -> Unit,
     ): File {
-        val dataRoot = TesseractPackLayout.dataRoot(tessdataRootDirectory, request.pack)
+        val dataRoot = TesseractPackLayout.dataRoot(
+            tessdataRootDirectory,
+            staged.map { it.first.pack },
+        )
         val tessdataDirectory = File(dataRoot, TesseractPackLayout.TESSDATA_DIRECTORY)
         if (!tessdataDirectory.isDirectory &&
             !tessdataDirectory.mkdirs() &&
@@ -146,29 +166,31 @@ class TesseractPrintedOcrEngine(
         ) {
             throw IOException("Cannot create tessdata directory")
         }
-        val payload = request.payloadFile
-        val target = File(tessdataDirectory, "$code.traineddata")
-        if (target.isFile && target.length() == payload.length()) {
-            return dataRoot
-        }
-        val temporary = File.createTempFile("traineddata-", ".tmp", tessdataDirectory)
-        try {
-            payload.inputStream().use { input ->
-                temporary.outputStream().use { output ->
-                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                    while (true) {
-                        checkCancellation()
-                        val read = input.read(buffer)
-                        if (read < 0) break
-                        output.write(buffer, 0, read)
+        for ((language, code) in staged.distinctBy { it.second }) {
+            val payload = language.payloadFile
+            val target = File(tessdataDirectory, "$code.traineddata")
+            if (target.isFile && target.length() == payload.length()) {
+                continue
+            }
+            val temporary = File.createTempFile("traineddata-", ".tmp", tessdataDirectory)
+            try {
+                payload.inputStream().use { input ->
+                    temporary.outputStream().use { output ->
+                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                        while (true) {
+                            checkCancellation()
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            output.write(buffer, 0, read)
+                        }
                     }
                 }
+                moveIntoPlace(temporary, target)
+            } finally {
+                if (temporary.exists()) temporary.delete()
             }
-            moveIntoPlace(temporary, target)
-            return dataRoot
-        } finally {
-            if (temporary.exists()) temporary.delete()
         }
+        return dataRoot
     }
 
     private fun collectWords(api: TessBaseAPI, checkCancellation: () -> Unit): List<OcrWord> {

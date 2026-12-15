@@ -7,7 +7,8 @@ package com.universaldocumentstudio.app.domain.ocr
  * - be called off the main thread (the coordinator switches dispatchers);
  * - invoke [checkCancellation] between chunks and phases and throw [kotlinx.coroutines.CancellationException]
  *   when it does, so long work is cooperatively cancellable;
- * - consume only the verified local [PrintedOcrEngineRequest.payloadFile] and never download;
+ * - consume only the verified local [PrintedOcrEngineRequest.payloadFile] and
+ *   [PrintedOcrEngineRequest.companions] payloads and never download;
  * - return typed [PrintedOcrResult.Unsupported] or [PrintedOcrResult.Failure] instead of inventing
  *   text, and never log document content.
  *

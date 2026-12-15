@@ -35,7 +35,7 @@ Phase 0 and Phase 1 are complete. Phase 2 is in progress; prompts are added per 
 - [x] P2.4 Embedded image extraction
 - [x] P2.5 OCR language pack manager
 - [x] P2.6 English OCR integration
-- [ ] P2.7 Myanmar OCR integration
+- [x] P2.7 Myanmar OCR integration
 - [ ] P2.8 Table/layout detection and review
 - [ ] P2.9 Document quality assessment and adaptive preprocessing pipeline
 - [ ] P2.10 Layout analysis, reading order and region classification

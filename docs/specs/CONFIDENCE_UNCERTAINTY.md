@@ -71,3 +71,13 @@ treating out-of-range or non-finite values as unknown. Words/blocks keep confide
 the page records engine, version, pack id/version label and preprocessing provenance. This is not
 calibration and is not merged into Document IR yet; low-confidence review, persistence and the
 review UI remain P2.14/P2.15.
+
+## Implementation status (P2.7)
+P2.7 added `domain.ocr.OcrTextQuality`/`OcrTextDisposition`, a pure classifier that separates
+`RECOGNIZED`, `LOW_CONFIDENCE`, `UNREADABLE` (blank text) and `UNKNOWN_CONFIDENCE` (text but no score)
+without inventing a value. Its default 60% threshold is an explicitly uncalibrated product review
+policy that callers can override; a probability-scale score is converted before comparison, and
+`lowConfidenceWords`/`isUnreadable` expose the result for a future review surface. Pages now also
+record companion pack provenance for mixed Burmese/English recognition. This is still not
+calibration and not merged into Document IR; the review UI, persistence and threshold validation on
+real Burmese output remain P2.14/P2.15 and require an on-device benchmark.

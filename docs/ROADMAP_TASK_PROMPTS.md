@@ -2,7 +2,7 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-15):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.6 are complete; Phase 2 is in progress. Next task is P2.7 (Myanmar OCR integration). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-15):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.7 are complete; Phase 2 is in progress. Next task is P2.8 (table/layout detection and review). Completed prompts stay below for reference; do not rerun them.
 
 ## P2.1 — PDF text and geometry extraction (complete)
 Introduce only the production PDF extraction contract and its platform implementation behind a replaceable engine interface: page count/size, text runs with source geometry and mappings, typed unsupported or unavailable cases (for example API 26-29 text extraction), cancellation and bounded memory, and tests against the existing committed corpus plus a synthetic probe. Reuse the P0.5 findings where they apply. Do not add OCR, layout reconstruction, editing, export or AI in this task.
@@ -22,7 +22,7 @@ Implement only the local OCR language-pack contract and manager: language/script
 ## P2.6 - English OCR integration (complete)
 Implement only a replaceable, Compose-free printed-OCR contract and a local English recognition path that consumes an installed language pack from the P2.5 repository. Preserve raw and normalized text, word/text boxes and confidence only where the engine exposes them; bound input dimensions and output text, run off the main thread, propagate cancellation and return typed unsupported or failure outcomes without inventing content. Add focused tests against the committed corpus and malformed inputs. Do not add Myanmar, layout/table/math recognition, handwriting, editing, export, AI, cloud, downloads from an unreviewed source, UI or unrelated dependencies/schema changes.
 
-## P2.7 - Myanmar OCR integration
+## P2.7 - Myanmar OCR integration (complete)
 Extend only the existing printed-OCR path to Myanmar (`mya`) by wiring the reviewed language pack through the same repository and recognizer contract. Benchmark printed Burmese on the committed corpus before making quality claims, distinguish low-confidence or unreadable output from recognized text, and keep the source image immutable. Add focused tests for pack selection, mixed Burmese/English input and malformed or unsupported cases. Do not add handwriting recognition, layout/table/math reconstruction, editing, export, AI, cloud, downloads from an unreviewed source, UI or unrelated dependencies/schema changes.
 
 ## P1.5 — App settings foundation

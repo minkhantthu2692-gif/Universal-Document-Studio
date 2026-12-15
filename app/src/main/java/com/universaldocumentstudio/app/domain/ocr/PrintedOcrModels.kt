@@ -97,11 +97,27 @@ data class OcrTextBlock(
 }
 
 /**
+ * Provenance of one additional language pack used alongside the primary pack, for example English
+ * during mixed Burmese/English recognition.
+ */
+data class OcrPackReference(
+    val packId: OcrPackId,
+    val versionCode: Long,
+    val versionLabel: String,
+) {
+    init {
+        require(versionCode > 0) { "versionCode must be positive" }
+        require(versionLabel.isNotBlank()) { "versionLabel must not be blank" }
+    }
+}
+
+/**
  * Immutable recognition output for one image.
  *
  * [rawText] is the engine text exactly as returned. [normalizedText] only unifies line endings via
  * [normalizeOcrText]; it never trims, transliterates or "corrects" content. Structured [words] and
- * [blocks] are retained only where the engine exposes them.
+ * [blocks] are retained only where the engine exposes them. [companionPacks] records any additional
+ * language packs used for mixed-script recognition; the primary pack is [packId].
  */
 data class PrintedOcrPage(
     val rawText: String,
@@ -117,6 +133,7 @@ data class PrintedOcrPage(
     val preprocessing: OcrPreprocessingVariant,
     val imageWidthPx: Int,
     val imageHeightPx: Int,
+    val companionPacks: List<OcrPackReference> = emptyList(),
 ) {
     init {
         require(normalizedText == normalizeOcrText(rawText)) {
@@ -163,15 +180,29 @@ data class OcrRecognitionLimits(
 data class PrintedOcrRequest(
     val imageFile: File,
     val packId: OcrPackId,
+    /**
+     * Additional language packs recognized alongside [packId], for example an English pack for a
+     * mixed Burmese/English page. They are verified and must be installed; a missing companion is
+     * reported rather than silently dropped, so output behaviour never changes unnoticed.
+     */
+    val companionPackIds: List<OcrPackId> = emptyList(),
     /** Optional source-pixel region to restrict recognition to, for example one page cell. */
     val region: OcrPixelRect? = null,
 )
 
-/** A request from the coordinator to a concrete engine; carries the verified pack payload. */
+/** One verified language input handed to an engine: its pack metadata and local payload file. */
+data class OcrEngineLanguageInput(
+    val pack: InstalledOcrLanguagePack,
+    val payloadFile: File,
+)
+
+/** A request from the coordinator to a concrete engine; carries the verified pack payloads. */
 data class PrintedOcrEngineRequest(
     val imageFile: File,
     val payloadFile: File,
     val pack: InstalledOcrLanguagePack,
+    /** Additional verified language inputs for mixed-script recognition, primary first after [pack]. */
+    val companions: List<OcrEngineLanguageInput> = emptyList(),
     val region: OcrPixelRect?,
     val limits: OcrRecognitionLimits,
 )

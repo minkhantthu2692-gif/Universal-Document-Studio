@@ -38,12 +38,15 @@ class LocalPrintedOcrRecognizerTest {
         fixture: Fixture,
         bytes: ByteArray = "traineddata-bytes".toByteArray(),
         versionCode: Long = 1,
+        packId: String = "tesseract-eng",
+        languageTag: String = "en",
+        script: String = "Latn",
     ): InstalledOcrLanguagePack {
         val source = temporaryFolder.newFile("source-${UUID.randomUUID()}.traineddata")
             .apply { writeBytes(bytes) }
         val manifest = OcrLanguagePackManifest(
-            packId = OcrPackId("tesseract-eng"),
-            language = OcrLanguage("en", "Latn"),
+            packId = OcrPackId(packId),
+            language = OcrLanguage(languageTag, script),
             engine = OcrEngineId("tesseract"),
             versionCode = versionCode,
             versionLabel = "v$versionCode",
@@ -101,6 +104,133 @@ class LocalPrintedOcrRecognizerTest {
         assertEquals(1, engine.invocations)
         assertNotNull(seenPayload)
         assertEquals(fixture.repository.payloadFile(installed.manifest.packId), seenPayload)
+    }
+
+    @Test
+    fun `companion pack is verified and passed to the engine`() = runTest {
+        val fixture = fixture()
+        val myanmar = install(
+            fixture,
+            bytes = "mya-bytes".toByteArray(),
+            packId = "tesseract-mya",
+            languageTag = "my",
+            script = "Mymr",
+        )
+        val english = install(
+            fixture,
+            bytes = "eng-bytes".toByteArray(),
+            packId = "tesseract-eng",
+            languageTag = "en",
+            script = "Latn",
+        )
+        var seenCompanions: List<OcrEngineLanguageInput> = emptyList()
+        val engine = FakeEngine(PrintedOcrResult.Success(page(myanmar))) {
+            seenCompanions = it.companions
+        }
+
+        val result = recognizer(engine, fixture).recognize(
+            PrintedOcrRequest(
+                imageFile = image(fixture),
+                packId = myanmar.manifest.packId,
+                companionPackIds = listOf(english.manifest.packId),
+            ),
+        )
+
+        assertEquals(1, engine.invocations)
+        assertTrue(result is PrintedOcrResult.Success)
+        assertEquals(1, seenCompanions.size)
+        assertEquals(english.manifest.packId, seenCompanions.single().pack.manifest.packId)
+        assertEquals(
+            fixture.repository.payloadFile(english.manifest.packId),
+            seenCompanions.single().payloadFile,
+        )
+    }
+
+    @Test
+    fun `missing companion pack is reported without invoking the engine`() = runTest {
+        val fixture = fixture()
+        val myanmar = install(
+            fixture,
+            bytes = "mya-bytes".toByteArray(),
+            packId = "tesseract-mya",
+            languageTag = "my",
+            script = "Mymr",
+        )
+        val engine = FakeEngine(PrintedOcrResult.Failure(PrintedOcrFailureReason.UNKNOWN))
+
+        val result = recognizer(engine, fixture).recognize(
+            PrintedOcrRequest(
+                imageFile = image(fixture),
+                packId = myanmar.manifest.packId,
+                companionPackIds = listOf(OcrPackId("tesseract-eng")),
+            ),
+        )
+
+        assertEquals(PrintedOcrResult.PackNotInstalled(OcrPackId("tesseract-eng")), result)
+        assertEquals(0, engine.invocations)
+    }
+
+    @Test
+    fun `corrupted companion pack is rejected before the engine runs`() = runTest {
+        val fixture = fixture()
+        val myanmar = install(
+            fixture,
+            bytes = "mya-bytes".toByteArray(),
+            packId = "tesseract-mya",
+            languageTag = "my",
+            script = "Mymr",
+        )
+        val english = install(
+            fixture,
+            bytes = "eng-bytes".toByteArray(),
+            packId = "tesseract-eng",
+            languageTag = "en",
+            script = "Latn",
+        )
+        val payload = fixture.repository.payloadFile(english.manifest.packId)!!
+        val tampered = payload.readBytes()
+        tampered[0] = (tampered[0] + 1).toByte()
+        payload.writeBytes(tampered)
+        val engine = FakeEngine(PrintedOcrResult.Failure(PrintedOcrFailureReason.UNKNOWN))
+
+        val result = recognizer(engine, fixture).recognize(
+            PrintedOcrRequest(
+                imageFile = image(fixture),
+                packId = myanmar.manifest.packId,
+                companionPackIds = listOf(english.manifest.packId),
+            ),
+        )
+
+        assertTrue(result is PrintedOcrResult.PackCorrupted)
+        assertEquals(english.manifest.packId, (result as PrintedOcrResult.PackCorrupted).packId)
+        assertEquals(0, engine.invocations)
+    }
+
+    @Test
+    fun `primary repeated as a companion is ignored`() = runTest {
+        val fixture = fixture()
+        val myanmar = install(
+            fixture,
+            bytes = "mya-bytes".toByteArray(),
+            packId = "tesseract-mya",
+            languageTag = "my",
+            script = "Mymr",
+        )
+        var seenCompanions: List<OcrEngineLanguageInput> = emptyList()
+        val engine = FakeEngine(PrintedOcrResult.Success(page(myanmar))) {
+            seenCompanions = it.companions
+        }
+
+        recognizer(engine, fixture).recognize(
+            PrintedOcrRequest(
+                imageFile = image(fixture),
+                packId = myanmar.manifest.packId,
+                companionPackIds = listOf(myanmar.manifest.packId, myanmar.manifest.packId),
+            ),
+        )
+
+        assertEquals(1, engine.invocations)
+        assertTrue(seenCompanions.isEmpty())
     }
 
     @Test
