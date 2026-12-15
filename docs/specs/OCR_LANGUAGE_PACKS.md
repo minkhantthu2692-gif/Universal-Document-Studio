@@ -14,5 +14,12 @@
 ## Myanmar-specific validation
 Test Unicode Myanmar, stacked characters, combining marks, Myanmar-English mixed lines, rotated scans, tables, low-resolution scans and multiple columns. Preserve raw OCR output, normalized text, bounding boxes and confidence.
 
-## Implementation status (P0.9)
-No language-pack manager exists yet. P0.8 identified the first candidate payload (`tessdata_fast/mya`, 4.64 MB, SHA-256 recorded in `tools/ocr_bench/BENCHMARK.md`) and confirmed the need for versioning, checksums and license records; P2.5 owns the manager.
+## Implementation status (P2.5)
+The local pack manager is implemented; no OCR engine is integrated yet.
+
+- `domain.ocr` (Compose-free, Android-free): `OcrLanguage` (language tag plus ISO 15924 script), `OcrEngineId`, validated `OcrPackId` (filesystem-safe) and `OcrPackChecksum` (lowercase SHA-256), `OcrPackSource` (origin, license name/URL) and `OcrLanguagePackManifest` (id, language, engine, monotonic version code, version label, byte size, checksum, source/license, minimum app version code).
+- `domain.ocr.OcrLanguagePackRepository`: installed-pack Flow, verified atomic `install`, `remove` (blocked by dependents unless confirmed), `updateStatus` (not installed/up-to-date/update available/installed newer), `verify` (re-hash) and `isOfflineAvailable`. Install takes a caller-supplied local `File`; the manifest is never trusted alone, so a future downloader must stage bytes and use the same verified path.
+- `data.ocr.LocalOcrLanguagePackRepository`: app-private layout of `files/<packId>-<sha256-16>.pack`, `staging/` and an atomically written versioned `pack-index.json`. It streams and hashes off the main thread, checks compatibility/size/checksum before committing, validates ids and resolved paths, reuses byte-identical payloads, removes a replaced payload only after the index commit, cleans stale staging files and is coroutine-cancellable without leaving a partial install.
+- Project-dependency warnings use an injected `OcrPackDependencyChecker`; projects are not yet linked to packs and no Room schema changed. A corrupt index falls back to an empty install list and leaves orphan payload files.
+
+Still required before shipping any real pack: source/license review, download/import UX, the actual `tessdata` payload and its checksum/version, and OCR engine integration (P2.6 English, P2.7 Myanmar). P0.8's `tessdata_fast/mya` candidate (4.64 MB) remains a candidate only; nothing is downloaded or bundled in this task.
