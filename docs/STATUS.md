@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 3 in progress (P3.2 complete); P3.3 next
+- Overall status: Phase 3 in progress (P3.3 complete); P3.4 next
 - Current phase: Phase 3 � Reconstruction and editor
-- Current task: None active (P3.2 complete)
+- Current task: None active (P3.3 complete)
 - Last updated: 2026-12-16
 
 ## Completed
@@ -50,6 +50,7 @@
 - [x] Extraction benchmarking harness and golden corpus (P2.16)
 - [x] IR normalization and source mapping (P3.1)
 - [x] Page renderer and virtualization (P3.2)
+- [x] Rich text editor (P3.3)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -475,8 +476,16 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed (0 errors, 8 existing warnings). No dependency, version or Room schema change and no Document IR schema change.
 - Limitations: on-device PDF raster output, timing, PSS and decoder behaviour are unverified; password-protected documents always report a typed password failure because no decryption path is wired; PDFs are reopened per page; no Compose surface, processed/original comparison or export consumer exists yet (ADR-0040).
 
+## P3.3 verification
+- Added production Compose-free `domain.editor`: app-owned Myanmar/Latin cluster and script helpers, cluster-snapped style ranges, immutable rich-text values, text replacement with outside-span remapping and bounded undo/redo history.
+- Added `DocumentIrTextEditor` mapping Document IR text payload plain text/runs to rich-text state and rebuilding text payload runs while retaining role and raw text metadata.
+- Added `ui.editor.RichTextEditorRoute/Screen` with native Compose text fields, bold/italic controls, undo/redo, load sample/clear actions, English/Myanmar resources and a top-level Editor navigation destination.
+- Added 9 focused host-JVM tests covering Myanmar cluster snapping, style toggling/preservation, text remapping, bounded history and IR text-payload round trips.
+- `:app:assembleDebug`, the focused P3.3 test selector, `:app:lintDebug` and `:app:testDebugScreenshotTestDefaultTestSuite` passed (0 lint errors; existing warnings). Navigation screenshot references were updated for the intentional Editor destination. No dependency or Document IR schema change. ADR-0041 records the decision.
+- Limitations: no extracted-document loading, document persistence, P3.9 command typing coalescing/autosave or on-device Myanmar IME/IME/TalkBack verification; the editor remains an in-memory production screen.
+
 ## Next recommended task
-P3.3: Rich text editor.
+P3.4: Table editor.
 
 ## Previous recommended task (completed)
-P3.2: Page renderer and virtualization (ADR-0040).
+P3.3: Rich text editor (ADR-0041).

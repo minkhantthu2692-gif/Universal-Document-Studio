@@ -25,4 +25,9 @@ enum class StudioDestination(
         titleRes = R.string.intake_title,
         iconRes = R.drawable.ic_nav_documents,
     ),
+    EDITOR(
+        labelRes = R.string.nav_editor,
+        titleRes = R.string.editor_title,
+        iconRes = R.drawable.ic_nav_editor,
+    ),
 }

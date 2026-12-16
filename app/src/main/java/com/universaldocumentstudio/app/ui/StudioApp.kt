@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.universaldocumentstudio.app.ui.dashboard.DashboardRoute
+import com.universaldocumentstudio.app.ui.editor.RichTextEditorRoute
 import com.universaldocumentstudio.app.ui.intake.FileIntakeRoute
 import com.universaldocumentstudio.app.ui.navigation.StudioDestination
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationShell
@@ -37,6 +38,7 @@ fun StudioApp(modifier: Modifier = Modifier) {
                 )
 
                 StudioDestination.DOCUMENTS -> FileIntakeRoute()
+                StudioDestination.EDITOR -> RichTextEditorRoute()
             }
         }
     }

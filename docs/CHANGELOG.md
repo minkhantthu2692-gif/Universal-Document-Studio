@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16 - P3.3 Rich text editor
+- Added Compose-free `domain.editor` production primitives: explicit bold/italic styles and spans, Myanmar cluster snapping and script measurement, text replacement with outside-span remapping, bounded undo/redo history, composition-safe text updates and Document IR text-payload mapping.
+- Added the production `ui.editor.RichTextEditorRoute` and Material 3 editor surface, with bold/italic selection controls, undo/redo, load sample/clear actions, English/Myanmar resources and a top-level Editor navigation destination.
+- Added 9 focused host-JVM editor tests covering cluster snapping, style toggling, span remapping, history, and IR text-payload round trips. `:app:assembleDebug`, `:app:testDebugUnitTest --tests com...RichTextEditorTest`, `:app:lintDebug` and `:app:testDebugScreenshotTestDefaultTestSuite` passed. Navigation references include the new Editor preview and intentional Editor navigation-item changes. No dependency or IR schema change. ADR-0041 records the decision.
+- Limitations: document persistence, real extracted-document loading and P3.9 command/autosave grouping remain later work; on-device Myanmar IME, backspace/caret and TalkBack behaviour remains unverified.
+
 ## 2026-12-16 - P3.2 Page renderer and virtualization
 - Added Compose-free `domain.render`: replaceable `PageRenderer`/`RenderedImage`, typed success/unsupported/failure outcomes, pixel render limits, IR `PageSize` to pixel conversion, a pure visible-plus-prefetch `PageVirtualizer`, a byte/entry-bounded access-order `BoundedPageCache` with a runtime-derived budget, and a cancellation-aware `PageRenderCoordinator` that serves cache hits and never caches failures.
 - Added `data.render`: `PlatformPdfPageRenderer` using the platform `android.graphics.pdf.PdfRenderer` (API 26+) to rasterize one source page into an owned ARGB_8888 bitmap on `Dispatchers.IO`, with typed source/empty/limit/password/corruption/IO/render failures and defensive page/renderer/descriptor closing; `AndroidRenderedImage` releases the bitmap on close; `AndroidPageRenderers` selects PDF and returns typed `SOURCE_TYPE_UNSUPPORTED` for other formats.

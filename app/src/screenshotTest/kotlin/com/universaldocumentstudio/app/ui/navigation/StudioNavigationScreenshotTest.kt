@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import com.universaldocumentstudio.app.ui.dashboard.DashboardScreen
+import com.universaldocumentstudio.app.ui.editor.RichTextEditorScreen
+import com.universaldocumentstudio.app.domain.editor.RichTextDocument
 import com.universaldocumentstudio.app.ui.intake.FileIntakeScreen
 import com.universaldocumentstudio.app.ui.intake.FileIntakeUiState
 import com.universaldocumentstudio.app.ui.projects.ProjectsActions
@@ -23,6 +25,13 @@ fun NavigationHomeCompactPreview() {
 @Composable
 fun NavigationDocumentsCompactPreview() {
     ShellPreview(StudioNavigationState(StudioDestination.DOCUMENTS))
+}
+
+@PreviewTest
+@Preview(name = "editor compact", showBackground = true, widthDp = 412, heightDp = 915)
+@Composable
+fun NavigationEditorCompactPreview() {
+    ShellPreview(StudioNavigationState(StudioDestination.EDITOR))
 }
 
 @PreviewTest
@@ -52,6 +61,18 @@ private fun ShellPreview(state: StudioNavigationState) {
                     state = FileIntakeUiState(),
                     onChooseFile = {},
                     onRefresh = {},
+                )
+                StudioDestination.EDITOR -> RichTextEditorScreen(
+                    value = androidx.compose.ui.text.input.TextFieldValue("Myanmar and English"),
+                    document = RichTextDocument.of("Myanmar and English"),
+                    canUndo = false,
+                    canRedo = false,
+                    onValueChange = {},
+                    onToggle = {},
+                    onUndo = {},
+                    onRedo = {},
+                    onLoadSample = {},
+                    onClear = {},
                 )
             }
         }

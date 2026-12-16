@@ -4,6 +4,7 @@
 
     <string name="nav_home">Home</string>
     <string name="nav_documents">Documents</string>
+    <string name="nav_editor">Editor</string>
     <string name="dashboard_headline">Your local workspace</string>
     <string name="dashboard_description">Import a PDF, Word, PowerPoint, image or text file. Files are copied into private app storage and the original is never changed.</string>
     <string name="dashboard_start_title">Start with a document</string>
@@ -102,6 +103,16 @@
     <string name="rich_text_spike_stats_selection">Selection %1$d–%2$d · snapped %3$s</string>
     <string name="rich_text_spike_stats_runs">Script runs: %1$d</string>
     <string name="rich_text_spike_selection_collapsed">none</string>
+
+    <string name="editor_title">Rich text editor</string>
+    <string name="editor_note">Changes stay in memory until the document persistence task is implemented. Myanmar IME and cluster behaviour is protected for programmatic formatting.</string>
+    <string name="editor_label">Document text</string>
+    <string name="editor_bold">Bold</string>
+    <string name="editor_italic">Italic</string>
+    <string name="editor_undo">Undo</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_load_sample">Load sample</string>
+    <string name="editor_clear">Clear</string>
 
     <string name="review_spike_title">Confidence review spike</string>
     <string name="review_spike_note">Prototype only. Synthetic sample data; no document is parsed or rendered. Confidence values are illustrative and are not calibrated.</string>
