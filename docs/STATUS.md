@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 3 in progress (P3.1 complete); P3.2 next
-- Current phase: Phase 3 — Reconstruction and editor
-- Current task: None active (P3.1 complete)
+- Overall status: Phase 3 in progress (P3.2 complete); P3.3 next
+- Current phase: Phase 3 ï¿½ Reconstruction and editor
+- Current task: None active (P3.2 complete)
 - Last updated: 2026-12-16
 
 ## Completed
@@ -49,6 +49,7 @@
 - [x] Human-in-the-loop text, region, table and reading-order correction (P2.15)
 - [x] Extraction benchmarking harness and golden corpus (P2.16)
 - [x] IR normalization and source mapping (P3.1)
+- [x] Page renderer and virtualization (P3.2)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -177,6 +178,7 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - The P0.12 layout/table/equation baseline is host-JVM verified only and its corpus is synthetic, single-font, horizontal and clean. Production layout integration is P2.10, simple table span inference is P2.11 and maths recognition remains P2.12. Skew, perspective, overlapping/vertical text, ruled and nested tables, complex/merged-cell spans beyond simple rectangles, Burmese/mixed-script layout and all maths recognition remain unmeasured. No layout, table or maths model was benchmarked on Android.
 - The P0.13 handwriting benchmark is desktop-only and small: 20 in-domain IAM English lines plus one Burmese sentence from 20 BHSD writers. Mixed print/handwriting, real scans, multiple styles/fonts, the full BHSD writer-disjoint test split and all Android latency, memory and model-pack cost remain unmeasured. No handwriting engine was adopted; the strongest open Myanmar candidate is non-commercial and not Android-ready.
 - The app still cannot view, parse or edit an imported document. An imported-document tap only opens a metadata sheet that states this limitation; no document content is rendered or fabricated. Viewing/editing remains later roadmap work.
+- P3.2 adds the renderer/virtualization layer but no Compose viewer consumes it, so the app still cannot display a document page. On-device PDF raster output, timing, PSS and password handling remain unverified; non-PDF sources report typed `SOURCE_TYPE_UNSUPPORTED`, and the platform renderer reopens the PDF per page.
 - The launch splash uses the light/night window background and a static icon; it does not apply dynamic color or a user-selected theme because user settings are not persisted yet.
 - The new Compose instrumented intake test compiles but cannot run on the available Redmi Note 13 5G for the same MIUI reason as the existing Compose suite; the splash, card tap, sheet dismissal and Refresh were verified manually on that device.
 - The P0.14 confidence/correction prototype is host-JVM and screenshot verified only: no device/emulator was attached, so on-device rendering, TalkBack, IME and the debug activity were not executed. Confidence calibration, real engine integration, persistence and versioned IR provenance remain unmeasured; sample data is synthetic.
@@ -465,8 +467,16 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - Tests: 12 focused host-JVM tests under `domain.normalize` passed (6 `IrNormalizerTest`, 2 `PdfTextNormalizerTest`, 3 `PrintedOcrNormalizerTest`, 1 `LayoutNormalizerTest`), covering order canonicalization/content preservation, idempotence, JSON round-trip, fail-closed validation, mapping index queries, PDF truncation/missing pages, OCR confidence/text/provenance retention and layout placeholder honesty. `:app:assembleDebug` and `:app:lintDebug` passed (0 errors, 8 existing warnings). The full `:app:testDebugUnitTest` suite was not run because of the known pre-existing `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine` stall; no full-suite pass is claimed.
 - Limitations: no combined-document stitching, overlap resolution, OCR/layout merge, source-page rendering, editing, export, UI or device verification; PDF page text line joining is represented by per-run paragraphs; OCR words remain page-level extension metadata rather than separate IR elements; layout regions carry no text by design. No dependency, version or Room schema changed. ADR-0039 records the decision.
 
+## P3.2 verification
+- Added Compose-free `domain.render`: `PageRenderer`/`RenderedImage`, typed `PageRenderResult` (`Success`/`Unsupported`/`Failure`) with unsupported and failure reasons, `PageRenderRequest`, `PageRenderLimits` (8,192 px per side, 16,000,000 px), `PageSizing` (point/EMU/pixel to pixels; percent/unknown returns null), `PageVirtualizer` (visible plus bounded prefetch window over cumulative tops), `BoundedPageCache` (byte/entry-bounded access-order LRU that closes evicted rasters) with `PageCacheBudget`, and `PageRenderCoordinator` (cache-aware window rendering on an IO dispatcher, no caching of failures/unsupported outcomes, cancellation propagated).
+- Added `data.render`: `PlatformPdfPageRenderer` using the platform `android.graphics.pdf.PdfRenderer` for API 26+, rendering into an owned white ARGB_8888 bitmap with `RENDER_MODE_FOR_DISPLAY`, per-page open/close, typed source/empty/limit/password/corruption/IO/render failures, and `AndroidRenderedImage` releasing the bitmap on close. `AndroidPageRenderers` selects the PDF renderer and returns a typed `SOURCE_TYPE_UNSUPPORTED` renderer for every other format. Rendering runs on `Dispatchers.IO` with cooperative cancellation.
+- Scope: this task delivers the renderer/virtualization layer only. No Compose page viewer, navigation wiring, thumbnails, disk cache or working-project integration was added; non-PDF sources stay IR-only and report `SOURCE_TYPE_UNSUPPORTED` instead of a fabricated raster. The platform renderer opens the document per call, trading throughput for simple ownership.
+- Tests: 32 focused host-JVM tests passed, 0 failures (`PageSizingTest` 8, `PageVirtualizerTest` 9, `BoundedPageCacheTest` 8, `PageRenderCoordinatorTest` 7). The instrumented `PlatformPdfPageRendererInstrumentedTest` compiles in `:app:assembleDebugAndroidTest` but was not executed because no device/emulator was attached. The full `:app:testDebugUnitTest` suite was not run because of the pre-existing `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine` stall; no full-suite pass is claimed.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed (0 errors, 8 existing warnings). No dependency, version or Room schema change and no Document IR schema change.
+- Limitations: on-device PDF raster output, timing, PSS and decoder behaviour are unverified; password-protected documents always report a typed password failure because no decryption path is wired; PDFs are reopened per page; no Compose surface, processed/original comparison or export consumer exists yet (ADR-0040).
+
 ## Next recommended task
-P3.2: Page renderer and virtualization.
+P3.3: Rich text editor.
 
 ## Previous recommended task (completed)
-P3.1: IR normalization and source mapping (ADR-0039).
+P3.2: Page renderer and virtualization (ADR-0040).

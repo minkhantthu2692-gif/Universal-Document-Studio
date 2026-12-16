@@ -1,6 +1,11 @@
 # Changelog
 
-## 2026-12-16 – P3.1 IR normalization and source mapping
+## 2026-12-16 - P3.2 Page renderer and virtualization
+- Added Compose-free `domain.render`: replaceable `PageRenderer`/`RenderedImage`, typed success/unsupported/failure outcomes, pixel render limits, IR `PageSize` to pixel conversion, a pure visible-plus-prefetch `PageVirtualizer`, a byte/entry-bounded access-order `BoundedPageCache` with a runtime-derived budget, and a cancellation-aware `PageRenderCoordinator` that serves cache hits and never caches failures.
+- Added `data.render`: `PlatformPdfPageRenderer` using the platform `android.graphics.pdf.PdfRenderer` (API 26+) to rasterize one source page into an owned ARGB_8888 bitmap on `Dispatchers.IO`, with typed source/empty/limit/password/corruption/IO/render failures and defensive page/renderer/descriptor closing; `AndroidRenderedImage` releases the bitmap on close; `AndroidPageRenderers` selects PDF and returns typed `SOURCE_TYPE_UNSUPPORTED` for other formats.
+- Added 32 focused host-JVM tests and an instrumented `PlatformPdfPageRendererInstrumentedTest` (compiled, not executed: no device/emulator). `assembleDebug`, `assembleDebugAndroidTest` and `lintDebug` passed (0 errors, 8 existing warnings). No UI/viewer, dependency, Room or IR schema change. ADR-0040 records the decision.
+
+## 2026-12-16 ï¿½ P3.1 IR normalization and source mapping
 - Added Compose-free `domain.normalize` with deterministic `IrNormalizer` (safe contiguous section/element order canonicalization, fail-closed validation, idempotence, no content loss) and report/index models (`NormalizationReport`, `NormalizationOutcome`, typed diagnostics, `SourceMappingIndex`).
 - Added `PdfTextNormalizer`, `PrintedOcrNormalizer` and `LayoutNormalizer` mapping PDF runs, printed OCR pages/blocks/words and layout regions into validated fixed-layout Document IR v2 while preserving raw/normalized text, source coordinates and units, extraction methods, engine/pack/preprocessing provenance, confidence scales/unknown and extensions. Missing geometry/page data is never invented.
 - Added 12 focused JVM tests and ADR-0039; updated IR spec, architecture, test strategy, roadmap, task prompts and README. No UI, dependency, Room or IR schema change.

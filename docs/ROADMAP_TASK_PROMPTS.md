@@ -2,7 +2,10 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-16):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16 and P3.1 are complete. Next task is P3.2 (Page renderer and virtualization). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-16):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16 and P3.1-P3.2 are complete. Next task is P3.3 (Rich text editor). Completed prompts stay below for reference; do not rerun them.
+
+## P3.2 - Page renderer and virtualization (complete)
+Implement only the Compose-free renderer and virtualization layer for source pages: replaceable page-renderer/raster contracts with typed unsupported/failure outcomes and pixel limits, IR page-size to pixel conversion, visible-plus-bounded-prefetch virtualization, a memory- and entry-bounded LRU raster cache that releases evicted images, and an IO-dispatched coordinator that serves cache hits without caching failures or swallowing cancellation. Add a platform PDF source renderer and a typed unsupported renderer for non-PDF formats. Add focused host-JVM tests and a device-gated instrumented test, ADR-0040 and docs. Do not add a Compose viewer, navigation wiring, thumbnails/disk cache, export, editing, dependencies, Room or IR schema changes. ADR-0040 records the decision.
 
 ## P3.1 — IR normalization and source mapping (complete)
 Implement only the Compose-free normalization layer that converts PDF text, printed OCR and layout extraction results into validated fixed-layout Document IR v2, plus safe order canonicalization for existing IR. Preserve raw and normalized text, source coordinates/units, extraction method, engine/pack/preprocessing provenance, confidence scales or explicit unknown, extensions and source mappings; never invent missing pages, geometry, text or confidence. Fail closed on structurally invalid input, report unmapped content and ordering/diagnostic evidence, and build a source-mapping index. Add focused JVM tests, ADR-0039 and docs. Do not add stitching/merging, rendering, editing, export, UI, dependencies, Room or schema changes. ADR-0039 records the decision.
