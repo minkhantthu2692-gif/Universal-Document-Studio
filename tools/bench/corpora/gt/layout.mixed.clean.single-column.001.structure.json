@@ -1,0 +1,39 @@
+{
+  "regions": [
+    {
+      "id": "heading",
+      "kind": "HEADING",
+      "reading_order": 0,
+      "bbox": [
+        84,
+        70,
+        568,
+        32
+      ]
+    },
+    {
+      "id": "body",
+      "kind": "COLUMN",
+      "reading_order": 1,
+      "bbox": [
+        80,
+        170,
+        595,
+        752
+      ]
+    },
+    {
+      "id": "footer",
+      "kind": "FOOTER",
+      "reading_order": 2,
+      "bbox": [
+        81,
+        1284,
+        423,
+        17
+      ]
+    }
+  ],
+  "coordinateSpace": "pixels, origin top-left, bbox is [x, y, width, height], right/bottom exclusive",
+  "layout": "single_column"
+}

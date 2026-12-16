@@ -2,7 +2,10 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-16):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.15 are complete; Phase 2 is in progress. Next task is P2.16 (extraction benchmarking harness and golden corpus). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-16):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.16 are complete; Phase 2 is complete. Next task is P3.1 (IR normalization and source mapping). Completed prompts stay below for reference; do not rerun them.
+
+## P2.16 — Extraction benchmarking harness and golden corpus (complete)
+Implement the P0.15 unified extraction benchmark under `tools/bench/` without inventing accuracy values or ratifying thresholds: manifest-driven committed smoke golden corpus importing existing spike corpora plus small deterministic fixtures, metadata-only external manifest, JSON schemas, proposed-only thresholds, host runner contract and adapters, smoke/full/device/verify/record modes with per-track/per-slice reporting, critical slices shown even when unmeasured, complete configuration capture, honest recorded baseline, Python/Kotlin tests and docs. Keep production app code, dependencies, Room and UI unchanged; do not claim real-world accuracy or Android measurements. ADR-0038 records the decision.
 
 ## P2.1 — PDF text and geometry extraction (complete)
 Introduce only the production PDF extraction contract and its platform implementation behind a replaceable engine interface: page count/size, text runs with source geometry and mappings, typed unsupported or unavailable cases (for example API 26-29 text extraction), cancellation and bounded memory, and tests against the existing committed corpus plus a synthetic probe. Reuse the P0.5 findings where they apply. Do not add OCR, layout reconstruction, editing, export or AI in this task.

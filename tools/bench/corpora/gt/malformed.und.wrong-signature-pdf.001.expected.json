@@ -1,0 +1,15 @@
+{
+  "expected": "typed_rejection",
+  "acceptedCodes": [
+    "UNSUPPORTED_FORMAT",
+    "SIGNATURE_MISMATCH",
+    "PARSE_FAILED"
+  ],
+  "mustNotEmit": [
+    "text",
+    "regions",
+    "table",
+    "math"
+  ],
+  "note": "ZIP bytes saved with a .pdf name and extension."
+}

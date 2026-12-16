@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 2 in progress; P2.15 complete and P2.16 next
-- Current phase: Phase 2 - extraction (in progress)
-- Current task: None active (P2.15 complete)
+- Overall status: Phase 2 complete (P2.1-P2.16); P3.1 next
+- Current phase: Phase 2 complete; Phase 3 not started
+- Current task: None active (P2.16 complete)
 - Last updated: 2026-12-16
 
 ## Completed
@@ -47,6 +47,7 @@
 - [x] Handwriting recognition integration boundary (P2.13)
 - [x] Versioned confidence, uncertainty and low-confidence region model (P2.14)
 - [x] Human-in-the-loop text, region, table and reading-order correction (P2.15)
+- [x] Extraction benchmarking harness and golden corpus (P2.16)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -189,6 +190,7 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - P2.14 is host-JVM verified only: confidence calibration, threshold behavior on real engine output and migration of real v1 projects remain unmeasured. The 0.60 review threshold is an uncalibrated policy, not accuracy. Most producers still omit confidence or preserve the native `1.0`.
 - P2.15 review is host-JVM and screenshot verified only: there is no navigation entry or source-page renderer, no export engine consumes `ReviewResult` yet, and on-device rendering, TalkBack, IME, autosave/recovery and timing were not exercised. Only payload-compatible text roles can be reclassified; standalone uncertainty regions have no content to author; confidence remains uncalibrated.
 - The full JVM suite still stalls in the existing `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine`; P2.15 verified all other suites (524 tests across 66 suites) and did not change layout code. The full suite is not reported as passing.
+- P2.16 benchmark harness and smoke corpus are host-verified only: the smoke corpus is synthetic/small, the committed baseline is an abstaining reference runner (no accuracy evidence), the external handwriting samples resolve only after pinned fetchers populate git-ignored `.local/`, no threshold is ratified and bootstrap CI computation is not implemented. The Tesseract.js config requires local model/node_modules and its timings are desktop WASM, not Android. The device probe compiles but was not executed (no device/emulator attached); no Android latency, PSS or accuracy is claimed.
 
 ## P0.11 verification
 - Added `com.universaldocumentstudio.app.spike.image` (LumaImage, QualityAssessor, PreprocessingOps, PreprocessingPlanner, PreprocessingPipeline) with no Android, Compose or image-library imports; everything runs on the host JVM.
@@ -445,8 +447,18 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - Release APK: 40,222,717 B (38.36 MiB), +89,048 B from P2.14; no dependency/version or Room schema change, so `releaseRuntimeClasspath` remains 144 modules and `merged_native_libs/release` remains 24 `.so` files.
 - Limitations: no navigation entry, source-page renderer or export consumer; only text-role reclassification is allowed; standalone uncertainty regions cannot be authored; confidence remains uncalibrated; no device/emulator, TalkBack, IME or file-recovery verification (ADR-0037).
 
+## P2.16 verification
+- Implemented the P0.15 unified benchmark design under `tools/bench/` with no new dependency, production app code, Room schema or APK change: `bench.py` modes `validate`, `smoke`, `full`, `device`, `verify`, `record`; `bench_lib/` manifest validation, scoring rules v1, complete config capture, runner result-contract validation, report rendering and relative regression verify; stdlib-only Python (no scoring library adopted).
+- Added `manifest.json` (33 committed smoke samples importing the P0.8 printed-OCR 10, P0.11 preprocessing 10 and P0.12 layout/table/math 7 corpora by reference plus generated digital_text PDF/DOCX, figure_chart and 3 malformed fixtures; about 2.72 MiB referenced), hashed ground-truth/structure files under `corpora/gt/`, deterministic `generators/`, and metadata-only `manifest.external.json` for 20 pinned IAM-line and 20 BHSD handwriting samples resolved only from git-ignored `.local/` (unresolved samples are reported as unmeasured; hash mismatch fails closed).
+- Added JSON schemas for manifest, external manifest, runner result and thresholds; `thresholds.json` has 10 proposed gates with `value: null`, minimum sample counts and intended CI rule; no threshold is ratified and proposed rules with values are rejected. Scoring covers CER/WER/exact match, layout precision/recall/IoU/reading order, table cell/structure/text plus merged-span recovery, maths exact/normalized/symbol, rejection correctness, confidence ECE/Brier/coverage (always labelled uncalibrated), and separated host/device performance. Reports print n with statuses `measured`/`insufficient_n`/`unmeasured`, always include five critical slices even at n=0, and contain no single headline score.
+- Added host runners: `abstain_runner.py` (reference contract adapter that always abstains; not an engine) and `tesseract_js_runner.js` (optional host-only Tesseract.js WASM adapter with recorded model hashes). Verified the Tesseract.js adapter locally on the committed smoke subset: it scored 20/20 printed_ocr+preprocessing samples with 0 failures and 20 probabilistic confidence pairs; results stay in git-ignored `tools/bench/results/` and are not committed as an accuracy claim.
+- Added opt-in plain `AndroidJUnitRunner` probe `BenchmarkDeviceProbeTest` (production layout analyzer cold/warm timing and `Debug.MemoryInfo.totalPss`, schema-v1 response; skips without request/response arguments) and compiled it in `:app:assembleDebugAndroidTest`; not executed because no device/emulator was attached.
+- Tests: Python `unittest` suite passed 33 tests across 3 files (scoring rules, manifest/external/threshold validation, runner contract, smoke determinism, device ingest, verify/record regression detection, threshold lifecycle). Added Kotlin host-JVM `ExtractionBenchmarkCorpusTest` validating committed manifest hashes, proposed-only thresholds and the recorded baseline. Recorded and committed baseline `tools/bench/baselines/smoke-abstain-reference/` (summary.json/md + config.json only): 33/33 abstentions, confidence/performance unmeasured, all gates report-only; verify against itself passes.
+- The full `:app:testDebugUnitTest` suite caveat is unchanged; P2.16 changed no Kotlin production code, layout code, dependency or Room schema.
+- Limitations: smoke corpus is synthetic, small and single-font; many slices are `insufficient_n`; handwriting needs external fetchers; figure_chart/missing_content have no scoring engine; math truth with multiple equations cannot reach 1.0 from one predicted expression; bootstrap CI is not implemented and no gate is ratified; no real-world accuracy, Android latency or PSS claim is made (ADR-0038).
+
 ## Next recommended task
-P2.16: extraction benchmarking harness and golden corpus, implementing the P0.15 design without inventing accuracy or threshold claims.
+P3.1: IR normalization and source mapping.
 
 ## Previous recommended task (completed)
-P2.15: human-in-the-loop text, region, table and reading-order correction (ADR-0037).
+P2.16: extraction benchmarking harness and golden corpus (ADR-0038).

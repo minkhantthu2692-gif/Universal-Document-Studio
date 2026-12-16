@@ -1,0 +1,148 @@
+{
+  "tables": [
+    {
+      "id": "merged",
+      "bbox": [
+        135,
+        197,
+        527,
+        381
+      ],
+      "rows": 4,
+      "columns": 3,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "row_span": 1,
+          "col_span": 2,
+          "bbox": [
+            135,
+            197,
+            177,
+            22
+          ],
+          "text": "Quarterly Results"
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            614,
+            197,
+            48,
+            17
+          ],
+          "text": "Total"
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "row_span": 2,
+          "col_span": 1,
+          "bbox": [
+            136,
+            317,
+            57,
+            17
+          ],
+          "text": "North"
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            375,
+            318,
+            24,
+            20
+          ],
+          "text": "Q1"
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            616,
+            318,
+            35,
+            16
+          ],
+          "text": "120"
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            375,
+            438,
+            28,
+            20
+          ],
+          "text": "Q2"
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            616,
+            438,
+            35,
+            16
+          ],
+          "text": "140"
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            135,
+            557,
+            58,
+            17
+          ],
+          "text": "South"
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            375,
+            558,
+            28,
+            20
+          ],
+          "text": "Q3"
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            616,
+            558,
+            35,
+            16
+          ],
+          "text": "160"
+        }
+      ]
+    }
+  ],
+  "layout": "merged_table"
+}

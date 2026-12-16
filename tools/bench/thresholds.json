@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "minAggregateSamples": 3,
+  "regressionTolerance": 0.02,
+  "rules": [
+    {
+      "id": "printed-ocr.mymr.cer",
+      "track": "printed_ocr",
+      "slice": { "script": "Mymr" },
+      "metric": "cer",
+      "operator": "<=",
+      "value": null,
+      "minSamples": 30,
+      "ci": "bootstrap-95-upper",
+      "status": "proposed",
+      "note": "No value ratified. P2.16 keeps every gate proposed; support is not claimed."
+    },
+    {
+      "id": "printed-ocr.mixed.cer",
+      "track": "printed_ocr",
+      "slice": { "script": "mixed" },
+      "metric": "cer",
+      "operator": "<=",
+      "value": null,
+      "minSamples": 30,
+      "ci": "bootstrap-95-upper",
+      "status": "proposed",
+      "note": "No value ratified. P2.16 keeps every gate proposed; support is not claimed."
+    },
+    {
+      "id": "printed-ocr.latn.cer",
+      "track": "printed_ocr",
+      "slice": { "script": "Latn" },
+      "metric": "cer",
+      "operator": "<=",
+      "value": null,
+      "minSamples": 30,
+      "ci": "bootstrap-95-upper",
+      "status": "proposed",
+      "note": "No value ratified. P2.16 keeps every gate proposed; support is not claimed."
+    },
+    {
+      "id": "preprocessing.cer",
+      "track": "preprocessing",
+      "slice": {},
+      "metric": "cer",
+      "operator": "<=",
+      "value": null,
+      "minSamples": 30,
+      "ci": "bootstrap-95-upper",
+      "status": "proposed",
+      "note": "No value ratified; preprocessing benefits stay conditional on measured signals."
+    },
+    {
+      "id": "layout.reading-order",
+      "track": "layout",
+      "slice": {},
+      "metric": "readingOrderAccuracy",
+      "operator": ">=",
+      "value": null,
+      "minSamples": 30,
+      "ci": "bootstrap-95-lower",
+      "status": "proposed",
+      "note": "No value ratified; smoke corpus is synthetic and small."
+    },
+    {
+      "id": "table.merged-cells.structure",
+      "track": "table",
+      "slice": { "layout": "merged_cells" },
+      "metric": "structureSimilarity",
+      "operator": ">=",
+      "value": null,
+      "minSamples": 30,
+      "ci": "bootstrap-95-lower",
+      "status": "proposed",
+      "note": "No value ratified; merged-cell recovery must be reported separately."
+    },
+    {
+      "id": "math.normalized-match",
+      "track": "math",
+      "slice": {},
+      "metric": "normalizedMatchRate",
+      "operator": ">=",
+      "value": null,
+      "minSamples": 30,
+      "ci": "bootstrap-95-lower",
+      "status": "proposed",
+      "note": "No value ratified; no production maths recognizer exists."
+    },
+    {
+      "id": "handwriting.mymr.cer",
+      "track": "handwriting",
+      "slice": { "script": "Mymr" },
+      "metric": "cer",
+      "operator": "<=",
+      "value": null,
+      "minSamples": 30,
+      "ci": "bootstrap-95-upper",
+      "status": "proposed",
+      "note": "No value ratified; handwriting is never averaged with printed OCR."
+    },
+    {
+      "id": "confidence.ece",
+      "track": "*",
+      "slice": {},
+      "metric": "ece",
+      "operator": "<=",
+      "value": null,
+      "minSamples": 30,
+      "ci": "bootstrap-95-upper",
+      "status": "proposed",
+      "note": "No value ratified; confidence stays uncalibrated evidence until a gate is ratified."
+    },
+    {
+      "id": "malformed.rejection-accuracy",
+      "track": "malformed",
+      "slice": {},
+      "metric": "rejectionAccuracy",
+      "operator": ">=",
+      "value": null,
+      "minSamples": 10,
+      "ci": "bootstrap-95-lower",
+      "status": "proposed",
+      "note": "No value ratified; malformed samples assert typed rejection, not accuracy."
+    }
+  ]
+}

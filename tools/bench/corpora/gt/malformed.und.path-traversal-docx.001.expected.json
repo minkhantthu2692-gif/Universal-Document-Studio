@@ -1,0 +1,15 @@
+{
+  "expected": "typed_rejection",
+  "acceptedCodes": [
+    "PATH_TRAVERSAL",
+    "ARCHIVE_UNSAFE",
+    "PARSE_FAILED"
+  ],
+  "mustNotEmit": [
+    "text",
+    "regions",
+    "table",
+    "math"
+  ],
+  "note": "DOCX package containing a ../evil.xml entry."
+}

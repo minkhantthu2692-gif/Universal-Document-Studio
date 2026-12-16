@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://universaldocumentstudio.local/tools/bench/schema/thresholds.schema.json",
+  "title": "Extraction benchmark thresholds v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "minAggregateSamples", "regressionTolerance", "rules"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "minAggregateSamples": { "type": "integer", "minimum": 2 },
+    "regressionTolerance": { "type": "number", "minimum": 0 },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "track", "slice", "metric", "operator", "value", "minSamples", "ci", "status", "note"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "track": { "type": "string", "minLength": 1 },
+          "slice": { "type": "object" },
+          "metric": { "type": "string", "minLength": 1 },
+          "operator": { "enum": ["<=", ">="] },
+          "value": { "type": ["number", "null"] },
+          "minSamples": { "type": "integer", "minimum": 1 },
+          "ci": { "enum": ["none", "bootstrap-95-upper", "bootstrap-95-lower"] },
+          "status": { "enum": ["proposed", "ratified"] },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}

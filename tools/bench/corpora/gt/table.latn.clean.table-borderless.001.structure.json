@@ -1,0 +1,278 @@
+{
+  "tables": [
+    {
+      "id": "sales",
+      "bbox": [
+        94,
+        187,
+        665,
+        457
+      ],
+      "rows": 5,
+      "columns": 4,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            96,
+            187,
+            73,
+            22
+          ],
+          "text": "Region"
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            305,
+            188,
+            26,
+            20
+          ],
+          "text": "Q1"
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            515,
+            188,
+            28,
+            20
+          ],
+          "text": "Q2"
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            725,
+            188,
+            28,
+            20
+          ],
+          "text": "Q3"
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            96,
+            298,
+            54,
+            16
+          ],
+          "text": "North"
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            306,
+            299,
+            33,
+            15
+          ],
+          "text": "120"
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            516,
+            299,
+            33,
+            15
+          ],
+          "text": "135"
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            726,
+            299,
+            33,
+            15
+          ],
+          "text": "150"
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            95,
+            408,
+            55,
+            16
+          ],
+          "text": "South"
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            305,
+            409,
+            22,
+            15
+          ],
+          "text": "90"
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            516,
+            409,
+            33,
+            15
+          ],
+          "text": "105"
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            726,
+            409,
+            33,
+            15
+          ],
+          "text": "118"
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            96,
+            519,
+            39,
+            15
+          ],
+          "text": "East"
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            306,
+            519,
+            33,
+            15
+          ],
+          "text": "140"
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            516,
+            519,
+            33,
+            15
+          ],
+          "text": "138"
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            726,
+            519,
+            33,
+            15
+          ],
+          "text": "162"
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            94,
+            629,
+            48,
+            15
+          ],
+          "text": "West"
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            305,
+            629,
+            22,
+            15
+          ],
+          "text": "75"
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            515,
+            629,
+            22,
+            15
+          ],
+          "text": "88"
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "row_span": 1,
+          "col_span": 1,
+          "bbox": [
+            725,
+            629,
+            22,
+            15
+          ],
+          "text": "99"
+        }
+      ]
+    }
+  ],
+  "layout": "borderless_table"
+}

@@ -1,0 +1,10 @@
+{
+  "elements": [
+    {
+      "kind": "CHART",
+      "class": "bar_chart",
+      "summary": "three labelled bars Q1=120, Q2=170, Q3=220 on linear axes"
+    }
+  ],
+  "scoring": "element class and structural summary only; pixel fidelity is not scored"
+}

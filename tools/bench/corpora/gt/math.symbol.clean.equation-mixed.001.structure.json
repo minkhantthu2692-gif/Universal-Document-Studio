@@ -1,0 +1,25 @@
+{
+  "equations": [
+    {
+      "id": "eq_e_mc2",
+      "bbox": [
+        450,
+        622,
+        105,
+        28
+      ],
+      "latex": "E = mc^{2}"
+    },
+    {
+      "id": "eq_quadratic",
+      "bbox": [
+        386,
+        752,
+        228,
+        96
+      ],
+      "latex": "\\frac{-b \\pm \\sqrt{b^{2}-4ac}}{2a}"
+    }
+  ],
+  "layout": "mixed_text_equation"
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "device-projection-layout",
+  "description": "On-device projection layout probe configuration. Results are produced by the opt-in AndroidJUnitRunner probe and scored by `bench.py device`; no host timing is claimed.",
+  "runner": {
+    "kind": "device-ingest",
+    "probe": "app/src/androidTest/java/com/universaldocumentstudio/app/bench/BenchmarkDeviceProbeTest.kt"
+  },
+  "tracks": ["layout"],
+  "runMode": "device",
+  "engine": {
+    "id": "projection-layout-analysis",
+    "version": "2",
+    "description": "Production projection layout analysis engine on Android Bitmap decode."
+  },
+  "model": null,
+  "packs": [],
+  "preprocessing": {
+    "variant": "none",
+    "parameters": {}
+  },
+  "languageHints": ["mixed"],
+  "parameters": {},
+  "seed": 0,
+  "scoringRulesVersion": 1
+}

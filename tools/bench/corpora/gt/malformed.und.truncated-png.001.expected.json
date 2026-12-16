@@ -1,0 +1,15 @@
+{
+  "expected": "typed_rejection",
+  "acceptedCodes": [
+    "DECODE_FAILED",
+    "TRUNCATED_IMAGE",
+    "CORRUPT_IMAGE"
+  ],
+  "mustNotEmit": [
+    "text",
+    "regions",
+    "table",
+    "math"
+  ],
+  "note": "PNG cut mid-stream after a valid signature."
+}

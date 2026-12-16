@@ -45,14 +45,32 @@ Do not commit private documents. Use synthetic degradations, licensed samples or
 - Update benchmarks when engines, models or preprocessing change.
 - Never present benchmark results as universal accuracy guarantees.
 
+## Implementation status (P2.16)
+The harness and smoke corpus are implemented under `tools/bench/` (ADR-0038). `bench.py` provides
+`validate`, `smoke`, `full`, `device`, `verify` and `record` modes with stdlib-only scoring rules
+v1, complete configuration capture, strict runner-result validation, per-track/per-slice reports
+with `n`/median/p95 or `insufficient_n`/`unmeasured`, five always-visible critical slices, host
+vs device separation and no single headline score. `manifest.json` indexes 33 committed synthetic
+smoke samples (importing the P0.8 OCR, P0.11 preprocessing and P0.12 layout/table/math corpora by
+reference plus generated digital_text, figure_chart and malformed fixtures; ~2.72 MiB referenced).
+`manifest.external.json` indexes 20 pinned IAM-line and 20 BHSD handwriting samples as metadata
+only; they resolve from git-ignored `.local/` fetcher output and stay unmeasured until fetched.
+Ten gates in `thresholds.json` are all `proposed` with `value: null`; proposed gates with values
+are rejected and no threshold is ratified. Bootstrap CI computation is not implemented yet and
+must be added before ratifying a gate. The smoke baseline
+(`tools/bench/baselines/smoke-abstain-reference/`) records typed abstentions from the reference
+contract runner, so confidence/performance are unmeasured and no accuracy is claimed. The
+Tesseract.js host adapter is optional and requires local model files; its timings are desktop
+WASM. The opt-in plain `AndroidJUnitRunner` device probe compiles but was not executed (no
+device/emulator attached). Existing spike harnesses remain as historical evidence.
+
 ## Implementation status (P0.15)
 The corpus and harness design is complete in `docs/spikes/EXTRACTION_BENCHMARK_DESIGN.md` and
 ADR-0017: a manifest-driven set of tracks, a single host/device runner contract, per-area metrics,
 confidence calibration, robustness and device performance, a `proposed`/`ratified` threshold
-lifecycle, and a required report format. No unified harness or golden corpus exists yet;
-implementation is P2.16. The existing spike harnesses under `tools/ocr_bench`,
-`tools/preprocess_spike`, `tools/layout_spike` and `tools/handwriting_spike` remain the only
-executable benchmarks and are imported, not replaced, by P2.16.
+lifecycle, and a required report format. P2.16 implements it; the existing spike harnesses under
+`tools/ocr_bench`, `tools/preprocess_spike`, `tools/layout_spike` and
+`tools/handwriting_spike` remain historical evidence and are imported by reference.
 
 P2.12 does not add a recognition benchmark or engine. The 5 equation crops and LaTeX values in
 the P0.12 synthetic corpus are reused only to test the unsupported-only contract, source

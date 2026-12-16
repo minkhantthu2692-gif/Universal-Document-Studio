@@ -51,6 +51,22 @@ P2.14 confidence/uncertainty is exercised entirely on the host JVM. `ConfidenceM
 
 P2.15 review/correction is exercised on the host JVM plus Compose preview screenshots. `ReviewSessionTest` covers confirmation, field correction, unchanged/unknown no-ops, intentional missing clearing, payload-compatible text-role reclassification, adjacent-only in-container reading-order swaps, export exclusion, exact undo/redo, redo invalidation after new corrections, summary/filter behavior, duplicate-order rejection and missing-field invariants. `DocumentIrReviewTest` maps section/page elements, table cells, equations, images, charts, annotations and linked/standalone uncertainty regions, then applies corrections to a copy without mutating the source and reports unresolved/excluded content. `FileReviewSessionRepositoryTest` uses a temporary directory to cover round-trip, missing session, unsafe ids, oversized rejection, corrupt JSON, id/key mismatch and delete semantics. `ReviewViewModelTest` drives a fake repository on a test main dispatcher for load, failure/retry, correction autosave, save failure/retry, no-op writes, filters and undo/redo. Three host screenshot previews (needs review, decisions with corrected/missing history, load error) are committed; the review screen still has no device, TalkBack, IME or on-device recovery/autosave-timing test. All suites except the known-flaky `LocalLayoutAnalyzerTest` passed: 524 tests across 66 suites (39 new); the full suite still stalls in `cancellationPropagatesAndStopsBlockingEngine` and is not reported as passing.
 
+P2.16 extraction benchmarking is exercised by a Python `unittest` suite under
+`tools/bench/tests/` (33 tests: `test_scoring` for NFC/Myanmar mark policy, CER/WER, layout
+IoU/reading order, table spans, multi-equation maths, rejection outcomes; `test_manifest` for
+committed manifest hashes/tracks, tamper/private/traversal rejection, external manifest licensing
+and proposed-only thresholds; `test_harness` for smoke sections/determinism, critical slices,
+configuration capture, runner contract validation, missing-result failures, device-result ingest,
+device request emission without truth, verify/record regression detection and the threshold
+lifecycle). Run with `python -m unittest discover -s tools/bench/tests -v`. Kotlin host-JVM
+`ExtractionBenchmarkCorpusTest` validates the committed manifests, hashes, thresholds and the
+recorded abstention baseline inside `:app:testDebugUnitTest`; it skips if `tools/bench` is absent.
+The opt-in plain `AndroidJUnitRunner` `BenchmarkDeviceProbeTest` compiles in
+`:app:assembleDebugAndroidTest` but was not executed because no device/emulator was attached; no
+Android timing, PSS or accuracy is claimed. The Tesseract.js host adapter was exercised locally
+against the smoke subset with 0 failures and 20 probabilistic confidence pairs, but its output is
+not committed as an accuracy claim.
+
 ## Golden corpus
 Maintain representative PDF/DOCX/PPTX/images including Myanmar Unicode, mixed script, tables, charts, equations, grouped shapes, headers/footers, multiple columns and malformed files. Store expected structural summaries and visual snapshots; do not commit private user documents.
 

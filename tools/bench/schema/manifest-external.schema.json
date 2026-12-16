@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://universaldocumentstudio.local/tools/bench/schema/manifest-external.schema.json",
+  "title": "Extraction benchmark external manifest v1",
+  "description": "Pinned external corpora whose files and ground truth resolve only after the listed fetchers run into git-ignored .local/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "corpusId", "created", "description", "samples"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "corpusId": { "type": "string", "minLength": 1 },
+    "created": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "description": { "type": "string", "minLength": 1 },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "track",
+          "localMetadata",
+          "sourceSampleId",
+          "sha256",
+          "media",
+          "provenance",
+          "labels",
+          "notes"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)+$" },
+          "track": { "type": "string" },
+          "localMetadata": { "type": "string", "minLength": 1 },
+          "sourceSampleId": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "media": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mime", "width", "height"],
+            "properties": {
+              "mime": { "type": ["string", "null"] },
+              "width": { "type": ["integer", "null"] },
+              "height": { "type": ["integer", "null"] }
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "required": ["kind", "dataset", "revision", "license", "consent"],
+            "properties": {
+              "kind": { "const": "licensed" },
+              "dataset": { "type": "string" },
+              "revision": { "type": "string" },
+              "split": { "type": "string" },
+              "license": { "type": "string" },
+              "licenseNote": { "type": "string" },
+              "fetcher": { "type": "string" },
+              "consent": { "type": "null" }
+            }
+          },
+          "labels": { "type": "object" },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

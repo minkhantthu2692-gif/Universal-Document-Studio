@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://universaldocumentstudio.local/tools/bench/schema/result.schema.json",
+  "title": "Extraction benchmark runner result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "configId", "results"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "configId": { "type": "string", "minLength": 1 },
+    "results": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/result" }
+    }
+  },
+  "$defs": {
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sampleId", "configId"],
+      "properties": {
+        "sampleId": { "type": "string", "minLength": 1 },
+        "configId": { "type": "string", "minLength": 1 },
+        "text": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "raw": { "type": "string" },
+            "nfc": { "type": "string" },
+            "methodHint": { "type": ["string", "null"] }
+          }
+        },
+        "regions": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["box", "readingIndex", "class"],
+            "properties": {
+              "id": { "type": ["string", "integer", "null"] },
+              "box": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": { "type": "number" }
+              },
+              "readingIndex": { "type": "integer", "minimum": 0 },
+              "class": { "type": "string" }
+            }
+          }
+        },
+        "table": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["rows", "columns", "cells"],
+          "properties": {
+            "rows": { "type": "integer", "minimum": 0 },
+            "columns": { "type": "integer", "minimum": 0 },
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["row", "col", "text"],
+                "properties": {
+                  "row": { "type": "integer", "minimum": 0 },
+                  "col": { "type": "integer", "minimum": 0 },
+                  "rowSpan": { "type": "integer", "minimum": 1 },
+                  "colSpan": { "type": "integer", "minimum": 1 },
+                  "text": { "type": "string" },
+                  "box": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": { "type": "number" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "math": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "latex": { "type": "string" },
+            "normalized": { "type": ["string", "null"] }
+          }
+        },
+        "elements": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "supported"],
+            "properties": {
+              "kind": { "type": "string" },
+              "supported": { "type": "boolean" },
+              "reasonCode": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "confidence": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scope", "value", "scale"],
+            "properties": {
+              "scope": { "type": "string" },
+              "value": { "type": "number" },
+              "scale": { "enum": ["PROBABILITY_0_1", "PERCENT_0_100", "LOGIT_UNBOUNDED"] }
+            }
+          }
+        },
+        "timing": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "coldMs": { "type": "number", "minimum": 0 },
+            "warmMs": { "type": "array", "items": { "type": "number", "minimum": 0 } },
+            "p50Ms": { "type": "number", "minimum": 0 },
+            "p95Ms": { "type": "number", "minimum": 0 },
+            "peakPssKb": { "type": "number", "minimum": 0 },
+            "modelLoadMs": { "type": "number", "minimum": 0 },
+            "cancelMs": { "type": "number", "minimum": 0 }
+          }
+        },
+        "failures": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code"],
+            "properties": {
+              "code": { "type": "string", "minLength": 1 },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

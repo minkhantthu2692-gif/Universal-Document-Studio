@@ -204,3 +204,13 @@ P0.10 deliberately changed no version: an audit that silently upgrades cannot di
 3. Measure R8 + resource shrinking + per-ABI splits and replace the unminified 9.0 MiB baseline with an optimized figure.
 4. Revisit the deferred updates in §6 as one deliberate upgrade task with the full test suite, not incidentally during a feature.
 5. Re-audit at every new runtime dependency (Room, Hilt, OCR, network, PDFium), since today's uniformly Apache-2.0 surface will change.
+
+## 10. Benchmark tooling (P2.16)
+
+P2.16 adds no app dependency, Gradle module or version change. The extraction benchmark harness
+(`tools/bench/`) uses only the Python 3.12 standard library for scoring, manifest validation and
+reporting; Pillow is used only by the existing synthetic fixture generators, Node and
+`tesseract.js` are needed only by the optional host Tesseract.js adapter that reuses the existing
+git-ignored `tools/ocr_bench` install, and local `tessdata_fast` model files remain uncommitted.
+No scoring library was adopted, so no new license review is required. The Android device probe
+uses existing androidTest JUnit dependencies only.

@@ -1,0 +1,2 @@
+Universal Document Studio OCR baseline
+Printed English control for character error rate

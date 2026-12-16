@@ -1,0 +1,61 @@
+{
+  "regions": [
+    {
+      "id": "heading",
+      "kind": "HEADING",
+      "reading_order": 0,
+      "bbox": [
+        51,
+        40,
+        562,
+        51
+      ]
+    },
+    {
+      "id": "col1",
+      "kind": "COLUMN",
+      "reading_order": 1,
+      "bbox": [
+        50,
+        135,
+        266,
+        979
+      ]
+    },
+    {
+      "id": "col2",
+      "kind": "COLUMN",
+      "reading_order": 2,
+      "bbox": [
+        365,
+        140,
+        263,
+        983
+      ]
+    },
+    {
+      "id": "col3",
+      "kind": "COLUMN",
+      "reading_order": 3,
+      "bbox": [
+        680,
+        135,
+        265,
+        984
+      ]
+    },
+    {
+      "id": "footer",
+      "kind": "FOOTER",
+      "reading_order": 4,
+      "bbox": [
+        51,
+        1273,
+        454,
+        18
+      ]
+    }
+  ],
+  "coordinateSpace": "pixels, origin top-left, bbox is [x, y, width, height], right/bottom exclusive",
+  "layout": "three_column"
+}

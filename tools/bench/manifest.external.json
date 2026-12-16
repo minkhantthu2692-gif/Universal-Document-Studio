@@ -1,0 +1,1408 @@
+{
+  "schemaVersion": 1,
+  "corpusId": "extraction-external-v1",
+  "created": "2026-12-16",
+  "description": "Pinned external handwriting corpora. Resolved only after the listed fetchers run into git-ignored .local/; only provenance and aggregate results are committed.",
+  "samples": [
+    {
+      "id": "handwriting.iam.test-0",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_0",
+      "sha256": "2b7c98bbd7c5d1a566b5fdee8b19dd5f2b83392f60e31ca29a49ca402d9b23da",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 2611,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-1",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_1",
+      "sha256": "399153df34c8d880a52ade9920bdb512a0231af6d7a2bab7246c81a8ad555777",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 2403,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-2",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_2",
+      "sha256": "cb89900e557fcc6352c4af8cda521e9416ba5cab6a0df944e005708c8a51a484",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 3500,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-3",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_3",
+      "sha256": "a4db4c8ebe3baa62190ba381c5b361be67418d26a92bf5bf2f3e17d31f7baf65",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 2795,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-4",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_4",
+      "sha256": "fdf368804aa1bae60657d1faea9f73ec5d3f8dbc2078e265c1e25d854a3aa970",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 3271,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-5",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_5",
+      "sha256": "d943a937e03b1ea9db9924f01c935f0ff9cf42c6b2a88f1943e191204425dcad",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 2566,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-6",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_6",
+      "sha256": "54dac31c942b03cb5c9f16df5b7ba282a356db3818d255f335565ffb868a8257",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 3232,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-7",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_7",
+      "sha256": "e4a96c73c803a9d84782a886d47cc0bc978436ca5d106ea648906553a282d716",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 3278,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-8",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_8",
+      "sha256": "cb049cad9cf12acd5c0255b307da7068740623d921bfe63adb2136f520893633",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 2009,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-9",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_9",
+      "sha256": "e7aa51b4eb4ebd433a343ec9c5f5b9cd537ff63abb7b31f3944c76f6fbcd7e9a",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 1692,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-10",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_10",
+      "sha256": "185a1e9659cd80f30f708e845d24453eaa9cb5c7bcd8644ad89f5da0cb1bd7f7",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 1552,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-11",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_11",
+      "sha256": "157e8c7b3c87b9cce0b82e4e3407f261f8d30a50c648b0f1adbe1e5e2928230d",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 959,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-12",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_12",
+      "sha256": "3035f96cf228ac98bbf07be31e4aa0a4ee038d31811a6fa6cdb8b5657f6a4107",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 1903,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-13",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_13",
+      "sha256": "3d6597828da84b71c65c18d55cf7f20f789b670590142acce6ecb841d4206b15",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 524,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-14",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_14",
+      "sha256": "9172e273d3c435ebc3f3bda4511a5002347cfbf45b31461e596545104939830e",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 1394,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-15",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_15",
+      "sha256": "a3dfaf7d90f5ec499b5f5ae993cdff1b034d33add3c2b7b1670fa1fbc12b52e2",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 1394,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-16",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_16",
+      "sha256": "d20497e8db24f918f66fa07f4bd90b6102b2bba26ae4294fc7c47eab266bda7b",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 1923,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-17",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_17",
+      "sha256": "002761ad7c1d660b874b62a9e84fece117831b3cfaa38485466d809eb688b765",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 1826,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-18",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_18",
+      "sha256": "dc10ff527755c1703b92f6f52e2e65ca27a04c2be3ceef8a8273f9353a22693f",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 2209,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.iam.test-19",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/iam/metadata.json",
+      "sourceSampleId": "iam_test_19",
+      "sha256": "fe4e35c82f44176ab6f848e5c1485f99d06ca8b92587efbdb5c806880054fd31",
+      "media": {
+        "mime": "image/jpeg",
+        "width": 2028,
+        "height": 128
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "Teklia/IAM-line",
+        "revision": "fbdad97500ce54635c0d1ba306bf535cb40656cf",
+        "split": "test",
+        "license": "MIT dataset card / IAM research-use terms",
+        "licenseNote": "The Hugging Face dataset card declares MIT. The underlying IAM handwriting database has its own research-use terms; images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_iam_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "Style is not independently annotated; kept as und."
+    },
+    {
+      "id": "handwriting.bhsd.writer01-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer01_NAT_01",
+      "sha256": "0ce0ca90b435b70e0b6425cfb32477ff379dfc4b063fabc7238e2d64b831e0de",
+      "media": {
+        "mime": null,
+        "width": 1235,
+        "height": 242
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer02-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer02_NAT_01",
+      "sha256": "b9a86818760e36ad0e8c3bf682a8204b985da5a04a6767e791fbbeb480aa982b",
+      "media": {
+        "mime": null,
+        "width": 716,
+        "height": 99
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer03-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer03_NAT_01",
+      "sha256": "203f1677b8ebeb208b9083e96bdf3d538b4025ccea3948162f4a03e886f41b4c",
+      "media": {
+        "mime": null,
+        "width": 2049,
+        "height": 172
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer04-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer04_NAT_01",
+      "sha256": "137f9eb84b4bc6f8c7f49faf6382acf1c7906372b18f95fdf2de479bd3eca5c6",
+      "media": {
+        "mime": null,
+        "width": 2429,
+        "height": 467
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer05-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer05_NAT_01",
+      "sha256": "60994a1d8e1428336caa42a13244e0ee8379465f22de44c3f34338b532528aaa",
+      "media": {
+        "mime": null,
+        "width": 1164,
+        "height": 164
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer06-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer06_NAT_01",
+      "sha256": "bf403df344e59b6e6707a82f6762ba892da8ff6aaff881a0a92291bff41dfb0b",
+      "media": {
+        "mime": null,
+        "width": 2731,
+        "height": 453
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer07-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer07_NAT_01",
+      "sha256": "47cf1bd87832a56083d82dc4b1ebc2957bfc4a4d7d831c080d39ade2697f23af",
+      "media": {
+        "mime": null,
+        "width": 2225,
+        "height": 385
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer08-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer08_NAT_01",
+      "sha256": "5060860c0673021b4b741f4d2934ca29ad6a132be6b27953252f03c1b4aac347",
+      "media": {
+        "mime": null,
+        "width": 2422,
+        "height": 149
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer09-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer09_NAT_01",
+      "sha256": "6c3d71912dc7692c34b80c777aaead4e4860c12057e79e4ebbfa04e37905da15",
+      "media": {
+        "mime": null,
+        "width": 787,
+        "height": 165
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer10-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer10_NAT_01",
+      "sha256": "436a67ba40b7d902b6f8c6c81f171db559283fa97c1c537988a854f198a6d97c",
+      "media": {
+        "mime": null,
+        "width": 2502,
+        "height": 411
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer11-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer11_NAT_01",
+      "sha256": "769fc66833b2f5b48248807e332726cb355272f27fdd8d42883ede32091c9969",
+      "media": {
+        "mime": null,
+        "width": 3182,
+        "height": 392
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer12-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer12_NAT_01",
+      "sha256": "a5bd796cc74074b75cbfb655c2843f865fed197576898dc39c7460ad4b6b5f86",
+      "media": {
+        "mime": null,
+        "width": 2235,
+        "height": 176
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer13-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer13_NAT_01",
+      "sha256": "0d06be93444888b4e19fac5f1ecb0004e7b1947467ac7795a40d6d93bc9c4d16",
+      "media": {
+        "mime": null,
+        "width": 2382,
+        "height": 173
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer14-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer14_NAT_01",
+      "sha256": "36686f619cdef6243bfc70333b4b6b093dc93b3c09cb6c56f54b819b0b6fbd56",
+      "media": {
+        "mime": null,
+        "width": 2855,
+        "height": 408
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer15-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer15_NAT_01",
+      "sha256": "e1b27d65bcde7a0b6f5b1290e76cdbc82bea24d6be2a26b428a6bea2b1af4b08",
+      "media": {
+        "mime": null,
+        "width": 1817,
+        "height": 208
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer16-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer16_NAT_01",
+      "sha256": "aebbfbe6bd4236b850164093138ed8f2d4f934985c368e66da475e2281e57fe8",
+      "media": {
+        "mime": null,
+        "width": 2823,
+        "height": 292
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer17-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer17_NAT_01",
+      "sha256": "985159cd8cc56bd887dc0932df88ae8f5e9a8d6879e0f06d801c1162e6fff812",
+      "media": {
+        "mime": null,
+        "width": 3336,
+        "height": 276
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer18-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer18_NAT_01",
+      "sha256": "09d6a73f34472c6315ce00f0ae5a32c9711aca0b150998fda2e8b7c530ce0ce0",
+      "media": {
+        "mime": null,
+        "width": 1060,
+        "height": 136
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer19-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer19_NAT_01",
+      "sha256": "f7e96492af0e230156c4a85a1e262cf36d265692d1bab0dd5ce6fbd5cba206a8",
+      "media": {
+        "mime": null,
+        "width": 2468,
+        "height": 377
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    },
+    {
+      "id": "handwriting.bhsd.writer20-nat-01",
+      "track": "handwriting",
+      "localMetadata": "tools/handwriting_spike/.local/bhsd/metadata.json",
+      "sourceSampleId": "bhsd_Writer20_NAT_01",
+      "sha256": "545a47de6c324a3e7357fc2aa16e6af5f3a57fa7ce7931840a58bc9291cf0e32",
+      "media": {
+        "mime": null,
+        "width": 1112,
+        "height": 169
+      },
+      "provenance": {
+        "kind": "licensed",
+        "dataset": "DatarrX/Burmese-Handwritten-Sentence-Dataset",
+        "revision": "7e5b96a1743446e0639c92fdc391ae532964c5ae",
+        "split": "train",
+        "license": "CC-BY-4.0",
+        "licenseNote": "BHSD is released under CC BY 4.0. Sentence images and transcriptions are downloaded into git-ignored .local/ and are not committed.",
+        "consent": null,
+        "fetcher": "tools/handwriting_spike/fetch_bhsd_lines.js"
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": "und",
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "notes": "One sentence (NAT_01) across 20 writers; style is not annotated (und)."
+    }
+  ]
+}

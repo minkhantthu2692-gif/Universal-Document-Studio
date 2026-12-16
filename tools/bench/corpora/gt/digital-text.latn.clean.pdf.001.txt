@@ -1,0 +1,2 @@
+Universal Document Studio benchmark fixture
+Digital text sample for P2.16

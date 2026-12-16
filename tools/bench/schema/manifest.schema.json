@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://universaldocumentstudio.local/tools/bench/schema/manifest.schema.json",
+  "title": "Extraction benchmark smoke manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "corpusId", "created", "description", "pathBase", "samples"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "corpusId": { "type": "string", "minLength": 1 },
+    "created": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "description": { "type": "string", "minLength": 1 },
+    "pathBase": { "const": "repo-root" },
+    "generatedBy": { "type": "array", "items": { "type": "string" } },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/sample" }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["script", "degradation", "layout", "difficulty", "expectation"],
+      "properties": {
+        "script": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["Latn", "Mymr", "mixed", "symbol", "und"] }
+        },
+        "degradation": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "none",
+              "blur",
+              "motion_blur",
+              "noise",
+              "jpeg",
+              "low_res",
+              "low_contrast",
+              "shadow",
+              "glare",
+              "rotate",
+              "perspective",
+              "curved",
+              "partial"
+            ]
+          }
+        },
+        "layout": {
+          "enum": ["single_column", "multi_column", "irregular", "borderless", "merged_cells"]
+        },
+        "handwritingStyle": { "enum": ["print", "cursive", "mixed", "und", null] },
+        "difficulty": { "enum": ["clean", "typical", "hard"] },
+        "expectation": { "enum": ["supported_candidate", "known_unsupported"] }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "license", "consent"],
+      "properties": {
+        "kind": { "enum": ["synthetic", "licensed", "consented"] },
+        "generator": { "type": "string" },
+        "dataset": { "type": "string" },
+        "revision": { "type": "string" },
+        "split": { "type": "string" },
+        "fetcher": { "type": "string" },
+        "license": { "type": "string", "minLength": 1 },
+        "licenseNote": { "type": "string" },
+        "consent": { "type": ["string", "null"] }
+      }
+    },
+    "truthRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref", "format", "sha256"],
+      "properties": {
+        "kind": {
+          "enum": ["generator_text", "ink_derived", "human_transcribed", "published", "expected_error"]
+        },
+        "ref": { "type": "string", "minLength": 1 },
+        "format": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "track",
+        "file",
+        "sha256",
+        "media",
+        "provenance",
+        "labels",
+        "groundTruth",
+        "structure",
+        "notes"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)+$" },
+        "track": {
+          "enum": [
+            "digital_text",
+            "printed_ocr",
+            "preprocessing",
+            "layout",
+            "table",
+            "math",
+            "handwriting",
+            "figure_chart",
+            "malformed"
+          ]
+        },
+        "file": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "media": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mime", "width", "height"],
+          "properties": {
+            "mime": { "type": "string", "minLength": 1 },
+            "width": { "type": ["integer", "null"], "minimum": 1 },
+            "height": { "type": ["integer", "null"], "minimum": 1 }
+          }
+        },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "labels": { "$ref": "#/$defs/labels" },
+        "groundTruth": { "oneOf": [{ "$ref": "#/$defs/truthRef" }, { "type": "null" }] },
+        "structure": { "oneOf": [{ "$ref": "#/$defs/truthRef" }, { "type": "null" }] },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

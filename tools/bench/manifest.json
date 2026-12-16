@@ -1,0 +1,1236 @@
+{
+  "schemaVersion": 1,
+  "corpusId": "extraction-smoke-v1",
+  "created": "2026-12-16",
+  "description": "Committed synthetic smoke corpus for the unified extraction benchmark. Imports the existing P0.8/P0.11/P0.12 corpora by reference and adds tiny generated fixtures. No private documents, no real-world accuracy claim.",
+  "pathBase": "repo-root",
+  "generatedBy": [
+    "tools/bench/generators/generate_smoke_fixtures.py",
+    "tools/bench/generators/build_manifest.py"
+  ],
+  "samples": [
+    {
+      "id": "digital-text.latn.clean.docx.001",
+      "track": "digital_text",
+      "file": "tools/bench/corpora/digital_text/digital_text_docx.docx",
+      "sha256": "0f7acc2a6ccfad9245883dbc59bc78686706bd33a02d2ea81947ac22b8b7c9c7",
+      "media": {
+        "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "width": null,
+        "height": null
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/bench/generators/generate_smoke_fixtures.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/digital-text.latn.clean.docx.001.txt",
+        "format": "text/nfc",
+        "sha256": "04119a4daf14c3a31ac42e98c19854d00549aac89cebefbc494ef189e4c62501"
+      },
+      "structure": null,
+      "notes": "Minimal generated digital fixture; text content only."
+    },
+    {
+      "id": "digital-text.latn.clean.pdf.001",
+      "track": "digital_text",
+      "file": "tools/bench/corpora/digital_text/digital_text_pdf.pdf",
+      "sha256": "a6913929e1fc389f322ed4657f65e0c86c53c185c1c7be6d1b44cfebe1dfeeb6",
+      "media": {
+        "mime": "application/pdf",
+        "width": null,
+        "height": null
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/bench/generators/generate_smoke_fixtures.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/digital-text.latn.clean.pdf.001.txt",
+        "format": "text/nfc",
+        "sha256": "04119a4daf14c3a31ac42e98c19854d00549aac89cebefbc494ef189e4c62501"
+      },
+      "structure": null,
+      "notes": "Minimal generated digital fixture; text content only."
+    },
+    {
+      "id": "figure-chart.latn.clean.bar-chart.001",
+      "track": "figure_chart",
+      "file": "tools/bench/corpora/figure_chart/figure_chart_bar.png",
+      "sha256": "20a2bb69a8f7ccdca5865a5837f69a9452439c297521cca3306243dce2683159",
+      "media": {
+        "mime": "image/png",
+        "width": 640,
+        "height": 400
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/bench/generators/generate_smoke_fixtures.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "known_unsupported"
+      },
+      "groundTruth": null,
+      "structure": {
+        "kind": "ink_derived",
+        "ref": "tools/bench/corpora/gt/figure-chart.latn.clean.bar-chart.001.structure.json",
+        "format": "application/json",
+        "sha256": "5159512cafda31685a9b4f7030f867f29c50509ccd6e24e6607d19d6b5b17ca5"
+      },
+      "notes": "Deliberate known-unsupported control: no figure/chart analyzer exists yet."
+    },
+    {
+      "id": "layout.mixed.clean.single-column.001",
+      "track": "layout",
+      "file": "tools/layout_spike/corpus/single_column.png",
+      "sha256": "09acc35212d411e728c295d646e64abb7346ca35a81f7826307e7b93aa1f3d22",
+      "media": {
+        "mime": "image/png",
+        "width": 1000,
+        "height": 1400
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/layout_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": null,
+      "structure": {
+        "kind": "ink_derived",
+        "ref": "tools/bench/corpora/gt/layout.mixed.clean.single-column.001.structure.json",
+        "format": "application/json",
+        "sha256": "82014a88e0a7cab97df8c46a5e26c7cbb26dca3e4f2d6880c69926b60ef2debe"
+      },
+      "notes": "control: one text column, no gutter"
+    },
+    {
+      "id": "layout.mixed.clean.three-column.001",
+      "track": "layout",
+      "file": "tools/layout_spike/corpus/three_column.png",
+      "sha256": "0b1f24655e15737d7cf36cad4971aaa43c555cbd252aed1bcb9f28d85c7e1b59",
+      "media": {
+        "mime": "image/png",
+        "width": 1000,
+        "height": 1400
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/layout_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "multi_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": null,
+      "structure": {
+        "kind": "ink_derived",
+        "ref": "tools/bench/corpora/gt/layout.mixed.clean.three-column.001.structure.json",
+        "format": "application/json",
+        "sha256": "abbf28e1c5e05bb25a1088f13f4793c4361570be86e908d32795be39c57a48ad"
+      },
+      "notes": "three equal columns with 45 px gutters; reading order is column-major"
+    },
+    {
+      "id": "layout.mixed.clean.two-column.001",
+      "track": "layout",
+      "file": "tools/layout_spike/corpus/two_column.png",
+      "sha256": "ad9be37070bb6cf7c5fe2f0718db4e3bef68e42510444471153784fb08799357",
+      "media": {
+        "mime": "image/png",
+        "width": 1000,
+        "height": 1400
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/layout_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "multi_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": null,
+      "structure": {
+        "kind": "ink_derived",
+        "ref": "tools/bench/corpora/gt/layout.mixed.clean.two-column.001.structure.json",
+        "format": "application/json",
+        "sha256": "778b6db5422ca081c0a2d21058fc50e0443f7c21eefd10f19e6ca337a54716d0"
+      },
+      "notes": "heading over a two-column body with a footer; reading order is column-major"
+    },
+    {
+      "id": "malformed.und.path-traversal-docx.001",
+      "track": "malformed",
+      "file": "tools/bench/corpora/malformed/malformed_traversal.docx",
+      "sha256": "95089a73916f737fa6146ccc62329a60aea8c685442dc78254c036c703e5f230",
+      "media": {
+        "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "width": null,
+        "height": null
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/bench/generators/generate_smoke_fixtures.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "und"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "hard",
+        "expectation": "known_unsupported"
+      },
+      "groundTruth": {
+        "kind": "expected_error",
+        "ref": "tools/bench/corpora/gt/malformed.und.path-traversal-docx.001.expected.json",
+        "format": "application/json",
+        "sha256": "0d41cc4f9dedd5877bb2c0c56dcf22fb9fbec88a93c4b4e85da0bee819b73f4b"
+      },
+      "structure": null,
+      "notes": "DOCX package containing a ../evil.xml entry."
+    },
+    {
+      "id": "malformed.und.truncated-png.001",
+      "track": "malformed",
+      "file": "tools/bench/corpora/malformed/malformed_truncated.png",
+      "sha256": "304bc02d6887407528f5de927d5d8cca7bdd810237e639cca92b6455fb8c56e3",
+      "media": {
+        "mime": "image/png",
+        "width": null,
+        "height": null
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/bench/generators/generate_smoke_fixtures.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "und"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "hard",
+        "expectation": "known_unsupported"
+      },
+      "groundTruth": {
+        "kind": "expected_error",
+        "ref": "tools/bench/corpora/gt/malformed.und.truncated-png.001.expected.json",
+        "format": "application/json",
+        "sha256": "1ab3b955859d4510189447ae1ae11c3a7dc12eeb549157d0ec38a436cc4d77a9"
+      },
+      "structure": null,
+      "notes": "PNG cut mid-stream after a valid signature."
+    },
+    {
+      "id": "malformed.und.wrong-signature-pdf.001",
+      "track": "malformed",
+      "file": "tools/bench/corpora/malformed/malformed_wrong_sig.pdf",
+      "sha256": "2988349b96ea6d60939b7745b9a020f17c2cbdc10ffb81fb8247821fca4fbd64",
+      "media": {
+        "mime": "application/pdf",
+        "width": null,
+        "height": null
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/bench/generators/generate_smoke_fixtures.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "und"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "hard",
+        "expectation": "known_unsupported"
+      },
+      "groundTruth": {
+        "kind": "expected_error",
+        "ref": "tools/bench/corpora/gt/malformed.und.wrong-signature-pdf.001.expected.json",
+        "format": "application/json",
+        "sha256": "07deb46594eff5e509b7b2e804eb00511996c546da607c3e65f1c8e75aaed202"
+      },
+      "structure": null,
+      "notes": "ZIP bytes saved with a .pdf name and extension."
+    },
+    {
+      "id": "math.symbol.clean.equation-block.001",
+      "track": "math",
+      "file": "tools/layout_spike/corpus/equation_block.png",
+      "sha256": "f4548e3d2717a07a687690d8bedae80a2bd768370f6748d6f20a2b7b4dadd072",
+      "media": {
+        "mime": "image/png",
+        "width": 1000,
+        "height": 1400
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/layout_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "symbol"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": null,
+      "structure": {
+        "kind": "ink_derived",
+        "ref": "tools/bench/corpora/gt/math.symbol.clean.equation-block.001.structure.json",
+        "format": "application/json",
+        "sha256": "609b167655d21747f287daed7713c10be1cabf2149b7d810c1bcbc89368159e8"
+      },
+      "notes": "three centred display equations rendered with CSS, LaTeX ground truth"
+    },
+    {
+      "id": "math.symbol.clean.equation-mixed.001",
+      "track": "math",
+      "file": "tools/layout_spike/corpus/equation_mixed.png",
+      "sha256": "8a2a38e270181bbb31db1c1f6da365250ba6f1c20db35fd4dde94684ea40c1b3",
+      "media": {
+        "mime": "image/png",
+        "width": 1000,
+        "height": 1400
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/layout_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "symbol"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": null,
+      "structure": {
+        "kind": "ink_derived",
+        "ref": "tools/bench/corpora/gt/math.symbol.clean.equation-mixed.001.structure.json",
+        "format": "application/json",
+        "sha256": "feab39358ef07edd29663d5b2f6540aad29abfd43471c1c18c8fa37675492d4f"
+      },
+      "notes": "text paragraph, display equations, then more text"
+    },
+    {
+      "id": "preprocessing.mixed.blur-gauss.001",
+      "track": "preprocessing",
+      "file": "tools/preprocess_spike/corpus/blur_gauss.png",
+      "sha256": "13cdd02f35d7cb0ad3b1845c51ec1bebab269946a5060831e89a7c3f49243fd4",
+      "media": {
+        "mime": "image/png",
+        "width": 1060,
+        "height": 496
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/preprocess_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "blur"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "hard",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/preprocessing.mixed.blur-gauss.001.txt",
+        "format": "text/nfc",
+        "sha256": "fc0d4ebe80301e40449f460a81d049a7620642671c5101703c7f307e5dc2494c"
+      },
+      "structure": null,
+      "notes": "Gaussian blur radius 1.3"
+    },
+    {
+      "id": "preprocessing.mixed.blur-motion.001",
+      "track": "preprocessing",
+      "file": "tools/preprocess_spike/corpus/blur_motion.png",
+      "sha256": "606d92fe27bd8abd9dfc73321c9581072e9d6331c496ada1788678b4815ebaea",
+      "media": {
+        "mime": "image/png",
+        "width": 1060,
+        "height": 496
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/preprocess_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "motion_blur"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "hard",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/preprocessing.mixed.blur-motion.001.txt",
+        "format": "text/nfc",
+        "sha256": "fc0d4ebe80301e40449f460a81d049a7620642671c5101703c7f307e5dc2494c"
+      },
+      "structure": null,
+      "notes": "horizontal 5 px box blur"
+    },
+    {
+      "id": "preprocessing.mixed.clean.001",
+      "track": "preprocessing",
+      "file": "tools/preprocess_spike/corpus/clean.png",
+      "sha256": "3796a0c4ead0422bbea58489c39577b6cadef8725b2d66eb6bb8c051dfbf14b3",
+      "media": {
+        "mime": "image/png",
+        "width": 1060,
+        "height": 496
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/preprocess_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/preprocessing.mixed.clean.001.txt",
+        "format": "text/nfc",
+        "sha256": "fc0d4ebe80301e40449f460a81d049a7620642671c5101703c7f307e5dc2494c"
+      },
+      "structure": null,
+      "notes": "control page, no degradation"
+    },
+    {
+      "id": "preprocessing.mixed.glare.001",
+      "track": "preprocessing",
+      "file": "tools/preprocess_spike/corpus/glare.png",
+      "sha256": "d2e84e0e55baa645976854eaefd8845d4d3f35d5e4cbd3c4c7939edce67934ed",
+      "media": {
+        "mime": "image/png",
+        "width": 1060,
+        "height": 496
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/preprocess_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "glare"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "hard",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/preprocessing.mixed.glare.001.txt",
+        "format": "text/nfc",
+        "sha256": "fc0d4ebe80301e40449f460a81d049a7620642671c5101703c7f307e5dc2494c"
+      },
+      "structure": null,
+      "notes": "radial specular reflection washing out the top right"
+    },
+    {
+      "id": "preprocessing.mixed.low-contrast.001",
+      "track": "preprocessing",
+      "file": "tools/preprocess_spike/corpus/low_contrast.png",
+      "sha256": "b7a794705d7feffe85848f79595acd1abf108f73a1100a18b25c2e3bdbf7caf9",
+      "media": {
+        "mime": "image/png",
+        "width": 1060,
+        "height": 496
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/preprocess_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "low_contrast"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "hard",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/preprocessing.mixed.low-contrast.001.txt",
+        "format": "text/nfc",
+        "sha256": "fc0d4ebe80301e40449f460a81d049a7620642671c5101703c7f307e5dc2494c"
+      },
+      "structure": null,
+      "notes": "text blended 58% toward grey"
+    },
+    {
+      "id": "preprocessing.mixed.lowres.001",
+      "track": "preprocessing",
+      "file": "tools/preprocess_spike/corpus/lowres.png",
+      "sha256": "60e43572fda037b0ad18e4c51d84c415b408f41bae93cb0ec5656cd69fe14f98",
+      "media": {
+        "mime": "image/png",
+        "width": 530,
+        "height": 248
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/preprocess_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "low_res"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "hard",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/preprocessing.mixed.lowres.001.txt",
+        "format": "text/nfc",
+        "sha256": "fc0d4ebe80301e40449f460a81d049a7620642671c5101703c7f307e5dc2494c"
+      },
+      "structure": null,
+      "notes": "50% downscale, roughly 20 px text height"
+    },
+    {
+      "id": "preprocessing.mixed.noise-jpeg.001",
+      "track": "preprocessing",
+      "file": "tools/preprocess_spike/corpus/noise_jpeg.png",
+      "sha256": "cdaf94a146ff092ebcb6dd6fee70058f8f9062e9650582ddfcbb08f3ae747b3d",
+      "media": {
+        "mime": "image/png",
+        "width": 1060,
+        "height": 496
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/preprocess_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "jpeg",
+          "noise"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "hard",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/preprocessing.mixed.noise-jpeg.001.txt",
+        "format": "text/nfc",
+        "sha256": "fc0d4ebe80301e40449f460a81d049a7620642671c5101703c7f307e5dc2494c"
+      },
+      "structure": null,
+      "notes": "JPEG quality 28 plus 1.5% salt and 1.5% pepper pixels"
+    },
+    {
+      "id": "preprocessing.mixed.perspective.001",
+      "track": "preprocessing",
+      "file": "tools/preprocess_spike/corpus/perspective.png",
+      "sha256": "bd53eacd6f955e25bca20f9c94cf721d6d71e203770bdef1c06eaf69fba52818",
+      "media": {
+        "mime": "image/png",
+        "width": 1060,
+        "height": 496
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/preprocess_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "perspective"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "hard",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/preprocessing.mixed.perspective.001.txt",
+        "format": "text/nfc",
+        "sha256": "fc0d4ebe80301e40449f460a81d049a7620642671c5101703c7f307e5dc2494c"
+      },
+      "structure": null,
+      "notes": "trapezoidal keystone distortion"
+    },
+    {
+      "id": "preprocessing.mixed.rotated-4deg.001",
+      "track": "preprocessing",
+      "file": "tools/preprocess_spike/corpus/rotated_4deg.png",
+      "sha256": "30b98a729a7344e4e4d9f5e8573b21f52dd54cc327f4dce264eec26d4a5b5308",
+      "media": {
+        "mime": "image/png",
+        "width": 1094,
+        "height": 570
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/preprocess_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "rotate"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "hard",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/preprocessing.mixed.rotated-4deg.001.txt",
+        "format": "text/nfc",
+        "sha256": "fc0d4ebe80301e40449f460a81d049a7620642671c5101703c7f307e5dc2494c"
+      },
+      "structure": null,
+      "notes": "4 degree rotation with white fill"
+    },
+    {
+      "id": "preprocessing.mixed.shadow.001",
+      "track": "preprocessing",
+      "file": "tools/preprocess_spike/corpus/shadow.png",
+      "sha256": "c6e876e392ce8ebc660dc9ecf0aef0b7259243c21581cac1ab8f2282de152420",
+      "media": {
+        "mime": "image/png",
+        "width": 1060,
+        "height": 496
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/preprocess_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "shadow"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/preprocessing.mixed.shadow.001.txt",
+        "format": "text/nfc",
+        "sha256": "fc0d4ebe80301e40449f460a81d049a7620642671c5101703c7f307e5dc2494c"
+      },
+      "structure": null,
+      "notes": "diagonal shadow gradient, warm cast"
+    },
+    {
+      "id": "printed-ocr.latn.clean.control.001",
+      "track": "printed_ocr",
+      "file": "tools/ocr_bench/corpus/clean_english_control.png",
+      "sha256": "0adb1d8d98a346ba44129dda8fcad1fcbc8defdc6c994a537bc396f6f72882db",
+      "media": {
+        "mime": "image/png",
+        "width": 1088,
+        "height": 188
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/ocr_bench/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/printed-ocr.latn.clean.control.001.txt",
+        "format": "text/nfc",
+        "sha256": "75ffae23698916501f78581a0409910bb085dcb3552c3fe3fb6b6a561d487cfb"
+      },
+      "structure": null,
+      "notes": "English control rendered with the same pipeline"
+    },
+    {
+      "id": "printed-ocr.mixed.clean.mixed.001",
+      "track": "printed_ocr",
+      "file": "tools/ocr_bench/corpus/clean_mixed.png",
+      "sha256": "d5cd104b332fafa09bddbc9f72db55b7ef83d2d43c7f2dcf8ab9d7fcdcbbb594",
+      "media": {
+        "mime": "image/png",
+        "width": 1001,
+        "height": 302
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/ocr_bench/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "mixed"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/printed-ocr.mixed.clean.mixed.001.txt",
+        "format": "text/nfc",
+        "sha256": "6279c3b64f40cdefee9f4c0bef96255509943c492be60f967094cff4fdb76c08"
+      },
+      "structure": null,
+      "notes": "Burmese + English + Myanmar digits in the same lines"
+    },
+    {
+      "id": "printed-ocr.mymr.blur.gaussian.001",
+      "track": "printed_ocr",
+      "file": "tools/ocr_bench/corpus/blur_motion.png",
+      "sha256": "48df10696abc80d405f76dd131ae84b439623d5ce94ddcb4598dbabf2bdce200",
+      "media": {
+        "mime": "image/png",
+        "width": 1216,
+        "height": 302
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/ocr_bench/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "blur"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/printed-ocr.mymr.blur.gaussian.001.txt",
+        "format": "text/nfc",
+        "sha256": "3b9339ba831d3edf28648fc0f7fdbc3ecca4961864722c8eb84bfce57c3282f5"
+      },
+      "structure": null,
+      "notes": "Gaussian blur radius 1.4"
+    },
+    {
+      "id": "printed-ocr.mymr.clean.large.001",
+      "track": "printed_ocr",
+      "file": "tools/ocr_bench/corpus/clean_mm_large.png",
+      "sha256": "86851228301ddeb4c8c40ebf85a6973ffc41e183a8aebad253290b6a5dd285d6",
+      "media": {
+        "mime": "image/png",
+        "width": 1216,
+        "height": 302
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/ocr_bench/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/printed-ocr.mymr.clean.large.001.txt",
+        "format": "text/nfc",
+        "sha256": "3b9339ba831d3edf28648fc0f7fdbc3ecca4961864722c8eb84bfce57c3282f5"
+      },
+      "structure": null,
+      "notes": "48 px Noto Sans Myanmar on white, HarfBuzz shaping (large print, not 300 dpi)"
+    },
+    {
+      "id": "printed-ocr.mymr.clean.stacked.001",
+      "track": "printed_ocr",
+      "file": "tools/ocr_bench/corpus/clean_stacked.png",
+      "sha256": "5ba90b2d965e032a0be97c4413554c87550c19a805fc790836ca15593913eb74",
+      "media": {
+        "mime": "image/png",
+        "width": 799,
+        "height": 302
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/ocr_bench/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/printed-ocr.mymr.clean.stacked.001.txt",
+        "format": "text/nfc",
+        "sha256": "80c04df339419c4921a90cbd687341df7dd25222f6f419a20884e13db51b7c5a"
+      },
+      "structure": null,
+      "notes": "stacked consonants, medials and vowel signs"
+    },
+    {
+      "id": "printed-ocr.mymr.jpegnoise.impulse.001",
+      "track": "printed_ocr",
+      "file": "tools/ocr_bench/corpus/jpeg_noise.png",
+      "sha256": "02d9f6568fb1cb98a74d2a21d9e734aedf85056de5196196a5612c2c8820d988",
+      "media": {
+        "mime": "image/png",
+        "width": 1216,
+        "height": 302
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/ocr_bench/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "jpeg",
+          "noise"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/printed-ocr.mymr.jpegnoise.impulse.001.txt",
+        "format": "text/nfc",
+        "sha256": "3b9339ba831d3edf28648fc0f7fdbc3ecca4961864722c8eb84bfce57c3282f5"
+      },
+      "structure": null,
+      "notes": "JPEG quality 32 plus 2% impulse noise"
+    },
+    {
+      "id": "printed-ocr.mymr.lowcontrast.faded.001",
+      "track": "printed_ocr",
+      "file": "tools/ocr_bench/corpus/low_contrast.png",
+      "sha256": "69ef19dee4d60e9712bd568cf561f5777fff450dbb9fc2b948e63c3bec79fc3e",
+      "media": {
+        "mime": "image/png",
+        "width": 1216,
+        "height": 302
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/ocr_bench/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "low_contrast"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/printed-ocr.mymr.lowcontrast.faded.001.txt",
+        "format": "text/nfc",
+        "sha256": "3b9339ba831d3edf28648fc0f7fdbc3ecca4961864722c8eb84bfce57c3282f5"
+      },
+      "structure": null,
+      "notes": "text blended 62% toward a light grey background"
+    },
+    {
+      "id": "printed-ocr.mymr.lowres.half.001",
+      "track": "printed_ocr",
+      "file": "tools/ocr_bench/corpus/lowres_150dpi.png",
+      "sha256": "e44700ee8bbbd0442210886be82064cc0eb54823d9a5fe86317e395a8d7be238",
+      "media": {
+        "mime": "image/png",
+        "width": 608,
+        "height": 151
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/ocr_bench/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "low_res"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/printed-ocr.mymr.lowres.half.001.txt",
+        "format": "text/nfc",
+        "sha256": "3b9339ba831d3edf28648fc0f7fdbc3ecca4961864722c8eb84bfce57c3282f5"
+      },
+      "structure": null,
+      "notes": "50% downscale of the clean render"
+    },
+    {
+      "id": "printed-ocr.mymr.lowres.small.001",
+      "track": "printed_ocr",
+      "file": "tools/ocr_bench/corpus/small_text.png",
+      "sha256": "8c00e18fe6de7100aa5bf6cc0864fcf5c877f38ecaf8201dcaac9c271c80a7f4",
+      "media": {
+        "mime": "image/png",
+        "width": 584,
+        "height": 165
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/ocr_bench/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "low_res"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/printed-ocr.mymr.lowres.small.001.txt",
+        "format": "text/nfc",
+        "sha256": "3b9339ba831d3edf28648fc0f7fdbc3ecca4961864722c8eb84bfce57c3282f5"
+      },
+      "structure": null,
+      "notes": "22 px render, approximately 150 dpi print scale"
+    },
+    {
+      "id": "printed-ocr.mymr.rotate.3deg.001",
+      "track": "printed_ocr",
+      "file": "tools/ocr_bench/corpus/rotated_3deg.png",
+      "sha256": "cc2d2c74494dc49c9af49ee9039633578929049a3ada51834a2b8f1023a894d1",
+      "media": {
+        "mime": "image/png",
+        "width": 1232,
+        "height": 366
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/ocr_bench/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Mymr"
+        ],
+        "degradation": [
+          "rotate"
+        ],
+        "layout": "single_column",
+        "handwritingStyle": null,
+        "difficulty": "typical",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": {
+        "kind": "generator_text",
+        "ref": "tools/bench/corpora/gt/printed-ocr.mymr.rotate.3deg.001.txt",
+        "format": "text/nfc",
+        "sha256": "3b9339ba831d3edf28648fc0f7fdbc3ecca4961864722c8eb84bfce57c3282f5"
+      },
+      "structure": null,
+      "notes": "3 degree clockwise rotation with white fill"
+    },
+    {
+      "id": "table.latn.clean.table-borderless.001",
+      "track": "table",
+      "file": "tools/layout_spike/corpus/table_borderless.png",
+      "sha256": "6b3ed28d845d2bd3e4ae375033edfb0bc2817f6055eae8748802773e1327cdd7",
+      "media": {
+        "mime": "image/png",
+        "width": 1000,
+        "height": 1400
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/layout_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "borderless",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": null,
+      "structure": {
+        "kind": "ink_derived",
+        "ref": "tools/bench/corpora/gt/table.latn.clean.table-borderless.001.structure.json",
+        "format": "application/json",
+        "sha256": "62c5eeba09706a5de03bd4474bebcefc681a50f42ce33f0d7f6e265f27f9e7cc"
+      },
+      "notes": "4x5 borderless table, left-aligned cells, 28 px inter-column whitespace"
+    },
+    {
+      "id": "table.latn.clean.table-merged.001",
+      "track": "table",
+      "file": "tools/layout_spike/corpus/table_merged.png",
+      "sha256": "8890aaf867e64ffe7bd24ae9492317626de63e3127750d2ae1a3d91319b06414",
+      "media": {
+        "mime": "image/png",
+        "width": 1000,
+        "height": 1400
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "generator": "tools/layout_spike/generate_corpus.py@1",
+        "license": "CC0-1.0",
+        "consent": null
+      },
+      "labels": {
+        "script": [
+          "Latn"
+        ],
+        "degradation": [
+          "none"
+        ],
+        "layout": "merged_cells",
+        "handwritingStyle": null,
+        "difficulty": "clean",
+        "expectation": "supported_candidate"
+      },
+      "groundTruth": null,
+      "structure": {
+        "kind": "ink_derived",
+        "ref": "tools/bench/corpora/gt/table.latn.clean.table-merged.001.structure.json",
+        "format": "application/json",
+        "sha256": "841dc5386684b11d887b3cb67583446cc6d9191885bbd790d4201ab9973f83c5"
+      },
+      "notes": "3x4 borderless table with a 2-column header span and a 2-row cell span"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "abstain-reference",
+  "description": "Contract-check reference runner. It never emits text, regions, tables, maths or confidence; every sample returns typed abstention failures. Not an extraction engine.",
+  "runner": {
+    "kind": "python",
+    "script": "tools/bench/runners/host/abstain_runner.py"
+  },
+  "tracks": null,
+  "runMode": "host",
+  "engine": {
+    "id": "abstain-reference",
+    "version": "1",
+    "description": "Reference abstention adapter used to verify the benchmark contract and report format."
+  },
+  "model": null,
+  "packs": [],
+  "preprocessing": {
+    "variant": "none",
+    "parameters": {}
+  },
+  "languageHints": ["und"],
+  "parameters": {},
+  "seed": 0,
+  "scoringRulesVersion": 1
+}

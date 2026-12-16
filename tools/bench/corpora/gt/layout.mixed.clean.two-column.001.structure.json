@@ -1,0 +1,50 @@
+{
+  "regions": [
+    {
+      "id": "heading",
+      "kind": "HEADING",
+      "reading_order": 0,
+      "bbox": [
+        61,
+        50,
+        603,
+        54
+      ]
+    },
+    {
+      "id": "col1",
+      "kind": "COLUMN",
+      "reading_order": 1,
+      "bbox": [
+        60,
+        155,
+        407,
+        908
+      ]
+    },
+    {
+      "id": "col2",
+      "kind": "COLUMN",
+      "reading_order": 2,
+      "bbox": [
+        530,
+        155,
+        405,
+        819
+      ]
+    },
+    {
+      "id": "footer",
+      "kind": "FOOTER",
+      "reading_order": 3,
+      "bbox": [
+        61,
+        1273,
+        441,
+        18
+      ]
+    }
+  ],
+  "coordinateSpace": "pixels, origin top-left, bbox is [x, y, width, height], right/bottom exclusive",
+  "layout": "two_column"
+}

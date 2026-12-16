@@ -44,7 +44,9 @@ Phase 0 and Phase 1 are complete. Phase 2 is in progress; prompts are added per 
 - [x] P2.13 Handwriting recognition integration (benchmark-gated)
 - [x] P2.14 Confidence, uncertainty and low-confidence region model
 - [x] P2.15 Human-in-the-loop text, region, table and reading-order correction
-- [ ] P2.16 Extraction benchmarking harness and golden corpus
+- [x] P2.16 Extraction benchmarking harness and golden corpus
+
+Phase 2 is complete (P2.1-P2.16). Phase 3 is next.
 
 ## Phase 3 — Reconstruction and editor
 - [ ] P3.1 IR normalization and source mapping

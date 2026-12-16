@@ -1,0 +1,6 @@
+Universal Document Studio မှ ကြိုဆိုပါသည်
+Myanmar OCR benchmark 2026 ခုနှစ်
+စာမျက်နှာ ၁၂၃ မှ ၁၂၅ အထိ
+Printed document quality and adaptive preprocessing
+ကျောင်းသားများသည် စာကြည့်တိုက်တွင် စာဖတ်ကြသည်။
+ရွှေကြက်သွန် နှင့် ကြွက်သား ဟင်းလျာ
