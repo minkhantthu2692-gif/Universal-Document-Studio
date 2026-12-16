@@ -8,6 +8,7 @@ import com.universaldocumentstudio.app.domain.ir.AssetKind
 import com.universaldocumentstudio.app.domain.ir.AssetProvenance
 import com.universaldocumentstudio.app.domain.ir.Bounds
 import com.universaldocumentstudio.app.domain.ir.Confidence
+import com.universaldocumentstudio.app.domain.ir.ConfidenceScale
 import com.universaldocumentstudio.app.domain.ir.ConfidenceSource
 import com.universaldocumentstudio.app.domain.ir.DocumentAsset
 import com.universaldocumentstudio.app.domain.ir.DocumentElement
@@ -450,7 +451,11 @@ private fun String.toEpochMillis(): Long? =
 private const val EMU_PER_POINT = 12_700.0
 private val TITLE_PLACEHOLDERS = setOf("title", "ctrTitle")
 
-private val NATIVE_CONFIDENCE = Confidence(1.0, ConfidenceSource.NATIVE)
+private val NATIVE_CONFIDENCE = Confidence.Reported(
+    value = 1.0,
+    scale = ConfidenceScale.PROBABILITY_0_1,
+    source = ConfidenceSource.NATIVE,
+)
 
 /**
  * Streaming slide parser. Emits fixed-layout elements in document order. Group children are

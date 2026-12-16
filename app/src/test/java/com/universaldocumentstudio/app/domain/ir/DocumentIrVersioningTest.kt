@@ -55,7 +55,7 @@ class DocumentIrVersioningTest {
 
     @Test
     fun `older version without a migration is rejected`() {
-        val root = withSchemaVersion(IR_SCHEMA_VERSION - 1)
+        val root = withSchemaVersion(0)
 
         assertThrows(MissingSchemaMigrationException::class.java) {
             DocumentIrCodec.decode(root)

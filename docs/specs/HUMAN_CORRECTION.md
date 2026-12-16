@@ -59,6 +59,19 @@ OCR/handwriting, persist review state, add real timestamps, or support region/ta
 correction, undo/redo or recovery after process death. Those, plus versioned IR provenance and
 calibration, belong to P2.14/P2.15 (see ADR-0016 and `docs/spikes/CONFIDENCE_CORRECTION_UX.md`).
 
+## Implementation status (P2.14)
+Document IR v2 now provides the production data needed by a review surface: explicit
+`Confidence.Unknown` versus scale-tagged `Confidence.Reported`, element `provenance`, optional
+engine/model/pack/preprocessing provenance, per-field `ConfidenceField` values with a critical flag,
+and document-level `UncertaintyRegion`s linked to source mapping and optionally to an element. The
+conservative `ConfidenceAggregator` flags unknown/non-comparable/low-confidence evidence without
+claiming calibration, and the validator rejects `MISSING` content that carries text.
+
+This is model groundwork, not the review workflow. There is still no correction UI, no persisted
+review/correction state, no region/table/reading-order editing, no undo/redo and no recovery after
+process death; those remain P2.15. The 0.60 review threshold is an uncalibrated policy, and no
+on-device review behavior or real-document migration has been verified (ADR-0036).
+
 P2.13 provides only a handwriting boundary; no recognizer or review UI consumes it. The current
 engine emits typed unsupported output, while future text results must distinguish recognized,
 low-confidence, unknown-confidence, unreadable and unsupported content and preserve source crop

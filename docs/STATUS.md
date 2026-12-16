@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 2 in progress; P2.13 complete and P2.14 next
+- Overall status: Phase 2 in progress; P2.14 complete and P2.15 next
 - Current phase: Phase 2 - extraction (in progress)
-- Current task: None active (P2.13 complete)
+- Current task: None active (P2.14 complete)
 - Last updated: 2026-12-16
 
 ## Completed
@@ -45,6 +45,7 @@
 - [x] Table structure and borderless/merged-cell recognition (P2.11)
 - [x] Mathematical expression recognition production boundary (P2.12)
 - [x] Handwriting recognition integration boundary (P2.13)
+- [x] Versioned confidence, uncertainty and low-confidence region model (P2.14)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -147,6 +148,8 @@
 ## Documentation status
 All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. P1.2 added ADR-0019 and updated the architecture, dependency register, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.3 added ADR-0020 and updated the design-system spec, architecture, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.4 added ADR-0021 and updated the architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P1.5 added ADR-0022 and updated the settings spec, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts; Phase 1 is now complete. P2.1 added ADR-0023, P2.2 added ADR-0024, P2.3 added ADR-0025 and P2.4 added ADR-0026; they updated the DOCX/PPTX feasibility reports, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P2.5 added ADR-0027 and updated the OCR language-pack spec, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P2.6 added ADR-0028 and updated the OCR/handwriting spec, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P2.7 added ADR-0029 and updated the OCR/handwriting, language-pack and confidence specs, architecture, test strategy, README, CHANGELOG, ROADMAP and task prompts. P2.8 added ADR-0030 and updated the layout/table/confidence specs, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P2.9 added ADR-0031 and updated the image-preprocessing/document-quality specs, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P2.10 added ADR-0032 and updated the layout/table/confidence specs, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P2.11 added ADR-0033 and updated the table/layout/confidence specs, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P2.12 added ADR-0034 and updated the maths/layout/table/confidence/benchmark specs, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. `docs/STATUS.md` is authoritative for current state, `docs/ROADMAP.md` for ordering, and ADRs preserve historical decisions unchanged.
 
+P2.14 added ADR-0036 and updated `docs/specs/DOCUMENT_IR.md`, `CONFIDENCE_UNCERTAINTY.md`, `HUMAN_CORRECTION.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG, ROADMAP and task prompts. The production IR is now schema v2 with versioned confidence, provenance and uncertainty regions.
+
 ## Current blockers
 - No Android emulator/AVD is available. The Compose test-host suites still cannot run on the Redmi Note 13 5G, but the plain `AndroidJUnitRunner` Room, WorkManager and DataStore suites were executed over USB on 2026-12-14 (12/12 passed).
 - On the physical Redmi Note 13 5G, MIUI blocks the Compose test host activity launch (`androidx.activity.ComponentActivity`, "Permission Denied Activity"), so the Compose instrumented suite hangs; manual end-to-end SAF verification was used instead. Plain `AndroidJUnitRunner` tests that do not launch `createComposeRule` work on this device, as demonstrated by the P0.5 PDF probe.
@@ -180,6 +183,8 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - The P1.4 job framework is now device-verified for its main paths via `WorkManagerJobRepositoryTest` (4/4 passed on the Redmi Note 13 5G, 2026-12-14): handler success, missing handler, permanent failure and an exhausted retry budget. Cancellation, real backoff timing, progress persistence across process death and on-device performance were not exercised. No production job handler exists yet, so every enqueued job currently ends in `NO_HANDLER`; no progress or failure text is localized until a job surface exists. The handler registry is process-wide mutable state pending dependency injection, and finished WorkManager records are eventually pruned, after which `observe` emits null.
 - The P1.5 settings foundation is now device-verified via `DataStoreSettingsPersistenceTest` (3/3 passed on the Redmi Note 13 5G, 2026-12-14): defaults on a new file, update persistence to a real preferences file and reset. No screen consumes the settings yet. No screen or theme wiring consumes the repository yet, so persisted settings have no visible effect; sound, haptics and notification preferences are inert until their features exist. The DataStore dependency costs +678,678 B and +17 modules, and the size has not been re-measured with R8/shrinking enabled.
 - Library compatibility still has to be validated by later Phase 0 spikes.
+- P2.14 is host-JVM verified only: confidence calibration, threshold behavior on real engine output, on-device rendering of review affordances and migration of real v1 projects remain unmeasured. The 0.60 review threshold is an uncalibrated policy, not accuracy. Most producers still omit confidence or preserve the native `1.0`, and no review UI consumes uncertainty regions yet (P2.15).
+- The full JVM suite still stalls in the existing `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine`; P2.14 verified all other suites (485 tests) and did not change layout code. The full suite is not reported as passing.
 
 ## P0.11 verification
 - Added `com.universaldocumentstudio.app.spike.image` (LumaImage, QualityAssessor, PreprocessingOps, PreprocessingPlanner, PreprocessingPipeline) with no Android, Compose or image-library imports; everything runs on the host JVM.
@@ -416,8 +421,18 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 - Release APK: 40,117,285 B (38.26 MiB), +16,384 B from P2.12; `releaseRuntimeClasspath` resolves 144 modules and `merged_native_libs/release` contains 24 `.so` files. No dependency/version or Room schema changed.
 - Limitations: no handwriting script/style is recognized; `RECOGNIZED`/`LOW_CONFIDENCE` are model states for future engines, not current product outputs. Current confidence is `Unknown`; no output is calibrated or accuracy-backed. P0.13 has 20 IAM lines and a single Burmese sentence from 20 writers, no mixed print/handwriting corpus, and no Android measurement. Source image files remain caller-owned; the coordinator reads and hashes the original and the engine contract forbids modifying it.
 
+## P2.14 verification
+- Bumped Document IR to schema v2 and replaced the score-only `Confidence` with `Confidence.Unknown` plus scale-validated `Confidence.Reported` (`PROBABILITY_0_1`, `PERCENT_0_100`, `LOGIT_UNBOUNDED`). Added `ProvenanceState`, `EngineProvenance`, `ConfidenceField` and `UncertaintyRegion`; `DocumentElement` gained `provenance`/`engine`/`fieldConfidences` and `DocumentIr` gained `uncertaintyRegions`.
+- Added `DocumentIrMigrations.v1ToV2`, registered by default: a valid legacy `0.0..1.0` score becomes `Reported(..., PROBABILITY_0_1, source)`; a missing/string/non-finite/out-of-range score becomes `Unknown`; absent confidence stays absent. The migration never clamps or invents evidence.
+- Added `ConfidenceAggregator`/`ConfidencePolicy`: critical fields are considered first, the worst comparable value wins, any unknown/non-comparable value propagates `Unknown` and flags review, and the mean is informational only. The default 0.60 threshold is an uncalibrated review policy, not calibrated accuracy.
+- Extended `DocumentIrValidator` with field-confidence duplicate/blank checks, `MISSING`-with-text rejection, and uncertainty-region duplicate-id/unknown-element/negative-bounds checks. Native DOCX/PPTX producers now express their existing `1.0` native value as `Reported(1.0, PROBABILITY_0_1, NATIVE)`; no engine behavior or calibration changed.
+- Tests: 485 host-JVM tests across 62 suites, 0 failures, 0 errors, 0 skipped, excluding the known-flaky `domain.layout.LocalLayoutAnalyzerTest` class. Added 14 `ConfidenceModelTest` cases and extended IR validation/versioning tests. Screenshot suite passed all 18 previews; `assembleDebug`, `assembleDebugAndroidTest`, `assembleRelease` and `lintDebug` passed (0 errors, 8 existing warnings).
+- The full `:app:testDebugUnitTest` suite still stalls in the pre-existing `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine`; no full-suite pass is claimed and layout code was left unchanged.
+- Release APK: 40,133,669 B (38.27 MiB), +16,384 B from P2.13; `releaseRuntimeClasspath` remains 144 modules and `merged_native_libs/release` remains 24 `.so` files. No dependency/version or Room schema change.
+- Limitations: no review/correction UI or persisted review state exists yet (P2.15); confidence is not calibrated, and the 0.60 threshold is only a product review policy; most extraction paths still omit confidence, and legacy/native values are preserved as evidence rather than recalibrated; no real v1 document corpus or on-device verification was added (ADR-0036).
+
 ## Next recommended task
-P2.14: confidence, uncertainty and low-confidence region model. Keep engine-reported scores distinct from `Unknown`; do not claim calibration without real benchmark evidence.
+P2.15: human-in-the-loop text, region, table and reading-order correction. Consume the v2 confidence/provenance/uncertainty model without presenting uncalibrated scores as accuracy.
 
 ## Previous recommended task (completed)
-P2.13: benchmark-gated handwriting recognition integration boundary, with typed unsupported-only production behavior because P0.13 did not qualify an Android recognizer (ADR-0035).
+P2.14: versioned confidence, uncertainty and low-confidence region model in Document IR v2 (ADR-0036).

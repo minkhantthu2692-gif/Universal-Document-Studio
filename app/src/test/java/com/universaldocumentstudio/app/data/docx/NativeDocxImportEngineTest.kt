@@ -2,6 +2,9 @@ package com.universaldocumentstudio.app.data.docx
 
 import com.universaldocumentstudio.app.domain.docx.DocxReadLimits
 import com.universaldocumentstudio.app.domain.image.EmbeddedImageLimits
+import com.universaldocumentstudio.app.domain.ir.Confidence
+import com.universaldocumentstudio.app.domain.ir.ConfidenceScale
+import com.universaldocumentstudio.app.domain.ir.ConfidenceSource
 import com.universaldocumentstudio.app.domain.ir.DocumentIrCodec
 import com.universaldocumentstudio.app.domain.ir.DocumentIrValidator
 import com.universaldocumentstudio.app.domain.ir.ElementType
@@ -88,7 +91,10 @@ class NativeDocxImportEngineTest {
         assertEquals(1, firstHeading.extensions["headingLevel"]?.jsonPrimitive?.int)
         assertEquals("word/document.xml", firstHeading.sourceMapping?.packagePart)
         assertEquals("w:p#1", firstHeading.sourceMapping?.elementRef)
-        assertEquals(1.0, firstHeading.confidence?.score ?: -1.0, 0.0)
+        assertEquals(
+            Confidence.Reported(1.0, ConfidenceScale.PROBABILITY_0_1, ConfidenceSource.NATIVE),
+            firstHeading.confidence,
+        )
 
         val body = elements[1].text
         assertEquals(

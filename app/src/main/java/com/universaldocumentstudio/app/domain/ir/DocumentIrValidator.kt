@@ -64,11 +64,26 @@ object DocumentIrValidator {
                     )
                 }
             }
-            element.confidence?.let { confidence ->
-                if (confidence.score !in 0.0..1.0) {
+            val fieldIds = mutableSetOf<String>()
+            element.fieldConfidences.forEach { field ->
+                if (field.fieldId.isBlank()) {
                     issues += IrValidationIssue(
-                        "elements[${element.id}].confidence",
-                        "Confidence score must be within 0.0..1.0",
+                        "elements[${element.id}].fieldConfidences",
+                        "Field confidence id must not be blank",
+                    )
+                } else if (!fieldIds.add(field.fieldId)) {
+                    issues += IrValidationIssue(
+                        "elements[${element.id}].fieldConfidences[${field.fieldId}]",
+                        "Duplicate field confidence id",
+                    )
+                }
+            }
+            if (element.provenance == ProvenanceState.MISSING) {
+                val text = element.text
+                if (text != null && (text.plainText.isNotEmpty() || !text.rawText.isNullOrEmpty())) {
+                    issues += IrValidationIssue(
+                        "elements[${element.id}].provenance",
+                        "Missing content must not carry text",
                     )
                 }
             }
@@ -100,6 +115,32 @@ object DocumentIrValidator {
                     issues += IrValidationIssue(
                         "elements[${element.id}]",
                         "Unknown asset reference '$assetId'",
+                    )
+                }
+            }
+        }
+
+        val regionIds = mutableSetOf<String>()
+        document.uncertaintyRegions.forEach { region ->
+            if (!regionIds.add(region.id)) {
+                issues += IrValidationIssue(
+                    "uncertaintyRegions[${region.id}]",
+                    "Duplicate uncertainty region id",
+                )
+            }
+            region.elementId?.let { elementId ->
+                if (elementId !in elementIds) {
+                    issues += IrValidationIssue(
+                        "uncertaintyRegions[${region.id}].elementId",
+                        "Unknown element '$elementId'",
+                    )
+                }
+            }
+            region.sourceMapping?.bounds?.let { bounds ->
+                if (bounds.width < 0.0 || bounds.height < 0.0) {
+                    issues += IrValidationIssue(
+                        "uncertaintyRegions[${region.id}].bounds",
+                        "Bounds width and height must be >= 0",
                     )
                 }
             }

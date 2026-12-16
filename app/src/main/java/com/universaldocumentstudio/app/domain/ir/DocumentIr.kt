@@ -20,6 +20,7 @@ data class DocumentIr(
     val sections: List<Section> = emptyList(),
     val pages: List<Page> = emptyList(),
     val assets: List<DocumentAsset> = emptyList(),
+    val uncertaintyRegions: List<UncertaintyRegion> = emptyList(),
     val metadata: DocumentMetadata = DocumentMetadata(),
     val revisionInfo: RevisionInfo,
 )

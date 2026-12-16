@@ -1,6 +1,6 @@
-# Universal Document IR — v1 (Approved)
+# Universal Document IR — v2 (Approved)
 
-Status: approved in P0.3. Implemented in `com.universaldocumentstudio.app.domain.ir`; the DOCX and PPTX spikes map into it and round-trip through the JSON codec. Rich text editing state stays outside the IR (ADR-0011), and no production parser or editor maps to it yet.
+Status: v1 approved in P0.3 and v2 approved in P2.14. Implemented in `com.universaldocumentstudio.app.domain.ir`; the DOCX and PPTX producers map into it and round-trip through the JSON codec. `DocumentIrMigrations.v1ToV2` upgrades existing v1 JSON. Rich text editing state stays outside the IR (ADR-0011), and no production editor maps to it yet.
 
 The IR is the canonical, format-independent document model. It must not depend on Compose, Android
 UI or a concrete PDF/DOCX/PPTX parser. Original bytes stay outside the IR and are referenced by
@@ -8,7 +8,7 @@ storage key.
 
 ## Wire format
 - JSON, encoded with Kotlinx Serialization (`DocumentIrJson`).
-- `schemaVersion` is required and currently `1`.
+- `schemaVersion` is required and currently `2`.
 - Encoder settings: defaults included, nulls omitted, unknown keys ignored on decode.
 - Newer `schemaVersion` values are rejected; older ones must pass through a registered
   `SchemaMigration` or decoding fails with a typed error.
@@ -24,6 +24,7 @@ storage key.
 - `sections[]` — reflowable content groups
 - `pages[]` — fixed-layout pages with explicit size
 - `assets[]` — references to external asset bytes and derived variants
+- `uncertaintyRegions[]` — optional low-confidence/uncertain regions for review
 - `metadata`
 - `revisionInfo`
 
@@ -39,7 +40,10 @@ Every `DocumentElement` carries:
 - `bounds` (optional; original units retained)
 - `style` (style reference plus inline style and unknown style extensions)
 - `sourceMapping` (source kind, page index, bounds, package part, extraction method, raw text)
-- `confidence` (score 0..1 plus source)
+- `confidence` (optional; explicit `Unknown` or scale-tagged `Reported`)
+- `provenance`: `UNKNOWN` / `DETECTED` / `RECOGNIZED` / `RECONSTRUCTED` / `INFERRED` / `UNCERTAIN` / `MISSING` / `USER_CORRECTED` / `USER_AUTHORED`
+- `engine` (optional engine/model/pack/preprocessing/extraction provenance)
+- `fieldConfidences[]` (optional per-field evidence with a critical flag)
 - `editability`: `native` / `reconstructed` / `preserved` / `raster_fallback`
 - `extensions` (unknown format data)
 
@@ -62,6 +66,21 @@ Components embedded in a parent rather than listed as top-level elements:
 
 Sections and pages are top-level containers. Their `elements` lists hold the element types above.
 
+## Confidence and uncertainty
+- `Confidence.Unknown` is explicit absence of a score; it is never `0.0` and means "not reported",
+  not "unlikely".
+- `Confidence.Reported(value, scale, source)` records `PROBABILITY_0_1`, `PERCENT_0_100` or
+  `LOGIT_UNBOUNDED` and validates finite/range constraints. Logits have no probability normalization
+  and are not silently compared with probabilities.
+- `ProvenanceState` distinguishes directly detected, OCR-recognized, layout-reconstructed, inferred,
+  uncertain, missing and user-authored/corrected content.
+- `EngineProvenance` records engine, model, pack version, preprocessing variant and extraction method.
+- `ConfidenceAggregator` is conservative: critical fields first, worst comparable value, unknown or
+  non-comparable evidence propagates `Unknown` and flags review; the mean is informational only.
+  `ConfidencePolicy.lowConfidenceThreshold` (default `0.60`) is an uncalibrated product policy.
+- `UncertaintyRegion` links id, provenance, confidence, optional source mapping, optional element id
+  and a note. A region is review evidence, not a claim that content is incorrect (ADR-0036).
+
 ## Assets
 - `DocumentAsset.storageRef` points to bytes in app-private storage; asset bytes and base64 are never
   inlined in the IR.
@@ -72,7 +91,8 @@ Sections and pages are top-level containers. Their `elements` lists hold the ele
 - Preserve unknown OOXML parts and relationships where feasible.
 - Keep original source coordinates and units.
 - Do not discard unrecognized style properties.
-- Store source page, bounds, package part, extraction method and confidence where available.
+- Store source page, bounds, package part, extraction method, provenance and confidence where
+  available; use explicit `Unknown` rather than inventing a score.
 - Keep raw OCR text alongside normalized text.
 - Keep original asset bytes separately from previews/derived assets.
 - Never invent missing text, table values, equations or visual details.
@@ -84,8 +104,13 @@ Sections and pages are top-level containers. Their `elements` lists hold the ele
 3. Reject documents newer than the supported version instead of truncating them.
 4. Fail loudly when a required migration is missing.
 5. Add round-trip and migration tests for every schema change; regenerate golden fixtures if any.
+6. v1→v2 is registered by default: a valid legacy `0.0..1.0` score becomes
+   `Reported(..., PROBABILITY_0_1, source)`; missing/string/non-finite/out-of-range scores become
+   `Unknown`; absent confidence stays absent; nothing is clamped or fabricated.
 
 ## Validation
-`DocumentIrValidator` reports structural problems: duplicate section/page/element/asset IDs, unknown
-parent or asset references, payload/type mismatches, out-of-range confidence, negative bounds and
-non-positive page sizes. It does not judge visual or semantic fidelity.
+`DocumentIrValidator` reports structural problems: duplicate section/page/element/asset/field IDs,
+unknown parent/asset/element references, payload/type mismatches, confidence values that violate
+their scale, `MISSING` content that carries text, negative bounds/region bounds, non-positive page
+sizes and duplicate uncertainty-region IDs. It does not judge visual, semantic or calibration
+fidelity.

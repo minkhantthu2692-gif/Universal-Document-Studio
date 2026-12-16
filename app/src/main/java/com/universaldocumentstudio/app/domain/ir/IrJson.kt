@@ -90,8 +90,8 @@ class IrMigrator(private val migrations: List<SchemaMigration>) {
     }
 
     companion object {
-        /** v1 is the first schema, so no migrations are registered yet. */
-        val DEFAULT: IrMigrator = IrMigrator(emptyList())
+        /** Migrates every supported older schema version to [IR_SCHEMA_VERSION]. */
+        val DEFAULT: IrMigrator = IrMigrator(DocumentIrMigrations.all)
     }
 }
 

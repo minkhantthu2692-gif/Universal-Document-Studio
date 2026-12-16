@@ -2,7 +2,7 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-16):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.13 are complete; Phase 2 is in progress. Next task is P2.14 (confidence, uncertainty and low-confidence region model). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-16):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.14 are complete; Phase 2 is in progress. Next task is P2.15 (human-in-the-loop correction). Completed prompts stay below for reference; do not rerun them.
 
 ## P2.1 — PDF text and geometry extraction (complete)
 Introduce only the production PDF extraction contract and its platform implementation behind a replaceable engine interface: page count/size, text runs with source geometry and mappings, typed unsupported or unavailable cases (for example API 26-29 text extraction), cancellation and bounded memory, and tests against the existing committed corpus plus a synthetic probe. Reuse the P0.5 findings where they apply. Do not add OCR, layout reconstruction, editing, export or AI in this task.
@@ -42,6 +42,9 @@ Implement only the production maths contract/engine behind replaceable, Compose-
 
 ## P2.13 - Handwriting recognition integration (complete)
 Implement only the production Compose-free handwriting contract, replaceable engine boundary and bounded local coordinator, using P0.13 evidence. No Android-compatible, appropriately licensed engine met the evidence gate, so ship typed unsupported behavior rather than reusing printed OCR, heuristics or fixture ground truth. Preserve source checksum/mapping, expose only real engine confidence/alternatives (otherwise `Unknown`), validate/cap image and output, run off-main with cooperative cancellation, and test the P0.13 metadata/corpus behavior. No UI, OCR consumer, real engine/model, downloads, dependencies, Room schema or unrelated extraction changes; see ADR-0035.
+
+## P2.14 - Versioned confidence, uncertainty and low-confidence regions (complete)
+Merge the P0.14 confidence/provenance model into the production Document IR as a versioned schema change: explicit unknown versus scale-tagged reported confidence, per-element and per-field evidence, engine/model/pack/preprocessing provenance, uncertainty regions and a conservative aggregator. Add a default migration for existing v1 documents that preserves valid scores and maps invalid/missing values to explicit `Unknown` without fabricating or clamping; validate field/region references and never claim calibration. Keep engine behavior, editing, export, AI/cloud, UI, dependencies and Room schema out of scope. ADR-0036 records the decision.
 
 ## P1.5 — App settings foundation
 Introduce only the local settings foundation: a versioned settings contract and DataStore-backed persistence for theme mode (system/light/dark), dynamic color, palette, shape and motion preferences, plus sound/haptic and notification preferences with typed defaults. Record defaults without changing the active theme until the user applies them, add English/Myanmar strings only for surfaces you actually build, and use tests for serialization, defaults and invalid persisted values. Do not add cloud, AI, backup/restore, account or inactive placeholder screens in this task.

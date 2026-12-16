@@ -6,6 +6,7 @@ import com.universaldocumentstudio.app.domain.ir.ChartKind
 import com.universaldocumentstudio.app.domain.ir.ChartPayload
 import com.universaldocumentstudio.app.domain.ir.ChartSeries
 import com.universaldocumentstudio.app.domain.ir.Confidence
+import com.universaldocumentstudio.app.domain.ir.ConfidenceScale
 import com.universaldocumentstudio.app.domain.ir.ConfidenceSource
 import com.universaldocumentstudio.app.domain.ir.DocumentAsset
 import com.universaldocumentstudio.app.domain.ir.DocumentElement
@@ -1395,6 +1396,10 @@ private class PptxSlideParser(
     }
 
     private companion object {
-        val NATIVE_CONFIDENCE = Confidence(1.0, ConfidenceSource.NATIVE)
+        val NATIVE_CONFIDENCE = Confidence.Reported(
+            value = 1.0,
+            scale = ConfidenceScale.PROBABILITY_0_1,
+            source = ConfidenceSource.NATIVE,
+        )
     }
 }

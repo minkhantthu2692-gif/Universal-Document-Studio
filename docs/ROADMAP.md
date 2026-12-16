@@ -42,7 +42,7 @@ Phase 0 and Phase 1 are complete. Phase 2 is in progress; prompts are added per 
 - [x] P2.11 Table structure and borderless/merged-cell recognition
 - [x] P2.12 Mathematical expression recognition
 - [x] P2.13 Handwriting recognition integration (benchmark-gated)
-- [ ] P2.14 Confidence, uncertainty and low-confidence region model
+- [x] P2.14 Confidence, uncertainty and low-confidence region model
 - [ ] P2.15 Human-in-the-loop text, region, table and reading-order correction
 - [ ] P2.16 Extraction benchmarking harness and golden corpus
 

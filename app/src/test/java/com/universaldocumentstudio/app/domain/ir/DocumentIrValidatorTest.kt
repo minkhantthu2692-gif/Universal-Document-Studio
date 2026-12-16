@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.domain.ir
 
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,12 +37,48 @@ class DocumentIrValidatorTest {
     }
 
     @Test
-    fun `confidence outside zero to one is reported`() {
+    fun `reported confidence rejects values outside its scale`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            Confidence.Reported(1.5, ConfidenceScale.PROBABILITY_0_1)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            Confidence.Reported(100.5, ConfidenceScale.PERCENT_0_100)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            Confidence.Reported(Double.NaN, ConfidenceScale.PROBABILITY_0_1)
+        }
+    }
+
+    @Test
+    fun `duplicate field confidence ids are reported`() {
         val document = withElements(
-            paragraph(id = "confident").copy(confidence = Confidence(1.5)),
+            paragraph(id = "fields").copy(
+                fieldConfidences = listOf(
+                    ConfidenceField("text", Confidence.Unknown),
+                    ConfidenceField("text", Confidence.Unknown),
+                ),
+            ),
         )
 
-        assertIssue(document, "Confidence score")
+        assertIssue(document, "Duplicate field confidence id")
+    }
+
+    @Test
+    fun `missing provenance with text is reported`() {
+        val document = withElements(
+            paragraph(id = "missing").copy(provenance = ProvenanceState.MISSING),
+        )
+
+        assertIssue(document, "Missing content must not carry text")
+    }
+
+    @Test
+    fun `uncertainty region referencing an unknown element is reported`() {
+        val document = withElements(paragraph(id = "known")).copy(
+            uncertaintyRegions = listOf(UncertaintyRegion(id = "region", elementId = "absent")),
+        )
+
+        assertIssue(document, "Unknown element")
     }
 
     @Test

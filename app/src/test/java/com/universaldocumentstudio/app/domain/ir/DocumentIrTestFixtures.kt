@@ -15,7 +15,30 @@ object DocumentIrTestFixtures {
                 extractionMethod = ExtractionMethod.OCR,
                 rawText = "Hello\nWorld",
             ),
-            confidence = Confidence(score = 0.92, source = ConfidenceSource.OCR),
+            confidence = Confidence.Reported(
+                value = 0.92,
+                scale = ConfidenceScale.PROBABILITY_0_1,
+                source = ConfidenceSource.OCR,
+            ),
+            provenance = ProvenanceState.RECOGNIZED,
+            engine = EngineProvenance(
+                engineId = "synthetic-ocr",
+                engineVersion = "1.0",
+                packId = "eng",
+                preprocessingVariant = "grey",
+                extractionMethod = ExtractionMethod.OCR,
+            ),
+            fieldConfidences = listOf(
+                ConfidenceField(
+                    fieldId = "text",
+                    confidence = Confidence.Reported(0.92, ConfidenceScale.PROBABILITY_0_1),
+                    isCritical = true,
+                ),
+                ConfidenceField(
+                    fieldId = "language",
+                    confidence = Confidence.Unknown,
+                ),
+            ),
             editability = Editability.RECONSTRUCTED,
             text = TextPayload(
                 role = TextRole.BODY,
@@ -73,7 +96,11 @@ object DocumentIrTestFixtures {
                                 id = "c-2-2",
                                 columnSpan = 1,
                                 text = TextPayload(plainText = "1,200"),
-                                confidence = Confidence(0.88, ConfidenceSource.OCR),
+                                confidence = Confidence.Reported(
+                                    value = 0.88,
+                                    scale = ConfidenceScale.PROBABILITY_0_1,
+                                    source = ConfidenceSource.OCR,
+                                ),
                             ),
                         ),
                     ),
@@ -97,7 +124,11 @@ object DocumentIrTestFixtures {
                         sourceAssetId = "asset-chart-1",
                     ),
                 ),
-                confidence = Confidence(0.75, ConfidenceSource.LAYOUT),
+                confidence = Confidence.Reported(
+                    value = 0.75,
+                    scale = ConfidenceScale.PROBABILITY_0_1,
+                    source = ConfidenceSource.LAYOUT,
+                ),
             ),
         )
 
@@ -110,7 +141,11 @@ object DocumentIrTestFixtures {
                 mathMl = "<math><mi>E</mi></math>",
                 plainText = "E = mc^2",
                 sourceAssetId = "asset-math-1",
-                confidence = Confidence(0.6, ConfidenceSource.OCR),
+                confidence = Confidence.Reported(
+                    value = 0.6,
+                    scale = ConfidenceScale.PROBABILITY_0_1,
+                    source = ConfidenceSource.OCR,
+                ),
             ),
         )
 
@@ -250,6 +285,25 @@ object DocumentIrTestFixtures {
                 ),
             ),
             pages = listOf(page),
+            uncertaintyRegions = listOf(
+                UncertaintyRegion(
+                    id = "region-1",
+                    provenance = ProvenanceState.UNCERTAIN,
+                    confidence = Confidence.Reported(
+                        value = 0.42,
+                        scale = ConfidenceScale.PROBABILITY_0_1,
+                        source = ConfidenceSource.OCR,
+                    ),
+                    sourceMapping = SourceMapping(
+                        sourceKind = SourceKind.PDF,
+                        pageIndex = 0,
+                        bounds = Bounds(10.0, 20.0, 300.0, 40.0),
+                        extractionMethod = ExtractionMethod.OCR,
+                    ),
+                    elementId = "el-para-1",
+                    note = "Low-confidence text",
+                ),
+            ),
             assets = listOf(
                 DocumentAsset(
                     id = "asset-img-1",

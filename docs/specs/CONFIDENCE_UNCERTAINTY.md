@@ -56,8 +56,8 @@ distinction. Aggregation uses the worst critical value and propagates unknown/no
 so a strong field cannot hide a critical low-confidence field. `ReviewField` rejects a non-empty
 value for missing content.
 
-This is a prototype, not production IR: Document IR v1 is unchanged and its
-`domain.ir.Confidence.score` still cannot express an explicit unknown. Confidence is not calibrated;
+This was a prototype at P0.14. P2.14 now implements the production model in Document IR v2 (see
+below), replacing the old score-based `domain.ir.Confidence`. Confidence is not calibrated;
 the P0.8 and P0.13 findings that engine confidence is uncalibrated remain explicit, and the spike
 treats every reported score as evidence only. No real engine is integrated, no private document is
 used, and the sample data is synthetic. Versioned IR provenance/confidence, migration, calibration,
@@ -103,3 +103,33 @@ range-validated and `Unknown` remains explicit. A text result with a reported sc
 production engine emits no lines or confidence. No handwriting score is calibrated, and P0.13's
 desktop scores are corpus measurements rather than confidence evidence. This contract is not yet
 merged into Document IR or consumed by a review UI (ADR-0035).
+
+## Implementation status (P2.14)
+Document IR v2 now implements this specification in production. The score-only
+`Confidence(score, source)` was replaced by a sealed model: `Confidence.Unknown` is explicit absence
+(never `0.0`), and `Confidence.Reported(value, scale, source)` always records its scale
+(`PROBABILITY_0_1`, `PERCENT_0_100` or `LOGIT_UNBOUNDED`) and validates finite/range constraints.
+`normalizedProbability` is `null` for unbounded logits, so they cannot be silently compared with
+probabilities.
+
+Elements now carry `provenance` (`UNKNOWN`, `DETECTED`, `RECOGNIZED`, `RECONSTRUCTED`, `INFERRED`,
+`UNCERTAIN`, `MISSING`, `USER_CORRECTED`, `USER_AUTHORED`), optional `engine` provenance
+(engine/model/pack/preprocessing/extraction method) and optional `fieldConfidences` with a critical
+flag. Documents carry `uncertaintyRegions` with id, provenance, confidence, optional source mapping,
+optional element link and note, so a low-confidence region can be surfaced without changing the
+element itself.
+
+`DocumentIrMigrations.v1ToV2` is registered by default. A valid legacy `0.0..1.0` score becomes
+`Reported(score, PROBABILITY_0_1, source)`; missing, string, non-finite or out-of-range values become
+`Unknown`; absent confidence stays absent. The migration never clamps or fabricates evidence. The
+validator rejects duplicate/blank field ids, `MISSING` content that carries text, duplicate region
+ids, regions that reference unknown elements and negative region bounds.
+
+`ConfidenceAggregator` is conservative: it considers critical fields first (or all fields when no
+field is critical, or the element score when no fields exist), reports the worst comparable value,
+propagates `Unknown` whenever any evidence is unknown or non-comparable, and keeps the mean
+informational only. `ConfidencePolicy.lowConfidenceThreshold` defaults to `0.60` and remains an
+explicitly uncalibrated product review policy, not accuracy. Native DOCX/PPTX producers preserve
+their existing `1.0` native value as `Reported(1.0, PROBABILITY_0_1, NATIVE)`; no engine was
+recalibrated. A review UI, persisted review state and real calibration benchmarks remain P2.15
+(ADR-0036).
