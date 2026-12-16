@@ -1,0 +1,2770 @@
+{
+  "confidence": {
+    "calibrationStatus": "uncalibrated_evidence",
+    "invalidSkipped": 0,
+    "nonProbabilisticSkipped": 0,
+    "note": "Confidence is uncalibrated evidence unless a ratified gate exists on a stated corpus. The 0.60 review threshold is product policy, not measured accuracy.",
+    "pairs": 0,
+    "reviewThreshold": 0.6,
+    "status": "unmeasured"
+  },
+  "config": {
+    "corpusManifestSha256": "825ff6b5b836ad999b9b1e93740aa097b7ed0cee131247c8b93da612f755f463",
+    "description": "Contract-check reference runner. It never emits text, regions, tables, maths or confidence; every sample returns typed abstention failures. Not an extraction engine.",
+    "deviceProfile": null,
+    "engine": {
+      "description": "Reference abstention adapter used to verify the benchmark contract and report format.",
+      "id": "abstain-reference",
+      "version": "1"
+    },
+    "gitCommit": "8cce7a24e370cb86d4250f99eb1349c316197d1c",
+    "harnessVersion": "1",
+    "hostProfile": {
+      "hostOnly": true,
+      "logicalCpus": 4,
+      "machine": "AMD64",
+      "node": "v24.21.0",
+      "python": "3.12.10",
+      "system": "Windows"
+    },
+    "id": "abstain-reference",
+    "languageHints": [
+      "und"
+    ],
+    "model": null,
+    "packs": [],
+    "parameters": {},
+    "preprocessing": {
+      "parameters": {},
+      "variant": "none"
+    },
+    "runMode": "host",
+    "runner": {
+      "instrumentation": null,
+      "kind": "python",
+      "moduleRoot": null,
+      "script": "tools/bench/runners/host/abstain_runner.py"
+    },
+    "schemaVersion": 1,
+    "scoringRulesVersion": 1,
+    "seed": 0,
+    "tracks": null
+  },
+  "corpus": {
+    "degradations": {
+      "blur": 2,
+      "glare": 1,
+      "jpeg": 2,
+      "low_contrast": 2,
+      "low_res": 3,
+      "motion_blur": 1,
+      "noise": 2,
+      "none": 18,
+      "perspective": 1,
+      "rotate": 2,
+      "shadow": 1
+    },
+    "externalResolved": 0,
+    "externalUnresolved": [],
+    "licenses": [
+      "CC0-1.0"
+    ],
+    "manifestSha256": "825ff6b5b836ad999b9b1e93740aa097b7ed0cee131247c8b93da612f755f463",
+    "provenanceKinds": {
+      "synthetic": 33
+    },
+    "samples": 33,
+    "scripts": {
+      "Latn": 6,
+      "Mymr": 8,
+      "mixed": 14,
+      "symbol": 2,
+      "und": 3
+    },
+    "tracks": {
+      "digital_text": 2,
+      "figure_chart": 1,
+      "layout": 3,
+      "malformed": 3,
+      "math": 2,
+      "preprocessing": 10,
+      "printed_ocr": 10,
+      "table": 2
+    }
+  },
+  "criticalSlices": {
+    "expectation.known_unsupported": {
+      "filter": {
+        "expectation": "known_unsupported"
+      },
+      "metrics": {
+        "rejectionCorrect": {
+          "mean": 0.0,
+          "median": 0.0,
+          "n": 3,
+          "p95": 0.0,
+          "status": "measured"
+        }
+      },
+      "n": 4,
+      "status": "measured",
+      "track": null
+    },
+    "handwriting": {
+      "filter": {},
+      "metrics": {},
+      "n": 0,
+      "status": "unmeasured",
+      "track": "handwriting"
+    },
+    "missing_content": {
+      "metrics": {},
+      "n": 0,
+      "note": "No missing-content fixtures are instrumented in P2.16.",
+      "status": "unmeasured"
+    },
+    "printed_ocr.Mymr": {
+      "filter": {
+        "script": "Mymr"
+      },
+      "metrics": {
+        "cer": {
+          "mean": 1.0,
+          "median": 1.0,
+          "n": 8,
+          "p95": 1.0,
+          "status": "measured"
+        },
+        "exactMatch": {
+          "mean": 0.0,
+          "median": 0.0,
+          "n": 8,
+          "p95": 0.0,
+          "status": "measured"
+        },
+        "wer": {
+          "mean": 1.0,
+          "median": 1.0,
+          "n": 8,
+          "p95": 1.0,
+          "status": "measured"
+        }
+      },
+      "n": 8,
+      "status": "measured",
+      "track": "printed_ocr"
+    },
+    "table.merged_cells": {
+      "filter": {
+        "layout": "merged_cells"
+      },
+      "metrics": {
+        "cellDetectionF1": {
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "cellPrecision": {
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "cellRecall": {
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "cellTextCer": {
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "mergedSpanRecall": {
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "rowsColumnsMatch": {
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "structureSimilarity": {
+          "n": 1,
+          "status": "insufficient_n"
+        }
+      },
+      "n": 1,
+      "status": "insufficient_n",
+      "track": "table"
+    }
+  },
+  "date": "2026-12-16",
+  "limitations": [
+    "The committed smoke corpus is synthetic, small and single-font; no real-world accuracy claim is made.",
+    "No threshold is ratified in P2.16; every gate is proposed with a null value and only reports.",
+    "Host/WASM timings are desktop measurements and are not Android latency, memory, thermal or model-load results.",
+    "Committed handwriting smoke fixtures are absent; the handwriting track stays unmeasured until the external fetchers run.",
+    "Math truth can contain several equations, while a runner result carries one expression; at most one equation can match per sample.",
+    "Confidence is uncalibrated evidence; calibration gates are proposed only.",
+    "The figure_chart track and missing-content slice have no scoring engine yet and are shown unmeasured or as known-unsupported controls."
+  ],
+  "performance": {
+    "metrics": {},
+    "note": "No timing or memory values were reported by the runner.",
+    "runMode": "host",
+    "status": "unmeasured"
+  },
+  "reportVersion": 1,
+  "reproduce": [
+    "python tools/bench/bench.py smoke --config tools/bench/configs/abstain-reference.smoke.json --out tools/bench/results"
+  ],
+  "robustness": {
+    "failedSamples": 33,
+    "failureRate": 1.0,
+    "knownUnsupportedControls": [
+      {
+        "abstained": true,
+        "failureCodes": [
+          "UNSUPPORTED_BY_REFERENCE_RUNNER"
+        ],
+        "metrics": {},
+        "rejectionOutcomeCode": null,
+        "sampleId": "figure-chart.latn.clean.bar-chart.001",
+        "track": "figure_chart"
+      },
+      {
+        "abstained": true,
+        "failureCodes": [
+          "UNSUPPORTED_BY_REFERENCE_RUNNER"
+        ],
+        "metrics": {
+          "rejectionCorrect": 0.0
+        },
+        "rejectionOutcomeCode": "wrong_error_code",
+        "sampleId": "malformed.und.path-traversal-docx.001",
+        "track": "malformed"
+      },
+      {
+        "abstained": true,
+        "failureCodes": [
+          "UNSUPPORTED_BY_REFERENCE_RUNNER"
+        ],
+        "metrics": {
+          "rejectionCorrect": 0.0
+        },
+        "rejectionOutcomeCode": "wrong_error_code",
+        "sampleId": "malformed.und.truncated-png.001",
+        "track": "malformed"
+      },
+      {
+        "abstained": true,
+        "failureCodes": [
+          "UNSUPPORTED_BY_REFERENCE_RUNNER"
+        ],
+        "metrics": {
+          "rejectionCorrect": 0.0
+        },
+        "rejectionOutcomeCode": "wrong_error_code",
+        "sampleId": "malformed.und.wrong-signature-pdf.001",
+        "track": "malformed"
+      }
+    ],
+    "malformed": {
+      "n": 3,
+      "outcomes": {
+        "wrong_error_code": 3
+      },
+      "status": "measured"
+    },
+    "sampleFailurePolicy": "A sample is failed when the runner reports at least one failure; missing results count as MISSING_RESULT.",
+    "totalElements": 33,
+    "totalSamples": 33,
+    "unsupportedElementRate": 1.0,
+    "unsupportedElementStatus": "measured",
+    "unsupportedElements": 33
+  },
+  "runId": "2026-12-16-abstain-reference-825ff6b5-8cce7a2",
+  "sampleScores": [
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "digital-text.latn.clean.docx.001",
+      "totalElements": 1,
+      "track": "digital_text",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "digital-text.latn.clean.pdf.001",
+      "totalElements": 1,
+      "track": "digital_text",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {},
+      "outcomes": {},
+      "sampleId": "figure-chart.latn.clean.bar-chart.001",
+      "totalElements": 1,
+      "track": "figure_chart",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "matchedRegions": 0,
+        "meanIou": 0.0,
+        "precision": 0.0,
+        "predictedRegions": 0,
+        "readingOrderAccuracy": null,
+        "recall": 0.0,
+        "truthRegions": 3
+      },
+      "outcomes": {},
+      "sampleId": "layout.mixed.clean.single-column.001",
+      "totalElements": 1,
+      "track": "layout",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "matchedRegions": 0,
+        "meanIou": 0.0,
+        "precision": 0.0,
+        "predictedRegions": 0,
+        "readingOrderAccuracy": null,
+        "recall": 0.0,
+        "truthRegions": 5
+      },
+      "outcomes": {},
+      "sampleId": "layout.mixed.clean.three-column.001",
+      "totalElements": 1,
+      "track": "layout",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "matchedRegions": 0,
+        "meanIou": 0.0,
+        "precision": 0.0,
+        "predictedRegions": 0,
+        "readingOrderAccuracy": null,
+        "recall": 0.0,
+        "truthRegions": 4
+      },
+      "outcomes": {},
+      "sampleId": "layout.mixed.clean.two-column.001",
+      "totalElements": 1,
+      "track": "layout",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "rejectionCorrect": 0.0
+      },
+      "outcomes": {
+        "rejectionOutcomeCode": "wrong_error_code"
+      },
+      "sampleId": "malformed.und.path-traversal-docx.001",
+      "totalElements": 1,
+      "track": "malformed",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "rejectionCorrect": 0.0
+      },
+      "outcomes": {
+        "rejectionOutcomeCode": "wrong_error_code"
+      },
+      "sampleId": "malformed.und.truncated-png.001",
+      "totalElements": 1,
+      "track": "malformed",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "rejectionCorrect": 0.0
+      },
+      "outcomes": {
+        "rejectionOutcomeCode": "wrong_error_code"
+      },
+      "sampleId": "malformed.und.wrong-signature-pdf.001",
+      "totalElements": 1,
+      "track": "malformed",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "exactMatchRate": 0.0,
+        "normalizedMatchRate": 0.0,
+        "symbolAccuracy": 0.0,
+        "truthEquations": 3
+      },
+      "outcomes": {},
+      "sampleId": "math.symbol.clean.equation-block.001",
+      "totalElements": 1,
+      "track": "math",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "exactMatchRate": 0.0,
+        "normalizedMatchRate": 0.0,
+        "symbolAccuracy": 0.0,
+        "truthEquations": 2
+      },
+      "outcomes": {},
+      "sampleId": "math.symbol.clean.equation-mixed.001",
+      "totalElements": 1,
+      "track": "math",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "preprocessing.mixed.blur-gauss.001",
+      "totalElements": 1,
+      "track": "preprocessing",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "preprocessing.mixed.blur-motion.001",
+      "totalElements": 1,
+      "track": "preprocessing",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "preprocessing.mixed.clean.001",
+      "totalElements": 1,
+      "track": "preprocessing",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "preprocessing.mixed.glare.001",
+      "totalElements": 1,
+      "track": "preprocessing",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "preprocessing.mixed.low-contrast.001",
+      "totalElements": 1,
+      "track": "preprocessing",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "preprocessing.mixed.lowres.001",
+      "totalElements": 1,
+      "track": "preprocessing",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "preprocessing.mixed.noise-jpeg.001",
+      "totalElements": 1,
+      "track": "preprocessing",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "preprocessing.mixed.perspective.001",
+      "totalElements": 1,
+      "track": "preprocessing",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "preprocessing.mixed.rotated-4deg.001",
+      "totalElements": 1,
+      "track": "preprocessing",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "preprocessing.mixed.shadow.001",
+      "totalElements": 1,
+      "track": "preprocessing",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "printed-ocr.latn.clean.control.001",
+      "totalElements": 1,
+      "track": "printed_ocr",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "printed-ocr.mixed.clean.mixed.001",
+      "totalElements": 1,
+      "track": "printed_ocr",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "printed-ocr.mymr.blur.gaussian.001",
+      "totalElements": 1,
+      "track": "printed_ocr",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "printed-ocr.mymr.clean.large.001",
+      "totalElements": 1,
+      "track": "printed_ocr",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "printed-ocr.mymr.clean.stacked.001",
+      "totalElements": 1,
+      "track": "printed_ocr",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "printed-ocr.mymr.jpegnoise.impulse.001",
+      "totalElements": 1,
+      "track": "printed_ocr",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "printed-ocr.mymr.lowcontrast.faded.001",
+      "totalElements": 1,
+      "track": "printed_ocr",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "printed-ocr.mymr.lowres.half.001",
+      "totalElements": 1,
+      "track": "printed_ocr",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "printed-ocr.mymr.lowres.small.001",
+      "totalElements": 1,
+      "track": "printed_ocr",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cer": 1.0,
+        "exactMatch": 0.0,
+        "wer": 1.0
+      },
+      "outcomes": {},
+      "sampleId": "printed-ocr.mymr.rotate.3deg.001",
+      "totalElements": 1,
+      "track": "printed_ocr",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cellDetectionF1": 0.0,
+        "cellPrecision": 0.0,
+        "cellRecall": 0.0,
+        "cellTextCer": 1.0,
+        "mergedSpanRecall": null,
+        "mergedSpansRecovered": 0,
+        "mergedSpansTotal": 0,
+        "rowsColumnsMatch": 0.0,
+        "structureSimilarity": 0.0
+      },
+      "outcomes": {},
+      "sampleId": "table.latn.clean.table-borderless.001",
+      "totalElements": 1,
+      "track": "table",
+      "unsupportedElements": 1
+    },
+    {
+      "abstained": true,
+      "failureCodes": [
+        "UNSUPPORTED_BY_REFERENCE_RUNNER"
+      ],
+      "metrics": {
+        "cellDetectionF1": 0.0,
+        "cellPrecision": 0.0,
+        "cellRecall": 0.0,
+        "cellTextCer": 1.0,
+        "mergedSpanRecall": 0.0,
+        "mergedSpansRecovered": 0,
+        "mergedSpansTotal": 2,
+        "rowsColumnsMatch": 0.0,
+        "structureSimilarity": 0.0
+      },
+      "outcomes": {},
+      "sampleId": "table.latn.clean.table-merged.001",
+      "totalElements": 1,
+      "track": "table",
+      "unsupportedElements": 1
+    }
+  ],
+  "schemaVersion": 1,
+  "scope": "These numbers apply only to this corpus, this configuration and this date; they are evidence, not a universal accuracy guarantee.",
+  "thresholds": [
+    {
+      "ci": "bootstrap-95-upper",
+      "evaluation": "report_only_no_ratified_value",
+      "id": "printed-ocr.mymr.cer",
+      "metric": "cer",
+      "minSamples": 30,
+      "note": "No value ratified. P2.16 keeps every gate proposed; support is not claimed.",
+      "observed": {
+        "mean": 1.0,
+        "median": 1.0,
+        "n": 8,
+        "p95": 1.0,
+        "status": "measured"
+      },
+      "operator": "<=",
+      "slice": {
+        "script": "Mymr"
+      },
+      "status": "proposed",
+      "track": "printed_ocr",
+      "value": null
+    },
+    {
+      "ci": "bootstrap-95-upper",
+      "evaluation": "report_only_no_ratified_value",
+      "id": "printed-ocr.mixed.cer",
+      "metric": "cer",
+      "minSamples": 30,
+      "note": "No value ratified. P2.16 keeps every gate proposed; support is not claimed.",
+      "observed": {
+        "n": 1,
+        "status": "insufficient_n"
+      },
+      "operator": "<=",
+      "slice": {
+        "script": "mixed"
+      },
+      "status": "proposed",
+      "track": "printed_ocr",
+      "value": null
+    },
+    {
+      "ci": "bootstrap-95-upper",
+      "evaluation": "report_only_no_ratified_value",
+      "id": "printed-ocr.latn.cer",
+      "metric": "cer",
+      "minSamples": 30,
+      "note": "No value ratified. P2.16 keeps every gate proposed; support is not claimed.",
+      "observed": {
+        "n": 1,
+        "status": "insufficient_n"
+      },
+      "operator": "<=",
+      "slice": {
+        "script": "Latn"
+      },
+      "status": "proposed",
+      "track": "printed_ocr",
+      "value": null
+    },
+    {
+      "ci": "bootstrap-95-upper",
+      "evaluation": "report_only_no_ratified_value",
+      "id": "preprocessing.cer",
+      "metric": "cer",
+      "minSamples": 30,
+      "note": "No value ratified; preprocessing benefits stay conditional on measured signals.",
+      "observed": {
+        "mean": 1.0,
+        "median": 1.0,
+        "n": 10,
+        "p95": 1.0,
+        "status": "measured"
+      },
+      "operator": "<=",
+      "slice": {},
+      "status": "proposed",
+      "track": "preprocessing",
+      "value": null
+    },
+    {
+      "ci": "bootstrap-95-lower",
+      "evaluation": "report_only_no_ratified_value",
+      "id": "layout.reading-order",
+      "metric": "readingOrderAccuracy",
+      "minSamples": 30,
+      "note": "No value ratified; smoke corpus is synthetic and small.",
+      "observed": {
+        "n": 0,
+        "status": "unmeasured"
+      },
+      "operator": ">=",
+      "slice": {},
+      "status": "proposed",
+      "track": "layout",
+      "value": null
+    },
+    {
+      "ci": "bootstrap-95-lower",
+      "evaluation": "report_only_no_ratified_value",
+      "id": "table.merged-cells.structure",
+      "metric": "structureSimilarity",
+      "minSamples": 30,
+      "note": "No value ratified; merged-cell recovery must be reported separately.",
+      "observed": {
+        "n": 1,
+        "status": "insufficient_n"
+      },
+      "operator": ">=",
+      "slice": {
+        "layout": "merged_cells"
+      },
+      "status": "proposed",
+      "track": "table",
+      "value": null
+    },
+    {
+      "ci": "bootstrap-95-lower",
+      "evaluation": "report_only_no_ratified_value",
+      "id": "math.normalized-match",
+      "metric": "normalizedMatchRate",
+      "minSamples": 30,
+      "note": "No value ratified; no production maths recognizer exists.",
+      "observed": {
+        "n": 2,
+        "status": "insufficient_n"
+      },
+      "operator": ">=",
+      "slice": {},
+      "status": "proposed",
+      "track": "math",
+      "value": null
+    },
+    {
+      "ci": "bootstrap-95-upper",
+      "evaluation": "report_only_no_ratified_value",
+      "id": "handwriting.mymr.cer",
+      "metric": "cer",
+      "minSamples": 30,
+      "note": "No value ratified; handwriting is never averaged with printed OCR.",
+      "observed": {
+        "n": 0,
+        "status": "unmeasured"
+      },
+      "operator": "<=",
+      "slice": {
+        "script": "Mymr"
+      },
+      "status": "proposed",
+      "track": "handwriting",
+      "value": null
+    },
+    {
+      "ci": "bootstrap-95-upper",
+      "evaluation": "report_only_no_ratified_value",
+      "id": "confidence.ece",
+      "metric": "ece",
+      "minSamples": 30,
+      "note": "No value ratified; confidence stays uncalibrated evidence until a gate is ratified.",
+      "observed": {
+        "n": 0,
+        "status": "unmeasured"
+      },
+      "operator": "<=",
+      "slice": {},
+      "status": "proposed",
+      "track": "*",
+      "value": null
+    },
+    {
+      "ci": "bootstrap-95-lower",
+      "evaluation": "report_only_no_ratified_value",
+      "id": "malformed.rejection-accuracy",
+      "metric": "rejectionAccuracy",
+      "minSamples": 10,
+      "note": "No value ratified; malformed samples assert typed rejection, not accuracy.",
+      "observed": {
+        "n": 0,
+        "status": "unmeasured"
+      },
+      "operator": ">=",
+      "slice": {},
+      "status": "proposed",
+      "track": "malformed",
+      "value": null
+    }
+  ],
+  "tracks": {
+    "digital_text": {
+      "n": 2,
+      "overallStatus": "insufficient_n",
+      "slices": {
+        "degradation=none": {
+          "filter": {
+            "degradation": "none"
+          },
+          "metrics": {
+            "cer": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "difficulty=clean": {
+          "filter": {
+            "difficulty": "clean"
+          },
+          "metrics": {
+            "cer": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "expectation=supported_candidate": {
+          "filter": {
+            "expectation": "supported_candidate"
+          },
+          "metrics": {
+            "cer": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "layout=single_column": {
+          "filter": {
+            "layout": "single_column"
+          },
+          "metrics": {
+            "cer": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "overall": {
+          "filter": {},
+          "mergedSpans": {
+            "recovered": 0,
+            "total": 0
+          },
+          "metrics": {
+            "cer": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "script=Latn": {
+          "filter": {
+            "script": "Latn"
+          },
+          "metrics": {
+            "cer": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        }
+      }
+    },
+    "figure_chart": {
+      "n": 1,
+      "overallStatus": "insufficient_n",
+      "slices": {
+        "degradation=none": {
+          "filter": {
+            "degradation": "none"
+          },
+          "metrics": {},
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "difficulty=clean": {
+          "filter": {
+            "difficulty": "clean"
+          },
+          "metrics": {},
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "expectation=known_unsupported": {
+          "filter": {
+            "expectation": "known_unsupported"
+          },
+          "metrics": {},
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "layout=single_column": {
+          "filter": {
+            "layout": "single_column"
+          },
+          "metrics": {},
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "overall": {
+          "filter": {},
+          "mergedSpans": {
+            "recovered": 0,
+            "total": 0
+          },
+          "metrics": {},
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "script=Latn": {
+          "filter": {
+            "script": "Latn"
+          },
+          "metrics": {},
+          "n": 1,
+          "status": "insufficient_n"
+        }
+      }
+    },
+    "layout": {
+      "n": 3,
+      "overallStatus": "measured",
+      "slices": {
+        "degradation=none": {
+          "filter": {
+            "degradation": "none"
+          },
+          "metrics": {
+            "meanIou": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "precision": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "readingOrderAccuracy": {
+              "n": 0,
+              "status": "unmeasured"
+            },
+            "recall": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            }
+          },
+          "n": 3,
+          "status": "measured"
+        },
+        "difficulty=clean": {
+          "filter": {
+            "difficulty": "clean"
+          },
+          "metrics": {
+            "meanIou": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "precision": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "readingOrderAccuracy": {
+              "n": 0,
+              "status": "unmeasured"
+            },
+            "recall": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            }
+          },
+          "n": 3,
+          "status": "measured"
+        },
+        "expectation=supported_candidate": {
+          "filter": {
+            "expectation": "supported_candidate"
+          },
+          "metrics": {
+            "meanIou": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "precision": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "readingOrderAccuracy": {
+              "n": 0,
+              "status": "unmeasured"
+            },
+            "recall": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            }
+          },
+          "n": 3,
+          "status": "measured"
+        },
+        "layout=multi_column": {
+          "filter": {
+            "layout": "multi_column"
+          },
+          "metrics": {
+            "meanIou": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "precision": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "readingOrderAccuracy": {
+              "n": 0,
+              "status": "unmeasured"
+            },
+            "recall": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "layout=single_column": {
+          "filter": {
+            "layout": "single_column"
+          },
+          "metrics": {
+            "meanIou": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "precision": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "readingOrderAccuracy": {
+              "n": 0,
+              "status": "unmeasured"
+            },
+            "recall": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "overall": {
+          "filter": {},
+          "mergedSpans": {
+            "recovered": 0,
+            "total": 0
+          },
+          "metrics": {
+            "meanIou": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "precision": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "readingOrderAccuracy": {
+              "n": 0,
+              "status": "unmeasured"
+            },
+            "recall": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            }
+          },
+          "n": 3,
+          "status": "measured"
+        },
+        "script=mixed": {
+          "filter": {
+            "script": "mixed"
+          },
+          "metrics": {
+            "meanIou": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "precision": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "readingOrderAccuracy": {
+              "n": 0,
+              "status": "unmeasured"
+            },
+            "recall": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            }
+          },
+          "n": 3,
+          "status": "measured"
+        }
+      }
+    },
+    "malformed": {
+      "n": 3,
+      "overallStatus": "measured",
+      "slices": {
+        "degradation=none": {
+          "filter": {
+            "degradation": "none"
+          },
+          "metrics": {
+            "rejectionCorrect": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            }
+          },
+          "n": 3,
+          "status": "measured"
+        },
+        "difficulty=hard": {
+          "filter": {
+            "difficulty": "hard"
+          },
+          "metrics": {
+            "rejectionCorrect": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            }
+          },
+          "n": 3,
+          "status": "measured"
+        },
+        "expectation=known_unsupported": {
+          "filter": {
+            "expectation": "known_unsupported"
+          },
+          "metrics": {
+            "rejectionCorrect": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            }
+          },
+          "n": 3,
+          "status": "measured"
+        },
+        "layout=single_column": {
+          "filter": {
+            "layout": "single_column"
+          },
+          "metrics": {
+            "rejectionCorrect": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            }
+          },
+          "n": 3,
+          "status": "measured"
+        },
+        "overall": {
+          "filter": {},
+          "mergedSpans": {
+            "recovered": 0,
+            "total": 0
+          },
+          "metrics": {
+            "rejectionCorrect": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            }
+          },
+          "n": 3,
+          "status": "measured"
+        },
+        "script=und": {
+          "filter": {
+            "script": "und"
+          },
+          "metrics": {
+            "rejectionCorrect": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 3,
+              "p95": 0.0,
+              "status": "measured"
+            }
+          },
+          "n": 3,
+          "status": "measured"
+        }
+      }
+    },
+    "math": {
+      "n": 2,
+      "overallStatus": "insufficient_n",
+      "slices": {
+        "degradation=none": {
+          "filter": {
+            "degradation": "none"
+          },
+          "metrics": {
+            "exactMatchRate": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "normalizedMatchRate": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "symbolAccuracy": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "difficulty=clean": {
+          "filter": {
+            "difficulty": "clean"
+          },
+          "metrics": {
+            "exactMatchRate": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "normalizedMatchRate": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "symbolAccuracy": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "expectation=supported_candidate": {
+          "filter": {
+            "expectation": "supported_candidate"
+          },
+          "metrics": {
+            "exactMatchRate": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "normalizedMatchRate": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "symbolAccuracy": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "layout=single_column": {
+          "filter": {
+            "layout": "single_column"
+          },
+          "metrics": {
+            "exactMatchRate": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "normalizedMatchRate": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "symbolAccuracy": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "overall": {
+          "filter": {},
+          "mergedSpans": {
+            "recovered": 0,
+            "total": 0
+          },
+          "metrics": {
+            "exactMatchRate": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "normalizedMatchRate": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "symbolAccuracy": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "script=symbol": {
+          "filter": {
+            "script": "symbol"
+          },
+          "metrics": {
+            "exactMatchRate": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "normalizedMatchRate": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "symbolAccuracy": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        }
+      }
+    },
+    "preprocessing": {
+      "n": 10,
+      "overallStatus": "measured",
+      "slices": {
+        "degradation=blur": {
+          "filter": {
+            "degradation": "blur"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=glare": {
+          "filter": {
+            "degradation": "glare"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=jpeg": {
+          "filter": {
+            "degradation": "jpeg"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=low_contrast": {
+          "filter": {
+            "degradation": "low_contrast"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=low_res": {
+          "filter": {
+            "degradation": "low_res"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=motion_blur": {
+          "filter": {
+            "degradation": "motion_blur"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=noise": {
+          "filter": {
+            "degradation": "noise"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=none": {
+          "filter": {
+            "degradation": "none"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=perspective": {
+          "filter": {
+            "degradation": "perspective"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=rotate": {
+          "filter": {
+            "degradation": "rotate"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=shadow": {
+          "filter": {
+            "degradation": "shadow"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "difficulty=clean": {
+          "filter": {
+            "difficulty": "clean"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "difficulty=hard": {
+          "filter": {
+            "difficulty": "hard"
+          },
+          "metrics": {
+            "cer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 8,
+              "p95": 1.0,
+              "status": "measured"
+            },
+            "exactMatch": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 8,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "wer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 8,
+              "p95": 1.0,
+              "status": "measured"
+            }
+          },
+          "n": 8,
+          "status": "measured"
+        },
+        "difficulty=typical": {
+          "filter": {
+            "difficulty": "typical"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "expectation=supported_candidate": {
+          "filter": {
+            "expectation": "supported_candidate"
+          },
+          "metrics": {
+            "cer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            },
+            "exactMatch": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 10,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "wer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            }
+          },
+          "n": 10,
+          "status": "measured"
+        },
+        "layout=single_column": {
+          "filter": {
+            "layout": "single_column"
+          },
+          "metrics": {
+            "cer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            },
+            "exactMatch": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 10,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "wer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            }
+          },
+          "n": 10,
+          "status": "measured"
+        },
+        "overall": {
+          "filter": {},
+          "mergedSpans": {
+            "recovered": 0,
+            "total": 0
+          },
+          "metrics": {
+            "cer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            },
+            "exactMatch": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 10,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "wer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            }
+          },
+          "n": 10,
+          "status": "measured"
+        },
+        "script=mixed": {
+          "filter": {
+            "script": "mixed"
+          },
+          "metrics": {
+            "cer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            },
+            "exactMatch": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 10,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "wer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            }
+          },
+          "n": 10,
+          "status": "measured"
+        }
+      }
+    },
+    "printed_ocr": {
+      "n": 10,
+      "overallStatus": "measured",
+      "slices": {
+        "degradation=blur": {
+          "filter": {
+            "degradation": "blur"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=jpeg": {
+          "filter": {
+            "degradation": "jpeg"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=low_contrast": {
+          "filter": {
+            "degradation": "low_contrast"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=low_res": {
+          "filter": {
+            "degradation": "low_res"
+          },
+          "metrics": {
+            "cer": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "degradation=noise": {
+          "filter": {
+            "degradation": "noise"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "degradation=none": {
+          "filter": {
+            "degradation": "none"
+          },
+          "metrics": {
+            "cer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 4,
+              "p95": 1.0,
+              "status": "measured"
+            },
+            "exactMatch": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 4,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "wer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 4,
+              "p95": 1.0,
+              "status": "measured"
+            }
+          },
+          "n": 4,
+          "status": "measured"
+        },
+        "degradation=rotate": {
+          "filter": {
+            "degradation": "rotate"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "difficulty=clean": {
+          "filter": {
+            "difficulty": "clean"
+          },
+          "metrics": {
+            "cer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 4,
+              "p95": 1.0,
+              "status": "measured"
+            },
+            "exactMatch": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 4,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "wer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 4,
+              "p95": 1.0,
+              "status": "measured"
+            }
+          },
+          "n": 4,
+          "status": "measured"
+        },
+        "difficulty=typical": {
+          "filter": {
+            "difficulty": "typical"
+          },
+          "metrics": {
+            "cer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 6,
+              "p95": 1.0,
+              "status": "measured"
+            },
+            "exactMatch": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 6,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "wer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 6,
+              "p95": 1.0,
+              "status": "measured"
+            }
+          },
+          "n": 6,
+          "status": "measured"
+        },
+        "expectation=supported_candidate": {
+          "filter": {
+            "expectation": "supported_candidate"
+          },
+          "metrics": {
+            "cer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            },
+            "exactMatch": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 10,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "wer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            }
+          },
+          "n": 10,
+          "status": "measured"
+        },
+        "layout=single_column": {
+          "filter": {
+            "layout": "single_column"
+          },
+          "metrics": {
+            "cer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            },
+            "exactMatch": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 10,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "wer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            }
+          },
+          "n": 10,
+          "status": "measured"
+        },
+        "overall": {
+          "filter": {},
+          "mergedSpans": {
+            "recovered": 0,
+            "total": 0
+          },
+          "metrics": {
+            "cer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            },
+            "exactMatch": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 10,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "wer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 10,
+              "p95": 1.0,
+              "status": "measured"
+            }
+          },
+          "n": 10,
+          "status": "measured"
+        },
+        "script=Latn": {
+          "filter": {
+            "script": "Latn"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "script=Mymr": {
+          "filter": {
+            "script": "Mymr"
+          },
+          "metrics": {
+            "cer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 8,
+              "p95": 1.0,
+              "status": "measured"
+            },
+            "exactMatch": {
+              "mean": 0.0,
+              "median": 0.0,
+              "n": 8,
+              "p95": 0.0,
+              "status": "measured"
+            },
+            "wer": {
+              "mean": 1.0,
+              "median": 1.0,
+              "n": 8,
+              "p95": 1.0,
+              "status": "measured"
+            }
+          },
+          "n": 8,
+          "status": "measured"
+        },
+        "script=mixed": {
+          "filter": {
+            "script": "mixed"
+          },
+          "metrics": {
+            "cer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "exactMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "wer": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        }
+      }
+    },
+    "table": {
+      "mergedSpans": {
+        "recovered": 0,
+        "total": 2
+      },
+      "n": 2,
+      "overallStatus": "insufficient_n",
+      "slices": {
+        "degradation=none": {
+          "filter": {
+            "degradation": "none"
+          },
+          "metrics": {
+            "cellDetectionF1": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellPrecision": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellRecall": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellTextCer": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "mergedSpanRecall": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "rowsColumnsMatch": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "structureSimilarity": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "difficulty=clean": {
+          "filter": {
+            "difficulty": "clean"
+          },
+          "metrics": {
+            "cellDetectionF1": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellPrecision": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellRecall": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellTextCer": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "mergedSpanRecall": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "rowsColumnsMatch": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "structureSimilarity": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "expectation=supported_candidate": {
+          "filter": {
+            "expectation": "supported_candidate"
+          },
+          "metrics": {
+            "cellDetectionF1": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellPrecision": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellRecall": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellTextCer": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "mergedSpanRecall": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "rowsColumnsMatch": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "structureSimilarity": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "layout=borderless": {
+          "filter": {
+            "layout": "borderless"
+          },
+          "metrics": {
+            "cellDetectionF1": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "cellPrecision": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "cellRecall": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "cellTextCer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "mergedSpanRecall": {
+              "n": 0,
+              "status": "unmeasured"
+            },
+            "rowsColumnsMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "structureSimilarity": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "layout=merged_cells": {
+          "filter": {
+            "layout": "merged_cells"
+          },
+          "metrics": {
+            "cellDetectionF1": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "cellPrecision": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "cellRecall": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "cellTextCer": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "mergedSpanRecall": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "rowsColumnsMatch": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "structureSimilarity": {
+              "n": 1,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 1,
+          "status": "insufficient_n"
+        },
+        "overall": {
+          "filter": {},
+          "mergedSpans": {
+            "recovered": 0,
+            "total": 2
+          },
+          "metrics": {
+            "cellDetectionF1": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellPrecision": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellRecall": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellTextCer": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "mergedSpanRecall": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "rowsColumnsMatch": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "structureSimilarity": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        },
+        "script=Latn": {
+          "filter": {
+            "script": "Latn"
+          },
+          "metrics": {
+            "cellDetectionF1": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellPrecision": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellRecall": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "cellTextCer": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "mergedSpanRecall": {
+              "n": 1,
+              "status": "insufficient_n"
+            },
+            "rowsColumnsMatch": {
+              "n": 2,
+              "status": "insufficient_n"
+            },
+            "structureSimilarity": {
+              "n": 2,
+              "status": "insufficient_n"
+            }
+          },
+          "n": 2,
+          "status": "insufficient_n"
+        }
+      }
+    }
+  }
+}

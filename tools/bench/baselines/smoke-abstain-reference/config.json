@@ -1,0 +1,42 @@
+{
+  "corpusManifestSha256": "825ff6b5b836ad999b9b1e93740aa097b7ed0cee131247c8b93da612f755f463",
+  "description": "Contract-check reference runner. It never emits text, regions, tables, maths or confidence; every sample returns typed abstention failures. Not an extraction engine.",
+  "deviceProfile": null,
+  "engine": {
+    "description": "Reference abstention adapter used to verify the benchmark contract and report format.",
+    "id": "abstain-reference",
+    "version": "1"
+  },
+  "gitCommit": "8cce7a24e370cb86d4250f99eb1349c316197d1c",
+  "harnessVersion": "1",
+  "hostProfile": {
+    "hostOnly": true,
+    "logicalCpus": 4,
+    "machine": "AMD64",
+    "node": "v24.21.0",
+    "python": "3.12.10",
+    "system": "Windows"
+  },
+  "id": "abstain-reference",
+  "languageHints": [
+    "und"
+  ],
+  "model": null,
+  "packs": [],
+  "parameters": {},
+  "preprocessing": {
+    "parameters": {},
+    "variant": "none"
+  },
+  "runMode": "host",
+  "runner": {
+    "instrumentation": null,
+    "kind": "python",
+    "moduleRoot": null,
+    "script": "tools/bench/runners/host/abstain_runner.py"
+  },
+  "schemaVersion": 1,
+  "scoringRulesVersion": 1,
+  "seed": 0,
+  "tracks": null
+}
