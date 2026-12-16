@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-16 – P3.1 IR normalization and source mapping
+- Added Compose-free `domain.normalize` with deterministic `IrNormalizer` (safe contiguous section/element order canonicalization, fail-closed validation, idempotence, no content loss) and report/index models (`NormalizationReport`, `NormalizationOutcome`, typed diagnostics, `SourceMappingIndex`).
+- Added `PdfTextNormalizer`, `PrintedOcrNormalizer` and `LayoutNormalizer` mapping PDF runs, printed OCR pages/blocks/words and layout regions into validated fixed-layout Document IR v2 while preserving raw/normalized text, source coordinates and units, extraction methods, engine/pack/preprocessing provenance, confidence scales/unknown and extensions. Missing geometry/page data is never invented.
+- Added 12 focused JVM tests and ADR-0039; updated IR spec, architecture, test strategy, roadmap, task prompts and README. No UI, dependency, Room or IR schema change.
+
 ## 2026-12-16 â€“ P2.16 extraction benchmarking harness and golden corpus
 - Added `tools/bench/`: stdlib-only `bench.py` (`validate`, `smoke`, `full`, `device`, `verify`, `record`) and `bench_lib/` for manifest validation, deterministic scoring rules v1, complete config capture, strict runner result contract, report rendering and relative regression verification.
 - Added committed smoke golden corpus `manifest.json` (33 samples importing the existing P0.8 OCR, P0.11 preprocessing and P0.12 layout/table/math corpora by reference plus generated digital_text PDF/DOCX, figure_chart and malformed fixtures; ~2.72 MiB referenced), hashed ground truth/structure files, deterministic generators, JSON schemas, proposed-only `thresholds.json` (10 gates, all `proposed` with `value: null`), host runners (`abstain_runner.py` reference adapter and optional `tesseract_js_runner.js`) and metadata-only `manifest.external.json` for 20 pinned IAM-line and 20 BHSD handwriting samples resolved only from git-ignored `.local/`.

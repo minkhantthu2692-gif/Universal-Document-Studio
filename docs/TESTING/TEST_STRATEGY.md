@@ -3,6 +3,8 @@
 ## Unit
 IR serialization/migrations, parser normalization, style mapping, geometry conversion, editor commands, provider routing, usage estimation, cache policy, backup manifest validation.
 
+IR normalization is tested on the JVM with focused `domain.normalize` suites: existing-IR order canonicalization and content preservation, idempotence and JSON round-trip, fail-closed validation for broken/duplicate IDs and page indices, mapping-index queries, PDF point geometry and truncation diagnostics, OCR raw/normalized text, confidence scales/unknown and engine/pack provenance, and layout placeholder honesty with no invented text. Adapter results are checked with `DocumentIrValidator`.
+
 ## Integration
 File intake → parser → IR → repository; IR → renderer; IR → exporter; AI request preview → provider adapter using mocked transport; backup → validation → staged restore.
 

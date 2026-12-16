@@ -97,6 +97,15 @@ Sections and pages are top-level containers. Their `elements` lists hold the ele
 - Keep original asset bytes separately from previews/derived assets.
 - Never invent missing text, table values, equations or visual details.
 
+## Normalization and source mapping (P3.1)
+`domain.normalize` converts extraction models into validated IR v2 and normalizes existing IR without a schema change:
+
+- `IrNormalizer` stable-sorts sections and elements by existing `order` then source order, assigns contiguous zero-based orders and copies content, IDs, payloads, bounds, mappings, confidence, provenance, extensions and revisions unchanged. Invalid structure or duplicate page indices fail closed with validator issues.
+- `PdfTextNormalizer` maps PDF runs to fixed-layout paragraphs with raw text, point bounds when reported, page part and hidden platform method evidence. Omitted pages and truncated pages produce diagnostics and are never invented as empty pages.
+- `PrintedOcrNormalizer` maps a printed OCR page to a pixel-sized image page with recognized blocks (or one page paragraph), original confidence scale or explicit unknown, raw/normalized text, word blocks/confidence, engine, pack and preprocessing provenance retained. Words and page mean confidence remain retained metadata where no separate IR element exists.
+- `LayoutNormalizer` maps layout regions to text-free reconstructed `UNKNOWN` placeholders with pixel bounds, hierarchy, region role, reading order, line geometry, diagnostics and unsupported features; it never invents text or payloads.
+- Success returns the validated document plus a `NormalizationReport` with mapped/unmapped element IDs, counts of missing bounds/known confidence, deterministic order adjustments, typed diagnostics and a `SourceMappingIndex` queryable by owner, page, extraction method, source kind and package part. Diagnostics carry no document text.
+
 ## Versioning and migration policy
 1. Increment `IR_SCHEMA_VERSION` for any change an existing decoder cannot read safely.
 2. Add one `SchemaMigration` per version step; migrations run on the raw `JsonObject` before typed

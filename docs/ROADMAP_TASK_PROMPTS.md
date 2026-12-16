@@ -2,7 +2,10 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-16):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.16 are complete; Phase 2 is complete. Next task is P3.1 (IR normalization and source mapping). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-16):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16 and P3.1 are complete. Next task is P3.2 (Page renderer and virtualization). Completed prompts stay below for reference; do not rerun them.
+
+## P3.1 — IR normalization and source mapping (complete)
+Implement only the Compose-free normalization layer that converts PDF text, printed OCR and layout extraction results into validated fixed-layout Document IR v2, plus safe order canonicalization for existing IR. Preserve raw and normalized text, source coordinates/units, extraction method, engine/pack/preprocessing provenance, confidence scales or explicit unknown, extensions and source mappings; never invent missing pages, geometry, text or confidence. Fail closed on structurally invalid input, report unmapped content and ordering/diagnostic evidence, and build a source-mapping index. Add focused JVM tests, ADR-0039 and docs. Do not add stitching/merging, rendering, editing, export, UI, dependencies, Room or schema changes. ADR-0039 records the decision.
 
 ## P2.16 — Extraction benchmarking harness and golden corpus (complete)
 Implement the P0.15 unified extraction benchmark under `tools/bench/` without inventing accuracy values or ratifying thresholds: manifest-driven committed smoke golden corpus importing existing spike corpora plus small deterministic fixtures, metadata-only external manifest, JSON schemas, proposed-only thresholds, host runner contract and adapters, smoke/full/device/verify/record modes with per-track/per-slice reporting, critical slices shown even when unmeasured, complete configuration capture, honest recorded baseline, Python/Kotlin tests and docs. Keep production app code, dependencies, Room and UI unchanged; do not claim real-world accuracy or Android measurements. ADR-0038 records the decision.

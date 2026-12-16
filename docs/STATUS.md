@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 2 complete (P2.1-P2.16); P3.1 next
-- Current phase: Phase 2 complete; Phase 3 not started
-- Current task: None active (P2.16 complete)
+- Overall status: Phase 3 in progress (P3.1 complete); P3.2 next
+- Current phase: Phase 3 — Reconstruction and editor
+- Current task: None active (P3.1 complete)
 - Last updated: 2026-12-16
 
 ## Completed
@@ -48,6 +48,7 @@
 - [x] Versioned confidence, uncertainty and low-confidence region model (P2.14)
 - [x] Human-in-the-loop text, region, table and reading-order correction (P2.15)
 - [x] Extraction benchmarking harness and golden corpus (P2.16)
+- [x] IR normalization and source mapping (P3.1)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -457,8 +458,15 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - The full `:app:testDebugUnitTest` suite caveat is unchanged; P2.16 changed no Kotlin production code, layout code, dependency or Room schema.
 - Limitations: smoke corpus is synthetic, small and single-font; many slices are `insufficient_n`; handwriting needs external fetchers; figure_chart/missing_content have no scoring engine; math truth with multiple equations cannot reach 1.0 from one predicted expression; bootstrap CI is not implemented and no gate is ratified; no real-world accuracy, Android latency or PSS claim is made (ADR-0038).
 
+## P3.1 verification
+- Added Compose-free `domain.normalize`: `DocumentIdentity`, `NormalizationSourceKind`, typed `NormalizationOutcome` (`Success` with document and report, `Failure` with reason and validator issues), `NormalizationReport`, typed diagnostics/adjustments and `SourceMappingIndex`.
+- `IrNormalizer` stably canonicalizes section/element orders to contiguous zero-based values, copies all content, IDs, payloads, bounds, mappings, confidence, provenance, extensions and revisions unchanged, rejects structurally invalid input or duplicate page indices, validates output, and reports unmapped element IDs, missing bounds/known confidence, adjustments, diagnostics and mapping index. It is idempotent and does not change IR schema v2.
+- `PdfTextNormalizer` converts `PdfTextDocument` to fixed-layout IR with one paragraph per run, point bounds only where reported, raw text, page part and hidden platform method evidence; omitted/truncated pages are reported and never invented as empty pages. `PrintedOcrNormalizer` converts a `PrintedOcrPage` to a pixel-sized image page with recognized blocks (or one page paragraph), original confidence scale/unknown, raw and normalized text, word/block geometry/confidence, engine, pack, preprocessing and companion-pack provenance retained. `LayoutNormalizer` converts layout regions to text-free `UNKNOWN` placeholders retaining pixel bounds, hierarchy, region role, reading order, line geometry, diagnostics and unsupported features.
+- Tests: 12 focused host-JVM tests under `domain.normalize` passed (6 `IrNormalizerTest`, 2 `PdfTextNormalizerTest`, 3 `PrintedOcrNormalizerTest`, 1 `LayoutNormalizerTest`), covering order canonicalization/content preservation, idempotence, JSON round-trip, fail-closed validation, mapping index queries, PDF truncation/missing pages, OCR confidence/text/provenance retention and layout placeholder honesty. `:app:assembleDebug` and `:app:lintDebug` passed (0 errors, 8 existing warnings). The full `:app:testDebugUnitTest` suite was not run because of the known pre-existing `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine` stall; no full-suite pass is claimed.
+- Limitations: no combined-document stitching, overlap resolution, OCR/layout merge, source-page rendering, editing, export, UI or device verification; PDF page text line joining is represented by per-run paragraphs; OCR words remain page-level extension metadata rather than separate IR elements; layout regions carry no text by design. No dependency, version or Room schema changed. ADR-0039 records the decision.
+
 ## Next recommended task
-P3.1: IR normalization and source mapping.
+P3.2: Page renderer and virtualization.
 
 ## Previous recommended task (completed)
-P2.16: extraction benchmarking harness and golden corpus (ADR-0038).
+P3.1: IR normalization and source mapping (ADR-0039).
