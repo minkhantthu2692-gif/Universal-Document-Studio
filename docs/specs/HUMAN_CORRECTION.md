@@ -45,6 +45,24 @@ Users must be able to review and correct extraction before final reconstruction.
 - Load overlays and previews lazily; bound bitmap caches.
 - Run re-recognition and reanalysis off the main thread with cancellation.
 
+## Implementation status (P2.15)
+P2.15 implements the first production review/correction workflow for Document IR.
+`domain.review.DocumentIrReviewer` maps section content (paragraphs/headings, tables and cells, equations,
+images with alt text, charts and annotations) and linked or standalone `UncertaintyRegion`s into an immutable
+`ReviewSession`; `domain.review.ReviewSession` records auditable before/after events and supports confirm,
+text/table-cell/LaTeX/alt-text/title/annotation correction, marking content as intentionally missing, reclassifying
+text roles only (`PARAGRAPH`, `HEADING`, `HEADER`, `FOOTER`, `FOOTNOTE`), moving items within their container,
+export exclusion, filtering and exact undo/redo. `DocumentIrReviewer.apply` writes decisions onto a copy and never
+mutates the source; unresolved, excluded and corrected items are reported in the result.
+
+Persistence uses the `ReviewSessionRepository` contract with `FileReviewSessionRepository` storing app-private
+JSON via temp-file sync and atomic replace, safe session ids, an 8 MiB bound and typed corrupt/oversize/IO errors.
+`ui.review.ReviewViewModel` owns immutable UI state and cancellation-safe immediate autosave with visible save
+failure and retry; `ui.review.ReviewScreen` is a Material 3 screen with English/Myanmar strings and no-color-only
+status indicators. Only host-JVM tests and screenshot previews verify this work: the screen is not yet wired into
+navigation, has no source-page or processed-variant renderer, and lacks split/merge/box/table-structure editing,
+real engine re-recognition, TalkBack/IME/on-device verification and process-death recovery (ADR-0037).
+
 ## Implementation status (P0.14 spike)
 P0.14 added a debug-only, spike-only review prototype (`ui.spike.review` plus
 `spike.review.ConfidenceReviewSpikeActivity`) over the synthetic review model. It demonstrates the
@@ -67,10 +85,11 @@ and document-level `UncertaintyRegion`s linked to source mapping and optionally 
 conservative `ConfidenceAggregator` flags unknown/non-comparable/low-confidence evidence without
 claiming calibration, and the validator rejects `MISSING` content that carries text.
 
-This is model groundwork, not the review workflow. There is still no correction UI, no persisted
-review/correction state, no region/table/reading-order editing, no undo/redo and no recovery after
-process death; those remain P2.15. The 0.60 review threshold is an uncalibrated policy, and no
-on-device review behavior or real-document migration has been verified (ADR-0036).
+This is model groundwork, not the review workflow. P2.15 later added the review/correction session, atomic
+file-backed autosave and Material 3 review surface listed above, but still without navigation/export wiring,
+source rendering, split/merge/box/table-structure editing or real engine re-recognition. The 0.60 review threshold
+is an uncalibrated policy, and no on-device review behavior or real-document migration has been verified
+(ADR-0036, ADR-0037).
 
 P2.13 provides only a handwriting boundary; no recognizer or review UI consumes it. The current
 engine emits typed unsupported output, while future text results must distinguish recognized,

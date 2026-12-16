@@ -131,5 +131,18 @@ propagates `Unknown` whenever any evidence is unknown or non-comparable, and kee
 informational only. `ConfidencePolicy.lowConfidenceThreshold` defaults to `0.60` and remains an
 explicitly uncalibrated product review policy, not accuracy. Native DOCX/PPTX producers preserve
 their existing `1.0` native value as `Reported(1.0, PROBABILITY_0_1, NATIVE)`; no engine was
-recalibrated. A review UI, persisted review state and real calibration benchmarks remain P2.15
-(ADR-0036).
+recalibrated.
+
+## Implementation status (P2.15)
+P2.15 consumes this model in a standalone Material 3 review/correction surface. `DocumentIrReviewer`
+maps elements and linked/standalone uncertainty regions into review items carrying provenance,
+confidence (explicit `Unknown` versus reported), per-field critical flags and plain-language status;
+the UI shows confidence text alongside labels/icons (not color alone), filters by state, and keeps
+`Unknown` distinct from low confidence. Confirm/correction/missing/role/order/export-exclusion decisions
+are recorded as auditable before/after events and applied to a Document IR copy; corrected
+items become `USER_CORRECTED`, intentionally missing items become `MISSING`, and other items keep
+their original provenance rather than being treated as verified. This is not a calibration claim. Review sessions persist immediately to app-private JSON via atomic replace, with
+save-failure retry in the ViewModel. The 0.60 threshold remains an uncalibrated policy; the screen is
+not yet navigable/export-wired, has no source/processed rendering or real engine re-recognition, and
+real-document calibration, process-death recovery and on-device verification remain future work
+(ADR-0036, ADR-0037).

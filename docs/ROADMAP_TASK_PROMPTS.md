@@ -2,7 +2,7 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-16):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.14 are complete; Phase 2 is in progress. Next task is P2.15 (human-in-the-loop correction). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-16):** P0.1–P0.15, P1.1–P1.5 and P2.1–P2.15 are complete; Phase 2 is in progress. Next task is P2.16 (extraction benchmarking harness and golden corpus). Completed prompts stay below for reference; do not rerun them.
 
 ## P2.1 — PDF text and geometry extraction (complete)
 Introduce only the production PDF extraction contract and its platform implementation behind a replaceable engine interface: page count/size, text runs with source geometry and mappings, typed unsupported or unavailable cases (for example API 26-29 text extraction), cancellation and bounded memory, and tests against the existing committed corpus plus a synthetic probe. Reuse the P0.5 findings where they apply. Do not add OCR, layout reconstruction, editing, export or AI in this task.
@@ -45,6 +45,9 @@ Implement only the production Compose-free handwriting contract, replaceable eng
 
 ## P2.14 - Versioned confidence, uncertainty and low-confidence regions (complete)
 Merge the P0.14 confidence/provenance model into the production Document IR as a versioned schema change: explicit unknown versus scale-tagged reported confidence, per-element and per-field evidence, engine/model/pack/preprocessing provenance, uncertainty regions and a conservative aggregator. Add a default migration for existing v1 documents that preserves valid scores and maps invalid/missing values to explicit `Unknown` without fabricating or clamping; validate field/region references and never claim calibration. Keep engine behavior, editing, export, AI/cloud, UI, dependencies and Room schema out of scope. ADR-0036 records the decision.
+
+## P2.15 - Human-in-the-loop text, region, table and reading-order correction (complete)
+Build the production review/correction workflow on Document IR v2 without mutating the source: Compose-free review models and immutable session with confirm, field correction (including table cells), mark missing, payload-compatible text-role reclassification, reading-order moves, export exclusion, audit history and undo/redo; IR-to-session mapping and apply-to-copy with unresolved/excluded reporting; atomic file-backed autosave with typed corrupt/oversize failures and recovery; an immutable UI state holder and Material 3 review screen with English/Myanmar strings. Keep confidence uncalibrated and clearly labelled, never fabricate missing content, do not wire navigation, render source pages, add export/AI/cloud, change Room or add dependencies. ADR-0037 records the decision.
 
 ## P1.5 — App settings foundation
 Introduce only the local settings foundation: a versioned settings contract and DataStore-backed persistence for theme mode (system/light/dark), dynamic color, palette, shape and motion preferences, plus sound/haptic and notification preferences with typed defaults. Record defaults without changing the active theme until the user applies them, add English/Myanmar strings only for surfaces you actually build, and use tests for serialization, defaults and invalid persisted values. Do not add cloud, AI, backup/restore, account or inactive placeholder screens in this task.

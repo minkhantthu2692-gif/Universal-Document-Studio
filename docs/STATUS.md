@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 2 in progress; P2.14 complete and P2.15 next
+- Overall status: Phase 2 in progress; P2.15 complete and P2.16 next
 - Current phase: Phase 2 - extraction (in progress)
-- Current task: None active (P2.14 complete)
+- Current task: None active (P2.15 complete)
 - Last updated: 2026-12-16
 
 ## Completed
@@ -46,6 +46,7 @@
 - [x] Mathematical expression recognition production boundary (P2.12)
 - [x] Handwriting recognition integration boundary (P2.13)
 - [x] Versioned confidence, uncertainty and low-confidence region model (P2.14)
+- [x] Human-in-the-loop text, region, table and reading-order correction (P2.15)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -150,6 +151,8 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 
 P2.14 added ADR-0036 and updated `docs/specs/DOCUMENT_IR.md`, `CONFIDENCE_UNCERTAINTY.md`, `HUMAN_CORRECTION.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG, ROADMAP and task prompts. The production IR is now schema v2 with versioned confidence, provenance and uncertainty regions.
 
+P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_UNCERTAINTY.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG, ROADMAP and task prompts. Review/correction state is now production, Compose-free, file-backed and auditable, with a Material 3 review screen pending navigation wiring.
+
 ## Current blockers
 - No Android emulator/AVD is available. The Compose test-host suites still cannot run on the Redmi Note 13 5G, but the plain `AndroidJUnitRunner` Room, WorkManager and DataStore suites were executed over USB on 2026-12-14 (12/12 passed).
 - On the physical Redmi Note 13 5G, MIUI blocks the Compose test host activity launch (`androidx.activity.ComponentActivity`, "Permission Denied Activity"), so the Compose instrumented suite hangs; manual end-to-end SAF verification was used instead. Plain `AndroidJUnitRunner` tests that do not launch `createComposeRule` work on this device, as demonstrated by the P0.5 PDF probe.
@@ -183,8 +186,9 @@ P2.14 added ADR-0036 and updated `docs/specs/DOCUMENT_IR.md`, `CONFIDENCE_UNCERT
 - The P1.4 job framework is now device-verified for its main paths via `WorkManagerJobRepositoryTest` (4/4 passed on the Redmi Note 13 5G, 2026-12-14): handler success, missing handler, permanent failure and an exhausted retry budget. Cancellation, real backoff timing, progress persistence across process death and on-device performance were not exercised. No production job handler exists yet, so every enqueued job currently ends in `NO_HANDLER`; no progress or failure text is localized until a job surface exists. The handler registry is process-wide mutable state pending dependency injection, and finished WorkManager records are eventually pruned, after which `observe` emits null.
 - The P1.5 settings foundation is now device-verified via `DataStoreSettingsPersistenceTest` (3/3 passed on the Redmi Note 13 5G, 2026-12-14): defaults on a new file, update persistence to a real preferences file and reset. No screen consumes the settings yet. No screen or theme wiring consumes the repository yet, so persisted settings have no visible effect; sound, haptics and notification preferences are inert until their features exist. The DataStore dependency costs +678,678 B and +17 modules, and the size has not been re-measured with R8/shrinking enabled.
 - Library compatibility still has to be validated by later Phase 0 spikes.
-- P2.14 is host-JVM verified only: confidence calibration, threshold behavior on real engine output, on-device rendering of review affordances and migration of real v1 projects remain unmeasured. The 0.60 review threshold is an uncalibrated policy, not accuracy. Most producers still omit confidence or preserve the native `1.0`, and no review UI consumes uncertainty regions yet (P2.15).
-- The full JVM suite still stalls in the existing `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine`; P2.14 verified all other suites (485 tests) and did not change layout code. The full suite is not reported as passing.
+- P2.14 is host-JVM verified only: confidence calibration, threshold behavior on real engine output and migration of real v1 projects remain unmeasured. The 0.60 review threshold is an uncalibrated policy, not accuracy. Most producers still omit confidence or preserve the native `1.0`.
+- P2.15 review is host-JVM and screenshot verified only: there is no navigation entry or source-page renderer, no export engine consumes `ReviewResult` yet, and on-device rendering, TalkBack, IME, autosave/recovery and timing were not exercised. Only payload-compatible text roles can be reclassified; standalone uncertainty regions have no content to author; confidence remains uncalibrated.
+- The full JVM suite still stalls in the existing `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine`; P2.15 verified all other suites (524 tests across 66 suites) and did not change layout code. The full suite is not reported as passing.
 
 ## P0.11 verification
 - Added `com.universaldocumentstudio.app.spike.image` (LumaImage, QualityAssessor, PreprocessingOps, PreprocessingPlanner, PreprocessingPipeline) with no Android, Compose or image-library imports; everything runs on the host JVM.
@@ -431,8 +435,18 @@ P2.14 added ADR-0036 and updated `docs/specs/DOCUMENT_IR.md`, `CONFIDENCE_UNCERT
 - Release APK: 40,133,669 B (38.27 MiB), +16,384 B from P2.13; `releaseRuntimeClasspath` remains 144 modules and `merged_native_libs/release` remains 24 `.so` files. No dependency/version or Room schema change.
 - Limitations: no review/correction UI or persisted review state exists yet (P2.15); confidence is not calibrated, and the 0.60 threshold is only a product review policy; most extraction paths still omit confidence, and legacy/native values are preserved as evidence rather than recalibrated; no real v1 document corpus or on-device verification was added (ADR-0036).
 
+## P2.15 verification
+- Added Compose-free `domain.review`: `ReviewStatus`, `ReviewField`, `ReviewItem`, `ReviewSummary`, `ReviewFilter`, `CorrectionType`, `CorrectionEvent`, `ReviewCommand` and immutable serializable `ReviewSession` with pure confirm, correction, intentional-missing, text-role reclassification, reading-order move, export-exclusion and exact undo/redo actions. Missing fields cannot carry a value; uniqueness and non-negative invariants are validated.
+- Added `DocumentIrReviewer` to map section/page elements, table cells, equations, image/figure alt text, chart titles and annotations into review items, attach linked uncertainty regions, expose standalone regions as content-free `@region/<id>` items and apply reviewed decisions to a document copy. Excluded element ids and unresolved item ids are reported; the source IR is untouched.
+- Added `FileReviewSessionRepository` and `ReviewSessionCodec`: app-private JSON, safe session ids (`[A-Za-z0-9._-]{1,100}`), 8 MiB bound, sibling temp file with `fsync` and atomic replace, typed invalid-id/too-large/corrupt/IO failures and id-match validation. `delete` now correctly reports `true` only when a session existed.
+- Added `ReviewUiState`/`ReviewViewModel` with load/retry, filters, corrections, undo/redo, cancellation-safe immediate autosave, save failure retention and retry. Added `ui.review.ReviewScreen`/`ReviewRoute`: Material 3 summary, filters, field editors, plain-language uncalibrated confidence, region/source links, reclassify, reading order, exclusion, history, English/Myanmar strings and test tags. The route is not yet connected to the navigation shell.
+- Tests: 524 host-JVM tests across 66 suites, 0 failures, 0 errors, 0 skipped, excluding the known-flaky `domain.layout.LocalLayoutAnalyzerTest` class (485 baseline + 39 new: 15 `ReviewSessionTest`, 10 `DocumentIrReviewTest`, 7 `FileReviewSessionRepositoryTest`, 7 `ReviewViewModelTest`). Screenshot suite passed 21 previews: 18 existing unchanged plus 3 new review previews; references committed under `app/src/screenshotTestDefaultDebug/reference/com/universaldocumentstudio/app/ui/review/`.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest`, `:app:assembleRelease` and `:app:lintDebug` passed; lint reports 0 errors and 8 existing warnings. The full `:app:testDebugUnitTest` suite still stalls in the pre-existing `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine`; no full-suite pass is claimed.
+- Release APK: 40,222,717 B (38.36 MiB), +89,048 B from P2.14; no dependency/version or Room schema change, so `releaseRuntimeClasspath` remains 144 modules and `merged_native_libs/release` remains 24 `.so` files.
+- Limitations: no navigation entry, source-page renderer or export consumer; only text-role reclassification is allowed; standalone uncertainty regions cannot be authored; confidence remains uncalibrated; no device/emulator, TalkBack, IME or file-recovery verification (ADR-0037).
+
 ## Next recommended task
-P2.15: human-in-the-loop text, region, table and reading-order correction. Consume the v2 confidence/provenance/uncertainty model without presenting uncalibrated scores as accuracy.
+P2.16: extraction benchmarking harness and golden corpus, implementing the P0.15 design without inventing accuracy or threshold claims.
 
 ## Previous recommended task (completed)
-P2.14: versioned confidence, uncertainty and low-confidence region model in Document IR v2 (ADR-0036).
+P2.15: human-in-the-loop text, region, table and reading-order correction (ADR-0037).
