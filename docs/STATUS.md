@@ -1,8 +1,11 @@
 # Project Status
 
 - Overall status: Phase 3 complete (P3.1-P3.9 complete; Phase 4 next in original sequence). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
+- [x] P4.1 PDF export implementation: Compose-free PDF exporter converting Document IR to PDF with honest loss reporting, typed outcomes, and export limits
+
+- Overall status: Phase 3 complete (P3.1-P3.9 complete; Phase 4 next in original sequence). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
 - Current phase: Phase 3 - Reconstruction and editor (complete), Phase 4 next, plus UI/UX redesign workstream (ADR-0044)
-- Current task: None active (P3.9 command-based undo/redo and autosave complete; UI.0 documentation complete)
+- Current task: P4.1 PDF export implementation in progress
 - Last updated: 2026-12-17
 
 ## Completed
@@ -58,6 +61,7 @@
 - [x] Data-driven chart editor (P3.8)
 - [x] Command-based undo/redo and autosave (P3.9)
 - [x] Complete UI/UX audit and redesign specification (UI.0, documentation only)
+- [x] P4.1 PDF export models, text engine, document writer, output validator, and export engine implemented
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).

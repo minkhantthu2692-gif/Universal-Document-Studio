@@ -1,0 +1,143 @@
+package com.universaldocumentstudio.app.domain.export
+
+import com.universaldocumentstudio.app.domain.ir.DocumentIr
+import com.universaldocumentstudio.app.domain.ir.ElementType
+
+/** Export formats implemented by the studio. Later P4 tasks extend this enum. */
+enum class ExportFormat {
+    PDF,
+}
+
+/** Engine-level export failures. Content that cannot be represented is reported in [ExportReport]. */
+enum class ExportFailureReason {
+    INVALID_DOCUMENT,
+    EMPTY_DOCUMENT,
+    PAGE_LIMIT_EXCEEDED,
+    ELEMENT_LIMIT_EXCEEDED,
+    OUTPUT_TOO_LARGE,
+    OUTPUT_VALIDATION_FAILED,
+    EXPORT_FAILED,
+}
+
+/** Categories of conversion loss or approximation recorded in an [ExportReport]. */
+enum class ExportNoticeKind {
+    FONT_SUBSTITUTED,
+    UNSUPPORTED_GLYPH,
+    UNSUPPORTED_ELEMENT,
+    UNSUPPORTED_SHAPE,
+    UNSUPPORTED_CHART,
+    UNSUPPORTED_HYPERLINK,
+    UNSUPPORTED_ANNOTATION,
+    MISSING_ASSET,
+    ASSET_LIMIT_EXCEEDED,
+    LAYOUT_APPROXIMATION,
+}
+
+/**
+ * One auditable loss, substitution or approximation found during export.
+ *
+ * [detail] carries counts, enum names or font names only and must not include private document
+ * text. [elementId] links the notice to the IR element when applicable.
+ */
+data class ExportNotice(
+    val kind: ExportNoticeKind,
+    val elementId: String? = null,
+    val detail: String? = null,
+)
+
+/**
+ * Honest export outcome report.
+ *
+ * [exportedElementCounts] counts elements that produced PDF output; unsupported or missing content
+ * is listed in [notices] and is never silently presented as exported. P4.5 extends cross-format
+ * fidelity reporting beyond these PDF-specific counts.
+ */
+data class ExportReport(
+    val format: ExportFormat,
+    val pageCount: Int,
+    val exportedElementCount: Int,
+    val exportedElementCounts: Map<ElementType, Int> = emptyMap(),
+    val notices: List<ExportNotice> = emptyList(),
+    val outputByteCount: Int = 0,
+    val outputValidated: Boolean = false,
+) {
+    val unsupportedElementCount: Int
+        get() = notices.count { notice ->
+            notice.kind != ExportNoticeKind.LAYOUT_APPROXIMATION &&
+                notice.kind != ExportNoticeKind.FONT_SUBSTITUTED &&
+                notice.kind != ExportNoticeKind.UNSUPPORTED_GLYPH
+        }
+}
+
+/**
+ * Decoded raster supplied by a caller for embedding in an export.
+ *
+ * The exporter is format-neutral and Compose-free; image decoding from app-private assets stays
+ * with the caller/Android layer. Pixels are non-premultiplied ARGB.
+ */
+class ExportedImage(
+    val widthPx: Int,
+    val heightPx: Int,
+    val argbPixels: IntArray,
+) {
+    init {
+        require(widthPx > 0) { "widthPx must be positive" }
+        require(heightPx > 0) { "heightPx must be positive" }
+        require(argbPixels.size.toLong() == widthPx.toLong() * heightPx.toLong()) {
+            "argbPixels size must equal widthPx * heightPx"
+        }
+    }
+}
+
+/** Limits applied before or during PDF export to keep memory and output bounded. */
+data class PdfExportLimits(
+    val maxPages: Int = 1_000,
+    val maxElements: Int = 100_000,
+    val maxImagePixels: Long = 16_000_000L,
+    val maxOutputBytes: Int = 64 * 1024 * 1024,
+    val maxPageDimensionPt: Double = 14_400.0,
+    val defaultPageWidthPt: Double = 595.28,
+    val defaultPageHeightPt: Double = 841.89,
+    val marginPt: Double = 48.0,
+) {
+    init {
+        require(maxPages > 0) { "maxPages must be positive" }
+        require(maxElements > 0) { "maxElements must be positive" }
+        require(maxImagePixels > 0L) { "maxImagePixels must be positive" }
+        require(maxOutputBytes > 0) { "maxOutputBytes must be positive" }
+        require(maxPageDimensionPt > 0.0) { "maxPageDimensionPt must be positive" }
+        require(defaultPageWidthPt > 0.0) { "defaultPageWidthPt must be positive" }
+        require(defaultPageHeightPt > 0.0) { "defaultPageHeightPt must be positive" }
+        require(marginPt >= 0.0) { "marginPt must be non-negative" }
+    }
+}
+
+/**
+ * Request to export one validated Document IR document to PDF.
+ *
+ * [images] supplies decoded rasters keyed by [com.universaldocumentstudio.app.domain.ir.DocumentAsset.id].
+ * An element that references an asset not present in this map is reported as a missing asset; the
+ * exporter never invents image data or decodes files itself.
+ */
+data class PdfExportRequest(
+    val document: DocumentIr,
+    val images: Map<String, ExportedImage> = emptyMap(),
+)
+
+sealed interface PdfExportResult {
+    data class Success(
+        val pdfBytes: ByteArray,
+        val report: ExportReport,
+    ) : PdfExportResult
+
+    data class Failure(
+        val reason: ExportFailureReason,
+        val detail: String? = null,
+        val report: ExportReport? = null,
+    ) : PdfExportResult
+}
+
+/** Replaceable, Compose-free PDF export boundary. Implementations must not block the caller's UI. */
+interface PdfExporter {
+    suspend fun export(request: PdfExportRequest): PdfExportResult
+}
