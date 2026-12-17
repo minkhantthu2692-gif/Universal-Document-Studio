@@ -42,6 +42,8 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 
 **P1.4 added the scheduling stack: WorkManager 2.12.0** (`work-runtime`, `work-runtime-ktx`) with `work-testing` as an instrumented-test-only artifact. WorkManager is Apache-2.0 (verified from the Google Maven POM) and pulls `concurrent-futures-ktx`, `lifecycle-livedata`, `lifecycle-livedata-core-ktx`, `lifecycle-service` and `tracing-ktx`; its Room/SQLite, startup and coroutines needs were already resolved by P1.2. Measured after P1.4: release APK **10,225,459 B (9.75 MiB)** and `releaseRuntimeClasspath` **126 modules (+7)**. The merged release manifest contains `androidx.startup.InitializationProvider`, so WorkManager initializes in production. No OCR, PDF, network or image-processing library was added.
 
+**UI.0 added no dependency.** The 2026-12-17 UI/UX redesign audit/specification (ADR-0044) changed documentation only. The runtime baseline remains **144 modules** and **24 `.so` files** as last measured; no navigation, image-loading, chart, AI or UI library was added. **Navigation Compose is an evaluated candidate, not adopted:** ADR-0018 defers it until nested routes/arguments/back stacks are actually implemented (UI.2/UI.5). Before adopting any navigation library, verify its current stable version, license, minSdk, transitive dependency/size impact and record an ADR; do not add it speculatively. Shared component work (UI.1) must use existing Compose/Material 3 and platform APIs.
+
 ## 1. Adopted runtime dependencies (shipped)
 
 All rows resolve into the release APK. Licenses for AndroidX/Compose are Apache-2.0 and were confirmed from POM metadata or the `META-INF/.../LICENSE.txt` entries packaged in the APK.

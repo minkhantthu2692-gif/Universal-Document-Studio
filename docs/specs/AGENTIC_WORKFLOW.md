@@ -46,6 +46,7 @@ Repository: `https://github.com/minkhantthu2692-gif/Universal-Document-Studio.gi
 3. Scan for secrets, API keys, passwords, tokens, credentials, personal documents, `local.properties`, keystores and generated build artifacts.
 4. Update `docs/STATUS.md` and `docs/CHANGELOG.md`, and keep affected specs, ADRs, dependency, security and test docs consistent with the new state.
 5. Verify the implementation scope matches exactly one roadmap task.
+6. For any UI task, verify it follows the UI/UX architecture (ADR-0044; `MOBILE_NAVIGATION.md`, `DOCUMENT_EDITOR_UX.md`, `CONTEXTUAL_TOOLBARS.md`, `SHEET_DIALOG_USAGE.md`, `UI_COMPONENT_GUIDELINES.md`, `UI_REDESIGN_PLAN.md`): primary destinations are not expanded for feature tools, screens are content-only under the shell, only implemented actions are shown, loading/empty/error/sample states are honest, English/Myanmar strings use resources, and accessibility is considered. Update affected specs, tests, screenshots and `docs/specs/DESIGN_SYSTEM.md` status when behavior intentionally changes. Never present host screenshot/unit results as device accessibility or persistence verification.
 
 ### Commit and push
 1. Create one logical commit per completed roadmap task using `feat|fix|refactor|docs|test|build(scope): description`.

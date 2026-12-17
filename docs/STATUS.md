@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 3 in progress (P3.5 complete); P3.6 next
-- Current phase: Phase 3 � Reconstruction and editor
-- Current task: None active (P3.5 complete)
+- Overall status: Phase 3 in progress (P3.5 complete; P3.6 next). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
+- Current phase: Phase 3 - Reconstruction and editor, plus UI/UX redesign workstream (ADR-0044)
+- Current task: None active (UI.0 documentation complete)
 - Last updated: 2026-12-17
 
 ## Completed
@@ -53,6 +53,7 @@
 - [x] Rich text editor (P3.3)
 - [x] Table editor (P3.4)
 - [x] Figure/image editor (P3.5)
+- [x] Complete UI/UX audit and redesign specification (UI.0, documentation only)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -496,8 +497,16 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - Pre-existing P3.4 issue found while verifying: `TableEditorTest` has 14 tests and 3 fail in the uncommitted workspace (`mapping preserves spans headers and covered slots` expects `Missing` for an out-of-range row where `slotAt` returns null; `span edit refuses overlaps bounds and invalid sizes` repeats one call with two contradictory expectations; `cell text edit preserves metadata and remaps existing style spans` calls `runs.single()` on text that has two runs). P3.4 logic and tests were left unchanged because they are outside P3.5 scope; the failure and desktop P3.4 work must be resolved before P3.4 is committed or pushed.
 - Limitations: preview does not decode the asset, crop/resize/page-bounds editing is not modeled, and in-memory state remains until P3.9 command/autosave infrastructure; no on-device rendering, accessibility or TalkBack verification was made.
 
+## UI.0 verification (documentation only, 2026-12-17)
+- Audited the actual implementation and docs at commit `5ee1506`: current shell has five top-level destinations (`HOME`, `DOCUMENTS`, `EDITOR`, `TABLE`, `IMAGE`), sample editors (P3.3-P3.5) are in memory, P2.15 review route is unwired, P3.2 renderer has no Compose consumer, settings persistence is not consumed by theme/UI, and Compose test-host execution/device verification remains limited as previously recorded. Complete inventory of implemented/partial/planned features, problems, missing patterns and technical limits is in `docs/specs/UI_REDESIGN_PLAN.md`.
+- Added ADR-0044 and new specifications: `docs/specs/MOBILE_NAVIGATION.md`, `DOCUMENT_EDITOR_UX.md`, `CONTEXTUAL_TOOLBARS.md`, `SHEET_DIALOG_USAGE.md`, `UI_COMPONENT_GUIDELINES.md` and `UI_REDESIGN_PLAN.md`. Target: four primary destinations (Home, Documents, Projects, Settings), nested document workspace under Documents, unified editor workspace and one selection-aware contextual toolbar, strict sheet/dialog/component rules, honest migration of existing sample editors/screens.
+- Synchronized `AGENTS.md`, `README.md`, `docs/PRODUCT_BRIEF.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md` (UI.1-UI.12 added, status line fixed), `docs/ROADMAP_TASK_PROMPTS.md`, `docs/DEPENDENCIES.md` (no dependency added; Navigation Compose not adopted), `docs/specs/DESIGN_SYSTEM.md`, `SETTINGS.md`, `AGENTIC_WORKFLOW.md`, `DOCUMENT_IR.md`, `HUMAN_CORRECTION.md`, `docs/TESTING/TEST_STRATEGY.md`, this file and `CHANGELOG.md`. Fixed stale two-destination/P0-era/editor status claims where docs contradicted code.
+- No application source, resources, tests, build config, schema or dependency changed; no code build or test suite was needed for this docs-only change. `git diff --check` passed. Known limitations remain unchanged: three pre-existing `TableEditorTest` failures, the `LocalLayoutAnalyzerTest` cancellation stall, the unwired review surface, no document workspace/persistence, and no attached device/emulator for UI/accessibility verification.
+- Recommended first UI redesign implementation task: **UI.1 Theme and shared component foundation** (ADR-0044 / `UI_REDESIGN_PLAN.md`).
+
 ## Next recommended task
-P3.6: Equation editor.
+- Recommended first UI redesign implementation task: UI.1 - Theme and shared component foundation (documentation/planning source: ADR-0044 and `docs/specs/UI_REDESIGN_PLAN.md`).
+- Original Phase 3 next task remains P3.6: Equation editor.
 
 ## Previous recommended task (completed)
 P3.5: Figure/image editor (ADR-0043).

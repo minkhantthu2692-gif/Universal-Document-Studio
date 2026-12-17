@@ -63,3 +63,15 @@
 The persisted settings foundation exists: `domain.settings.AppSettings`/`SettingsRepository` and a Preferences DataStore implementation with a versioned JSON envelope (schema version 1). It stores theme mode, dynamic color, shape profile, motion profile, sound effects, haptics and notification preferences with typed defaults and safe fallback for corrupt or unsupported data.
 
 No settings screen, theme apply flow or localization selector exists yet, so the active theme still uses hard-coded defaults and the app follows the system locale. Sound, haptics and notification flags are stored ahead of the features that will honour them. Custom/pure-color palettes, language, editor, AI, storage, fonts, backup, cache, privacy and about sections remain unimplemented and belong to later phases. See ADR-0022.
+
+## UI organization (target, designed in ADR-0044; not implemented)
+Settings becomes a primary destination with a short category list leading to dedicated section screens, never one long scrolling form and never placeholder categories for features that do not exist. The target grouping follows the sections above:
+- **Appearance** (theme mode, dynamic color, shape, motion, icon preview; live preview isolated until Apply/Cancel/Reset).
+- **Language** (UI language; content language remains independent).
+- **Editor** (editing preferences only when the editor models support them).
+- **AI & Providers** (optional; provider/key management, dynamic model catalogs, defaults/overrides, health/usage states - only after Phase 5 foundations exist).
+- **Storage & Files**, **Cache**, **Backup & Restore**, **Privacy**.
+- **OCR & Languages** (installed packs, verified install/remove, offline availability; no fake download controls before a downloader exists).
+- **Fonts**, **Performance**, **About / Diagnostics** as their underlying features are built.
+
+Implementation order (UI.11) starts with Appearance using the real persisted settings and theme wiring, then adds each category only when its feature is implemented and tested. Theme preview must not commit until the user applies it; no settings UI may claim a capability that is not wired. See `docs/specs/MOBILE_NAVIGATION.md` and `docs/specs/UI_REDESIGN_PLAN.md`.

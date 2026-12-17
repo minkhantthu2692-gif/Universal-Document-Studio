@@ -3,7 +3,14 @@
 ## Product vision
 A native Android studio that extracts structured content from PDF, DOCX, PPTX and image documents, reconstructs it into editable document projects, supports hybrid flow/page editing, and exports to common formats. AI is an optional BYOK enhancement, never a requirement for core functionality.
 
-**Implementation status:** Phase 0 feasibility. Only design tokens, Document IR v1, SAF intake and validation spikes exist; extraction, editing, export and AI are not built. See `docs/STATUS.md` for the current task and `docs/ROADMAP.md` for what remains.
+**Implementation status (2026-12-17):** Phase 0-2 are complete; Phase 3 is in progress (P3.1-P3.5 complete, P3.6 next). Real foundations exist for Material 3 tokens, Document IR v2, SAF intake and local projects, native extraction/OCR/layout/preprocess contracts and engines, normalization, a page-render/virtualization layer (no Compose viewer yet), a host-tested review/correction surface (not yet wired to navigation), persisted settings (not yet applied to the theme), and in-memory rich-text/table/image editor screens. Export, AI, settings UI, backup, document loading/autosave and the target UI architecture are not built. A UI/UX audit and redesign specification (ADR-0044) defines the four-destination navigation, nested document workspace, unified editor, contextual toolbars and prioritized UI.1-UI.12 implementation plan; see `docs/specs/UI_REDESIGN_PLAN.md`, `docs/STATUS.md` and `docs/ROADMAP.md`.
+
+## UI/UX direction (target, not yet implemented)
+- Primary destinations are limited to Home, Documents, Projects and Settings; document extraction, review, editing and export live in a nested workspace under Documents.
+- The editor is one unified portrait workspace where text, tables, images/figures, equations, shapes, charts and page layout coexist with a single selection-aware contextual toolbar and expandable properties.
+- Bottom sheets are for short contextual choices, dialogs for short confirmations/single-value prompts, and dedicated screens or panels for complex workflows.
+- Existing Material 3/Material 3 Expressive color, typography, shape and dynamic-color behavior is preserved. The redesign improves information architecture, hierarchy, interaction consistency and component reuse rather than changing the visual identity.
+- Future features have documented navigation/interaction placements but screens are built only when their underlying capability exists. See `docs/specs/MOBILE_NAVIGATION.md`, `DOCUMENT_EDITOR_UX.md`, `CONTEXTUAL_TOOLBARS.md`, `SHEET_DIALOG_USAGE.md` and `UI_COMPONENT_GUIDELINES.md`.
 
 ## Product decisions
 | Area | Decision |

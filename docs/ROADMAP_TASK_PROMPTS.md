@@ -2,7 +2,46 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-17):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16 and P3.1-P3.5 are complete. Next task is P3.6 (Equation editor). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-17):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16, P3.1-P3.5 and UI.0 (UI/UX audit and redesign documentation) are complete. Next roadmap task in the original sequence is P3.6 (Equation editor); recommended first UI redesign implementation task is UI.1 (theme and shared component foundation). Completed prompts stay below for reference; do not rerun them.
+
+## UI.0 - UI/UX audit and redesign specification (complete, documentation only)
+Audit the actual implementation against docs, define the target mobile navigation (Home, Documents, Projects, Settings with nested document workspace), unified editor workspace, contextual toolbar, sheet/dialog usage, shared component guidelines and future feature integration map, update project Markdown docs and ADR-0044, and split implementation into UI.1-UI.12. Do not change application code, dependencies, tests or resources. Record current/partial/planned honestly and preserve existing functionality and design tokens. See `docs/specs/UI_REDESIGN_PLAN.md`.
+
+## UI.1 - Theme and shared component foundation (pending)
+Implement only the theme/shared-component foundation audit from ADR-0044 and `UI_COMPONENT_GUIDELINES.md`: consolidate repeated screen/state patterns (empty/loading/error/section headers/list rows as justified) into shared composables using existing `MaterialTheme` color/typography/shape and `StudioSpacing` tokens, keeping the current palette and dynamic-color behavior unchanged. Do not change primary destinations, editor behavior, persistence or add dependencies/fake controls; add/update JVM and screenshot preview tests for light/dark/expressive-shape/large-text and stop.
+
+## UI.2 - Main navigation redesign (pending)
+Reduce primary destinations to Home, Documents, Projects and Settings with compact `NavigationBar` and >=600 dp `NavigationRail`; move existing project management to Projects and keep existing sample editors reachable through explicitly labelled sample entries under Documents. Add Settings only when at least one real category/section is implemented (UI.11 may supply the first; never ship a dead placeholder tab). Preserve per-destination state and predictable Back behaviour; do not remove existing functionality, add fake screens/tools or adopt a navigation dependency without verification and an ADR. Update intentional navigation tests/screenshots/strings and docs; stop.
+
+## UI.3 - Home screen cleanup (pending)
+Redesign Home as a concise mobile overview containing only real data-backed content (recent documents, continue editing, quick import, recent projects, processing status) with clear empty/loading/error states. Remove stale/promotional copy and excessive cards; do not fabricate recents, counts or save state. Depends on UI.2 and real document data for each item shown; add tests/previews and stop.
+
+## UI.4 - Documents screen redesign (pending)
+Implement the Documents library entry with search, sort/filter, list density, file-type indicators, selection mode and document actions only where repository/domain support exists; keep SAF import entry. Use shared components from UI.1 and navigation from UI.2; never present unimplemented actions. Requires document-linking/repository prerequisites; test state/actions and previews, docs, stop.
+
+## UI.5 - Unified document editor workspace shell (pending)
+Build the nested document workspace route under Documents with one workspace top bar, portrait canvas host, explicit selection model and honest sample mode, and host existing P3.3-P3.5 editors as content types instead of top-level tabs. Wire the P3.2 virtualized page viewer seam where supported; keep real save state honest and do not claim persistence before P3.9. Preserve existing editor functionality/tests; add selection/state tests, previews and docs; stop.
+
+## UI.6 - Contextual editing toolbar (pending)
+Implement one selection-driven contextual toolbar per editor workspace: compact primary action row, overflow and expandable secondary panel, covering existing text/table/image capabilities only. Do not render unimplemented formatting/editing controls; put pure selection-to-toolbar derivation in JVM-testable code and integrate with P3.3-P3.5 model commands. Add accessibility/localization and tests/previews; stop.
+
+## UI.7 - BottomSheet and dialog cleanup (pending)
+Audit every production sheet/dialog against `SHEET_DIALOG_USAGE.md`: keep short confirmations in `AlertDialog`, short choices in `ModalBottomSheet`/`DropdownMenu`, move complex workflows to dedicated screens/panels, remove stale/unnecessary copy, fix validation/failure retention and duplicate actions. Preserve behavior, add/update tests and screenshots, update docs; stop.
+
+## UI.8 - Import and extraction UI (pending)
+Separate source selection from extraction configuration in the document workspace, show extraction progress/status/errors and support OCR language/quality/preprocessing options only for implemented capabilities. Requires document pipeline/job handlers; never fake recognition, downloads or completion. Add tests, localization and docs; report device limitations; stop.
+
+## UI.9 - Extraction review UI wiring (pending)
+Wire the P2.15 `ReviewRoute` into the document workspace as a nested route with source/processed preview via the P3.2 viewer, low-confidence-first ordering, field/reading-order corrections and existing atomic autosave. Keep confidence uncalibrated and labelled; preserve host tests and add integration/navigation tests, strings and docs; stop.
+
+## UI.10 - AI and provider settings UI (pending)
+Build optional AI/provider configuration under Settings once Phase 5 key vault/provider/catalog contracts exist: multiple keys per provider, dynamic model discovery with fallback for providers without discovery, global defaults vs task overrides, explicit scope preview and honest health/usage states. Never block core features on AI, log secrets or fabricate status; add tests/docs; stop.
+
+## UI.11 - Settings reorganization (pending)
+Organize Settings into dedicated category screens and implement increments only for backed settings: start with Appearance (theme/shape/motion/dynamic color) using persisted settings, isolated live preview and Apply/Cancel/Reset, then add sections as features exist. No placeholder categories or single long form; verify state/repository behavior, previews and docs; stop.
+
+## UI.12 - Localization and accessibility review (pending)
+Audit all production UI copy and controls for English/Myanmar resource completeness, concise wording, TalkBack semantics/focus order, 48 dp targets, large text, contrast, reduced motion and IME/inset behavior. Fix only real gaps and verify on a device/emulator where possible; report unverified device checks honestly. Update screenshot references and docs only for intentional changes; stop.
 
 ## P3.5 - Figure/image editor (complete)
 Promote the figure/image payload into Compose-free production editor primitives and a top-level Material 3 editor surface. Own editable alt text, image title/fit, figure caption, rotation, validated asset reassignment, bounded undo/redo and Document IR image/figure-payload mapping without fabricating metadata or mutating original assets. Add English/Myanmar resources, navigation and focused JVM/screenshot coverage. Do not add persistence, image decoding/cropping or P3.9 command/autosave infrastructure. ADR-0043 records the decision.

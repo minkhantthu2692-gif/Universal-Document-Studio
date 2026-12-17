@@ -1,0 +1,108 @@
+# ADR-0044: Mobile UI/UX architecture and redesign specification
+
+- **Date**: 2026-12-17
+- **Related**: ADR-0018, ADR-0037, ADR-0041, ADR-0042, ADR-0043
+
+## Context
+
+The app sells itself as a native, local-first document studio, but the UI has
+grown faster than its information architecture. The current shell exposes five
+equal top-level destinations (`HOME`, `DOCUMENTS`, `EDITOR`, `TABLE`, `IMAGE`),
+which mixes primary application areas with content types that belong inside a
+document. Project management lives inside the Home dashboard, the P2.15 review
+surface exists in code but is not reachable from navigation, and P3.3-P3.5
+editors are in-memory sample screens with no document workspace around them.
+
+At the same time, the application has real foundations that the redesign must
+not discard: the Material 3 Expressive tokens and existing light/dark palette,
+dynamic color on Android 12+, responsive bottom bar/rail behaviour, immutable
+UI state and ViewModel patterns, local-first project persistence, and honest
+reporting of unsupported extraction features.
+
+The repository also needs one authoritative UI/UX specification that future
+feature work can extend without redesigning navigation for every new feature.
+
+## Decision
+
+1. **Primary navigation is limited to four destinations: Home, Documents,
+   Projects and Settings.** Bottom navigation (compact widths) and the
+   navigation rail (widths >= 600 dp) contain only these destinations. AI
+   assistant, templates, export, review, OCR setup and provider configuration
+   are contextual entries, not primary tabs. This is the target architecture;
+   the current five-destination shell remains until the navigation redesign
+   task (UI.2) implements it.
+
+2. **A document workspace is nested under Documents.** Opening a document leads
+   to a workspace that hosts its lifecycle: source/metadata, extraction and
+   review, the unified editor and export. Editor content types (text, table,
+   image/figure, equation, shape, chart, page layout) are not top-level
+   destinations.
+
+3. **The editor is one unified workspace with one selection-aware contextual
+   toolbar.** The toolbar shows a small primary contextual set plus overflow;
+   larger formatting/property controls expand into a secondary panel or a
+   dedicated screen. Bottom sheets are reserved for short contextual choices,
+   dialogs for short confirmations or single-value inputs, and dedicated
+   screens for complex workflows. The complete rules live in
+   `docs/specs/DOCUMENT_EDITOR_UX.md`, `docs/specs/CONTEXTUAL_TOOLBARS.md` and
+   `docs/specs/SHEET_DIALOG_USAGE.md`.
+
+4. **Existing in-memory editors and the review surface are preserved during the
+   migration.** P3.3-P3.5 functionality is not removed. While UI.2/UI.5 are not
+   complete, the sample editors remain reachable through explicitly labelled
+   sample/demo entries under Documents with honest in-memory wording. The
+   unwired `ReviewRoute` is connected in UI.9 once the document workspace and
+   source-page preview are available. Legacy top-level editor destinations are
+   removed only after their content is reachable inside the workspace.
+
+5. **Editor persistence and state ownership stay with the established domain
+   boundaries.** Editor screens own immutable UI state through state
+   holders/ViewModels, never persistence. P3.9 remains the owner of
+   command-based undo/redo, typing coalescing and transactional autosave.
+   Review autosave stays in the existing review repository. Per-destination UI
+   state must survive destination switching; ephemeral in-memory sample editors
+   must say so instead of implying saved work.
+
+6. **No new navigation or UI dependency is adopted by this documentation
+   decision.** ADR-0018 already anticipates evaluating Navigation Compose only
+   when nested routes, arguments and back stacks are actually implemented
+   (UI.2/UI.5). If adopted later, a dedicated ADR and dependency-register entry
+   are required first.
+
+7. **Shared component and copy conventions become mandatory.** Screens remain
+   content-only inside the shell's single `Scaffold`; components consume
+   `MaterialTheme` color, typography and shape tokens plus the internal
+   `StudioSpacing` tokens; repeated empty/loading/error/list/header patterns
+   are consolidated into shared composables. All user-facing text comes from
+   English/Myanmar string resources with concise, functional wording.
+
+8. **No fake functionality is introduced by the redesign.** Every screen and
+   control must correspond to implemented state or be clearly labelled as
+   sample/demo. Future features receive documented navigation locations and
+   interaction patterns now, but their screens are implemented only when their
+   underlying domain capability exists.
+
+9. **The existing visual identity is preserved.** The existing Material 3
+   color schemes, dynamic color behaviour, typography and shape profiles stay;
+   the redesign changes structure, hierarchy, spacing discipline and
+   interaction consistency rather than introducing a new theme.
+
+## Consequences
+
+- New specifications: `docs/specs/MOBILE_NAVIGATION.md`,
+  `docs/specs/DOCUMENT_EDITOR_UX.md`, `docs/specs/CONTEXTUAL_TOOLBARS.md`,
+  `docs/specs/SHEET_DIALOG_USAGE.md`,
+  `docs/specs/UI_COMPONENT_GUIDELINES.md` and `docs/specs/UI_REDESIGN_PLAN.md`.
+- `docs/ROADMAP.md` gains an explicit UI redesign workstream (UI.0 complete as
+  documentation; UI.1-UI.12 pending) while the Phase 3 editor tasks P3.6-P3.9
+  remain pending. UI.1 (theme/component foundation) is the recommended next
+  implementation task; P3.6 remains the next Phase 3 task.
+- Current UI tests and screenshot references are unchanged because UI.0
+  changes documentation only. No source, build, dependency, schema or string
+  resource was modified.
+- Future UI tasks must update these specs when implementation reveals a
+  constraint, and must not present planned controls as working features.
+- Limitations recorded by the audit, including three pre-existing
+  `TableEditorTest` failures, the known flaky layout cancellation test, the
+  unwired review route and the lack of device verification for several
+  features, remain unchanged by this decision.

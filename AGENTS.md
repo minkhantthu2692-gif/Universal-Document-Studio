@@ -59,6 +59,16 @@ For every task:
 - All interactive controls require accessibility labels, touch targets, keyboard/focus support and clear states.
 - English and Myanmar localization must use Android resources; do not concatenate translated sentence fragments.
 
+## UI/UX architecture rules (ADR-0044)
+- Primary navigation is limited to Home, Documents, Projects and Settings. Never add a content type, AI assistant, export flow or future feature as a new primary bottom-navigation destination.
+- A document's lifecycle (source/details, extraction, review, editor, export) lives in a nested document workspace under Documents. Text, tables, images, equations, shapes, charts and page layout coexist inside one unified editor workspace, not as separate top-level tabs.
+- Use one selection-aware contextual toolbar per editor workspace: a compact primary action row, overflow for rare actions, and an expandable panel or dedicated screen for complex properties/workflows. Show only actions backed by implemented model operations; never show fake or decorative controls.
+- Use `AlertDialog` only for short confirmations/single-value prompts; use `ModalBottomSheet` only for short contextual choices/pickers/action groups; use `DropdownMenu` for compact overflow; use dedicated screens or expandable panels for complex workflows. Never use a bottom sheet as navigation or as a replacement for a feature screen.
+- Keep the shell's single `Scaffold`/top bar; nested screens are content-only and do not nest scaffolds. Reuse shared screen/state components and existing Material 3 color/typography/shape/spacing tokens; do not introduce a second design system or decorative dashboard styling.
+- Preserve per-destination state and Android Back behaviour across nested routes. Do not imply persistence for in-memory sample screens; label sample mode and real save state honestly.
+- Future features have documented navigation/interaction placements (see `docs/specs/UI_REDESIGN_PLAN.md`), but their screens are built only when the underlying domain capability exists.
+- See `docs/specs/MOBILE_NAVIGATION.md`, `DOCUMENT_EDITOR_UX.md`, `CONTEXTUAL_TOOLBARS.md`, `SHEET_DIALOG_USAGE.md`, `UI_COMPONENT_GUIDELINES.md` and `UI_REDESIGN_PLAN.md`.
+
 ## Local-first, privacy and security
 - Store working projects in app-private storage by default. Use Storage Access Framework for user-selected external files and export destinations.
 - Do not request broad storage permissions when SAF is sufficient.

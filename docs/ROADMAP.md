@@ -19,7 +19,7 @@ Each task is a separate coding-agent session. Do not combine adjacent tasks.
 - [x] P0.14 Confidence/uncertainty and human-correction UX prototype
 - [x] P0.15 Extraction benchmark corpus and harness design
 
-Phase 0 and Phase 1 are complete. Phase 2 is in progress; prompts are added per task.
+Phase 0, Phase 1 and Phase 2 are complete. Phase 3 is in progress: P3.1-P3.5 are complete and P3.6 is next. The UI/UX redesign workstream (UI.0 complete as a documentation audit/specification; UI.1-UI.12 pending) is defined below and may be scheduled alongside or between Phase 3 tasks; prompts are added per task.
 
 ## Phase 1 — App foundation
 - [x] P1.1 Navigation shell and dashboard
@@ -87,3 +87,21 @@ Phase 2 is complete (P2.1-P2.16). P3.1-P3.5 are complete; P3.6-P3.9 remain.
 - [ ] P6.6 Font manager
 - [ ] P6.7 English/Myanmar localization
 - [ ] P6.8 Performance, security and compatibility testing
+
+## UI/UX redesign workstream (ADR-0044)
+UI.0 is the documentation-only audit and specification completed on 2026-12-17. UI.1-UI.12 are intentionally small implementation tasks; they do not replace or reorder the remaining Phase 3 tasks unless explicitly scheduled. See `docs/specs/UI_REDESIGN_PLAN.md` for scope, prerequisites and exit criteria. Do not present planned controls or screens as working before their task and domain capability exist.
+- [x] UI.0 Complete UI/UX audit and redesign specification (documentation only: mobile navigation, editor UX, contextual toolbars, sheet/dialog rules, component guidelines, integration map, prioritized plan; ADR-0044)
+- [ ] UI.1 Theme and shared component foundation audit/consolidation
+- [ ] UI.2 Main navigation redesign (Home, Documents, Projects, Settings; nested sample editors under Documents)
+- [ ] UI.3 Home screen cleanup
+- [ ] UI.4 Documents screen redesign (library/search/sort/filter/selection based on real data)
+- [ ] UI.5 Unified document editor workspace shell (nested route, canvas, selection model, honest sample mode)
+- [ ] UI.6 Contextual editing toolbar (selection-driven primary toolbar, overflow, expandable panel)
+- [ ] UI.7 BottomSheet and dialog cleanup across production screens
+- [ ] UI.8 Import and extraction UI (source selection, configuration, progress/status)
+- [ ] UI.9 Extraction review UI wiring into the document workspace
+- [ ] UI.10 AI and provider settings UI (after Phase 5 foundations)
+- [ ] UI.11 Settings reorganization (incremental categories backed by real settings)
+- [ ] UI.12 Localization and accessibility review
+
+Recommended first redesign implementation task: UI.1. Original Phase 3 next task remains P3.6 (Equation editor).

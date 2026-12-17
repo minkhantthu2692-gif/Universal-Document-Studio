@@ -1,0 +1,149 @@
+# Mobile Navigation Specification
+
+## Status
+
+- **Target architecture designed; not implemented.** This document describes
+  the approved destination and nesting rules from ADR-0044.
+- **As implemented (2026-12-17, commit `5ee1506`):** a single `Scaffold` in
+  `ui.navigation.StudioNavigationShell` with five equal destinations:
+  `HOME`, `DOCUMENTS`, `EDITOR`, `TABLE`, `IMAGE` (`StudioDestination`).
+  Compact widths use a `NavigationBar`; widths >= 600 dp use a `NavigationRail`.
+  `StudioNavigationState` stores only the current destination, persists it
+  with `rememberSaveable`, and treats Back on any non-Home destination as a
+  return to Home. There is no nested route stack, no document workspace, no
+  Settings destination and no navigation deep link.
+- Implementation tasks: UI.2 (primary navigation), UI.5 (editor workspace),
+  UI.9 (review wiring). See `docs/specs/UI_REDESIGN_PLAN.md`.
+
+## Principles
+
+- Native Android portrait-first navigation built from Material 3 Expressive
+  components.
+- Keep primary navigation small. Bottom navigation and the rail exist for
+  application areas, not for individual tools or content types.
+- Prefer one clear path per task. Complex features live inside their parent
+  area as nested screens, expandable panels or contextual actions.
+- Preserve user state when switching primary destinations. Re-entering a
+  destination restores its previous category/tab/scroll position where that
+  state exists.
+- Make Android Back behaviour predictable: pop the innermost nested route
+  first; at a non-Home primary destination with no nested route, return to
+  Home. Never leave an in-progress editor or review decision without an
+  explicit state; Back dismisses transient controls before leaving content.
+- Use adaptive navigation: compact widths use a `NavigationBar`, medium and
+  expanded widths use a `NavigationRail` at the existing 600 dp breakpoint.
+  A navigation drawer is not required for four destinations and must not be
+  added without a new information-architecture decision.
+
+## Target destination structure
+
+| Destination | Role | In scope | Not in scope |
+|---|---|---|---|
+| Home | Daily overview and shortcuts | Continue editing (when a real recent document exists), recent documents, quick import, create/open document, recent projects, active processing status | Full document library management, project administration, settings forms |
+| Documents | Document library and entry point to a document workspace | Document list, search, sort, filter, selection mode, import entry, document details, nested document workspace | Global app appearance, AI provider configuration, full project administration |
+| Projects | Project organization | Project list, create/rename/delete, project document membership, project-scoped recent activity | Raw file management, editor content-type tabs |
+| Settings | Configuration by category | Only sections backed by real persisted settings at first (see `SETTINGS.md`) | Placeholder categories for unimplemented features |
+
+### Documents workspace (nested)
+
+```
+Documents
+├── Library (search, sort, filter, selection, import)
+└── Document workspace
+    ├── Source / details (metadata, original preview, provenance)
+    ├── Extract / progress (source selection, extraction options, job status)
+    ├── Review (human correction for extracted content, when wired)
+    ├── Editor (unified content workspace; text/table/image/equation/shape/chart/page)
+    └── Export (format, options, destination, progress, result)
+```
+
+Routes are conceptual in this specification; concrete route names, arguments
+and a navigation library are chosen when UI.2/UI.5 are implemented. A route is
+added only when its screen has a real implementation. During migration, the
+existing in-memory sample editors remain reachable from an explicitly labelled
+sample/demo surface under Documents so no working code is removed. The
+Settings destination appears only when at least one category/section backed by
+real UI exists (UI.11 may run before or with UI.2); do not add a dead Settings
+tab just to reach four labels.
+
+## Feature placement map
+
+| Feature | Location | Interaction pattern |
+|---|---|---|
+| Document import | Documents library and Home quick import | SAF picker, then an honest selected-file/import summary or dedicated extraction screen; no combined multi-step BottomSheet |
+| Extraction/extraction settings | Document workspace > Extract | Dedicated screen for format, processing scope, OCR language choices and quality/preprocessing options that actually exist |
+| Image quality/preprocessing | Document workspace > Extract / Review | Preview plus measured status, recommended options and original/processed comparison when the pipeline exists |
+| OCR language packs | Settings > OCR & Languages; referenced during extraction | Installed/available pack list, verified install/remove; extraction offers only offline-available packs and explains missing languages |
+| Extraction review | Document workspace > Review | Dedicated nested route; summary, filters, field corrections, source/processed comparison, reading order and history |
+| Text editor | Document workspace > Editor | Inline canvas with selection-aware contextual toolbar |
+| Table editor | Document workspace > Editor | In-canvas table selection with contextual toolbar and expandable properties; complex table structure corrections may use a panel/screen |
+| Figure/image editor | Document workspace > Editor | In-canvas object selection with contextual toolbar; crop/fit/rotation controls expand as needed |
+| Equation editor | Document workspace > Editor | Content object inside the document; P3.6 defines its editing surface |
+| Shapes/diagrams, charts | Document workspace > Editor | Content objects in the same workspace (P3.7/P3.8) |
+| Page layout, headers/footers | Document workspace > Editor | Page selection or page-navigator entry; complex page setup uses an expandable panel or dedicated screen |
+| Projects | Projects destination; create/rename/delete dialogs | List/detail pattern; project filters stay in Projects |
+| AI assistant and providers | Settings > AI & Providers for configuration; contextual entry from a document/selection when a real AI task exists | Optional; no AI tab, no AI setup required for core work |
+| Export | Document workspace action/Documents item action | Dedicated export screen (or bounded configuration step) with progress and fidelity report |
+| Backup/restore | Settings > Backup & Restore | Dedicated screens for export/import/validation and explicit encrypted key backup |
+| Fonts, cache, storage, privacy, performance, about | Settings categories | Category list -> dedicated section screens |
+| Templates | Future Documents/Home entry only if templates become a committed feature | Not a primary destination; no empty destination now |
+| Cloud sync | Future optional enhancement | No inactive cloud destination or UI in the initial release |
+
+## Current-to-target mapping
+
+| Current code surface | Target location | Migration status |
+|---|---|---|
+| `HOME` (dashboard + projects section) | Home for recent/quick actions; Projects section moves to Projects destination | UI.2/UI.3; projects functionality preserved during move |
+| `DOCUMENTS` (`FileIntakeScreen`) | Documents library/import plus workspace | UI.2/UI.4/UI.8; existing intake and metadata sheet remain functional until replaced |
+| `EDITOR` sample | Document workspace > Editor (sample entry until document loading exists) | UI.2/UI.5; not deleted during navigation change |
+| `TABLE` sample | Document workspace > Editor (table content) | UI.2/UI.5; not a top-level tab after migration |
+| `IMAGE` sample | Document workspace > Editor (figure/image content) | UI.2/UI.5; not a top-level tab after migration |
+| `ui.review.ReviewRoute` (not wired) | Document workspace > Review | UI.9; keep standalone tests; wire only with source preview/workspace |
+| No settings screen | Settings destination | UI.11; start with categories backed by real settings only |
+| Debug preview/spike screens | Not production navigation | Remain debug/host-preview surfaces only |
+
+## State, Back and process death
+
+- Per-destination state (list filter/sort/scroll, workspace selection) should be
+  held in a ViewModel or saved state holder rather than non-saveable composition
+  state. `StudioNavigationStateSaver` currently persists only the current
+  destination; extending saved state belongs to UI.2.
+- Nested workspaces keep an explicit selection (document id, selected content
+  item, current workspace section). Returning to the library preserves the
+  library's previous filter and scroll position.
+- Back order: transient overlay/selection -> sheet/dialog -> nested editor
+  selection -> workspace section -> library -> Home. The final Back at Home
+  follows normal Android activity behaviour.
+- Editor and review persistence is owned by their repositories/state holders
+  (P3.9 and the existing review autosave). Navigation must not imply work was
+  saved when it only lives in memory; sample editors must display that state
+  honestly.
+- Deep links (for a document/workspace section) are not required by this
+  iteration. If added later, they resolve to the parent stack (Documents ->
+  workspace -> section) instead of replacing the primary shell.
+
+## Badges, labels and localization
+
+- Navigation labels come from string resources in English and Myanmar. Labels
+  are short nouns matching the product vocabulary: Home, Documents, Projects,
+  Settings.
+- Badges are allowed only for real aggregate state (for example a real pending
+  review/processing count). Do not fabricate counts or use badges for
+  decorative emphasis.
+- Selected items expose Material state semantics; icons are not the only
+  indication of selection. All items have at least 48 dp touch targets and
+  remain reachable with TalkBack and switch access.
+
+## Implementation prerequisites and verification
+
+- Before UI.2, inventory all existing navigation strings/tests
+  (`StudioNavigationShellTest`, `StudioNavigationState` tests and host
+  screenshots) and update them with the intentional destination changes.
+- If Navigation Compose is proposed for nested routes, verify current version,
+  license, minSdk and transitive size, record an ADR, and update
+  `docs/DEPENDENCIES.md`; the dependency baseline is 144 runtime modules and no
+  navigation library is adopted yet.
+- Tests for redesign work must cover destination selection, per-destination
+  state restoration, Back from nested routes, English/Myanmar labels, and
+  screenshots for compact bar and wide rail. Accessibility/device behaviour
+  must be verified on a device/emulator; do not claim it from host previews.

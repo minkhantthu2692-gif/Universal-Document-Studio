@@ -1,0 +1,350 @@
+# UI/UX Redesign Plan and Audit
+
+## Purpose and scope
+
+This is the Stage 1-4 deliverable of the UI/UX architecture redesign described
+in the repository's redesign task (ADR-0044). It is an **audit and
+specification only**: no production UI, logic, dependencies, resources, tests
+or schemas were changed by UI.0. Implementation is split into small tasks
+(UI.1-UI.12) in `docs/ROADMAP.md`; UI.1 is the recommended first
+implementation task.
+
+Audit baseline: commit `5ee1506` (2026-12-17), Phase 3 P3.1-P3.5 complete,
+P3.6 next in the original roadmap. The audit compared source code and tests
+against documentation rather than trusting status prose.
+
+Related specifications:
+
+- `docs/specs/MOBILE_NAVIGATION.md`
+- `docs/specs/DOCUMENT_EDITOR_UX.md`
+- `docs/specs/CONTEXTUAL_TOOLBARS.md`
+- `docs/specs/SHEET_DIALOG_USAGE.md`
+- `docs/specs/UI_COMPONENT_GUIDELINES.md`
+- `docs/DECISIONS/ADR-0044-ui-ux-architecture-redesign.md`
+
+## 1. Existing UI/UX audit inventory
+
+### A. Implemented features (real and reachable or verified)
+
+- Material 3 Expressive token foundation (`ui.theme`): full light/dark color
+  roles, dynamic color on Android 12+ (theme default enabled), typography
+  scale, three shape profiles (`BALANCED`, `ROUNDED`, `EXPRESSIVE`), internal
+  spacing tokens; host-JVM token/contrast tests and host screenshot previews.
+- Navigation shell (`ui.navigation.StudioNavigationShell`): one `Scaffold`,
+  `TopAppBar`, compact `NavigationBar`/wide `NavigationRail` at 600 dp, five
+  current destinations (`HOME`, `DOCUMENTS`, `EDITOR`, `TABLE`, `IMAGE`),
+  saveable current destination, Back returns Home from non-Home.
+- Home dashboard (`ui.dashboard`): local-first empty state, retryable load
+  state, projects section backed by `ui.projects.ProjectsViewModel` and Room
+  repository; project create/rename/delete dialogs with validation, progress
+  and typed failure handling.
+- Local project repository: Room 2.8.5, exported schema, repository interface,
+  no destructive fallback; project names validated; host-JVM and device tests
+  recorded for earlier phases.
+- SAF file intake (`ui.intake.FileIntakeScreen`): file picker, immutable local
+  source registration via existing P0.4 code, refresh state, library cards and
+  a `ModalBottomSheet` showing document metadata (name, format, size, MIME,
+  import time, SHA-256).
+- Document IR v2 (`domain.ir`): JSON codec, validation, v1->v2 migration,
+  versioned confidence/provenance/uncertainty regions.
+- Compose-free extraction/reconstruction foundations: PDF text/geometry
+  adapter, DOCX/PPTX native extractors, embedded image extraction, local OCR
+  pack manager, English/Myanmar printed OCR contract/engine wiring, layout and
+  table analysis contracts/projection engines, quality/preprocessing contracts
+  and pure engines, unsupported-only maths and handwriting boundaries,
+  normalization adapters/source mapping, review/correction session model and
+  atomic file autosave, page rendering/virtualization layer (P3.2).
+- `domain.editor` production primitives: Myanmar cluster/text helpers, rich
+  text editing model, Document IR text/table/image/figure mapping and bounded
+  in-memory histories (P3.3-P3.5).
+- Persisted settings foundation: Preferences DataStore versioned JSON for
+  theme mode, dynamic color, shape, motion, sound, haptics, notifications.
+- WorkManager deferrable job framework with persisted progress/failure state;
+  no production handler registered yet.
+- Debug/testing surfaces: host Compose screenshot preview screen (not wired
+  into production navigation), debug-only rich-text/confidence-review spikes,
+  committed UI screenshot references, unit/instrumented tests.
+- Extraction benchmark tooling under `tools/bench/` (outside the app).
+
+### B. Partially implemented features
+
+- **Rich text editor (P3.3):** model and Compose screen exist with bold/italic,
+  Myanmar cluster snapping, outside-span remapping, bounded undo/redo and
+  sample/clear; in-memory only, top-level `EDITOR` tab, no document loading or
+  formatting beyond bold/italic.
+- **Table editor (P3.4):** cell text, header, adjacent span toggle/split,
+  row/column insert/delete, undo/redo, IR payload mapping; in-memory
+  top-level `TABLE` tab. Three `TableEditorTest` cases fail in the committed
+  tree and remain unresolved.
+- **Figure/image editor (P3.5):** alt/title/caption, fit, normalized rotation,
+  validated asset choice, undo/redo, typed failures, IR mapping; in-memory
+  top-level `IMAGE` tab. Preview is an explicit placeholder and does not decode
+  the asset.
+- **Human correction UI (P2.15):** production review model, `ReviewViewModel`,
+  `ReviewScreen` and host previews exist; the route is **not wired** into
+  navigation, has no source-page/processed preview or real engine
+  re-recognition, and is verified only on host JVM/screenshots.
+- **Page rendering (P3.2):** Compose-free renderer, virtualization, bounded
+  cache and coordinator exist with a platform PDF renderer; **no Compose
+  viewer consumes them**; non-PDF renderer returns typed unsupported.
+- **Settings (P1.5):** values persist, but no screen consumes them; the active
+  theme uses hardcoded defaults and the app follows system locale. No theme
+  apply/preview flow, language selector, palettes, editor/AI/OCR/storage/
+  backup/cache/privacy settings UI exists.
+- **Project management (P1.3):** CRUD works inside the Home dashboard; not a
+  primary destination, not linked to imported documents, no search/filter/
+  sort, no undo for deletion.
+- **File intake (P0.4/post-P0.13):** imports and metadata sheet work; the shell
+  copy still says viewing/editing is not implemented and the intake flow is not
+  connected to extraction/review/editing.
+- **OCR language packs / extraction engines:** domain managers and adapters
+  exist with typed results; no UI, no download flow, no pipeline assembling
+  extracted content into a project document, and no on-device OCR/layout
+  accuracy claim.
+- **Jobs:** framework and persisted progress exist; no handler or user-visible
+  job/progress UI yet.
+- **Localization:** English and Myanmar resources exist (Myanmar provisional);
+  no in-app language switch; Myanmar host font/screenshot coverage is limited;
+  on-device Myanmar IME/TalkBack is unverified.
+- **Accessibility/adaptive behavior:** responsive bar/rail and screenshot
+  previews exist; TalkBack, focus order, large-text device behavior and
+  predictive Back are unverified because Compose test-host execution was
+  blocked on the last physical device and hosts no emulator.
+
+### C. Planned or documented but not implemented
+
+- P3.6 equation editor; P3.7 vector shapes/diagrams; P3.8 data-driven chart
+  editor; P3.9 command-based undo/redo, typing coalescing and autosave.
+- Phase 4 exporters (PDF/DOCX/PPTX/HTML/Markdown, fidelity reporting).
+- Phase 5 optional BYOK AI: encrypted key vault, provider adapters, dynamic
+  model catalogs, multiple keys, global/task defaults, health status, usage
+  guardrails, writing/translation/Q&A/figure-table-chart assistance.
+- Phase 6: app icon/shape/motion preferences UI, backup/restore, file path
+  management, cache management, font manager, localization selector,
+  performance/security testing, plus optional cloud sync later.
+- Full OCR/quality/preprocessing pipeline wiring, extraction-to-project
+  document assembly, additional OCR language downloads, real handwriting/maths
+  recognition, full layout/region and complex table recognition, full
+  deterministic confidence calibration.
+- Document loading/persistence in the editor, project-document linking,
+  search/sort/filter/selection mode, export flow, settings screens, AI UI.
+- All target UI architecture in the new specifications (four primary
+  destinations, document workspace, unified editor, contextual toolbar, shared
+  components).
+
+### D. Existing UI problems identified
+
+1. **Navigation conflates areas and content types.** Five equal top-level
+   destinations include `EDITOR`, `TABLE` and `IMAGE`, which are document
+   content types. `DOCUMENTS` is only an intake screen. Projects are buried in
+   Home. There is no Settings destination.
+2. **No document workspace.** The sample editors have no document context,
+   no source/metadata surface, no extraction/review path, no export path and no
+   linkage to imported files or projects.
+3. **Orphaned review flow.** The P2.15 review screen has tests and previews
+   but is unreachable from the app; its capabilities are invisible to users.
+4. **Stale or misleading copy.** The intake metadata sheet still says
+   viewing/editing is not implemented while several editor screens exist; the
+   Home dashboard has old descriptions; documentation in several files claims
+   outdated phase states (see section 3).
+5. **In-memory editing presented as a destination.** Tab switching clears
+   non-current screen composition state, and there is no autosave/save
+   indication. Sample editors can be mistaken for persistent work; P3.9 and
+   document loading are required before persistence claims.
+6. **Inconsistent control patterns.** Each editor invents its own inline row
+   of buttons/chips; there is no selection-aware toolbar, expandable properties
+   panel or overflow convention. Undo/redo is duplicated per content type.
+7. **Repeated hand-built state patterns.** Empty/loading/error layouts and
+   section headers are implemented separately across intake, projects and
+   review; cards are used inconsistently. There is no shared component layer.
+8. **Dialog/sheet taxonomy is ad hoc.** Existing `AlertDialog`s and the
+   metadata `ModalBottomSheet` are mostly reasonable individually, but there is
+   no usage rule preventing future workflows from becoming sheets or nested
+   dialogs; the asset chooser/span input would not scale to complex editing.
+9. **Documents destination lacks library capabilities.** No search, sort,
+   filter, selection mode, file-type indicators beyond existing cards,
+   rename/move/delete/share via library, or a real document details/workspace
+   destination. Imported-document metadata is only in a sheet.
+10. **Home is not action-oriented.** It does not surface recent documents or
+    continue-editing because document loading does not exist; quick actions and
+    project summaries are limited to what is built.
+11. **Settings and theme persistence are disconnected.** Persisted settings
+    are unused by the theme; theme/shape previews exist only in an unwired
+    host/debug screen; there is no Settings destination or section hierarchy.
+12. **Localization/accessibility gaps are unverified rather than proven.**
+    Strings exist in both locales, but in-app language choice is absent,
+    Myanmar copy is provisional, and device TalkBack/focus/IME/reduced-motion
+    checks cannot be claimed from host previews.
+13. **Dashboard/card risk.** Current screens are not heavily decorated, but
+    the redesign must avoid replacing structure with extra cards, icons,
+    gradients or AI-dashboard styling; the existing palette and typography are
+    to be preserved.
+
+### E. Missing navigation or interaction patterns
+
+- Four-destination primary navigation and nesting of document lifecycle under
+  Documents; Projects and Settings destinations.
+- Per-destination state preservation and a real nested Back stack; deep-link
+  resolution to parent stacks if deep links are added later.
+- Unified document workspace: source/details, extraction configuration,
+  progress, review, editor and export as sibling/parent-child flows.
+- Unified selection model and contextual toolbar for text, table, image and
+  future equation/shape/chart/page content in one canvas.
+- Source/processed comparison view for extraction and review; virtualized page
+  viewer consuming the P3.2 renderer.
+- Editor save/load state, autosave feedback, unsaved-change protection and
+  honest sample-mode indicators until P3.9/document loading exist.
+- Document library interaction patterns: search, sort/filter, selection mode,
+  bulk actions, empty/error states and details.
+- Settings category list/detail hierarchy with live isolated theme preview and
+  Apply/Cancel/Reset semantics.
+- Extraction workflow separation: source selection vs extraction options;
+  honest quality/OCR/language capability messaging; no fake download/install
+  or recognition completion.
+- AI optionality: contextual task entry and Settings-only provider management;
+  no AI tab or setup requirement for core work.
+- Export flow with format/options/destination/progress/result.
+- Shared state headers, empty/error/loading components and consistent
+  feedback/snackbar patterns.
+- Accessibility interaction patterns: focus order, semantics, non-color-only
+  selection, large text, reduced motion and IME-safe toolbars.
+
+### F. Technical limitations affecting the redesign
+
+- P3.3-P3.5 models are in-memory; there is no document-loading layer, no
+  repository for editable document workspaces, no P3.9 commands/coalescing/
+  autosave/recovery, and no project-to-document link.
+- P3.2 rendering has no Compose consumer, and only PDF has a platform page
+  renderer; other formats return typed unsupported. Page viewer integration
+  must respect bounded caches/virtualization and cannot assume raster previews
+  for every format.
+- P2.15 review is disconnected from extraction and editors; no extraction
+  pipeline assembles normalized results into a project document; most engine
+  results are Compose-free and not wired into UI workflows.
+- Settings persistence exists but is not consumed by `UniversalDocumentStudioTheme`
+  or any UI; theme preview screen is not wired and is debug/host-test oriented.
+- Dynamic color is a theme default, not user-controlled; no in-app locale
+  switching; no custom/pure-color palettes or app-icon selection UI.
+- No export, AI, backup/restore, font manager, cache manager or cloud layers;
+  redesign must document their integration points without building fake
+  surfaces.
+- Pre-existing quality issues outside UI.0: three failing `TableEditorTest`
+  cases (P3.4); known flaky/hanging `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine`
+  preventing a claimed full unit-test pass; previously recorded instrumented
+  initialization/render failures (`PlatformPdfTextExtractorTest`,
+  `PlatformPdfPageRendererInstrumentedTest`) and MIUI Compose test-host
+  restriction; no attached device/emulator for current UI verification.
+- The five-destination enum, string resources, navigation tests and screenshot
+  references are tightly coupled to the current shell; changing destinations
+  intentionally updates those tests/references in the same task.
+- Navigation Compose is not in the build (144 runtime modules baseline). If
+  nested routing needs it, dependency/license/size verification and an ADR are
+  required before adoption.
+
+## 2. Recommended navigation architecture (summary)
+
+- Primary destinations: **Home, Documents, Projects, Settings**; compact
+  `NavigationBar`, wide `NavigationRail` at >= 600 dp.
+- Documents owns the document library and nested workspace (Source/details,
+  Extract, Review, Editor, Export); editor content types are inside one
+  workspace, never primary tabs.
+- Contextual features (AI assistant, export, OCR setup, provider settings,
+  review) are entered from their relevant document/settings context. Templates
+  are not a destination unless committed later. No cloud UI in the initial
+  release.
+- Existing sample editors remain reachable during migration via honest sample
+  entries; legacy top-level destinations are removed only after workspace
+  reachability.
+- Full rules: `docs/specs/MOBILE_NAVIGATION.md`.
+
+## 3. Documentation consistency fixes made in UI.0
+
+The audit found stale status statements; this task corrected them in the
+synchronized docs without changing code:
+
+- `README.md`: Phase 3 status refreshed to P3.1-P3.5 complete/P3.6 next; UI
+  redesign documentation linked; stale "two destinations" wording removed.
+- `docs/PRODUCT_BRIEF.md`: implementation status updated from P0-era to
+  current Phase 3 state with honest UI redesign status.
+- `docs/ARCHITECTURE.md`: status header and navigation/UI boundaries updated;
+  in-memory editor and review surfaces accurately described; new UI specs/ADR
+  referenced.
+- `docs/ROADMAP.md`: Phase 2/Phase 3 status line corrected; UI workstream
+  (UI.0-UI.12) added.
+- `docs/ROADMAP_TASK_PROMPTS.md`: status line, UI prompts added.
+- `docs/specs/DESIGN_SYSTEM.md`: implementation status refreshed from the
+  outdated "two destinations" description to the actual five-destination shell
+  and target architecture; links to component/navigation specs.
+- `docs/specs/SETTINGS.md`: current persisted-settings status retained; target
+  Settings destination organization aligned with `SETTINGS.md` categories and
+  the navigation spec.
+- `docs/specs/DOCUMENT_IR.md`: corrected the stale "no production editor maps
+  to it yet" statement (P3.3-P3.5 map payloads in memory; persistence pending).
+- `docs/specs/HUMAN_CORRECTION.md`: added review UI placement/status note.
+- `docs/TESTING/TEST_STRATEGY.md`: added UI redesign testing expectations.
+- `docs/specs/AGENTIC_WORKFLOW.md`: documentation-consistency references for UI
+  work.
+- `docs/DEPENDENCIES.md`: recorded that UI.0 added no dependency and Navigation
+  Compose remains unevaluated/not adopted.
+- `docs/STATUS.md` and `docs/CHANGELOG.md`: UI.0 record and next task.
+
+## 4. Future feature integration strategy
+
+Each future capability gets a documented home and interaction pattern before a
+screen exists. Implementation requires its domain contract/model and tests
+first; no empty placeholder destinations.
+
+| Future capability | Navigation location | Intended pattern | Prerequisites |
+|---|---|---|---|
+| Advanced OCR / handwriting | Extract config, Review, Settings > OCR & Languages | Offline pack management; per-region review; plain-language unsupported/low-confidence states | Real engines + calibration evidence; pack downloader; pipeline wiring |
+| Image enhancement/preprocessing | Extract/Review | Quality summary with recommended adaptive steps; original/processed comparison | Pipeline persistence, variant storage/UI consumer |
+| Layout/table/figure reconstruction | Review / Editor | Low-confidence-first review; table structure editing; source overlay | Normalized IR merge/assembly, review UI wiring |
+| Equation editor | Editor workspace | Selection-aware equation object editor and preview | P3.6 model + rendering/interaction |
+| Shapes/diagrams | Editor workspace | Object insertion/selection/formatting; expandable properties | P3.7 model/geometry |
+| Chart creation/editing | Editor workspace | In-canvas chart object; dedicated data-editing panel/screen | P3.8 model + renderer |
+| Chart/figure/table AI assistance | Contextual document action | Scope preview, task config overrides, accept/reject flow; no auto-upload | P5.x vault/providers/usage guardrails |
+| DOCX/PPTX support/export | Import + Export | Source selection/extract config; workspace export with fidelity report | Export adapters P4.x + pipeline |
+| Backup/restore | Settings > Backup & Restore | Dedicated screens, validation/preview, explicit encrypted key backup | P6.3 storage/encryption design |
+| OCR language packs UI | Settings > OCR & Languages + Extract picker | Installed/available states, verified install/remove, offline availability | Download source/licensing/checksum flow |
+| Font manager | Settings > Fonts | List/preview/import, fallback and license metadata | P6.6 |
+| Optional cloud sync | Future | No UI until an approved phase defines accounts/conflicts/encryption | Cloud-ready repository interfaces only |
+
+## 5. Prioritized redesign implementation roadmap
+
+Task ordering follows the redesign guidance and adjusts for real dependencies.
+Tasks are intentionally small; each is its own session/commit and must preserve
+existing functionality and tests.
+
+| Task | Scope | Depends on | Exit criteria |
+|---|---|---|---|
+| UI.1 | Theme and component foundation audit: consolidate shared screen/state primitives (empty/loading/error/section header/row patterns), screen content conventions, theme token usage; keep current palette and behavior | UI.0 | Shared components + previews/screenshot coverage; no visual identity change; no navigation change |
+| UI.2 | Main navigation redesign: Home/Documents/Projects/Settings destinations; move project management to Projects; nest/label sample editors under Documents; preserve per-destination state and Back; intentional test/screenshot updates | UI.1; Settings tab only after a real section exists (UI.11) | Four primary destinations (Settings appears with its first backed section; no dead tab), reachable preserved functionality, honest sample labels, nav state/back tests, EN/MY strings |
+| UI.3 | Home screen cleanup: recent documents/projects/continue/quick import/status only from real data; remove stale copy; concise layout | UI.2 + real document data available for each shown item | No fabricated recents/status; honest empty/loading/error states |
+| UI.4 | Documents screen redesign: library list, search/sort/filter/selection/details/actions based on real repository support; import entry | UI.2; document repository/linking | Only real actions exposed; mobile list density; tests/previews |
+| UI.5 | Unified document editor workspace shell: nested workspace route, virtualized canvas/source viewer seam, selection model, honest sample mode; host existing editors | UI.2; P3.9 for persistence/autosave; P3.2 viewer consumer | One editor workspace; no top-level content tabs; sample/real state labels honest |
+| UI.6 | Contextual editing toolbar: selection-driven primary toolbar + overflow + expandable panel; integrate existing text/table/image controls | UI.5; content models | Only implemented actions shown; selection derivation JVM-tested; a11y labels |
+| UI.7 | BottomSheet/dialog cleanup across production screens: classify/remediate current intake sheet, span/asset dialogs and future flows; remove stale copy | UI.2-UI.6 | Sheet/dialog audit complete; no complex workflow in sheet/dialog; tests updated |
+| UI.8 | Import and extraction UI: separate source selection from extraction configuration; progress/error/status; OCR language choices and quality/preprocessing options that exist | UI.2/UI.4; extraction-to-project pipeline; P4 job handlers | Honest states only; no fake recognition/download claims; device checks reported |
+| UI.9 | Extraction review UI wiring: connect P2.15 review into workspace; source/processed comparison and field/reading-order flows | UI.5; source viewer consumer | Review reachable; confidence labelled uncalibrated; autosave/recovery verified |
+| UI.10 | AI and provider settings UI: provider/key management, dynamic models, defaults/overrides, health/usage states | Phase 5 vault/provider/catalog contracts; UI.11 settings shell | Optional setup; no fake health/usage; keys never logged/plaintext |
+| UI.11 | Settings reorganization: categorized settings destination; implement sections backed by real settings first (Appearance theme/shape/motion with Apply/Cancel/preview, then Language, Editor, Storage, OCR, Backup, Cache, Privacy, About as available) | UI.1/UI.2; persisted settings wiring | One category at a time; live preview isolated from committed settings; no placeholder categories |
+| UI.12 | Localization and accessibility review: copy cleanup, EN/MY parity, TalkBack/focus/touch/large text/reduced motion passes | All preceding UI tasks | Device/emulator verification or explicit limitation; screenshots updated; no color-only state |
+
+Notes:
+- P3.6-P3.9 remain the Phase 3 roadmap items and are not replaced by UI.1-UI.12.
+  UI.5 can start its shell/selection work before P3.9, but persistence,
+  autosave and recovery claims require P3.9.
+- UI.3/UI.4/UI.8/UI.9/UI.10 must not create placeholder data or fake controls to
+  satisfy their layouts; if a prerequisite is missing, implement only the
+  honest subset and document what remains.
+- Every task verifies build/tests/lint, updates `STATUS.md`/`CHANGELOG.md` and
+  its specs, reports device limitations honestly, and stops.
+
+## 6. Recommended first implementation task
+
+**UI.1 — Theme and component foundation audit.** It is low-risk, does not
+change navigation or feature behavior, establishes shared screen/state
+primitives and token usage that every later UI task depends on, and can be
+verified with existing JVM/screenshot tooling until device verification is
+available. P3.6 remains the next item in the Phase 3 extraction/editor roadmap
+if editor-model work is prioritized instead.

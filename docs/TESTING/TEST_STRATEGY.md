@@ -71,6 +71,32 @@ Android timing, PSS or accuracy is claimed. The Tesseract.js host adapter was ex
 against the smoke subset with 0 failures and 20 probabilistic confidence pairs, but its output is
 not committed as an accuracy claim.
 
+## UI redesign testing (ADR-0044, UI.0 2026-12-17)
+The UI/UX redesign is specified in `docs/specs/MOBILE_NAVIGATION.md`, `DOCUMENT_EDITOR_UX.md`,
+`CONTEXTUAL_TOOLBARS.md`, `SHEET_DIALOG_USAGE.md`, `UI_COMPONENT_GUIDELINES.md` and
+`UI_REDESIGN_PLAN.md`. Each implementation task must add the tests appropriate to its layer:
+
+- Pure navigation state and Back resolution (destination selection, saveable per-destination
+  state, nested route pop order) tested on the JVM where the state holder is Compose-free, plus
+  Compose UI tests where a runtime is required and host screenshot previews for compact bar and
+  wide rail. Existing `StudioNavigationShellTest` and navigation references are updated only for
+  intentional destination changes.
+- Selection-to-toolbar derivation and model command routing tested on the JVM; Compose/screenshot
+  previews for no-selection and text/table/image contexts. Only implemented actions are asserted.
+- Shared component/state conventions (loading, empty, error, section headers) covered by JVM state
+  tests and light/dark/expressive-shape/large-text screenshot previews as part of UI.1.
+- Settings and theme wiring tested at repository/state-holder level for saved vs preview values,
+  Apply/Cancel/Reset, corrupt-data fallback and locale resources; screenshot previews must not be
+  used to claim committed persistence.
+- Accessibility (TalkBack semantics/focus order, 48 dp targets, large text, reduced motion),
+  IME/inset behavior, predictive Back and on-device persistence/recovery require a device or
+  emulator. The last physical test device blocked the Compose test-host activity and no emulator
+  is attached; report those as unverified rather than claiming a pass.
+- Keep known pre-existing failures separate and report them honestly: three `TableEditorTest`
+  cases, the `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine` stall, and the
+  previously recorded instrumented platform/render initialization failures. A redesign task must
+  not hide them or claim a full-suite pass when they are excluded.
+
 ## Golden corpus
 Maintain representative PDF/DOCX/PPTX/images including Myanmar Unicode, mixed script, tables, charts, equations, grouped shapes, headers/footers, multiple columns and malformed files. Store expected structural summaries and visual snapshots; do not commit private user documents.
 
