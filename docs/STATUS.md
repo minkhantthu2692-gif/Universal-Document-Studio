@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 3 in progress (P3.7 complete; P3.8 next). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
+- Overall status: Phase 3 in progress (P3.8 complete; P3.9 next). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
 - Current phase: Phase 3 - Reconstruction and editor, plus UI/UX redesign workstream (ADR-0044)
-- Current task: None active (P3.7 vector shapes and diagrams complete; UI.0 documentation complete)
+- Current task: None active (P3.8 data-driven chart editor complete; UI.0 documentation complete)
 - Last updated: 2026-12-17
 
 ## Completed
@@ -55,6 +55,7 @@
 - [x] Figure/image editor (P3.5)
 - [x] Equation editor (P3.6)
 - [x] Vector shapes and diagrams (P3.7)
+- [x] Data-driven chart editor (P3.8)
 - [x] Complete UI/UX audit and redesign specification (UI.0, documentation only)
 
 ## P0.1 verification
@@ -525,9 +526,18 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - Verification: `:app:testDebugUnitTest --tests com.universaldocumentstudio.app.domain.editor.ShapeEditorTest` passed (16 tests, 0 failures). `:app:assembleDebug` passed. `:app:lintDebug` passed with 0 errors and 11 pre-existing warnings/hints (8 dependency/SDK update notices, 1 `-v26` resource-folder notice, 2 existing `TableEditorScreen` autoboxing hints); no new lint issue. `:app:testDebugScreenshotTestDefaultTestSuite` passed after generating the three new references. The full unit suite was not run because of the known pre-existing `TableEditorTest` failures and `LocalLayoutAnalyzerTest` cancellation stall; no full-suite pass is claimed.
 - Limitations: the screen is an unwired in-memory sample; there is no gesture drag/resize, object insertion/deletion, multi-object selection, group/ungroup UI, connector endpoint picker, path-data rendering/decode, persistence or document loading (P3.9 owns command transactions/autosave), and no device/emulator verification was performed. `git fetch origin` at task start failed with a connection reset; the task commit was later pushed to `origin/main` successfully.
 
+## P3.8 verification
+- Added Compose-free `domain.editor` chart primitives: `EditableChart` (kind, title, categories, series list), `EditableChartSeries` (name, nullable values, unit, retained source series), validated category/series/value edits, add/remove category and series operations, typed `ChartEditFailure` results, bounded `ChartEditorHistory` and `chartPreview` normalized geometry (value fractions, zero-inclusive baseline, missing cells and pie shares).
+- Added `DocumentIrChartEditor` mapping only `CHART` elements with payloads. Unedited kind, title, categories, series values, units, source asset ids, extensions, confidence and element metadata round-trip exactly; user-changed fields are rewritten, clearing an edited title or unit writes `null`, unchanged null versus empty is retained, missing values stay missing, and unsupported types, missing payloads, blank ids, element kind/id mismatches and non-finite source values return typed failures. New series carry no source asset or extensions, and mapping never invents labels, legends, colours or values.
+- Added Material 3 `ui.editor.ChartEditorRoute/Screen` with a labelled in-memory sample chart (bar chart, two series, four categories, one missing value), a model-drawn Canvas preview for bar/line/pie/scatter/area, chart kind chips, title/category/series/cell editors, typed errors, undo/redo, load sample/clear, English/Myanmar resources, selection of editable kinds only and test tags. The route is intentionally unwired (not a top-level destination) per ADR-0044; UI.5/UI.6 will host it in the unified workspace.
+- Added 14 focused host-JVM tests in `ChartEditorTest` covering mapping, exact round trips, typed mapping/edit failures, metadata preservation, null/empty text semantics, value validation/padding, category and series alignment, missing-value policy, bounded history and preview geometry/pie/unsupported cases. The model is synchronous pure Kotlin, so this task has no async or cancellation surface to test.
+- Added three host screenshot previews (bar sample, pie sample, cleared chart) and their references under `app/src/screenshotTestDefaultDebug/reference/`; existing references were unchanged. No dependency, Document IR schema, Room schema or navigation change. ADR-0047 records the decision.
+- Verification: `:app:testDebugUnitTest --tests com.universaldocumentstudio.app.domain.editor.ChartEditorTest` passed (14 tests, 0 failures). `:app:assembleDebug` passed. `:app:lintDebug` passed with 0 errors and 11 pre-existing warnings/hints (8 dependency/SDK update notices, 1 `-v26` resource-folder notice, 2 existing `TableEditorScreen` autoboxing hints); no new lint issue. `:app:testDebugScreenshotTestDefaultTestSuite` passed after generating the three new references. The full unit suite was not run because of the known pre-existing `TableEditorTest` failures and `LocalLayoutAnalyzerTest` cancellation stall; no full-suite pass is claimed.
+- Limitations: the screen is an unwired in-memory sample; legends, per-series colours, data labels, chart formatting, spreadsheet/CSV import, underlying chart image fidelity, persistence and document loading are not implemented (P3.9 owns command transactions/autosave), and no device/emulator verification was performed.
+
 ## Next recommended task
 - Recommended first UI redesign implementation task: UI.1 - Theme and shared component foundation (documentation/planning source: ADR-0044 and `docs/specs/UI_REDESIGN_PLAN.md`).
-- Original Phase 3 next task is P3.8: Data-driven chart editor.
+- Original Phase 3 next task is P3.9: Command-based undo/redo and autosave.
 
 ## Previous recommended task (completed)
-P3.7: Vector shapes and diagrams (ADR-0046).
+P3.8: Data-driven chart editor (ADR-0047).

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 - P3.8 Data-driven chart editor
+- Added Compose-free `domain.editor` chart primitives: `EditableChart`, `EditableChartSeries`, validated category/series/value edits, add/remove category and series operations, typed `ChartEditFailure` results, bounded `ChartEditorHistory` and `chartPreview` normalized geometry for value fractions, baseline, missing cells and pie shares.
+- Added `DocumentIrChartEditor` mapping Document IR `CHART` elements with exact unedited round trips, typed failures, preserved series metadata/extensions/confidence, null-versus-empty text handling and missing values that stay missing. No labels, legends, colours or values are invented.
+- Added a Material 3 `ui.editor.ChartEditorRoute/Screen` with an in-memory sample chart, model-drawn Canvas preview (bar/line/pie/scatter/area), kind chips, title/category/series/cell editors, undo/redo, load sample/clear, English/Myanmar resources and test tags. The route is intentionally unwired (no top-level destination) to preserve ADR-0044; UI.5/UI.6 will host it in the unified workspace.
+- Added 14 focused host-JVM tests in `ChartEditorTest` and three host screenshot previews with references. No dependency, IR schema, Room schema or navigation change. ADR-0047 records the decision.
+- Verification: `:app:testDebugUnitTest --tests com.universaldocumentstudio.app.domain.editor.ChartEditorTest` passed (14/14), `:app:assembleDebug` passed, `:app:lintDebug` passed (0 errors, 11 pre-existing warnings/hints) and `:app:testDebugScreenshotTestDefaultTestSuite` passed with three new chart previews and unchanged existing references. Full unit suite not run due to known pre-existing `TableEditorTest` failures and `LocalLayoutAnalyzerTest` stall; no device/emulator verification.
+
 ## 2026-12-17 - P3.7 Vector shapes and diagrams
 - Added Compose-free `domain.editor` shape/diagram primitives: `EditableShape`, `EditableConnector`, `EditableGroup`, `EditableDiagram`, bounded `DiagramEditorHistory`, typed `ShapeEditFailure` results and `diagramPreview` normalized canvas geometry.
 - Added `DocumentIrShapeEditor` mapping Document IR `SHAPE`, `CONNECTOR` and `GROUP` elements with exact unedited round trips, typed failures, validated bounds/rotation/colours/strokes/endpoints/group children and text-only path data. No geometry or reference is invented or parsed.

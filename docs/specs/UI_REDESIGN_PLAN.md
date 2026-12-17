@@ -24,6 +24,12 @@ model, Document IR mapping, normalized preview geometry and an unwired
 reusable `ShapeEditorScreen` with a model-drawn preview now exist (ADR-0046).
 No top-level navigation, document workspace, gestures or persistence was added.
 
+Post-audit update (P3.8, 2026-12-17): an in-memory chart model (kind, title,
+categories, series data), Document IR mapping, normalized preview data and an
+unwired reusable `ChartEditorScreen` with model-drawn bar/line/pie/scatter/area
+previews and a dedicated data editor now exist (ADR-0047). No top-level
+navigation, document workspace, dependency or persistence was added.
+
 Related specifications:
 
 - `docs/specs/MOBILE_NAVIGATION.md`
@@ -100,6 +106,12 @@ Related specifications:
   children, bounded undo/redo, Document IR mapping and a model-drawn Canvas
   preview; reusable Material 3 route/screen is unwired (not a destination); no
   gestures, insertion, multi-select or path-data rendering.
+- **Chart editor (P3.8):** in-memory chart kind/title/categories/series model,
+  validated value/category/series edits, add/remove category and series,
+  bounded undo/redo, Document IR mapping and model-drawn bar/line/pie/scatter/
+  area preview; reusable Material 3 route/screen unwired (not a destination),
+  with a dedicated data-editing section; no legend, colour, data-label,
+  formatting or spreadsheet/CSV import support.
 - **Human correction UI (P2.15):** production review model, `ReviewViewModel`,
   `ReviewScreen` and host previews exist; the route is **not wired** into
   navigation, has no source-page/processed preview or real engine
@@ -133,8 +145,7 @@ Related specifications:
 
 ### C. Planned or documented but not implemented
 
-- P3.7 vector shapes/diagrams; P3.8 data-driven chart editor; P3.9
-  command-based undo/redo, typing coalescing and autosave.
+- P3.9 command-based undo/redo, typing coalescing and autosave.
 - Phase 4 exporters (PDF/DOCX/PPTX/HTML/Markdown, fidelity reporting).
 - Phase 5 optional BYOK AI: encrypted key vault, provider adapters, dynamic
   model catalogs, multiple keys, global/task defaults, health status, usage
@@ -321,7 +332,7 @@ first; no empty placeholder destinations.
 | Layout/table/figure reconstruction | Review / Editor | Low-confidence-first review; table structure editing; source overlay | Normalized IR merge/assembly, review UI wiring |
 | Equation editor | Editor workspace | Selection-aware equation object editor and preview | P3.6 model/screen exists (unwired); unified workspace host, future renderer and symbol/structure controls |
 | Shapes/diagrams | Editor workspace | Object insertion/selection/formatting; expandable properties | P3.7 model, IR mapping, model-drawn preview and unwired sample screen exist; unified workspace host, insertion/multi-select/gestures and path rendering planned |
-| Chart creation/editing | Editor workspace | In-canvas chart object; dedicated data-editing panel/screen | P3.8 model + renderer |
+| Chart creation/editing | Editor workspace | In-canvas chart object; dedicated data-editing panel/screen | P3.8 model, IR mapping, model-drawn preview and unwired sample data-editing screen exist; unified workspace host, legend/formatting, data labels and spreadsheet/CSV import planned |
 | Chart/figure/table AI assistance | Contextual document action | Scope preview, task config overrides, accept/reject flow; no auto-upload | P5.x vault/providers/usage guardrails |
 | DOCX/PPTX support/export | Import + Export | Source selection/extract config; workspace export with fidelity report | Export adapters P4.x + pipeline |
 | Backup/restore | Settings > Backup & Restore | Dedicated screens, validation/preview, explicit encrypted key backup | P6.3 storage/encryption design |

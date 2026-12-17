@@ -23,15 +23,21 @@
     reusable `ShapeEditorRoute/Screen` is intentionally unwired (not a
     destination). No gesture drag/resize, insertion, multi-select or path-data
     rendering yet.
+  - P3.8 charts: in-memory chart model with kind, title, categories and series
+    data, validated value/category/series edits, bounded undo/redo and Document
+    IR mapping; model-drawn bar/line/pie/scatter/area preview; reusable
+    `ChartEditorRoute/Screen` with a dedicated data editor is intentionally
+    unwired (not a destination). Legends, colours, data labels, formatting and
+    spreadsheet/CSV import are not implemented.
   - P3.3-P3.5 are exposed as three equal top-level destinations (`EDITOR`,
-    `TABLE`, `IMAGE`) with no surrounding document workspace. P3.6 and P3.7
+    `TABLE`, `IMAGE`) with no surrounding document workspace. P3.6-P3.8
     are not destinations, preserving ADR-0044.
   - P3.2 provides a Compose-free page renderer/virtualization layer with no
     Compose consumer yet. P2.15 provides a review screen that is not wired into
     navigation.
 - The editor workspace, content host, selection model and contextual toolbar
   are defined here and in `CONTEXTUAL_TOOLBARS.md`; they are implemented by
-  UI.5/UI.6 and the remaining Phase 3 editor tasks P3.8-P3.9.
+  UI.5/UI.6 and the remaining Phase 3 editor task P3.9.
 
 ## Core decision
 
@@ -75,7 +81,7 @@ Document workspace (nested under Documents)
 | Image / figure | In-memory model, metadata, fit, rotation, asset chooser, placeholder preview | In-canvas image/figure object with real asset preview and selection handles | P3.5 exists; crop, resize, positioning, wrapping, replacement preview and bounds editing are not implemented yet |
 | Equation | In-memory LaTeX/MathML/plain-text editor, bounded undo/redo, text-only preview, source metadata retention; reusable screen unwired | Equation content object with editor for symbols/structure and preview | P3.6 model/screen exists; no parser, formula renderer, symbol palette, structural editing or workspace host yet; no fake formula control |
 | Shapes / diagrams | In-memory shape/connector/group model, bounds/fill/stroke/stroke width/rotation/layer edits, validated endpoints and group children, bounded undo/redo, model-drawn Canvas preview, unwired reusable screen | In-canvas vector object insertion/selection/formatting/grouping | P3.7 model/screen exists (unwired); unified workspace host, gestures, insertion/deletion, multi-select, group-editing UI and path rendering remain planned |
-| Charts | None | Data-driven chart object with embedded chart data editing | P3.8; chart type/data/labels/legend/formatting only when model exists |
+| Charts | In-memory chart model (kind, title, categories, series names/units/values), bounded undo/redo, model-drawn bar/line/pie/scatter/area preview, unwired reusable data-editing screen | Data-driven chart object with embedded chart data editing | P3.8 model/screen exists (unwired); unified workspace host, legend/formatting, data labels, spreadsheet/CSV import and on-device rendering remain planned |
 | Page layout | None | Page size, margins, orientation, background, headers/footers | Future task; complex setup uses a dedicated screen/expandable panel |
 | Document structure | Document IR only | Section/page ordering, outline and reading order | Follows IR/editor model support |
 
@@ -124,8 +130,10 @@ Document workspace (nested under Documents)
   bounded undo/redo. It does not parse, validate or render formulas; the
   text-only preview must stay clearly labelled, and symbol/structural controls
   must wait until a parser/renderer model supports them.
-- Chart: P3.8 owns chart type/data/labels/legend; chart data editing is a
-  dedicated panel/screen rather than a cramped sheet.
+- Chart: P3.8 provides the in-memory chart kind/title/categories/series model,
+  Document IR mapping and an unwired dedicated data-editing screen; IR v2 does
+  not model legends, colours, data labels or formatting. Chart data editing
+  stays a dedicated panel/screen rather than a cramped sheet.
 - Shapes: P3.7 provides the shape/connector/group model, Document IR mapping
   and an unwired sample screen with a model-drawn preview; gestures,
   insertion and multi-object selection remain future work and the screen is

@@ -2,7 +2,7 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-17):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16, P3.1-P3.7 and UI.0 (UI/UX audit and redesign documentation) are complete. Next roadmap task in the original sequence is P3.8 (Data-driven chart editor); recommended first UI redesign implementation task is UI.1 (theme and shared component foundation). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-17):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16, P3.1-P3.8 and UI.0 (UI/UX audit and redesign documentation) are complete. Next roadmap task in the original sequence is P3.9 (Command-based undo/redo and autosave); recommended first UI redesign implementation task is UI.1 (theme and shared component foundation). Completed prompts stay below for reference; do not rerun them.
 
 ## UI.0 - UI/UX audit and redesign specification (complete, documentation only)
 Audit the actual implementation against docs, define the target mobile navigation (Home, Documents, Projects, Settings with nested document workspace), unified editor workspace, contextual toolbar, sheet/dialog usage, shared component guidelines and future feature integration map, update project Markdown docs and ADR-0044, and split implementation into UI.1-UI.12. Do not change application code, dependencies, tests or resources. Record current/partial/planned honestly and preserve existing functionality and design tokens. See `docs/specs/UI_REDESIGN_PLAN.md`.
