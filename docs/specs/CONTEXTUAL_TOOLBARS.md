@@ -9,7 +9,10 @@
   sample/clear actions follow the same honest pattern; it has no formula
   renderer. There is no selection model shared across content types, no
   contextual toolbar surface and no expandable properties panel. The P2.15
-  review screen uses its own filters and field editors.
+  review screen uses its own filters and field editors. The P3.7
+  shape/diagram screen is also an unwired reusable route with its own inline
+  object picker and property controls; no shared selection model or contextual
+  toolbar exists yet.
 - Implementation task: UI.6 (after UI.5 workspace shell); future content types
   (equation, shapes, charts, page) plug in as their routes/models are hosted.
 
@@ -71,7 +74,7 @@ controls before their model exists.
 | Table cell/row/column/table | Text edit, header toggle, adjacent span toggle/split, row/column insert/delete (P3.4) | Header, span/split, add row/column | Insert/delete row/column, undo/redo; expand for table properties | Cell formatting, borders, alignment, table properties, complex split/merge |
 | Image / figure | Alt text/title/caption editing, fit, rotation, asset assignment (P3.5) | Fit, rotate/reset, overflow | Alt/title/caption, asset chooser, undo/redo; expand for properties | Crop, resize, position, text wrapping, replace with real preview |
 | Equation | LaTeX/MathML/plain-text editing, undo/redo, load sample/clear (P3.6) | None yet (unwired screen has inline actions) | None yet | Formula rendering, symbol palette, structural editing, syntax validation, contextual toolbar integration (UI.6, future parser/renderer) |
-| Shape / diagram | None yet | none | none | Insert, select, position/size, fill/stroke, rotation, grouping (P3.7) |
+| Shape / diagram | Shape/connector/group model with bounds, fill/stroke/stroke width, rotation, layer order, validated endpoints and group children, undo/redo (P3.7) | None yet (unwired screen has inline property controls) | None yet (inline controls cover implemented edits) | Contextual toolbar derivation, object insert/delete, gestures, multi-select and group-editing UI; path-data rendering |
 | Chart | None yet | none | none | Chart type, data editing, labels, legend, formatting (P3.8) |
 | Page / no selection | Document-level sample actions only | Document actions (undo/redo/etc.) when real | Page navigator | Page size, margins, orientation, background, headers/footers |
 

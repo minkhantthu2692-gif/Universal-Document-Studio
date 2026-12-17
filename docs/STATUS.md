@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 3 in progress (P3.6 complete; P3.7 next). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
+- Overall status: Phase 3 in progress (P3.7 complete; P3.8 next). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
 - Current phase: Phase 3 - Reconstruction and editor, plus UI/UX redesign workstream (ADR-0044)
-- Current task: None active (P3.6 equation editor complete; UI.0 documentation complete)
+- Current task: None active (P3.7 vector shapes and diagrams complete; UI.0 documentation complete)
 - Last updated: 2026-12-17
 
 ## Completed
@@ -54,6 +54,7 @@
 - [x] Table editor (P3.4)
 - [x] Figure/image editor (P3.5)
 - [x] Equation editor (P3.6)
+- [x] Vector shapes and diagrams (P3.7)
 - [x] Complete UI/UX audit and redesign specification (UI.0, documentation only)
 
 ## P0.1 verification
@@ -515,9 +516,18 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - Full `:app:testDebugUnitTest` was not run because of the known pre-existing `LocalLayoutAnalyzerTest` cancellation stall and three failing `TableEditorTest` cases; no full-suite pass is claimed. No device/emulator was attached, so rendering, IME, TalkBack and on-device behavior remain unverified.
 - Limitations: text-only preview, no symbol palette, no structural/symbol editing, no syntax validation or formula rendering, no document loading/persistence (P3.9 owns command transactions/autosave), and no navigation integration yet.
 
+## P3.7 verification
+- Added Compose-free `domain.editor` shape/diagram primitives: `EditableShape` (kind, bounds, path data text, fill/stroke ARGB, stroke width, normalized rotation, layer order, retained source payload and source bounds), `EditableConnector` (kind, stroke, endpoints validated against the caller's known element ids), `EditableGroup` (validated child ids, expanded flag), `EditableDiagram` snapshot helpers, bounded `DiagramEditorHistory`, typed `ShapeEditFailure` results and `diagramPreview` normalized canvas geometry.
+- Added `DocumentIrShapeEditor` mapping only `SHAPE`, `CONNECTOR` and `GROUP` elements with payloads. Unedited fields round-trip exactly, including element metadata, extensions, source mappings, confidence, raw source rotation and null versus empty values; user-changed fields are rewritten, clearing a changed field writes `null`, non-finite values, negative bounds/stroke widths, invalid ARGB colours, blank ids, self references, duplicate group children and mismatched element kinds/ids return typed failures. Path data is stored as text and is never parsed, validated or invented.
+- Added Material 3 `ui.editor.ShapeEditorRoute/Screen` with a labelled in-memory sample diagram (two shapes, a connector and a group), a model-drawn Canvas preview (rectangles, ellipses, lines, connector curves and dashed selection/placeholder frames), object selection, shape kind/bounds/fill/stroke/stroke width/rotation/layer order edits, connector kind/stroke edits, group expanded toggle, typed error messages, undo/redo, load sample/clear, English/Myanmar resources and test tags. The route is intentionally unwired (not a top-level destination) to preserve ADR-0044; UI.5/UI.6 will host it in the unified workspace.
+- Added 16 focused host-JVM tests in `ShapeEditorTest` covering shape/connector/group mapping, exact round trips, typed mapping and edit failures, metadata preservation, bounds/rotation/colour/stroke validation, path-data null versus empty semantics, endpoint and group-child validation, null-versus-empty defaults, diagram snapshot helpers, bounded history and normalized preview geometry/degenerate cases. The model is synchronous pure Kotlin, so this task has no async or cancellation surface to test.
+- Added three host screenshot previews (shape selected, group selected, cleared diagram) and their references under `app/src/screenshotTestDefaultDebug/reference/`; existing references were unchanged. No dependency, Document IR schema, Room schema or navigation change. ADR-0046 records the decision.
+- Verification: `:app:testDebugUnitTest --tests com.universaldocumentstudio.app.domain.editor.ShapeEditorTest` passed (16 tests, 0 failures). `:app:assembleDebug` passed. `:app:lintDebug` passed with 0 errors and 11 pre-existing warnings/hints (8 dependency/SDK update notices, 1 `-v26` resource-folder notice, 2 existing `TableEditorScreen` autoboxing hints); no new lint issue. `:app:testDebugScreenshotTestDefaultTestSuite` passed after generating the three new references. The full unit suite was not run because of the known pre-existing `TableEditorTest` failures and `LocalLayoutAnalyzerTest` cancellation stall; no full-suite pass is claimed.
+- Limitations: the screen is an unwired in-memory sample; there is no gesture drag/resize, object insertion/deletion, multi-object selection, group/ungroup UI, connector endpoint picker, path-data rendering/decode, persistence or document loading (P3.9 owns command transactions/autosave), and no device/emulator verification was performed. The remote could not be contacted during this task (`git fetch origin` failed with a connection reset).
+
 ## Next recommended task
 - Recommended first UI redesign implementation task: UI.1 - Theme and shared component foundation (documentation/planning source: ADR-0044 and `docs/specs/UI_REDESIGN_PLAN.md`).
-- Original Phase 3 next task is P3.7: Vector shapes and diagrams.
+- Original Phase 3 next task is P3.8: Data-driven chart editor.
 
 ## Previous recommended task (completed)
-P3.6: Equation editor (ADR-0045).
+P3.7: Vector shapes and diagrams (ADR-0046).

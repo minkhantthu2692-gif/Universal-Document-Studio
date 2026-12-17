@@ -17,15 +17,21 @@
     metadata preservation, undo/redo and a labelled text-only preview with no
     formula renderer or parser; the reusable `EquationEditorRoute/Screen` is
     intentionally unwired pending UI.5/UI.6 and has its own inline actions.
+  - P3.7 shapes/diagrams: in-memory shape/connector/group model, model-drawn
+    preview, bounds/fill/stroke/rotation/layer edits, validated connector
+    endpoints and group children, bounded undo/redo and Document IR mapping;
+    reusable `ShapeEditorRoute/Screen` is intentionally unwired (not a
+    destination). No gesture drag/resize, insertion, multi-select or path-data
+    rendering yet.
   - P3.3-P3.5 are exposed as three equal top-level destinations (`EDITOR`,
-    `TABLE`, `IMAGE`) with no surrounding document workspace. P3.6 is not a
-    destination, preserving ADR-0044.
+    `TABLE`, `IMAGE`) with no surrounding document workspace. P3.6 and P3.7
+    are not destinations, preserving ADR-0044.
   - P3.2 provides a Compose-free page renderer/virtualization layer with no
     Compose consumer yet. P2.15 provides a review screen that is not wired into
     navigation.
 - The editor workspace, content host, selection model and contextual toolbar
   are defined here and in `CONTEXTUAL_TOOLBARS.md`; they are implemented by
-  UI.5/UI.6 and the remaining Phase 3 editor tasks P3.7-P3.9.
+  UI.5/UI.6 and the remaining Phase 3 editor tasks P3.8-P3.9.
 
 ## Core decision
 
@@ -68,7 +74,7 @@ Document workspace (nested under Documents)
 | Table | In-memory model, cell text, header, spans, row/column operations | Table as an in-canvas object; selection of table/cell/row/column drives contextual actions and properties panel | P3.4 exists; cell formatting, borders, alignment, table properties and complex split/merge editing are not implemented yet |
 | Image / figure | In-memory model, metadata, fit, rotation, asset chooser, placeholder preview | In-canvas image/figure object with real asset preview and selection handles | P3.5 exists; crop, resize, positioning, wrapping, replacement preview and bounds editing are not implemented yet |
 | Equation | In-memory LaTeX/MathML/plain-text editor, bounded undo/redo, text-only preview, source metadata retention; reusable screen unwired | Equation content object with editor for symbols/structure and preview | P3.6 model/screen exists; no parser, formula renderer, symbol palette, structural editing or workspace host yet; no fake formula control |
-| Shapes / diagrams | None | Vector object insertion/selection/formatting/grouping | P3.7; placeholder screens not allowed |
+| Shapes / diagrams | In-memory shape/connector/group model, bounds/fill/stroke/stroke width/rotation/layer edits, validated endpoints and group children, bounded undo/redo, model-drawn Canvas preview, unwired reusable screen | In-canvas vector object insertion/selection/formatting/grouping | P3.7 model/screen exists (unwired); unified workspace host, gestures, insertion/deletion, multi-select, group-editing UI and path rendering remain planned |
 | Charts | None | Data-driven chart object with embedded chart data editing | P3.8; chart type/data/labels/legend/formatting only when model exists |
 | Page layout | None | Page size, margins, orientation, background, headers/footers | Future task; complex setup uses a dedicated screen/expandable panel |
 | Document structure | Document IR only | Section/page ordering, outline and reading order | Follows IR/editor model support |
@@ -120,8 +126,11 @@ Document workspace (nested under Documents)
   must wait until a parser/renderer model supports them.
 - Chart: P3.8 owns chart type/data/labels/legend; chart data editing is a
   dedicated panel/screen rather than a cramped sheet.
-- Shapes: P3.7 owns shape model and manipulation; no decorative selection UI
-  before manipulation exists.
+- Shapes: P3.7 provides the shape/connector/group model, Document IR mapping
+  and an unwired sample screen with a model-drawn preview; gestures,
+  insertion and multi-object selection remain future work and the screen is
+  not a top-level destination. Selection uses a dashed frame plus a text
+  label, not colour alone.
 - Page: selecting a page/layout affordance opens page settings in an
   expandable panel or dedicated screen; environment settings are not mixed into
   text formatting.

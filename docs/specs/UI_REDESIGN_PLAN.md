@@ -19,6 +19,11 @@ Document IR mapping, bounded undo/redo and an unwired reusable text-only
 document workspace, formula renderer, dependency or persistence was added; the
 inventory below records this state where it affects the UI plan.
 
+Post-audit update (P3.7, 2026-12-17): an in-memory shape/connector/group
+model, Document IR mapping, normalized preview geometry and an unwired
+reusable `ShapeEditorScreen` with a model-drawn preview now exist (ADR-0046).
+No top-level navigation, document workspace, gestures or persistence was added.
+
 Related specifications:
 
 - `docs/specs/MOBILE_NAVIGATION.md`
@@ -90,6 +95,11 @@ Related specifications:
   metadata retention, IR mapping, bounded undo/redo and a labelled text-only
   preview; reusable Material 3 route/screen is unwired (not a destination) and
   has no formula parser or renderer.
+- **Shape / diagram editor (P3.7):** in-memory shape/connector/group model,
+  bounds/fill/stroke/rotation/layer edits, validated endpoints and group
+  children, bounded undo/redo, Document IR mapping and a model-drawn Canvas
+  preview; reusable Material 3 route/screen is unwired (not a destination); no
+  gestures, insertion, multi-select or path-data rendering.
 - **Human correction UI (P2.15):** production review model, `ReviewViewModel`,
   `ReviewScreen` and host previews exist; the route is **not wired** into
   navigation, has no source-page/processed preview or real engine
@@ -310,7 +320,7 @@ first; no empty placeholder destinations.
 | Image enhancement/preprocessing | Extract/Review | Quality summary with recommended adaptive steps; original/processed comparison | Pipeline persistence, variant storage/UI consumer |
 | Layout/table/figure reconstruction | Review / Editor | Low-confidence-first review; table structure editing; source overlay | Normalized IR merge/assembly, review UI wiring |
 | Equation editor | Editor workspace | Selection-aware equation object editor and preview | P3.6 model/screen exists (unwired); unified workspace host, future renderer and symbol/structure controls |
-| Shapes/diagrams | Editor workspace | Object insertion/selection/formatting; expandable properties | P3.7 model/geometry |
+| Shapes/diagrams | Editor workspace | Object insertion/selection/formatting; expandable properties | P3.7 model, IR mapping, model-drawn preview and unwired sample screen exist; unified workspace host, insertion/multi-select/gestures and path rendering planned |
 | Chart creation/editing | Editor workspace | In-canvas chart object; dedicated data-editing panel/screen | P3.8 model + renderer |
 | Chart/figure/table AI assistance | Contextual document action | Scope preview, task config overrides, accept/reject flow; no auto-upload | P5.x vault/providers/usage guardrails |
 | DOCX/PPTX support/export | Import + Export | Source selection/extract config; workspace export with fidelity report | Export adapters P4.x + pipeline |

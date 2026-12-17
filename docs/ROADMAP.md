@@ -19,7 +19,7 @@ Each task is a separate coding-agent session. Do not combine adjacent tasks.
 - [x] P0.14 Confidence/uncertainty and human-correction UX prototype
 - [x] P0.15 Extraction benchmark corpus and harness design
 
-Phase 0, Phase 1 and Phase 2 are complete. Phase 3 is in progress: P3.1-P3.6 are complete and P3.7 is next. The UI/UX redesign workstream (UI.0 complete as a documentation audit/specification; UI.1-UI.12 pending) is defined below and may be scheduled alongside or between Phase 3 tasks; prompts are added per task.
+Phase 0, Phase 1 and Phase 2 are complete. Phase 3 is in progress: P3.1-P3.7 are complete and P3.8 is next. The UI/UX redesign workstream (UI.0 complete as a documentation audit/specification; UI.1-UI.12 pending) is defined below and may be scheduled alongside or between Phase 3 tasks; prompts are added per task.
 
 ## Phase 1 — App foundation
 - [x] P1.1 Navigation shell and dashboard
@@ -46,7 +46,7 @@ Phase 0, Phase 1 and Phase 2 are complete. Phase 3 is in progress: P3.1-P3.6 are
 - [x] P2.15 Human-in-the-loop text, region, table and reading-order correction
 - [x] P2.16 Extraction benchmarking harness and golden corpus
 
-Phase 2 is complete (P2.1-P2.16). P3.1-P3.6 are complete; P3.7-P3.9 remain.
+Phase 2 is complete (P2.1-P2.16). P3.1-P3.7 are complete; P3.8-P3.9 remain.
 
 ## Phase 3 — Reconstruction and editor
 - [x] P3.1 IR normalization and source mapping
@@ -55,7 +55,7 @@ Phase 2 is complete (P2.1-P2.16). P3.1-P3.6 are complete; P3.7-P3.9 remain.
 - [x] P3.4 Table editor
 - [x] P3.5 Figure/image editor
 - [x] P3.6 Equation editor
-- [ ] P3.7 Vector shapes and diagrams
+- [x] P3.7 Vector shapes and diagrams
 - [ ] P3.8 Data-driven chart editor
 - [ ] P3.9 Command-based undo/redo and autosave
 
@@ -104,4 +104,4 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17. 
 - [ ] UI.11 Settings reorganization (incremental categories backed by real settings)
 - [ ] UI.12 Localization and accessibility review
 
-Recommended first redesign implementation task: UI.1. Original Phase 3 next task is P3.7 (Vector shapes and diagrams).
+Recommended first redesign implementation task: UI.1. Original Phase 3 next task is P3.8 (Data-driven chart editor).
