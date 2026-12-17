@@ -21,4 +21,7 @@ Before completion, report:
 Never claim perfect fidelity. Preserve source parts where possible and make conversion loss visible.
 
 ## Implementation status (P0.9)
-No exporter exists yet. Document IR v1 and the format spikes are the only inputs available; PDF/DOCX/PPTX/HTML/Markdown export and the fidelity report belong to Phase 4.
+P4.1 PDF export and P4.2 DOCX export are implemented behind Compose-free exporter boundaries.
+PDF export is native PDF 1.4 output with bounded pagination, base-14 text, PNG/JPEG-compatible pixel images supplied by callers, structural validation and typed loss reports.
+DOCX export writes bounded native OOXML packages using platform ZIP/XML APIs, with paragraphs, inline runs/styles, hyperlinks, tables and PNG images. Unsupported shapes, charts, equations and annotations are retained only in the honest export report.
+PPTX/HTML/Markdown/SVG/CSV/XLSX/PNG export and the cross-format P4.5 fidelity report remain bounded Phase 4 work.

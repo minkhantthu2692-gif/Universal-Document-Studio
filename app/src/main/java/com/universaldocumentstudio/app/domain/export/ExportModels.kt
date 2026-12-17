@@ -6,6 +6,7 @@ import com.universaldocumentstudio.app.domain.ir.ElementType
 /** Export formats implemented by the studio. Later P4 tasks extend this enum. */
 enum class ExportFormat {
     PDF,
+    DOCX,
 }
 
 /** Engine-level export failures. Content that cannot be represented is reported in [ExportReport]. */
@@ -140,4 +141,47 @@ sealed interface PdfExportResult {
 /** Replaceable, Compose-free PDF export boundary. Implementations must not block the caller's UI. */
 interface PdfExporter {
     suspend fun export(request: PdfExportRequest): PdfExportResult
+}
+
+/** Limits applied before or during DOCX export to keep memory and output bounded. */
+data class DocxExportLimits(
+    val maxElements: Int = 100_000,
+    val maxOutputBytes: Int = 64 * 1024 * 1024,
+    val maxImagePixels: Long = 16_000_000L,
+    val maxImages: Int = 2_000,
+    val maxTableRows: Int = 10_000,
+    val maxTableCells: Int = 100_000,
+) {
+    init {
+        require(maxElements > 0) { "maxElements must be positive" }
+        require(maxOutputBytes > 0) { "maxOutputBytes must be positive" }
+        require(maxImagePixels > 0L) { "maxImagePixels must be positive" }
+        require(maxImages > 0) { "maxImages must be positive" }
+        require(maxTableRows > 0) { "maxTableRows must be positive" }
+        require(maxTableCells > 0) { "maxTableCells must be positive" }
+    }
+}
+
+/** Request to export one validated Document IR document to DOCX OOXML. */
+data class DocxExportRequest(
+    val document: DocumentIr,
+    val images: Map<String, ExportedImage> = emptyMap(),
+)
+
+sealed interface DocxExportResult {
+    data class Success(
+        val docxBytes: ByteArray,
+        val report: ExportReport,
+    ) : DocxExportResult
+
+    data class Failure(
+        val reason: ExportFailureReason,
+        val detail: String? = null,
+        val report: ExportReport? = null,
+    ) : DocxExportResult
+}
+
+/** Replaceable, Compose-free DOCX export boundary. Implementations must not block the caller's UI. */
+interface DocxExporter {
+    suspend fun export(request: DocxExportRequest): DocxExportResult
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 - P4.1/P4.2 PDF and DOCX export
+- Completed P4.1 PDF export and P4.2 DOCX export on native, offline-capable boundaries. PDF remains a Compose-free PDF 1.4 writer with paginated layout and structural validation; DOCX is a native OOXML ZIP package writer with document properties, styles, paragraphs, hyperlinks, tables and bounded PNG image embedding.
+- Added `domain.export.DocxExporter/DocxExportRequest/DocxExportResult/DocxExportLimits`, `data.export.DocxExportEngine`, and `DocxOutputValidator`. Export reports distinguish exported element counts from missing assets and unsupported shapes/charts/equations/annotations.
+- DOCX export uses `java.util.zip` and platform XML APIs only. No third-party DOCX/PDF dependency was added.
+- Added 7 focused host-JVM DOCX tests covering package success, XML escaping, tables, PNG images, unsupported/missing/oversized assets, invalid/empty/limited/oversized output, malformed packages and coroutine cancellation.
+- Verification: focused `DocxExportEngineTest` passed 7/7; `:app:assembleDebug` passed and `:app:lintDebug` passed with 0 errors and 9 existing warnings/2 hints. The full unit suite still reports known pre-existing P4.1 PDF test failures and TableEditorTest failures; P4.1 PDF tests were already documented as incomplete in the prior P4.1 changelog entry.
+
 ## 2026-12-17 - P3.9 Command-based undo/redo and autosave
 - Added shared Compose-free `domain.editor.CommandHistory<State>`/`EditorCommand<State>` with bounded immutable before/after commands, optional coalesce keys/timestamps (750 ms default window), duplicate ignoring, redo invalidation, merge suppression after undo/redo and depth accessors. All six editor history wrappers delegate to it; `RichTextEditorScreen` types edits with the `rich-text:typing` key.
 - Added `EditorDraft`, `EditorDraftRepository`, typed `EditorDraftPersistenceReason` failures, versioned `EditorDraftCodec` and atomic `FileEditorDraftRepository` (safe ids, 16 MiB limit, temp-file sync and replace, typed corrupt/oversize/unsupported/mismatched-id/IO errors).

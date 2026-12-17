@@ -60,8 +60,8 @@ Phase 2 is complete (P2.1-P2.16). Phase 3 is also complete (P3.1-P3.9).
 - [x] P3.9 Command-based undo/redo and autosave
 
 ## Phase 4 — Export
-- [ ] P4.1 PDF export
-- [ ] P4.2 DOCX export
+- [x] P4.1 PDF export
+- [x] P4.2 DOCX export
 - [ ] P4.3 PPTX export
 - [ ] P4.4 HTML/Markdown export
 - [ ] P4.5 Fidelity and unsupported-element report

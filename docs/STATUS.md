@@ -1,11 +1,11 @@
 # Project Status
 
-- Overall status: Phase 3 complete (P3.1-P3.9 complete; Phase 4 next in original sequence). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
+- Overall status: P4.1 PDF export and P4.2 DOCX export complete. P4.3 is the next original roadmap task; UI/UX audit and redesign specification UI.0 is complete.
 - [x] P4.1 PDF export implementation: Compose-free PDF exporter converting Document IR to PDF with honest loss reporting, typed outcomes, and export limits
+- [x] P4.2 DOCX export implementation: native OOXML package writer for paragraphs, styles, tables, hyperlinks and bounded PNG images with typed outcomes and loss reporting
 
-- Overall status: Phase 3 complete (P3.1-P3.9 complete; Phase 4 next in original sequence). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
-- Current phase: Phase 3 - Reconstruction and editor (complete), Phase 4 next, plus UI/UX redesign workstream (ADR-0044)
-- Current task: P4.1 PDF export implementation in progress
+- Current phase: Phase 4 - Export (P4.1/P4.2 complete), P4.3-P4.5 remaining; UI/UX redesign workstream (ADR-0044)
+- Current task: P4.2 DOCX export implementation complete
 - Last updated: 2026-12-17
 
 ## Completed
@@ -62,6 +62,13 @@
 - [x] Command-based undo/redo and autosave (P3.9)
 - [x] Complete UI/UX audit and redesign specification (UI.0, documentation only)
 - [x] P4.1 PDF export models, text engine, document writer, output validator, and export engine implemented
+- [x] P4.2 DOCX export native OOXML package writer, PNG image embedding, structural validator, typed outcomes and focused tests implemented
+
+## P4.1/P4.2 verification
+- `DocxExportEngineTest`: 7/7 passed.
+- `:app:assembleDebug`: passed.
+- `:app:lintDebug`: passed with 0 errors, 9 existing warnings and 2 hints.
+- Full `:app:testDebugUnitTest`: did not pass because of known P4.1 PDF export test failures and pre-existing TableEditorTest failures; no DOCX export test failures remained.
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -551,7 +558,7 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 
 ## Next recommended task
 - Recommended first UI redesign implementation task: UI.1 - Theme and shared component foundation (documentation/planning source: ADR-0044 and `docs/specs/UI_REDESIGN_PLAN.md`).
-- Phase 3 is complete. Next original roadmap task is P4.1: PDF export.
+- Phase 3 is complete. P4.1 and P4.2 are complete. Next original roadmap task is P4.3: PPTX export.
 
 ## Previous recommended task (completed)
 P3.9: Command-based undo/redo and autosave (ADR-0048).
