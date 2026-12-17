@@ -2,7 +2,7 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-17):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16, P3.1-P3.5 and UI.0 (UI/UX audit and redesign documentation) are complete. Next roadmap task in the original sequence is P3.6 (Equation editor); recommended first UI redesign implementation task is UI.1 (theme and shared component foundation). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-17):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16, P3.1-P3.6 and UI.0 (UI/UX audit and redesign documentation) are complete. Next roadmap task in the original sequence is P3.7 (Vector shapes and diagrams); recommended first UI redesign implementation task is UI.1 (theme and shared component foundation). Completed prompts stay below for reference; do not rerun them.
 
 ## UI.0 - UI/UX audit and redesign specification (complete, documentation only)
 Audit the actual implementation against docs, define the target mobile navigation (Home, Documents, Projects, Settings with nested document workspace), unified editor workspace, contextual toolbar, sheet/dialog usage, shared component guidelines and future feature integration map, update project Markdown docs and ADR-0044, and split implementation into UI.1-UI.12. Do not change application code, dependencies, tests or resources. Record current/partial/planned honestly and preserve existing functionality and design tokens. See `docs/specs/UI_REDESIGN_PLAN.md`.
@@ -20,10 +20,10 @@ Redesign Home as a concise mobile overview containing only real data-backed cont
 Implement the Documents library entry with search, sort/filter, list density, file-type indicators, selection mode and document actions only where repository/domain support exists; keep SAF import entry. Use shared components from UI.1 and navigation from UI.2; never present unimplemented actions. Requires document-linking/repository prerequisites; test state/actions and previews, docs, stop.
 
 ## UI.5 - Unified document editor workspace shell (pending)
-Build the nested document workspace route under Documents with one workspace top bar, portrait canvas host, explicit selection model and honest sample mode, and host existing P3.3-P3.5 editors as content types instead of top-level tabs. Wire the P3.2 virtualized page viewer seam where supported; keep real save state honest and do not claim persistence before P3.9. Preserve existing editor functionality/tests; add selection/state tests, previews and docs; stop.
+Build the nested document workspace route under Documents with one workspace top bar, portrait canvas host, explicit selection model and honest sample mode, and host existing P3.3-P3.6 editors as content types instead of top-level tabs (including the P3.6 equation text-only screen). Wire the P3.2 virtualized page viewer seam where supported; keep real save state honest and do not claim persistence before P3.9. Preserve existing editor functionality/tests; add selection/state tests, previews and docs; stop.
 
 ## UI.6 - Contextual editing toolbar (pending)
-Implement one selection-driven contextual toolbar per editor workspace: compact primary action row, overflow and expandable secondary panel, covering existing text/table/image capabilities only. Do not render unimplemented formatting/editing controls; put pure selection-to-toolbar derivation in JVM-testable code and integrate with P3.3-P3.5 model commands. Add accessibility/localization and tests/previews; stop.
+Implement one selection-driven contextual toolbar per editor workspace: compact primary action row, overflow and expandable secondary panel, covering existing text/table/image/equation capabilities only. Do not render unimplemented formatting/editing controls or formula/symbol controls before a parser/renderer exists; put pure selection-to-toolbar derivation in JVM-testable code and integrate with P3.3-P3.6 model commands. Add accessibility/localization and tests/previews; stop.
 
 ## UI.7 - BottomSheet and dialog cleanup (pending)
 Audit every production sheet/dialog against `SHEET_DIALOG_USAGE.md`: keep short confirmations in `AlertDialog`, short choices in `ModalBottomSheet`/`DropdownMenu`, move complex workflows to dedicated screens/panels, remove stale/unnecessary copy, fix validation/failure retention and duplicate actions. Preserve behavior, add/update tests and screenshots, update docs; stop.
@@ -42,6 +42,9 @@ Organize Settings into dedicated category screens and implement increments only 
 
 ## UI.12 - Localization and accessibility review (pending)
 Audit all production UI copy and controls for English/Myanmar resource completeness, concise wording, TalkBack semantics/focus order, 48 dp targets, large text, contrast, reduced motion and IME/inset behavior. Fix only real gaps and verify on a device/emulator where possible; report unverified device checks honestly. Update screenshot references and docs only for intentional changes; stop.
+
+## P3.6 - Equation editor (complete)
+Promote the Document IR equation payload into Compose-free production editor primitives: immutable LaTeX, MathML and plain-text state with retained source payload, exact unedited round trips, typed mapping failures, guarded edits and bounded undo/redo. Add a reusable Material 3 route/screen with an explicit in-memory sample, honest text-only preview, field editing, undo/redo, load sample/clear, English/Myanmar resources and focused JVM/screenshot coverage. Keep LaTeX and MathML as entered without parsing, validation or invented content; do not add a top-level destination before ADR-0044 UI.5, adopt an unverified formula renderer, or add persistence/P3.9 command/autosave infrastructure. ADR-0045 records the decision.
 
 ## P3.5 - Figure/image editor (complete)
 Promote the figure/image payload into Compose-free production editor primitives and a top-level Material 3 editor surface. Own editable alt text, image title/fit, figure caption, rotation, validated asset reassignment, bounded undo/redo and Document IR image/figure-payload mapping without fabricating metadata or mutating original assets. Add English/Myanmar resources, navigation and focused JVM/screenshot coverage. Do not add persistence, image decoding/cropping or P3.9 command/autosave infrastructure. ADR-0043 records the decision.

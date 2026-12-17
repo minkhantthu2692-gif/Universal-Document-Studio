@@ -71,6 +71,8 @@ Android timing, PSS or accuracy is claimed. The Tesseract.js host adapter was ex
 against the smoke subset with 0 failures and 20 probabilistic confidence pairs, but its output is
 not committed as an accuracy claim.
 
+P3.6 equation editing is exercised on the host JVM plus Compose preview screenshots. Ten focused `EquationEditorTest` cases cover Document IR `EQUATION` mapping, typed unsupported-type and missing-payload failures, exact unedited round trips (including `null` versus empty and retained source crop/confidence/extensions/provenance), independent LaTeX/MathML/plain-text updates, metadata preservation, clearing to `null`, and bounded undo/redo/reset history. Two host previews cover the compact populated equation screen and the cleared state with undo enabled; they assert no formula rendering. The focused suite passed (10/10) and the screenshot suite passed (30/30). No device, formula-renderer, parser, TalkBack or IME test exists; the known `TableEditorTest` failures and `LocalLayoutAnalyzerTest` stall remain, and no full unit-suite pass is claimed.
+
 ## UI redesign testing (ADR-0044, UI.0 2026-12-17)
 The UI/UX redesign is specified in `docs/specs/MOBILE_NAVIGATION.md`, `DOCUMENT_EDITOR_UX.md`,
 `CONTEXTUAL_TOOLBARS.md`, `SHEET_DIALOG_USAGE.md`, `UI_COMPONENT_GUIDELINES.md` and

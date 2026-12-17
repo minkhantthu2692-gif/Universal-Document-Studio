@@ -12,6 +12,10 @@
   with `rememberSaveable`, and treats Back on any non-Home destination as a
   return to Home. There is no nested route stack, no document workspace, no
   Settings destination and no navigation deep link.
+- **Post-audit status (P3.6):** an in-memory equation editor model and an
+  unwired reusable `EquationEditorRoute/Screen` exist. They do not change the
+  five current destinations; UI.5/UI.6 host the route under the document
+  workspace and contextual toolbar in line with ADR-0044 (ADR-0045).
 - Implementation tasks: UI.2 (primary navigation), UI.5 (editor workspace),
   UI.9 (review wiring). See `docs/specs/UI_REDESIGN_PLAN.md`.
 
@@ -78,7 +82,7 @@ tab just to reach four labels.
 | Text editor | Document workspace > Editor | Inline canvas with selection-aware contextual toolbar |
 | Table editor | Document workspace > Editor | In-canvas table selection with contextual toolbar and expandable properties; complex table structure corrections may use a panel/screen |
 | Figure/image editor | Document workspace > Editor | In-canvas object selection with contextual toolbar; crop/fit/rotation controls expand as needed |
-| Equation editor | Document workspace > Editor | Content object inside the document; P3.6 defines its editing surface |
+| Equation editor | Document workspace > Editor | Content object inside the document; P3.6 provides the in-memory model and unwired text-only screen; UI.5/UI.6 host it |
 | Shapes/diagrams, charts | Document workspace > Editor | Content objects in the same workspace (P3.7/P3.8) |
 | Page layout, headers/footers | Document workspace > Editor | Page selection or page-navigator entry; complex page setup uses an expandable panel or dedicated screen |
 | Projects | Projects destination; create/rename/delete dialogs | List/detail pattern; project filters stay in Projects |
@@ -98,6 +102,7 @@ tab just to reach four labels.
 | `EDITOR` sample | Document workspace > Editor (sample entry until document loading exists) | UI.2/UI.5; not deleted during navigation change |
 | `TABLE` sample | Document workspace > Editor (table content) | UI.2/UI.5; not a top-level tab after migration |
 | `IMAGE` sample | Document workspace > Editor (figure/image content) | UI.2/UI.5; not a top-level tab after migration |
+| `ui.editor.EquationEditorRoute` (unwired) | Document workspace > Editor (equation content) | P3.6 route exists; UI.5/UI.6 host it; not a top-level destination (ADR-0044, ADR-0045) |
 | `ui.review.ReviewRoute` (not wired) | Document workspace > Review | UI.9; keep standalone tests; wire only with source preview/workspace |
 | No settings screen | Settings destination | UI.11; start with categories backed by real settings only |
 | Debug preview/spike screens | Not production navigation | Remain debug/host-preview surfaces only |

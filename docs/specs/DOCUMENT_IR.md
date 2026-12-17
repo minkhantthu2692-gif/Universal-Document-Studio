@@ -1,6 +1,6 @@
 # Universal Document IR — v2 (Approved)
 
-Status: v1 approved in P0.3 and v2 approved in P2.14. Implemented in `com.universaldocumentstudio.app.domain.ir`; the DOCX and PPTX producers map into it and round-trip through the JSON codec. `DocumentIrMigrations.v1ToV2` upgrades existing v1 JSON. Rich text editing state stays outside the IR (ADR-0011). P3.3-P3.5 add production in-memory editor mappings for text, table and image/figure payloads (`DocumentIrTextEditor`, `DocumentIrTableEditor`, `DocumentIrImageEditor`); document loading, persistence and autosave remain pending (P3.9), and no UI claims saved IR state yet.
+Status: v1 approved in P0.3 and v2 approved in P2.14. Implemented in `com.universaldocumentstudio.app.domain.ir`; the DOCX and PPTX producers map into it and round-trip through the JSON codec. `DocumentIrMigrations.v1ToV2` upgrades existing v1 JSON. Rich text editing state stays outside the IR (ADR-0011). P3.3-P3.6 add production in-memory editor mappings for text, table, image/figure and equation payloads (`DocumentIrTextEditor`, `DocumentIrTableEditor`, `DocumentIrImageEditor`, `DocumentIrEquationEditor`); document loading, persistence and autosave remain pending (P3.9), the P3.6 equation route is unwired, and no UI claims saved IR state yet.
 
 The IR is the canonical, format-independent document model. It must not depend on Compose, Android
 UI or a concrete PDF/DOCX/PPTX parser. Original bytes stay outside the IR and are referenced by

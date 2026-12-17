@@ -161,7 +161,7 @@ binary-size figure is invented for an unevaluated candidate.
 | Equation-region prior | **measured** | in-house | pure JVM | 0 FP on text, routes crops | no recognition; misses wide-operator integrals; bar rule did not fire | routing prior only |
 | pix2tex / LaTeX-OCR | desk-researched | MIT (verify weight terms) | PyTorch-first; needs ONNX/TFLite conversion | LaTeX output | model size, memory, latency, Android fit unmeasured; formula accuracy unknown on this corpus | P2.12 benchmark, not adoptable now |
 | Cloud maths OCR (e.g. Mathpix-class API) | desk-researched | proprietary | network | strong formula output | violates offline/local-first default and sends document content off-device without scope consent | rejected for the initial release |
-| MathML/LaTeX renderer | desk-researched | to review at P3.6 | varies | displays recognised maths | it is a renderer, not a recogniser | P3.6 display path only |
+| MathML/LaTeX renderer | desk-researched | reviewed at P3.6; no compatible offline licensed renderer adopted | varies (not adopted) | displays recognised maths | it is a renderer, not a recogniser | P3.6 text-only preview only (ADR-0045) |
 
 No candidate was measured for actual formula recognition. P2.12 must define a formula-level metric
 (symbol/structure accuracy, not plain CER) and run it on real maths before any adoption.

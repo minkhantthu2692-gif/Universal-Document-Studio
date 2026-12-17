@@ -175,6 +175,20 @@
     <string name="image_error_unknown_asset">ရွေးထားသော ပုံဒေတာသည် ဤစာတမ်းတွင် မရှိပါ။</string>
     <string name="image_error_wrong_kind">ဤအကွက်သည် အခြားပုံ/သရုပ်ဖော် အမျိုးအစားအတွက်သာ ဖြစ်သည်။</string>
     <string name="image_error_invalid_rotation">လှည့်ထားမှုသည် အကန့်အသတ်ရှိသော ကိန်းဂဏန်း ဖြစ်ရမည်။</string>
+    <string name="equation_editor_note">စာတမ်း သိမ်းဆည်းမှု တာဝန် မရောက်မချင်း ဤညီမျှခြင်းကို မှတ်ဉာဏ်တွင်သာ ထားရှိသည်။ LaTeX နှင့် MathML ကို ရိုက်ထည့်သည့်အတိုင်း သိမ်းဆည်းပြီး ဤ build တွင် ခွဲခြမ်းစိတ်ဖြာခြင်း သို့မဟုတ် ဖော်ပြခြင်း မပြုပါ။</string>
+    <string name="equation_editor_preview_label">စာသားသက်သက် အစမ်းကြည့်ရှုမှု</string>
+    <string name="equation_editor_preview_plain_text">စာသားရိုး ဖော်ပြချက်</string>
+    <string name="equation_editor_preview_latex">LaTeX ရင်းမြစ်</string>
+    <string name="equation_editor_preview_mathml_present">MathML ရင်းမြစ် ပါရှိသည်။</string>
+    <string name="equation_editor_preview_empty">ညီမျှခြင်း အကြောင်းအရာ မရှိပါ။</string>
+    <string name="equation_editor_preview_note">ဖော်မြူလာအဖြစ် မဖော်ပြထားပါ။ ဖော်မြူလာ ဖော်ပြသည့် အင်ဂျင် မချိတ်ဆက်ရသေးပါ။</string>
+    <string name="equation_editor_source_asset">မူရင်းဖြတ်တောက်ပုံ − %1$s</string>
+    <string name="equation_editor_no_source_asset">မူရင်းဖြတ်တောက်ပုံ ရည်ညွှန်းချက် မရှိပါ။</string>
+    <string name="equation_editor_latex">LaTeX ရင်းမြစ်</string>
+    <string name="equation_editor_mathml">MathML ရင်းမြစ်</string>
+    <string name="equation_editor_plain_text">စာသားရိုး ဖော်ပြချက်</string>
+    <string name="equation_editor_syntax_note">LaTeX နှင့် MathML ကို ရေးထားသည့်အတိုင်း သိမ်းဆည်းသည်။ syntax ကို စစ်ဆေးမထားပါ။</string>
+    <string name="equation_editor_load_sample">ညီမျှခြင်း နမူနာ</string>
 
     <string name="review_spike_title">ယုံကြည်စိတ်ချမှု ပြန်လည်စစ်ဆေးမှု အစမ်း</string>
     <string name="review_spike_note">ရှေ့ပြေးပုံစံသာ ဖြစ်သည်။ စမ်းသပ်ဒေတာ အတုသာ ဖြစ်ပြီး မည်သည့်စာတမ်းကိုမျှ ဖတ်ခြင်း သို့မဟုတ် ဖော်ပြခြင်း မပြုပါ။ ယုံကြည်စိတ်ချမှု တန်ဖိုးများသည် သရုပ်ပြရန်သာဖြစ်ပြီး ချိန်ညှိထားခြင်း မရှိပါ။</string>

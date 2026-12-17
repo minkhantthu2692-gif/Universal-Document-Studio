@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 - P3.6 Equation editor
+- Added Compose-free `domain.editor` equation model (`EditableEquation`, `EquationEditorHistory`) and `DocumentIrEquationEditor` mapping Document IR `EQUATION` payloads with LaTeX, MathML, plain text, retained source metadata, typed failures, exact unedited round trips and copy-on-change updates. No representation is parsed, validated or invented.
+- Added Material 3 `ui.editor.EquationEditorRoute/Screen` with an in-memory sample, text-only preview, LaTeX/MathML/plain-text fields, undo/redo, load sample/clear, English/Myanmar resources and test tags. The screen is intentionally unwired (no top-level destination) to preserve ADR-0044; UI.5/UI.6 will host it in the unified workspace.
+- Added 10 focused host-JVM tests in `EquationEditorTest` and two host screenshot previews. Desk-reviewed formula renderers without adopting a dependency because no compatible, offline, appropriately licensed renderer was verified. ADR-0045 records the decision.
+- Verification: `:app:testDebugUnitTest --tests com.universaldocumentstudio.app.domain.editor.EquationEditorTest` passed (10/10), `:app:assembleDebug` passed, `:app:lintDebug` passed (0 errors, 9 pre-existing warnings, 2 existing hints) and `:app:testDebugScreenshotTestDefaultTestSuite` passed (30/30 previews). No navigation, dependency, IR schema or Room schema change.
+- Limitations: no formula rendering, symbol palette, structural editing, syntax validation, persistence or document loading; full unit suite not run due to known pre-existing `TableEditorTest` failures and `LocalLayoutAnalyzerTest` stall; no device/emulator verification.
+
 ## 2026-12-17 - UI/UX audit and redesign specification (UI.0, documentation only)
 - Audited source and documentation at `5ee1506` and recorded implemented, partially implemented and planned features, UI problems, missing interaction patterns and technical limitations in `docs/specs/UI_REDESIGN_PLAN.md`. Current shell remains five top-level destinations (`HOME`, `DOCUMENTS`, `EDITOR`, `TABLE`, `IMAGE`); P3.3-P3.5 editors and P2.15 review are in-memory/unwired where applicable.
 - Added ADR-0044 and specifications for mobile navigation (Home, Documents, Projects, Settings with nested document workspace), unified document editor UX, contextual editing toolbars, sheet/dialog usage, shared Material 3 component conventions and the future-feature integration map. Preserved the existing Material 3 Expressive palette, typography, shape profiles and dynamic color behavior.

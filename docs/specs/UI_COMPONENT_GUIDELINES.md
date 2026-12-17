@@ -5,8 +5,9 @@
 - **Foundation implemented:** Material 3 Expressive theme/tokens in
   `ui.theme` (`Color.kt`, `Type.kt`, `Shape.kt`, `Spacing.kt`, `Theme.kt`),
   the navigation shell (`ui.navigation`), Home dashboard/projects, SAF intake,
-  P2.15 review surface and P3.3-P3.5 sample editor screens. Screen-specific
-  patterns are hand-built in each feature today.
+  P2.15 review surface and P3.3-P3.6 sample editor screens (the P3.6 equation
+  route is unwired). Screen-specific patterns are hand-built in each feature
+  today.
 - **Target shared component layer:** not yet implemented. UI.1 establishes the
   shared screen/state/component conventions below; later UI tasks consume them.
 - Do not add a second design system or a third-party component library for

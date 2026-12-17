@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 3 in progress (P3.5 complete; P3.6 next). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
+- Overall status: Phase 3 in progress (P3.6 complete; P3.7 next). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
 - Current phase: Phase 3 - Reconstruction and editor, plus UI/UX redesign workstream (ADR-0044)
-- Current task: None active (UI.0 documentation complete)
+- Current task: None active (P3.6 equation editor complete; UI.0 documentation complete)
 - Last updated: 2026-12-17
 
 ## Completed
@@ -53,6 +53,7 @@
 - [x] Rich text editor (P3.3)
 - [x] Table editor (P3.4)
 - [x] Figure/image editor (P3.5)
+- [x] Equation editor (P3.6)
 - [x] Complete UI/UX audit and redesign specification (UI.0, documentation only)
 
 ## P0.1 verification
@@ -504,9 +505,19 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - No application source, resources, tests, build config, schema or dependency changed; no code build or test suite was needed for this docs-only change. `git diff --check` passed. Known limitations remain unchanged: three pre-existing `TableEditorTest` failures, the `LocalLayoutAnalyzerTest` cancellation stall, the unwired review surface, no document workspace/persistence, and no attached device/emulator for UI/accessibility verification.
 - Recommended first UI redesign implementation task: **UI.1 Theme and shared component foundation** (ADR-0044 / `UI_REDESIGN_PLAN.md`).
 
+## P3.6 verification
+- Added Compose-free `domain.editor` equation primitives: `EditableEquation` with LaTeX, MathML, plain-text transcription and retained source payload, plus bounded in-memory `EquationEditorHistory` with record, undo, redo and reset.
+- Added `DocumentIrEquationEditor` mapping only `EQUATION` elements with payloads. Unedited fields round-trip exactly, including source crop reference, confidence, extensions, source mappings and element metadata; only user-changed representation fields are rewritten, clearing a changed field writes `null`, unchanged `null` versus empty is retained, and unsupported types or missing payloads return typed failures. No LaTeX or MathML is parsed, validated or invented.
+- Added `ui.editor.EquationEditorRoute/Screen` with a labelled in-memory sample (`a^2 + b^2 = c^2`, MathML, plain-text transcription and synthetic source crop reference), text-only preview, LaTeX/MathML/plain-text fields, undo/redo, load sample/clear, English/Myanmar resources and test tags. The screen is intentionally not wired as a top-level destination per ADR-0044; UI.5/UI.6 will host it in the unified workspace.
+- Added 10 focused host-JVM tests in `EquationEditorTest` covering mapping, exact round trips, typed failures, metadata preservation, independent representation edits, null/empty semantics and bounded history.
+- `:app:testDebugUnitTest --tests com.universaldocumentstudio.app.domain.editor.EquationEditorTest` passed (10 tests, 0 failures). `:app:assembleDebug` passed. `:app:lintDebug` passed (0 errors, 9 pre-existing dependency/SDK warnings, 2 P3.4 `TableEditorScreen` autoboxing hints). `:app:testDebugScreenshotTestDefaultTestSuite` passed (30/30 previews), adding two new equation previews without changing existing references. No dependency, Document IR schema, Room schema or navigation change. ADR-0045 records the decision.
+- Dependency desk review found no verified compatible, offline, appropriately licensed formula renderer to adopt for this task; no formula-renderer dependency or fake formula preview was added. A future renderer needs its own compatibility/license/size/device review and ADR.
+- Full `:app:testDebugUnitTest` was not run because of the known pre-existing `LocalLayoutAnalyzerTest` cancellation stall and three failing `TableEditorTest` cases; no full-suite pass is claimed. No device/emulator was attached, so rendering, IME, TalkBack and on-device behavior remain unverified.
+- Limitations: text-only preview, no symbol palette, no structural/symbol editing, no syntax validation or formula rendering, no document loading/persistence (P3.9 owns command transactions/autosave), and no navigation integration yet.
+
 ## Next recommended task
 - Recommended first UI redesign implementation task: UI.1 - Theme and shared component foundation (documentation/planning source: ADR-0044 and `docs/specs/UI_REDESIGN_PLAN.md`).
-- Original Phase 3 next task remains P3.6: Equation editor.
+- Original Phase 3 next task is P3.7: Vector shapes and diagrams.
 
 ## Previous recommended task (completed)
-P3.5: Figure/image editor (ADR-0043).
+P3.6: Equation editor (ADR-0045).

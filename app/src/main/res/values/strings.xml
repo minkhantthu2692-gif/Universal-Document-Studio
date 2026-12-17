@@ -175,6 +175,20 @@
     <string name="image_error_unknown_asset">The selected asset is not in this document.</string>
     <string name="image_error_wrong_kind">This field only applies to the other figure/image kind.</string>
     <string name="image_error_invalid_rotation">The rotation must be a finite number.</string>
+    <string name="equation_editor_note">This equation stays in memory until document persistence is implemented. LaTeX and MathML are stored as entered and are not parsed or rendered in this build.</string>
+    <string name="equation_editor_preview_label">Text-only preview</string>
+    <string name="equation_editor_preview_plain_text">Plain-text transcription</string>
+    <string name="equation_editor_preview_latex">LaTeX source</string>
+    <string name="equation_editor_preview_mathml_present">MathML source is present.</string>
+    <string name="equation_editor_preview_empty">No equation content.</string>
+    <string name="equation_editor_preview_note">Not rendered as a formula. No formula renderer is connected.</string>
+    <string name="equation_editor_source_asset">Source crop: %1$s</string>
+    <string name="equation_editor_no_source_asset">No source crop reference.</string>
+    <string name="equation_editor_latex">LaTeX source</string>
+    <string name="equation_editor_mathml">MathML source</string>
+    <string name="equation_editor_plain_text">Plain-text transcription</string>
+    <string name="equation_editor_syntax_note">LaTeX and MathML are stored as written. Syntax is not validated.</string>
+    <string name="equation_editor_load_sample">Equation sample</string>
 
     <string name="review_spike_title">Confidence review spike</string>
     <string name="review_spike_note">Prototype only. Synthetic sample data; no document is parsed or rendered. Confidence values are illustrative and are not calibrated.</string>

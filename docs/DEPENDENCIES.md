@@ -186,7 +186,7 @@ P0.10 deliberately changed no version: an audit that silently upgrades cannot di
 | Layout/table/math | Replaceable analysis engines | No single-library commitment; measure accuracy, memory and on-device size before adopting anything. |
 | Math | pix2tex / LaTeX-OCR (MIT, verify weight terms) | Desk-reviewed only; PyTorch-first, needs ONNX/TFLite conversion; model size, Android memory, latency and formula accuracy unmeasured. P2.12 adds a replaceable unsupported-only contract/coordinator and does not adopt the model (ADR-0034). |
 | Math | Cloud maths OCR (e.g. Mathpix-class API) | Proprietary and network-based; sends document content off-device without a scope preview, against the local-first default. Rejected for the initial release. |
-| Math | Android-compatible MathML/LaTeX renderer | Display only, not recognition. License and offline support review at P3.6. |
+| Math | Android-compatible MathML/LaTeX renderer | Display only, not recognition. P3.6 desk review found no verified compatible, offline, appropriately licensed renderer to adopt; no dependency was added and P3.6 offers only a text-only preview. Re-evaluate in a dedicated ADR with compatibility/license/APK/on-device evidence (ADR-0045). |
 | Image processing | OpenCV / Android graphics / ONNX preprocessing | Add only if required; preserve originals and variants. |
 | Quality assessment | Custom metrics or evaluated engine | Must run offline and explain degradation reasons. |
 | Network | OkHttp / Retrofit or Ktor | Select one coherent stack when AI/BYOK starts (P4.x); none in the build. |

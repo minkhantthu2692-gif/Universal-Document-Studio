@@ -106,3 +106,7 @@ feature work can extend without redesigning navigation for every new feature.
   `TableEditorTest` failures, the known flaky layout cancellation test, the
   unwired review route and the lack of device verification for several
   features, remain unchanged by this decision.
+- Post-decision status (2026-12-17, P3.6): the in-memory equation editor model,
+  Document IR mapping and unwired text-only screen now exist (ADR-0045).
+  P3.7 is the next original Phase 3 task; this decision's navigation and
+  workspace rules are unchanged.
