@@ -1,6 +1,6 @@
 # Implement one bounded task
 
-Read `AGENTS.md` and the relevant specification. Implement only this task: [TASK_ID].
+Read `AGENTS.md` and the relevant specification. Implement only this task: [P3.5 Figure/image editor].
 
 Constraints:
 - Do not work on any other roadmap item.

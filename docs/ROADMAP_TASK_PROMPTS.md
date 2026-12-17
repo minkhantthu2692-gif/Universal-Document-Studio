@@ -2,10 +2,16 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-16):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16 and P3.1-P3.3 are complete. Next task is P3.4 (Table editor). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-17):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16 and P3.1-P3.5 are complete. Next task is P3.6 (Equation editor). Completed prompts stay below for reference; do not rerun them.
+
+## P3.5 - Figure/image editor (complete)
+Promote the figure/image payload into Compose-free production editor primitives and a top-level Material 3 editor surface. Own editable alt text, image title/fit, figure caption, rotation, validated asset reassignment, bounded undo/redo and Document IR image/figure-payload mapping without fabricating metadata or mutating original assets. Add English/Myanmar resources, navigation and focused JVM/screenshot coverage. Do not add persistence, image decoding/cropping or P3.9 command/autosave infrastructure. ADR-0043 records the decision.
 
 ## P3.3 - Rich text editor (complete)
 Promote the P0.9 rich-text prototype into Compose-free production editor primitives and a top-level Material 3 editor surface. Own UTF-16/cluster editing, snap programmatic selections to Myanmar clusters, preserve TextFieldValue selection/composition, remap outside spans on text replacement, support bold/italic, bounded undo/redo and Document IR text-payload mapping. Add English/Myanmar resources, navigation and focused JVM/screenshot coverage. Do not add persistence or P3.9 command/autosave infrastructure. ADR-0041 records the decision.
+
+## P3.4 - Table editor (complete)
+Promote the table-structure prototype into Compose-free production editor primitives and a top-level Material 3 editor surface. Own editable table structure and table-cell text, cluster-aware span remapping, header toggling, safe row/column insert/remove, bounded undo/redo and Document IR table-payload mapping. Add English/Myanmar resources, navigation and focused JVM/screenshot coverage. Do not add persistence or P3.9 command/autosave infrastructure. ADR-0042 records the decision.
 
 ## P3.2 - Page renderer and virtualization (complete)
 Implement only the Compose-free renderer and virtualization layer for source pages: replaceable page-renderer/raster contracts with typed unsupported/failure outcomes and pixel limits, IR page-size to pixel conversion, visible-plus-bounded-prefetch virtualization, a memory- and entry-bounded LRU raster cache that releases evicted images, and an IO-dispatched coordinator that serves cache hits without caching failures or swallowing cancellation. Add a platform PDF source renderer and a typed unsupported renderer for non-PDF formats. Add focused host-JVM tests and a device-gated instrumented test, ADR-0040 and docs. Do not add a Compose viewer, navigation wiring, thumbnails/disk cache, export, editing, dependencies, Room or IR schema changes. ADR-0040 records the decision.

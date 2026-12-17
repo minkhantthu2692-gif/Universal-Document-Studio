@@ -30,4 +30,14 @@ enum class StudioDestination(
         titleRes = R.string.editor_title,
         iconRes = R.drawable.ic_nav_editor,
     ),
+    TABLE(
+        labelRes = R.string.nav_table,
+        titleRes = R.string.table_editor_title,
+        iconRes = R.drawable.ic_nav_table,
+    ),
+    IMAGE(
+        labelRes = R.string.nav_image,
+        titleRes = R.string.image_editor_title,
+        iconRes = R.drawable.ic_nav_image,
+    ),
 }

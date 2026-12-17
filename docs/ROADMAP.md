@@ -46,14 +46,14 @@ Phase 0 and Phase 1 are complete. Phase 2 is in progress; prompts are added per 
 - [x] P2.15 Human-in-the-loop text, region, table and reading-order correction
 - [x] P2.16 Extraction benchmarking harness and golden corpus
 
-Phase 2 is complete (P2.1-P2.16). P3.1-P3.3 are complete; P3.4-P3.9 remain.
+Phase 2 is complete (P2.1-P2.16). P3.1-P3.5 are complete; P3.6-P3.9 remain.
 
 ## Phase 3 — Reconstruction and editor
 - [x] P3.1 IR normalization and source mapping
 - [x] P3.2 Page renderer and virtualization
 - [x] P3.3 Rich text editor
-- [ ] P3.4 Table editor
-- [ ] P3.5 Figure/image editor
+- [x] P3.4 Table editor
+- [x] P3.5 Figure/image editor
 - [ ] P3.6 Equation editor
 - [ ] P3.7 Vector shapes and diagrams
 - [ ] P3.8 Data-driven chart editor

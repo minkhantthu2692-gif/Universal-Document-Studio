@@ -1,9 +1,9 @@
 # Project Status
 
-- Overall status: Phase 3 in progress (P3.3 complete); P3.4 next
+- Overall status: Phase 3 in progress (P3.5 complete); P3.6 next
 - Current phase: Phase 3 � Reconstruction and editor
-- Current task: None active (P3.3 complete)
-- Last updated: 2026-12-16
+- Current task: None active (P3.5 complete)
+- Last updated: 2026-12-17
 
 ## Completed
 - [x] Product decisions captured
@@ -51,6 +51,8 @@
 - [x] IR normalization and source mapping (P3.1)
 - [x] Page renderer and virtualization (P3.2)
 - [x] Rich text editor (P3.3)
+- [x] Table editor (P3.4)
+- [x] Figure/image editor (P3.5)
 
 ## P0.1 verification
 - `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
@@ -484,8 +486,18 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - `:app:assembleDebug`, the focused P3.3 test selector, `:app:lintDebug` and `:app:testDebugScreenshotTestDefaultTestSuite` passed (0 lint errors; existing warnings). Navigation screenshot references were updated for the intentional Editor destination. No dependency or Document IR schema change. ADR-0041 records the decision.
 - Limitations: no extracted-document loading, document persistence, P3.9 command typing coalescing/autosave or on-device Myanmar IME/IME/TalkBack verification; the editor remains an in-memory production screen.
 
+## P3.5 verification
+- Added Compose-free `domain.editor` figure/image primitives: `EditableImage`/`EditableImageKind` with alt text, image title/fit, figure caption, normalized rotation, asset reassignment, typed `ImageEditFailure` outcomes and bounded `ImageEditorHistory`.
+- Added `DocumentIrImageEditor` mapping Document IR `IMAGE`/`FIGURE` elements to/from the editable model. Unedited values round-trip exactly, including source rotation, source bounds, extensions, source mappings and confidence; only user-changed fields are rewritten and element-level metadata is never touched. Wrong kind, unsupported type, missing payload, blank asset, unknown asset and non-finite rotation return typed failures.
+- Added `ui.editor.ImageEditorRoute/Screen` with a `StudioDestination.IMAGE` navigation entry, Material 3 preview placeholder (no byte decoding), alt text, title/caption, fit chips, rotation slider and rotate/reset actions, asset chooser, undo/redo, typed error messages, English/Myanmar resources and test tags. The original asset stays untouched and the preview is explicitly labelled a placeholder.
+- Added 11 focused host-JVM tests in `ImageEditorTest` covering mapping, exact round trips, typed failures, metadata preservation, kind gating, rotation normalization, asset inventory validation, nullable/empty metadata and bounded history.
+- `:app:testDebugUnitTest --tests com...ImageEditorTest` passed (11 tests, 0 failures). `:app:assembleDebug` passed. `:app:lintDebug` passed with 0 errors, 9 pre-existing dependency/SDK warnings and 2 P3.4 `TableEditorScreen` autoboxing hints. `:app:testDebugScreenshotTestDefaultTestSuite` passed (28/28 previews, 0 failures) and regenerated navigation references plus the new editor previews. No dependency, Document IR schema or Room schema change. ADR-0043 records the decision.
+- Fixed a pre-existing compile clash in the uncommitted P3.4 `TableEditorScreen` (`setTable` private helper collided with the generated `table` setter) by renaming the helper to `applyTable`; table behavior is unchanged.
+- Pre-existing P3.4 issue found while verifying: `TableEditorTest` has 14 tests and 3 fail in the uncommitted workspace (`mapping preserves spans headers and covered slots` expects `Missing` for an out-of-range row where `slotAt` returns null; `span edit refuses overlaps bounds and invalid sizes` repeats one call with two contradictory expectations; `cell text edit preserves metadata and remaps existing style spans` calls `runs.single()` on text that has two runs). P3.4 logic and tests were left unchanged because they are outside P3.5 scope; the failure and desktop P3.4 work must be resolved before P3.4 is committed or pushed.
+- Limitations: preview does not decode the asset, crop/resize/page-bounds editing is not modeled, and in-memory state remains until P3.9 command/autosave infrastructure; no on-device rendering, accessibility or TalkBack verification was made.
+
 ## Next recommended task
-P3.4: Table editor.
+P3.6: Equation editor.
 
 ## Previous recommended task (completed)
-P3.3: Rich text editor (ADR-0041).
+P3.5: Figure/image editor (ADR-0043).

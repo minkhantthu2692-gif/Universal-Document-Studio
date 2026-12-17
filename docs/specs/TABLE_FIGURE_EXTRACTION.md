@@ -63,3 +63,6 @@ P2.12 adds a separate equation-recognition contract without changing table behav
 `domain.math` preserves crop/source provenance and returns typed recognized, uncertain,
 unreadable or unsupported expression states; however, the P2.12 engine is intentionally
 unsupported and emits no LaTeX or symbols. P0.12 LaTeX ground truth is test metadata only.
+
+## Implementation status (P3.5)
+P3.5 adds a Compose-free in-memory figure/image editing model in `domain.editor` (`EditableImage`, `DocumentIrImageEditor`, `ImageEditorHistory`) and a Material 3 surface with a `StudioDestination.IMAGE` entry. It edits alt text, image title/fit, figure caption, rotation (normalized to `[0, 360)` for editing with unchanged source rotation preserved) and validates asset reassignment against the caller's known asset inventory. Mapping round-trips unedited fields, source bounds, extensions, source mappings and element metadata exactly; typed failures cover unsupported element types, missing payloads, kind mismatches, blank/unknown assets and non-finite rotations. The preview is an explicit placeholder and never decodes or modifies original asset bytes. Crop/resize/page-bounds editing, real chart data models, asset decoding and persistence remain later work; ADR-0043 records the decision.

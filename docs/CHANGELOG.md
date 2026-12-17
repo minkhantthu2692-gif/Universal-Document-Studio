@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-17 - P3.5 Figure/image editor
+- Added Compose-free `domain.editor` figure/image model (`EditableImage`, `EditableImageKind`, `ImageEditorHistory`) and `DocumentIrImageEditor` mapping Document IR `IMAGE`/`FIGURE` elements with alt text, image title/fit, figure caption, normalized rotation, validated asset reassignment and typed failures. Unedited fields, source bounds, extensions, source mappings, confidence and element metadata round-trip unchanged; invalid input never fabricates values.
+- Added Material 3 `ui.editor.ImageEditorRoute/Screen` with a `StudioDestination.IMAGE` navigation entry, placeholder preview (no asset decoding), alt text, title/caption, fit chips, rotation slider and buttons, asset chooser, undo/redo, typed error messages, English/Myanmar resources and test tags.
+- Added 11 focused host-JVM tests in `ImageEditorTest` covering mapping, exact round trips, typed failures, metadata preservation, kind gating, rotation normalization, asset validation, nullable/empty metadata and bounded history. Added screenshot previews and updated navigation references for the new Image destination. No dependency, IR schema or Room change. ADR-0043 records the decision.
+- Verification: `:app:assembleDebug` passed, `:app:testDebugUnitTest --tests com...ImageEditorTest` passed (11/11), `:app:lintDebug` passed (0 errors, 9 dependency/SDK warnings, 2 P3.4 autoboxing hints), and `:app:testDebugScreenshotTestDefaultTestSuite` passed (28/28). The uncommitted P3.4 `TableEditorTest` still reports 3 failures in 14 tests and was left untouched.
+- Limitations: preview is a placeholder, crop/resize/page-bounds editing is not modeled, and the model is in-memory until P3.9; no device verification.
+
+## 2026-12-16 - P3.4 Table editor (uncommitted; verification failing)
+- Added Compose-free `domain.editor` table model with cell text, span remapping, header designation, row/column insert/remove, and bounded undo/redo history. Edits refuse to cut merged spans, overlap cells, or fabricate metadata; typed failures are returned instead.
+- Added Material 3 `ui.editor` table editor surface with a new `StudioDestination.TABLE` navigation entry, English/Myanmar strings, test tags, and host-JVM/screenshot previews.
+- Added 14 focused host-JVM editor tests covering span toggling, header toggles, safe insert/remove, bounded undo/redo, and IR text-payload round trips. Verification is not green: `TableEditorTest` reports 3 failures (slot bounds expectation, a duplicated call with contradictory expectations, and `runs.single()` on a two-run text). `:app:assembleDebug` passes after the P3.5 `TableEditorScreen` helper rename and P3.5 generated the missing screenshot reference PNGs; no dependency, IR schema, or persistence change. ADR-0042 records the table-model decision.
+- Limitations: document persistence, on-device IME, and real extracted-document loading remain later work; in-memory only until P3.9. The 3 test failures must be resolved before this task is committed or pushed.
+
 ## 2026-12-16 - P3.3 Rich text editor
 - Added Compose-free `domain.editor` production primitives: explicit bold/italic styles and spans, Myanmar cluster snapping and script measurement, text replacement with outside-span remapping, bounded undo/redo history, composition-safe text updates and Document IR text-payload mapping.
 - Added the production `ui.editor.RichTextEditorRoute` and Material 3 editor surface, with bold/italic selection controls, undo/redo, load sample/clear actions, English/Myanmar resources and a top-level Editor navigation destination.
