@@ -120,9 +120,10 @@ tab just to reach four labels.
   selection -> workspace section -> library -> Home. The final Back at Home
   follows normal Android activity behaviour.
 - Editor and review persistence is owned by their repositories/state holders
-  (P3.9 and the existing review autosave). Navigation must not imply work was
-  saved when it only lives in memory; sample editors must display that state
-  honestly.
+  (P3.9 `EditorAutosaveSession` and the existing review autosave; editor
+  screens are not wired to the session yet). Navigation must not imply work
+  was saved when it only lives in memory; sample editors must display that
+  state honestly.
 - Deep links (for a document/workspace section) are not required by this
   iteration. If added later, they resolve to the parent stack (Documents ->
   workspace -> section) instead of replacing the primary shell.

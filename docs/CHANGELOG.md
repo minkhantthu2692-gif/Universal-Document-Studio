@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 - P3.9 Command-based undo/redo and autosave
+- Added shared Compose-free `domain.editor.CommandHistory<State>`/`EditorCommand<State>` with bounded immutable before/after commands, optional coalesce keys/timestamps (750 ms default window), duplicate ignoring, redo invalidation, merge suppression after undo/redo and depth accessors. All six editor history wrappers delegate to it; `RichTextEditorScreen` types edits with the `rich-text:typing` key.
+- Added `EditorDraft`, `EditorDraftRepository`, typed `EditorDraftPersistenceReason` failures, versioned `EditorDraftCodec` and atomic `FileEditorDraftRepository` (safe ids, 16 MiB limit, temp-file sync and replace, typed corrupt/oversize/unsupported/mismatched-id/IO errors).
+- Added `EditorAutosaveSession<State>` with recovery, debounced transactional autosave, mutex-serialized saves, revision/clock timestamps, stale-save guard, retry/flush and immutable session state. Drafts survive a simulated process restart through the file repository.
+- Added 35 host-JVM tests across `CommandHistoryTest`, `EditorDraftCodecTest`, `FileEditorDraftRepositoryTest` and `EditorAutosaveSessionTest`. No dependency, Document IR schema, Room schema or navigation change; ADR-0048 records the decision.
+- Verification: the 35 new tests and the five affected editor suites passed; `:app:assembleDebug`, `:app:lintDebug` (0 errors, 11 pre-existing warnings/hints) and `:app:testDebugScreenshotTestDefaultTestSuite` passed with unchanged references. Full unit suite not run due to known pre-existing `TableEditorTest` failures and `LocalLayoutAnalyzerTest` stall; screens remain in-memory samples not wired to autosave; no device/emulator verification.
+
 ## 2026-12-17 - P3.8 Data-driven chart editor
 - Added Compose-free `domain.editor` chart primitives: `EditableChart`, `EditableChartSeries`, validated category/series/value edits, add/remove category and series operations, typed `ChartEditFailure` results, bounded `ChartEditorHistory` and `chartPreview` normalized geometry for value fractions, baseline, missing cells and pie shares.
 - Added `DocumentIrChartEditor` mapping Document IR `CHART` elements with exact unedited round trips, typed failures, preserved series metadata/extensions/confidence, null-versus-empty text handling and missing values that stay missing. No labels, legends, colours or values are invented.

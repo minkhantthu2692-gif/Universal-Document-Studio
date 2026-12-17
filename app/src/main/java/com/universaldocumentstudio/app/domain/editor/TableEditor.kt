@@ -315,46 +315,28 @@ data class EditableTable(
         rows.takeWhile { it.isHeader }.size
 }
 
-/** Bounded in-memory snapshot history for table edits. P3.9 replaces this with command transactions. */
-class TableEditorHistory(initial: EditableTable, limit: Int = 100) {
-    init { require(limit > 0) { "history limit must be positive" } }
-    private val limit = limit
-    private val undoStack = ArrayDeque<EditableTable>()
-    private val redoStack = ArrayDeque<EditableTable>()
+/** Bounded in-memory command history for this editor. P3.9 shared engine; autosave is separate. */
+class TableEditorHistory(
+    initial: EditableTable,
+    limit: Int = 100,
+) {
+    private val history = CommandHistory(initial, limit = limit)
 
-    var current: EditableTable = initial
-        private set
+    val current: EditableTable get() = history.current
+    val canUndo: Boolean get() = history.canUndo
+    val canRedo: Boolean get() = history.canRedo
+    val undoDepth: Int get() = history.undoDepth
+    val redoDepth: Int get() = history.redoDepth
 
-    val canUndo: Boolean get() = undoStack.isNotEmpty()
-    val canRedo: Boolean get() = redoStack.isNotEmpty()
+    fun record(
+        next: EditableTable,
+        coalesceKey: String? = null,
+        timestampMillis: Long = 0L,
+    ): EditableTable = history.record(next, coalesceKey, timestampMillis)
 
-    fun record(next: EditableTable): EditableTable {
-        if (next == current) return current
-        undoStack.addLast(current)
-        while (undoStack.size > limit) undoStack.removeFirst()
-        redoStack.clear()
-        current = next
-        return current
-    }
+    fun undo(): EditableTable? = history.undo()
 
-    fun undo(): EditableTable? {
-        val previous = undoStack.removeLastOrNull() ?: return null
-        redoStack.addLast(current)
-        current = previous
-        return current
-    }
+    fun redo(): EditableTable? = history.redo()
 
-    fun redo(): EditableTable? {
-        val next = redoStack.removeLastOrNull() ?: return null
-        undoStack.addLast(current)
-        current = next
-        return current
-    }
-
-    fun reset(table: EditableTable): EditableTable {
-        undoStack.clear()
-        redoStack.clear()
-        current = table
-        return current
-    }
+    fun reset(state: EditableTable): EditableTable = history.reset(state)
 }

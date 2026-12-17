@@ -30,6 +30,12 @@ unwired reusable `ChartEditorScreen` with model-drawn bar/line/pie/scatter/area
 previews and a dedicated data editor now exist (ADR-0047). No top-level
 navigation, document workspace, dependency or persistence was added.
 
+Post-audit update (P3.9, 2026-12-17): shared command history with typing
+coalescing in the rich text screen, a versioned file-backed draft repository
+and an `EditorAutosaveSession` with debounced saves, retry and process-death
+recovery now exist and are host-JVM tested (ADR-0048). Editor screens remain
+in-memory samples and no screen is wired to autosave yet.
+
 Related specifications:
 
 - `docs/specs/MOBILE_NAVIGATION.md`
@@ -72,8 +78,10 @@ Related specifications:
   normalization adapters/source mapping, review/correction session model and
   atomic file autosave, page rendering/virtualization layer (P3.2).
 - `domain.editor` production primitives: Myanmar cluster/text helpers, rich
-  text editing model, Document IR text/table/image/figure mapping and bounded
-  in-memory histories (P3.3-P3.5).
+  text editing model, Document IR text/table/image/figure/equation/shape/chart
+  mapping, model-drawn diagram/chart previews, shared command history with
+  typing coalescing, and a file-backed autosave draft session with recovery
+  (P3.3-P3.9; screens remain sample/unwired as noted in section B).
 - Persisted settings foundation: Preferences DataStore versioned JSON for
   theme mode, dynamic color, shape, motion, sound, haptics, notifications.
 - WorkManager deferrable job framework with persisted progress/failure state;
@@ -145,7 +153,6 @@ Related specifications:
 
 ### C. Planned or documented but not implemented
 
-- P3.9 command-based undo/redo, typing coalescing and autosave.
 - Phase 4 exporters (PDF/DOCX/PPTX/HTML/Markdown, fidelity reporting).
 - Phase 5 optional BYOK AI: encrypted key vault, provider adapters, dynamic
   model catalogs, multiple keys, global/task defaults, health status, usage
@@ -180,8 +187,9 @@ Related specifications:
    outdated phase states (see section 3).
 5. **In-memory editing presented as a destination.** Tab switching clears
    non-current screen composition state, and there is no autosave/save
-   indication. Sample editors can be mistaken for persistent work; P3.9 and
-   document loading are required before persistence claims.
+   indication. Sample editors can be mistaken for persistent work; document
+   loading and hosting the P3.9 autosave session in the workspace are required
+   before persistence claims.
 6. **Inconsistent control patterns.** Each editor invents its own inline row
    of buttons/chips; there is no selection-aware toolbar, expandable properties
    panel or overflow convention. Undo/redo is duplicated per content type.
@@ -224,7 +232,8 @@ Related specifications:
 - Source/processed comparison view for extraction and review; virtualized page
   viewer consuming the P3.2 renderer.
 - Editor save/load state, autosave feedback, unsaved-change protection and
-  honest sample-mode indicators until P3.9/document loading exist.
+  honest sample-mode indicators until the workspace hosts the P3.9 autosave
+  session and document loading exists.
 - Document library interaction patterns: search, sort/filter, selection mode,
   bulk actions, empty/error states and details.
 - Settings category list/detail hierarchy with live isolated theme preview and
@@ -242,9 +251,10 @@ Related specifications:
 
 ### F. Technical limitations affecting the redesign
 
-- P3.3-P3.6 models are in-memory; there is no document-loading layer, no
-  repository for editable document workspaces, no P3.9 commands/coalescing/
-  autosave/recovery, and no project-to-document link.
+- P3.3-P3.9 editor models and screens are in-memory samples (P3.9 provides a
+  separate draft autosave session/repository that no screen hosts yet); there
+  is no document-loading layer, no repository for editable document
+  workspaces, no workspace save feedback and no project-to-document link.
 - P3.2 rendering has no Compose consumer, and only PDF has a platform page
   renderer; other formats return typed unsupported. Page viewer integration
   must respect bounded caches/virtualization and cannot assume raster previews
@@ -352,7 +362,7 @@ existing functionality and tests.
 | UI.2 | Main navigation redesign: Home/Documents/Projects/Settings destinations; move project management to Projects; nest/label sample editors under Documents; preserve per-destination state and Back; intentional test/screenshot updates | UI.1; Settings tab only after a real section exists (UI.11) | Four primary destinations (Settings appears with its first backed section; no dead tab), reachable preserved functionality, honest sample labels, nav state/back tests, EN/MY strings |
 | UI.3 | Home screen cleanup: recent documents/projects/continue/quick import/status only from real data; remove stale copy; concise layout | UI.2 + real document data available for each shown item | No fabricated recents/status; honest empty/loading/error states |
 | UI.4 | Documents screen redesign: library list, search/sort/filter/selection/details/actions based on real repository support; import entry | UI.2; document repository/linking | Only real actions exposed; mobile list density; tests/previews |
-| UI.5 | Unified document editor workspace shell: nested workspace route, virtualized canvas/source viewer seam, selection model, honest sample mode; host existing P3.3-P3.6 editors | UI.2; P3.9 for persistence/autosave; P3.2 viewer consumer | One editor workspace; no top-level content tabs; sample/real state labels honest |
+| UI.5 | Unified document editor workspace shell: nested workspace route, virtualized canvas/source viewer seam, selection model, honest sample mode; host existing P3.3-P3.6 editors | UI.2; P3.9 autosave session (host wiring still required); P3.2 viewer consumer | One editor workspace; no top-level content tabs; sample/real state labels honest |
 | UI.6 | Contextual editing toolbar: selection-driven primary toolbar + overflow + expandable panel; integrate existing text/table/image/equation controls | UI.5; content models | Only implemented actions shown (no formula rendering/symbol controls yet); selection derivation JVM-tested; a11y labels |
 | UI.7 | BottomSheet/dialog cleanup across production screens: classify/remediate current intake sheet, span/asset dialogs and future flows; remove stale copy | UI.2-UI.6 | Sheet/dialog audit complete; no complex workflow in sheet/dialog; tests updated |
 | UI.8 | Import and extraction UI: separate source selection from extraction configuration; progress/error/status; OCR language choices and quality/preprocessing options that exist | UI.2/UI.4; extraction-to-project pipeline; P4 job handlers | Honest states only; no fake recognition/download claims; device checks reported |
@@ -362,9 +372,9 @@ existing functionality and tests.
 | UI.12 | Localization and accessibility review: copy cleanup, EN/MY parity, TalkBack/focus/touch/large text/reduced motion passes | All preceding UI tasks | Device/emulator verification or explicit limitation; screenshots updated; no color-only state |
 
 Notes:
-- P3.7-P3.9 remain the Phase 3 roadmap items and are not replaced by UI.1-UI.12.
-  UI.5 can start its shell/selection work before P3.9, but persistence,
-  autosave and recovery claims require P3.9.
+- P3.7-P3.9 are complete Phase 3 items and are not replaced by UI.1-UI.12.
+  UI.5 must host the existing P3.9 autosave session before making persistence,
+  autosave or recovery claims; do not claim them from the sample screens.
 - UI.3/UI.4/UI.8/UI.9/UI.10 must not create placeholder data or fake controls to
   satisfy their layouts; if a prerequisite is missing, implement only the
   honest subset and document what remains.

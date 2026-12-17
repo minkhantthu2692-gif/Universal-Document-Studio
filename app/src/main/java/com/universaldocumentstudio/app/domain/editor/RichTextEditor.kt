@@ -134,44 +134,28 @@ data class RichTextDocument(
     }
 }
 
-class EditorHistory(initial: RichTextDocument = RichTextDocument.EMPTY, limit: Int = 100) {
-    init { require(limit > 0) { "history limit must be positive" } }
-    private val limit = limit
+/** Bounded in-memory command history for this editor. P3.9 shared engine; autosave is separate. */
+class EditorHistory(
+    initial: RichTextDocument = RichTextDocument.EMPTY,
+    limit: Int = 100,
+) {
+    private val history = CommandHistory(initial, limit = limit)
 
-    private val undoStack = ArrayDeque<RichTextDocument>()
-    private val redoStack = ArrayDeque<RichTextDocument>()
-    var current: RichTextDocument = initial
-        private set
-    val canUndo: Boolean get() = undoStack.isNotEmpty()
-    val canRedo: Boolean get() = redoStack.isNotEmpty()
+    val current: RichTextDocument get() = history.current
+    val canUndo: Boolean get() = history.canUndo
+    val canRedo: Boolean get() = history.canRedo
+    val undoDepth: Int get() = history.undoDepth
+    val redoDepth: Int get() = history.redoDepth
 
-    fun record(next: RichTextDocument): RichTextDocument {
-        if (next == current) return current
-        undoStack.addLast(current)
-        while (undoStack.size > limit) undoStack.removeFirst()
-        redoStack.clear()
-        current = next
-        return current
-    }
+    fun record(
+        next: RichTextDocument,
+        coalesceKey: String? = null,
+        timestampMillis: Long = 0L,
+    ): RichTextDocument = history.record(next, coalesceKey, timestampMillis)
 
-    fun undo(): RichTextDocument? {
-        val previous = undoStack.removeLastOrNull() ?: return null
-        redoStack.addLast(current)
-        current = previous
-        return current
-    }
+    fun undo(): RichTextDocument? = history.undo()
 
-    fun redo(): RichTextDocument? {
-        val next = redoStack.removeLastOrNull() ?: return null
-        undoStack.addLast(current)
-        current = next
-        return current
-    }
+    fun redo(): RichTextDocument? = history.redo()
 
-    fun reset(document: RichTextDocument): RichTextDocument {
-        undoStack.clear()
-        redoStack.clear()
-        current = document
-        return current
-    }
+    fun reset(state: RichTextDocument): RichTextDocument = history.reset(state)
 }

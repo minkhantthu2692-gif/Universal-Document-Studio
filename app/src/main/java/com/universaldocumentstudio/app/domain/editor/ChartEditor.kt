@@ -191,46 +191,28 @@ data class EditableChart(
         copy(series = series.toMutableList().also { it[index] = next })
 }
 
-/** Bounded in-memory snapshot history for chart edits. P3.9 replaces this with commands. */
-class ChartEditorHistory(initial: EditableChart, limit: Int = 100) {
-    init { require(limit > 0) { "history limit must be positive" } }
-    private val limit = limit
-    private val undoStack = ArrayDeque<EditableChart>()
-    private val redoStack = ArrayDeque<EditableChart>()
+/** Bounded in-memory command history for this editor. P3.9 shared engine; autosave is separate. */
+class ChartEditorHistory(
+    initial: EditableChart,
+    limit: Int = 100,
+) {
+    private val history = CommandHistory(initial, limit = limit)
 
-    var current: EditableChart = initial
-        private set
+    val current: EditableChart get() = history.current
+    val canUndo: Boolean get() = history.canUndo
+    val canRedo: Boolean get() = history.canRedo
+    val undoDepth: Int get() = history.undoDepth
+    val redoDepth: Int get() = history.redoDepth
 
-    val canUndo: Boolean get() = undoStack.isNotEmpty()
-    val canRedo: Boolean get() = redoStack.isNotEmpty()
+    fun record(
+        next: EditableChart,
+        coalesceKey: String? = null,
+        timestampMillis: Long = 0L,
+    ): EditableChart = history.record(next, coalesceKey, timestampMillis)
 
-    fun record(next: EditableChart): EditableChart {
-        if (next == current) return current
-        undoStack.addLast(current)
-        while (undoStack.size > limit) undoStack.removeFirst()
-        redoStack.clear()
-        current = next
-        return current
-    }
+    fun undo(): EditableChart? = history.undo()
 
-    fun undo(): EditableChart? {
-        val previous = undoStack.removeLastOrNull() ?: return null
-        redoStack.addLast(current)
-        current = previous
-        return current
-    }
+    fun redo(): EditableChart? = history.redo()
 
-    fun redo(): EditableChart? {
-        val next = redoStack.removeLastOrNull() ?: return null
-        undoStack.addLast(current)
-        current = next
-        return current
-    }
-
-    fun reset(chart: EditableChart): EditableChart {
-        undoStack.clear()
-        redoStack.clear()
-        current = chart
-        return current
-    }
+    fun reset(state: EditableChart): EditableChart = history.reset(state)
 }

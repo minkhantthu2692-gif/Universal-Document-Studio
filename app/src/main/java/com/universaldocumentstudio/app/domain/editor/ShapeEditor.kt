@@ -390,46 +390,28 @@ data class EditableDiagram(
     }
 }
 
-/** Bounded in-memory snapshot history for diagram edits. P3.9 replaces this with commands. */
-class DiagramEditorHistory(initial: EditableDiagram, limit: Int = 100) {
-    init { require(limit > 0) { "history limit must be positive" } }
-    private val limit = limit
-    private val undoStack = ArrayDeque<EditableDiagram>()
-    private val redoStack = ArrayDeque<EditableDiagram>()
+/** Bounded in-memory command history for this editor. P3.9 shared engine; autosave is separate. */
+class DiagramEditorHistory(
+    initial: EditableDiagram,
+    limit: Int = 100,
+) {
+    private val history = CommandHistory(initial, limit = limit)
 
-    var current: EditableDiagram = initial
-        private set
+    val current: EditableDiagram get() = history.current
+    val canUndo: Boolean get() = history.canUndo
+    val canRedo: Boolean get() = history.canRedo
+    val undoDepth: Int get() = history.undoDepth
+    val redoDepth: Int get() = history.redoDepth
 
-    val canUndo: Boolean get() = undoStack.isNotEmpty()
-    val canRedo: Boolean get() = redoStack.isNotEmpty()
+    fun record(
+        next: EditableDiagram,
+        coalesceKey: String? = null,
+        timestampMillis: Long = 0L,
+    ): EditableDiagram = history.record(next, coalesceKey, timestampMillis)
 
-    fun record(next: EditableDiagram): EditableDiagram {
-        if (next == current) return current
-        undoStack.addLast(current)
-        while (undoStack.size > limit) undoStack.removeFirst()
-        redoStack.clear()
-        current = next
-        return current
-    }
+    fun undo(): EditableDiagram? = history.undo()
 
-    fun undo(): EditableDiagram? {
-        val previous = undoStack.removeLastOrNull() ?: return null
-        redoStack.addLast(current)
-        current = previous
-        return current
-    }
+    fun redo(): EditableDiagram? = history.redo()
 
-    fun redo(): EditableDiagram? {
-        val next = redoStack.removeLastOrNull() ?: return null
-        undoStack.addLast(current)
-        current = next
-        return current
-    }
-
-    fun reset(diagram: EditableDiagram): EditableDiagram {
-        undoStack.clear()
-        redoStack.clear()
-        current = diagram
-        return current
-    }
+    fun reset(state: EditableDiagram): EditableDiagram = history.reset(state)
 }

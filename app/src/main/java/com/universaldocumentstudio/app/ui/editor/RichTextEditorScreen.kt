@@ -52,13 +52,14 @@ const val MYANMAR_EDITOR_SAMPLE =
     "သီဟိုဠ်မှ ဉာဏ်ကြီးရှင်သည် အာယုဝဍ္ဎနဆေးညွှန်းစာကို ဇလွန်ဟောင်တွင် ဖတ်သည်။\n" +
         "Universal Document Studio — မြန်မာစာ နှင့် English ရောနှောရိုက်နှိပ်နိုင်သည်။"
 
+private const val TYPING_COALESCE_KEY = "rich-text:typing"
+
 private class RichTextEditorState(initialText: String) {
     var value by mutableStateOf(TextFieldValue(AnnotatedString(initialText), TextRange(initialText.length)))
         private set
     var document by mutableStateOf(RichTextDocument.of(initialText))
         private set
     private val history = EditorHistory(document)
-    private var compositionBaseline: RichTextDocument? = null
 
     val canUndo: Boolean get() = history.canUndo
     val canRedo: Boolean get() = history.canRedo
@@ -67,15 +68,14 @@ private class RichTextEditorState(initialText: String) {
 
     fun onValueChange(next: TextFieldValue) {
         val nextDocument = document.replaceText(next.text)
-        if (next.composition != null) {
-            if (compositionBaseline == null) compositionBaseline = document
-            document = nextDocument
-        } else {
-            val baseline = compositionBaseline
-            compositionBaseline = null
-            if (baseline != null) history.record(nextDocument) else history.record(nextDocument)
-            document = nextDocument
+        if (next.composition == null && nextDocument != history.current) {
+            history.record(
+                nextDocument,
+                coalesceKey = TYPING_COALESCE_KEY,
+                timestampMillis = System.currentTimeMillis(),
+            )
         }
+        document = nextDocument
         value = TextFieldValue(AnnotatedString(next.text), next.selection, next.composition)
     }
 
@@ -102,7 +102,6 @@ private class RichTextEditorState(initialText: String) {
     private fun replaceAll(text: String) {
         val nextDocument = RichTextDocument.of(text)
         history.reset(nextDocument)
-        compositionBaseline = null
         document = nextDocument
         value = TextFieldValue(AnnotatedString(text), TextRange(text.length))
     }

@@ -79,9 +79,10 @@ controls before their model exists.
 | Page / no selection | Document-level sample actions only | Document actions (undo/redo/etc.) when real | Page navigator | Page size, margins, orientation, background, headers/footers |
 
 Note: Undo/redo belongs to the document/workspace context, not duplicated
-inside every content toolbar once P3.9 provides shared command history. The
-current screens hold separate in-memory histories; that is a known limitation
-to remove in the unified workspace.
+inside every content toolbar once the unified workspace hosts the shared
+command history. P3.9 provides the shared `CommandHistory` engine, but the
+current screens still hold separate in-memory histories; that is a known
+limitation to remove in UI.5/UI.6.
 
 ## Placement of existing sample controls
 
@@ -94,8 +95,8 @@ When UI.6 moves existing editors into the workspace:
   level determines available actions.
 - Actions call through model intents/state holders; screens do not mutate domain
   models directly or compute persistence.
-- In-memory sample indication and history bounds remain visible until P3.9 and
-  document loading exist.
+- In-memory sample indication and bounded history remain visible until the
+  workspace hosts the P3.9 autosave session and document loading exists.
 
 ## Behaviour and edge cases
 

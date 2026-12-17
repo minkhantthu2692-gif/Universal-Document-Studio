@@ -29,6 +29,13 @@
     `ChartEditorRoute/Screen` with a dedicated data editor is intentionally
     unwired (not a destination). Legends, colours, data labels, formatting and
     spreadsheet/CSV import are not implemented.
+  - P3.9 command history and autosave: shared `CommandHistory` engine used by
+    all six editor history wrappers with typing coalescing in the rich text
+    screen; `EditorAutosaveSession`, `EditorDraftRepository`,
+    `FileEditorDraftRepository` and `EditorDraftCodec` provide debounced
+    transactional autosave, typed load/save failures and process-death
+    recovery on the host JVM. The sample screens are not wired to autosave and
+    continue to label sample mode honestly.
   - P3.3-P3.5 are exposed as three equal top-level destinations (`EDITOR`,
     `TABLE`, `IMAGE`) with no surrounding document workspace. P3.6-P3.8
     are not destinations, preserving ADR-0044.
@@ -37,7 +44,8 @@
     navigation.
 - The editor workspace, content host, selection model and contextual toolbar
   are defined here and in `CONTEXTUAL_TOOLBARS.md`; they are implemented by
-  UI.5/UI.6 and the remaining Phase 3 editor task P3.9.
+  UI.5/UI.6; P3.9 provides the shared history and autosave infrastructure they
+  will host.
 
 ## Core decision
 
@@ -148,16 +156,18 @@ Document workspace (nested under Documents)
 - Screens receive immutable UI state and dispatch intents; ViewModels/state
   holders own selection, expansion and transient UI state. Persistence lives
   behind domain repositories.
-- P3.9 owns command-based undo/redo, typing coalescing, transactional autosave
-  and process-death recovery. Before P3.9, in-memory history stays bounded and
-  the UI must not show "Saved" unless a save actually succeeded.
+- P3.9 provides `CommandHistory`, typing coalescing (`RichTextEditorScreen`
+  currently uses it), `EditorAutosaveSession` and the atomic file draft store
+  with typed failures and recovery. The sample screens still use in-memory
+  history only and must not show "Saved" until UI.5/UI.6 host the session and
+  document loading exists; in-memory history stays bounded.
 - Save state shown in the top bar must come from real state: for example
   `Unsaved sample` for in-memory editors, or real saving/saved/failed state
-  once autosave exists. Never display a fabricated saved timestamp or
-  progress.
+  from `EditorAutosaveSession` once a screen hosts it. Never display a
+  fabricated saved timestamp or progress.
 - Loading a document from the repository, linking documents to projects and
-  recovering an autosaved working state are prerequisite work for removing the
-  sample labels; until then sample mode remains explicit.
+  wiring draft recovery into the workspace are prerequisite work for removing
+  the sample labels; until then sample mode remains explicit.
 
 ## Review integration
 

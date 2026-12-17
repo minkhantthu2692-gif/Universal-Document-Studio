@@ -1,8 +1,8 @@
 # Project Status
 
-- Overall status: Phase 3 in progress (P3.8 complete; P3.9 next). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
-- Current phase: Phase 3 - Reconstruction and editor, plus UI/UX redesign workstream (ADR-0044)
-- Current task: None active (P3.8 data-driven chart editor complete; UI.0 documentation complete)
+- Overall status: Phase 3 complete (P3.1-P3.9 complete; Phase 4 next in original sequence). UI/UX audit and redesign specification UI.0 complete (documentation only); UI.1 recommended as first UI redesign implementation task.
+- Current phase: Phase 3 - Reconstruction and editor (complete), Phase 4 next, plus UI/UX redesign workstream (ADR-0044)
+- Current task: None active (P3.9 command-based undo/redo and autosave complete; UI.0 documentation complete)
 - Last updated: 2026-12-17
 
 ## Completed
@@ -56,6 +56,7 @@
 - [x] Equation editor (P3.6)
 - [x] Vector shapes and diagrams (P3.7)
 - [x] Data-driven chart editor (P3.8)
+- [x] Command-based undo/redo and autosave (P3.9)
 - [x] Complete UI/UX audit and redesign specification (UI.0, documentation only)
 
 ## P0.1 verification
@@ -535,9 +536,18 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - Verification: `:app:testDebugUnitTest --tests com.universaldocumentstudio.app.domain.editor.ChartEditorTest` passed (14 tests, 0 failures). `:app:assembleDebug` passed. `:app:lintDebug` passed with 0 errors and 11 pre-existing warnings/hints (8 dependency/SDK update notices, 1 `-v26` resource-folder notice, 2 existing `TableEditorScreen` autoboxing hints); no new lint issue. `:app:testDebugScreenshotTestDefaultTestSuite` passed after generating the three new references. The full unit suite was not run because of the known pre-existing `TableEditorTest` failures and `LocalLayoutAnalyzerTest` cancellation stall; no full-suite pass is claimed.
 - Limitations: the screen is an unwired in-memory sample; legends, per-series colours, data labels, chart formatting, spreadsheet/CSV import, underlying chart image fidelity, persistence and document loading are not implemented (P3.9 owns command transactions/autosave), and no device/emulator verification was performed. The initial `git push origin main` attempts failed with `Recv failure: Connection was reset`; commits `925f269` and `13b1c0a` were later pushed to `origin/main` successfully.
 
+## P3.9 verification
+- Added shared Compose-free `domain.editor.CommandHistory<State>` and `EditorCommand<State>` with bounded immutable before/after commands, optional coalesce keys/timestamps, a 750 ms default coalesce window (inclusive, forward timestamps only), duplicate ignoring, redo invalidation, merge suppression after undo/redo and `undoDepth`/`redoDepth`. All six editor history wrappers (`EditorHistory`, `TableEditorHistory`, `ImageEditorHistory`, `EquationEditorHistory`, `DiagramEditorHistory`, `ChartEditorHistory`) now delegate to it and keep their existing APIs plus optional coalescing parameters.
+- Wired typing coalescing in `ui.editor.RichTextEditorScreen` with the `rich-text:typing` key and current time, so consecutive typing within the window is one undo step; undo/redo starts a new merge group. Other sample screens and table cells still record single commands per action.
+- Added the autosave draft boundary: `EditorDraft` (draft id, revision, saved time, Document IR v2 document, draft schema version 1), `EditorDraftRepository`, typed `EditorDraftPersistenceReason` failures, `data.editor.EditorDraftCodec` (versioned draft envelope plus `DocumentIrCodec` for the document) and `data.editor.FileEditorDraftRepository` (safe ids, default 16 MiB bound, unique sibling temp-file sync and atomic replace, missing load returns null, corrupt/oversized/unsupported/mismatched-id/IO typed errors, delete semantics).
+- Added `domain.editor.EditorAutosaveSession<State>` combining shared command history with recovery, 500 ms debounced transactional autosave, pending-save cancellation/supersession, mutex-serialized saves with increasing revisions and real clock timestamps, a snapshot guard against stale completions, typed load failures that never discard the draft, retry, flush and clean/dirty/saved state. State survives a simulated process restart through the real file repository.
+- Added 35 focused host-JVM tests: `CommandHistoryTest` (9), `EditorDraftCodecTest` (3), `FileEditorDraftRepositoryTest` (10) and `EditorAutosaveSessionTest` (13), covering coalescing windows/keys/undo barriers, bounds, codec and file round trips, unsafe ids, size limits, corrupt/unsupported/mismatched drafts, missing drafts, recovery/retry/decode failures, rapid-edit debounce, saved-state undo/redo, failed save/retry, reset, flush, scope cancellation, stale-save ordering and file-backed process restart.
+- Verification: the 35 new tests passed; the five affected editor suites (`RichTextEditorTest` 9, `EquationEditorTest` 10, `ImageEditorTest` 11, `ShapeEditorTest` 16, `ChartEditorTest` 14) passed; `:app:assembleDebug` passed; `:app:lintDebug` passed with 0 errors and the same 11 pre-existing warnings/hints; `:app:testDebugScreenshotTestDefaultTestSuite` passed with unchanged references. No dependency, Document IR schema, Room schema or navigation change. ADR-0048 records the decision.
+- Limitations: editor screens remain in-memory samples and are not wired to `EditorAutosaveSession`; there is no save/saved/failed UI state, lifecycle flush hook, document loading, project linking or document workspace yet (UI.5/UI.6 and later loading work must host the session and show real save state). Only rich text input uses typing coalescing. Draft storage has no cleanup for deleted documents/projects, and no device/emulator verification was performed. Three pre-existing `TableEditorTest` failures and the `LocalLayoutAnalyzerTest` stall remain unchanged.
+
 ## Next recommended task
 - Recommended first UI redesign implementation task: UI.1 - Theme and shared component foundation (documentation/planning source: ADR-0044 and `docs/specs/UI_REDESIGN_PLAN.md`).
-- Original Phase 3 next task is P3.9: Command-based undo/redo and autosave.
+- Phase 3 is complete. Next original roadmap task is P4.1: PDF export.
 
 ## Previous recommended task (completed)
-P3.8: Data-driven chart editor (ADR-0047).
+P3.9: Command-based undo/redo and autosave (ADR-0048).

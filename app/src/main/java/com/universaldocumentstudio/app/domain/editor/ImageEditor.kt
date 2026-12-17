@@ -147,46 +147,28 @@ data class EditableImage(
     }
 }
 
-/** Bounded in-memory snapshot history for figure/image edits. P3.9 replaces this with commands. */
-class ImageEditorHistory(initial: EditableImage, limit: Int = 100) {
-    init { require(limit > 0) { "history limit must be positive" } }
-    private val limit = limit
-    private val undoStack = ArrayDeque<EditableImage>()
-    private val redoStack = ArrayDeque<EditableImage>()
+/** Bounded in-memory command history for this editor. P3.9 shared engine; autosave is separate. */
+class ImageEditorHistory(
+    initial: EditableImage,
+    limit: Int = 100,
+) {
+    private val history = CommandHistory(initial, limit = limit)
 
-    var current: EditableImage = initial
-        private set
+    val current: EditableImage get() = history.current
+    val canUndo: Boolean get() = history.canUndo
+    val canRedo: Boolean get() = history.canRedo
+    val undoDepth: Int get() = history.undoDepth
+    val redoDepth: Int get() = history.redoDepth
 
-    val canUndo: Boolean get() = undoStack.isNotEmpty()
-    val canRedo: Boolean get() = redoStack.isNotEmpty()
+    fun record(
+        next: EditableImage,
+        coalesceKey: String? = null,
+        timestampMillis: Long = 0L,
+    ): EditableImage = history.record(next, coalesceKey, timestampMillis)
 
-    fun record(next: EditableImage): EditableImage {
-        if (next == current) return current
-        undoStack.addLast(current)
-        while (undoStack.size > limit) undoStack.removeFirst()
-        redoStack.clear()
-        current = next
-        return current
-    }
+    fun undo(): EditableImage? = history.undo()
 
-    fun undo(): EditableImage? {
-        val previous = undoStack.removeLastOrNull() ?: return null
-        redoStack.addLast(current)
-        current = previous
-        return current
-    }
+    fun redo(): EditableImage? = history.redo()
 
-    fun redo(): EditableImage? {
-        val next = redoStack.removeLastOrNull() ?: return null
-        undoStack.addLast(current)
-        current = next
-        return current
-    }
-
-    fun reset(image: EditableImage): EditableImage {
-        undoStack.clear()
-        redoStack.clear()
-        current = image
-        return current
-    }
+    fun reset(state: EditableImage): EditableImage = history.reset(state)
 }
