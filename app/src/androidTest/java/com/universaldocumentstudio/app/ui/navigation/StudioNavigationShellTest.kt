@@ -3,7 +3,6 @@ package com.universaldocumentstudio.app.ui.navigation
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -50,28 +49,66 @@ class StudioNavigationShellTest {
             .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.SETTINGS))
             .performClick()
         composeRule.onNodeWithTag(contentTag(StudioDestination.SETTINGS)).assertIsDisplayed()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.HOME))
+            .performClick()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.HOME)).assertIsDisplayed()
     }
 
+    @Test
+    fun nestedDocumentsRouteKeepsDestinationContentKeyDistinct() {
+        setShell()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.DOCUMENTS))
+            .performClick()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.DOCUMENTS)).assertIsDisplayed()
+
+        composeRule.runOnUiThread {
+            state = state.openSampleEditor(SampleEditorKind.TEXT)
+        }
+        composeRule
+            .onNodeWithTag(contentTag(StudioDestination.DOCUMENTS, SampleEditorKind.TEXT))
+            .assertIsDisplayed()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.PROJECTS))
+            .performClick()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.PROJECTS)).assertIsDisplayed()
+    }
+
+    private var state by mutableStateOf(StudioNavigationState())
+
     private fun setShell() {
+        state = StudioNavigationState()
         composeRule.setContent {
             UniversalDocumentStudioTheme(
                 themeMode = ThemeMode.LIGHT,
                 dynamicColor = false,
             ) {
-                var state by remember { mutableStateOf(StudioNavigationState()) }
                 StudioNavigationShell(
                     state = state,
                     onSelectDestination = { state = state.select(it) },
-                ) { destination ->
+                ) { destinationState ->
+                    val destination = destinationState.current
+                    val tag = when (val route = destinationState.documentsRoute) {
+                        DocumentsRoute.Library -> contentTag(destination)
+                        is DocumentsRoute.SampleEditor -> contentTag(destination, route.kind)
+                    }
                     Text(
-                        text = destination.name,
-                        modifier = Modifier.testTag(contentTag(destination)),
+                        text = destinationState.contentKey(),
+                        modifier = Modifier.testTag(tag),
                     )
                 }
             }
         }
     }
 
-    private fun contentTag(destination: StudioDestination): String =
-        "content-${destination.name.lowercase()}"
+    private fun contentTag(destination: StudioDestination, kind: SampleEditorKind? = null): String =
+        if (kind == null) {
+            "content-${destination.name.lowercase()}"
+        } else {
+            "content-${destination.name.lowercase()}-${kind.name.lowercase()}"
+        }
 }

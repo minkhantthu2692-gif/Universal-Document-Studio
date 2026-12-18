@@ -81,8 +81,8 @@ private fun ShellPreview(state: StudioNavigationState) {
         StudioNavigationShell(
             state = state,
             onSelectDestination = {},
-        ) { destination ->
-            when (destination) {
+        ) { destinationState ->
+            when (destinationState.current) {
                 StudioDestination.HOME -> DashboardScreen(
                     state = DashboardUiState(
                         isLoadingDocuments = false,
@@ -91,7 +91,7 @@ private fun ShellPreview(state: StudioNavigationState) {
                     actions = DashboardActions(),
                 )
 
-                StudioDestination.DOCUMENTS -> when (val route = state.documentsRoute) {
+                StudioDestination.DOCUMENTS -> when (val route = destinationState.documentsRoute) {
                     DocumentsRoute.Library -> FileIntakeScreen(
                         state = FileIntakeUiState(),
                         onChooseFile = {},

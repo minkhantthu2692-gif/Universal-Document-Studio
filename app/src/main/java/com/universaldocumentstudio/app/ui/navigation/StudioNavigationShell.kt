@@ -1,6 +1,8 @@
 package com.universaldocumentstudio.app.ui.navigation
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -55,7 +57,7 @@ fun StudioNavigationShell(
     state: StudioNavigationState,
     onSelectDestination: (StudioDestination) -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable (StudioDestination) -> Unit,
+    content: @Composable (StudioNavigationState) -> Unit,
 ) {
     val motionScheme = MaterialTheme.motionScheme
     val stateHolder = rememberSaveableStateHolder()
@@ -85,27 +87,31 @@ fun StudioNavigationShell(
                     )
                 }
                 AnimatedContent(
-                    targetState = state.current,
+                    targetState = state,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize(),
                     transitionSpec = {
-                        val enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
-                            scaleIn(
-                                initialScale = 0.96f,
-                                animationSpec = motionScheme.defaultSpatialSpec(),
-                            )
-                        val exit = fadeOut(animationSpec = motionScheme.fastEffectsSpec()) +
-                            scaleOut(
-                                targetScale = 0.96f,
-                                animationSpec = motionScheme.fastSpatialSpec(),
-                            )
-                        enter togetherWith exit
+                        if (initialState.current == targetState.current) {
+                            EnterTransition.None togetherWith ExitTransition.None
+                        } else {
+                            val enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
+                                scaleIn(
+                                    initialScale = 0.96f,
+                                    animationSpec = motionScheme.defaultSpatialSpec(),
+                                )
+                            val exit = fadeOut(animationSpec = motionScheme.fastEffectsSpec()) +
+                                scaleOut(
+                                    targetScale = 0.96f,
+                                    animationSpec = motionScheme.fastSpatialSpec(),
+                                )
+                            enter togetherWith exit
+                        }
                     },
                     label = "studio-destination",
-                ) { destination ->
-                    stateHolder.SaveableStateProvider(state.contentKey()) {
-                        content(destination)
+                ) { destinationState ->
+                    stateHolder.SaveableStateProvider(destinationState.contentKey()) {
+                        content(destinationState)
                     }
                 }
             }

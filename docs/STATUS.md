@@ -8,7 +8,7 @@
 - [x] P4.5 Fidelity and unsupported-element report: Compose-free cross-format `ExportFidelityReport`/reporter/formatter classifying converted, approximated, preserved-only and lost elements with notice/count summaries and strict lossless state
 
 - Current phase: Phase 6 - Settings and production (P6.1-P6.2 complete); next original roadmap task P6.3 backup and restore; UI/UX redesign workstream (ADR-0044, UI.1-UI.3 complete)
-- Current task: UI.3 Home screen cleanup complete; next original task P6.3 backup and restore; next UI task UI.4 Documents screen redesign
+- Current task: UI.3 Home screen cleanup complete and on-device navigation state-key crash fixed and manually verified; next original task P6.3 backup and restore; next UI task UI.4 Documents screen redesign
 - Last updated: 2026-12-19
 
 ## Completed
@@ -85,6 +85,12 @@
 - [x] P6.2 Animation and transition preferences: persisted motion preference maps to Material standard/expressive/reduced motion schemes, zero or invalid system animator scale forces reduced snap transitions, navigation content transitions use the active scheme, the unwired appearance screen adds isolated motion draft selection and preview with Apply/Cancel/Reset, English/Myanmar copy and focused tests/screenshots/docs (ADR-0060)
 - [x] UI.2 Main navigation redesign: four primary destinations (Home, Documents, Projects, Settings); project management moved from Home to Projects; in-memory sample editors (rich text, table, image) nested under explicitly labelled Documents entries; per-destination state preservation via `StudioNavigationStateSaver`; compact NavigationBar for <600 dp and NavigationRail for >=600 dp; English/Myanmar strings and new navigation icons; test and screenshot references updated
 - [x] UI.3 Home screen cleanup: real-data-only Home with a Material 3 expressive tonal hero and quick import, recent imported documents, recent projects, honest loading/empty/error/retry states, format badges, and updated English/Myanmar metadata copy; fabricated recents, counts, continue-editing and processing status remain omitted because those data sources do not exist yet
+- [x] Navigation transition state-key fix: `StudioNavigationShell` animates over full `StudioNavigationState` snapshots so outgoing/incoming primary destinations and nested Documents routes use distinct `SaveableStateProvider` keys; fixes the on-device crash when switching tabs
+
+## Navigation state-key fix verification
+- Root cause found by USB device testing: `AnimatedContent` composed both outgoing and incoming destination content while `SaveableStateProvider(state.contentKey())` read the latest outer state, reusing the same key and throwing `IllegalArgumentException`.
+- On-device manual verification on `2312DRAABC` (Android 15) passed: Home, Documents, Projects and Settings bottom-bar selection; Home Import -> Documents; Home All documents -> Documents; Home All projects -> Projects; Back from non-Home destinations -> Home; Documents Rich text sample editor -> Back to Documents library -> Back to Home; no crash-buffer entries after the fix.
+- Focused host-JVM `StudioNavigationStateTest` and `DashboardViewModelTest` passed; navigation screenshot suite passed; `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed (0 lint errors; 14 pre-existing warnings/hints). `StudioNavigationShellTest` compiles with new regression coverage but remains blocked from execution by the known MIUI Compose instrumentation hang. No navigation destination, data source, persistence, editor behavior or dependency changed.
 
 ## UI.3 verification
 - Focused `DashboardViewModelTest` passed 8/8 (real source/project loading, recency limits, cancellation/stale-result protection, project retry, no fabricated states). All `com.universaldocumentstudio.app.ui.*` host-JVM tests passed.

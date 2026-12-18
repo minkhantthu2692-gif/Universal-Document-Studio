@@ -67,8 +67,8 @@ fun StudioApp(modifier: Modifier = Modifier) {
             state = navigation,
             onSelectDestination = { navigation = navigation.select(it) },
             modifier = modifier,
-        ) { destination ->
-            when (destination) {
+        ) { destinationState ->
+            when (destinationState.current) {
                 StudioDestination.HOME -> DashboardRoute(
                     onImportDocument = {
                         navigation = navigation.select(StudioDestination.DOCUMENTS)
@@ -81,7 +81,7 @@ fun StudioApp(modifier: Modifier = Modifier) {
                     },
                 )
 
-                StudioDestination.DOCUMENTS -> when (val route = navigation.documentsRoute) {
+                StudioDestination.DOCUMENTS -> when (val route = destinationState.documentsRoute) {
                     DocumentsRoute.Library -> FileIntakeRoute(
                         onOpenSampleEditor = { kind ->
                             navigation = navigation.openSampleEditor(kind)
