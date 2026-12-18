@@ -1,13 +1,14 @@
 # Project Status
 
-- Overall status: P4.1 PDF export, P4.2 DOCX export, P4.3 PPTX export and P4.4 HTML/Markdown export complete. P4.5 is the next original roadmap task; UI/UX audit and redesign specification UI.0 is complete.
+- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report). Next original roadmap task is P5.1 secure API key vault; UI/UX audit and redesign specification UI.0 is complete and UI.1 is the recommended first redesign implementation task.
 - [x] P4.1 PDF export implementation: Compose-free PDF exporter converting Document IR to PDF with honest loss reporting, typed outcomes, and export limits
 - [x] P4.2 DOCX export implementation: native OOXML package writer for paragraphs, styles, tables, hyperlinks and bounded PNG images with typed outcomes and loss reporting
 - [x] P4.3 PPTX export implementation: native PresentationML package writer for slides, text, shapes, images, tables and supported charts with typed outcomes, limits and loss reporting
 - [x] P4.4 HTML/Markdown export implementation: native semantic HTML and Markdown writers with escaping, safe hyperlinks, tables, lists, embedded PNG data URIs, validators, limits and honest loss reporting
+- [x] P4.5 Fidelity and unsupported-element report: Compose-free cross-format `ExportFidelityReport`/reporter/formatter classifying converted, approximated, preserved-only and lost elements with notice/count summaries and strict lossless state
 
-- Current phase: Phase 4 - Export (P4.1-P4.4 complete), P4.5 remaining; UI/UX redesign workstream (ADR-0044)
-- Current task: P4.4 HTML/Markdown export implementation complete
+- Current phase: Phase 4 - Export complete (P4.1-P4.5); next original roadmap task P5.1; UI/UX redesign workstream (ADR-0044)
+- Current task: P4.5 fidelity and unsupported-element report complete
 - Last updated: 2026-12-18
 
 ## Completed
@@ -67,6 +68,13 @@
 - [x] P4.2 DOCX export native OOXML package writer, PNG image embedding, structural validator, typed outcomes and focused tests implemented
 - [x] P4.3 PPTX export native PresentationML package writer, shared PNG encoder, structural validator, typed outcomes and focused tests implemented
 - [x] P4.4 HTML/Markdown export native semantic writers, safe hyperlink filtering, PNG data URIs, output validators, typed outcomes and focused tests implemented
+- [x] P4.5 fidelity and unsupported-element report: cross-format domain reporter, status/notice summaries, deterministic text formatter and focused tests implemented
+
+## P4.5 verification
+- `ExportFidelityReportTest`: 3/3 passed (actual HTML converted/approximated/preserved-only/lost report with document notice, clean lossless report and verification gates, synthetic mixed-notice/type-count/unlinked-notice report and formatter privacy).
+- `:app:assembleDebug`: passed.
+- `:app:lintDebug`: passed with 0 errors, 9 existing warnings and 2 hints (no findings in new fidelity files).
+- Full `:app:testDebugUnitTest`: not run; known pre-existing P4.1 PDF test failures and `TableEditorTest` failures remain. The fidelity report is domain-only and not yet wired to UI/export flows; classification relies on engine-emitted notices and exported type counts, approximated elements are not individually guaranteed exported, and unexplained unexported elements are conservatively reported as lost. No dependency, IR/Room schema, UI or navigation change.
 
 ## P4.4 verification
 - `HtmlExportEngineTest`: 7/7 passed; `MarkdownExportEngineTest`: 6/6 passed (semantic text, lists, tables, images, escaping, unsafe links, unsupported reporting, limits, validators, cancellation).

@@ -52,9 +52,10 @@ data class ExportNotice(
 /**
  * Honest export outcome report.
  *
- * [exportedElementCounts] counts elements that produced PDF output; unsupported or missing content
- * is listed in [notices] and is never silently presented as exported. P4.5 extends cross-format
- * fidelity reporting beyond these PDF-specific counts.
+ * [exportedElementCounts] counts elements that produced output; unsupported or missing content
+ * is listed in [notices] and is never silently presented as exported. Use
+ * [fidelityReport] with the source document for the P4.5 cross-format converted/approximated/
+ * preserved-only/lost breakdown.
  */
 data class ExportReport(
     val format: ExportFormat,

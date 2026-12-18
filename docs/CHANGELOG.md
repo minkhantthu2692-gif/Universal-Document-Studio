@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-18 - P4.5 Fidelity and unsupported-element report
+- Added Compose-free `domain.export.ExportFidelityStatus`, `ExportElementFidelity`, `ExportFidelityReport`, `ExportFidelityReporter`, `ExportReport.fidelityReport(document)` and `ExportFidelityTextFormatter`.
+- The reporter matches `ExportReport` notices to source `DocumentIr` elements (pages then sections, duplicate IDs ignored) and classifies each element as `CONVERTED`, `APPROXIMATED`, `PRESERVED_ONLY` or `LOST` using blocking/lost notice precedence and exported type counts; unexported elements without notices are reported as lost rather than silently converted. Document-level and unknown-element-ID notices stay in `documentNotices` while original notice order is preserved.
+- The report exposes total/exported/source counts, per-status and per-type status counts, notice-kind counts, unsupported count and strict lossless state (verified non-empty output plus no notices and all elements converted). The formatter is deterministic and contains IDs/enums/details only, never document text.
+- Added 3 focused host-JVM tests in `ExportFidelityReportTest` (actual HTML converted/approximated/preserved-only/lost report with document notice, clean lossless report and verification gates, synthetic mixed-notice/type-count/unlinked-notice report and formatter privacy). No dependency, IR schema, Room schema, UI or navigation change.
+- Verification: `ExportFidelityReportTest` passed 3/3; `:app:assembleDebug` passed and `:app:lintDebug` passed (0 errors, 9 existing warnings, 2 pre-existing hints). Full unit suite not run due to known pre-existing P4.1 PDF and `TableEditorTest` failures; the report is not yet wired to any UI/export flow; no device/emulator verification.
+
 ## 2026-12-18 - P4.4 HTML/Markdown export
 - Added `ExportFormat.HTML`, `ExportFormat.MARKDOWN`, `HtmlExporter`/`HtmlExportLimits`/`HtmlExportRequest`/`HtmlExportResult`, `MarkdownExporter`/`MarkdownExportLimits`/`MarkdownExportRequest`/`MarkdownExportResult` and shared Compose-free markup helpers in `MarkupExportSupport.kt`.
 - Added `HtmlExportEngine` and `HtmlOutputValidator`: full UTF-8 HTML document with language/metadata head, semantic headings, paragraphs, quotes, code, nested lists, tables with spans/captions, figures and PNG data-URI images; escaped text/attributes, safe http/https/mailto/fragment hyperlinks, fixed-layout/style/rotation notices and unsupported-element reporting.
