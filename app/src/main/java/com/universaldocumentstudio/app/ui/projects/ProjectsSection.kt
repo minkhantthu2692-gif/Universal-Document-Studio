@@ -4,13 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,14 +18,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.universaldocumentstudio.app.R
 import com.universaldocumentstudio.app.domain.project.Project
 import com.universaldocumentstudio.app.domain.project.ProjectNames
 import com.universaldocumentstudio.app.domain.project.ProjectNameRejection
+import com.universaldocumentstudio.app.ui.components.StudioContentState
+import com.universaldocumentstudio.app.ui.components.StudioEmptyState
+import com.universaldocumentstudio.app.ui.components.StudioErrorState
+import com.universaldocumentstudio.app.ui.components.StudioListCard
+import com.universaldocumentstudio.app.ui.components.StudioLoadingState
+import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
+import com.universaldocumentstudio.app.ui.components.resolveStudioContentState
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 import java.text.DateFormat
 import java.util.Date
@@ -70,85 +71,60 @@ fun ProjectsSection(
             .testTag(ProjectsTestTags.SECTION),
         verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = stringResource(R.string.projects_title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() },
-            )
-            TextButton(
-                onClick = actions.onCreate,
-                enabled = !state.isSaving,
-                modifier = Modifier.testTag(ProjectsTestTags.CREATE),
-            ) {
-                Text(stringResource(R.string.projects_create))
-            }
-        }
+        StudioSectionHeader(
+            title = stringResource(R.string.projects_title),
+            action = {
+                TextButton(
+                    onClick = actions.onCreate,
+                    enabled = !state.isSaving,
+                    modifier = Modifier.testTag(ProjectsTestTags.CREATE),
+                ) {
+                    Text(stringResource(R.string.projects_create))
+                }
+            },
+        )
         Text(
             text = stringResource(R.string.projects_description),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        when {
-            state.isLoading -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        when (
+            resolveStudioContentState(
+                isLoading = state.isLoading,
+                loadFailed = state.loadFailed,
+                isEmpty = state.projects.isEmpty(),
+            )
+        ) {
+            StudioContentState.LOADING -> StudioLoadingState(
+                label = stringResource(R.string.projects_loading),
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-            state.loadFailed -> LoadError(actions)
+            StudioContentState.ERROR -> StudioErrorState(
+                message = stringResource(R.string.projects_load_error),
+                retryLabel = stringResource(R.string.projects_retry),
+                onRetry = actions.onRetry,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(ProjectsTestTags.LOAD_ERROR),
+                retryModifier = Modifier.testTag(ProjectsTestTags.RETRY),
+            )
 
-            state.projects.isEmpty() -> EmptyState()
+            StudioContentState.EMPTY -> StudioEmptyState(
+                message = stringResource(R.string.projects_empty),
+                supportingText = stringResource(R.string.projects_empty_body),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(ProjectsTestTags.EMPTY),
+            )
 
-            else -> ProjectList(
+            StudioContentState.CONTENT -> ProjectList(
                 projects = state.projects,
                 actions = actions,
                 enabled = !state.isSaving,
             )
         }
         ProjectDialogs(state = state, actions = actions)
-    }
-}
-
-@Composable
-private fun LoadError(actions: ProjectsActions) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(ProjectsTestTags.LOAD_ERROR),
-        verticalArrangement = Arrangement.spacedBy(StudioSpacing.small),
-    ) {
-        Text(
-            text = stringResource(R.string.projects_load_error),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-        )
-        TextButton(
-            onClick = actions.onRetry,
-            modifier = Modifier.testTag(ProjectsTestTags.RETRY),
-        ) {
-            Text(stringResource(R.string.projects_retry))
-        }
-    }
-}
-
-@Composable
-private fun EmptyState() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(ProjectsTestTags.EMPTY),
-        verticalArrangement = Arrangement.spacedBy(StudioSpacing.extraSmall),
-    ) {
-        Text(
-            text = stringResource(R.string.projects_empty),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Text(
-            text = stringResource(R.string.projects_empty_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -182,56 +158,32 @@ private fun ProjectRow(
     }
     val renameLabel = stringResource(R.string.projects_rename_description, project.name)
     val deleteLabel = stringResource(R.string.projects_delete_description, project.name)
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(ProjectsTestTags.project(project.id)),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
+    StudioListCard(
+        title = project.name,
+        supportingText = stringResource(R.string.projects_updated, updatedAt),
+        modifier = Modifier.testTag(ProjectsTestTags.project(project.id)),
     ) {
-        Column(
-            modifier = Modifier.padding(
-                start = StudioSpacing.large,
-                top = StudioSpacing.medium,
-                end = StudioSpacing.small,
-                bottom = StudioSpacing.small,
-            ),
-            verticalArrangement = Arrangement.spacedBy(StudioSpacing.extraSmall),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
         ) {
-            Text(
-                text = project.name,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = stringResource(R.string.projects_updated, updatedAt),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
+            TextButton(
+                onClick = { actions.onRename(project) },
+                enabled = enabled,
+                modifier = Modifier
+                    .semantics { contentDescription = renameLabel }
+                    .testTag(ProjectsTestTags.rename(project.id)),
             ) {
-                TextButton(
-                    onClick = { actions.onRename(project) },
-                    enabled = enabled,
-                    modifier = Modifier
-                        .semantics { contentDescription = renameLabel }
-                        .testTag(ProjectsTestTags.rename(project.id)),
-                ) {
-                    Text(stringResource(R.string.projects_rename))
-                }
-                TextButton(
-                    onClick = { actions.onDelete(project) },
-                    enabled = enabled,
-                    modifier = Modifier
-                        .semantics { contentDescription = deleteLabel }
-                        .testTag(ProjectsTestTags.delete(project.id)),
-                ) {
-                    Text(stringResource(R.string.projects_delete))
-                }
+                Text(stringResource(R.string.projects_rename))
+            }
+            TextButton(
+                onClick = { actions.onDelete(project) },
+                enabled = enabled,
+                modifier = Modifier
+                    .semantics { contentDescription = deleteLabel }
+                    .testTag(ProjectsTestTags.delete(project.id)),
+            ) {
+                Text(stringResource(R.string.projects_delete))
             }
         }
     }

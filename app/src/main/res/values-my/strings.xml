@@ -19,6 +19,7 @@
     <string name="projects_title">ပရောဂျက်များ</string>
     <string name="projects_description">ပရောဂျက်များသည် ဤစက်ပစ္စည်းပေါ်ရှိ သင့်အလုပ်ကို အုပ်စုဖွဲ့ထားသည်။ စာတမ်းများကို နောက် build တွင် ပရောဂျက်တစ်ခုထဲ ထည့်နိုင်ပါမည်။</string>
     <string name="projects_create">ပရောဂျက် အသစ်</string>
+    <string name="projects_loading">ပရောဂျက်များကို ဖွင့်နေသည်…</string>
     <string name="projects_empty">ပရောဂျက် မရှိသေးပါ။</string>
     <string name="projects_empty_body">သင့်အလုပ်ခွင်ကို စီစဉ်ရန် ပရောဂျက်တစ်ခု ဖန်တီးပါ။</string>
     <string name="projects_updated">နောက်ဆုံးပြင်ဆင်ချိန် %1$s</string>
@@ -394,6 +395,7 @@
     <string name="review_correction_correct_text">စာသား ပြင်ဆင်ပြီး</string>
     <string name="review_correction_mark_missing">တမင်ပျောက်ဆုံးဟု မှတ်သားပြီး</string>
     <string name="review_title">ပြန်လည်စစ်ဆေးခြင်း</string>
+    <string name="review_loading">ပြန်လည်စစ်ဆေးမှုကို ဖွင့်နေသည်…</string>
     <string name="review_document_id">စာရွက်စာတမ်း ID - %1$s</string>
     <string name="review_load_failed">ပြန်လည်စစ်ဆေးမှု အခြေအနေကို ဖွင့်၍မရပါ။</string>
     <string name="review_load_retry">ထပ်ကြိုးစားပါ</string>

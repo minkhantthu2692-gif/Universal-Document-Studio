@@ -11,13 +11,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
@@ -32,7 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -48,6 +45,11 @@ import com.universaldocumentstudio.app.R
 import com.universaldocumentstudio.app.domain.intake.IntakePolicy
 import com.universaldocumentstudio.app.domain.intake.IntakeRejection
 import com.universaldocumentstudio.app.domain.intake.SourceRegistration
+import com.universaldocumentstudio.app.ui.components.StudioEmptyState
+import com.universaldocumentstudio.app.ui.components.StudioErrorState
+import com.universaldocumentstudio.app.ui.components.StudioListCard
+import com.universaldocumentstudio.app.ui.components.StudioLoadingState
+import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 import java.text.DateFormat
 import java.util.Date
@@ -136,19 +138,12 @@ fun FileIntakeScreen(
                 Text(stringResource(R.string.intake_choose_file))
             }
             if (state.isImporting) {
-                Row(
+                StudioLoadingState(
+                    label = stringResource(R.string.intake_importing),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag(FileIntakeTestTags.PROGRESS),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(StudioSpacing.extraLarge))
-                    Text(
-                        text = stringResource(R.string.intake_importing),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+                )
             }
             state.outcome?.let { outcome ->
                 IntakeOutcomeCard(
@@ -157,28 +152,27 @@ fun FileIntakeScreen(
                 )
             }
             HorizontalDivider()
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = stringResource(R.string.intake_library_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.semantics { heading() },
-                )
-                TextButton(
-                    onClick = onRefresh,
-                    enabled = !state.isImporting && !state.isRefreshing,
-                    modifier = Modifier.testTag(FileIntakeTestTags.REFRESH),
-                ) {
-                    Text(
-                        stringResource(
-                            if (state.isRefreshing) R.string.intake_refreshing else R.string.intake_refresh,
-                        ),
-                    )
-                }
-            }
+            StudioSectionHeader(
+                title = stringResource(R.string.intake_library_title),
+                titleStyle = MaterialTheme.typography.titleMedium,
+                action = {
+                    TextButton(
+                        onClick = onRefresh,
+                        enabled = !state.isImporting && !state.isRefreshing,
+                        modifier = Modifier.testTag(FileIntakeTestTags.REFRESH),
+                    ) {
+                        Text(
+                            stringResource(
+                                if (state.isRefreshing) {
+                                    R.string.intake_refreshing
+                                } else {
+                                    R.string.intake_refresh
+                                },
+                            ),
+                        )
+                    }
+                },
+            )
             if (state.isRefreshing) {
                 LinearProgressIndicator(
                     modifier = Modifier
@@ -187,18 +181,17 @@ fun FileIntakeScreen(
                 )
             }
             if (state.showLoadError) {
-                Text(
-                    text = stringResource(R.string.intake_load_error),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
+                StudioErrorState(
+                    message = stringResource(R.string.intake_load_error),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
             if (state.registrations.isEmpty()) {
                 if (!state.isRefreshing) {
-                    Text(
-                        text = stringResource(R.string.intake_library_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    StudioEmptyState(
+                        message = stringResource(R.string.intake_library_empty),
+                        messageStyle = MaterialTheme.typography.bodyMedium,
+                        messageColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag(FileIntakeTestTags.EMPTY),
                     )
                 }
@@ -393,31 +386,17 @@ private fun SourceCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    StudioListCard(
+        title = source.displayName,
+        supportingText = sourceMetaText(source),
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
     ) {
-        Column(
-            modifier = Modifier.padding(StudioSpacing.large),
-            verticalArrangement = Arrangement.spacedBy(StudioSpacing.extraSmall),
-        ) {
-            Text(
-                text = source.displayName,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = sourceMetaText(source),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = stringResource(R.string.intake_document_sha, source.sha256.take(12)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(
+            text = stringResource(R.string.intake_document_sha, source.sha256.take(12)),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

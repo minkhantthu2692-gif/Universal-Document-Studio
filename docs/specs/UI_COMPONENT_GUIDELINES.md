@@ -5,11 +5,14 @@
 - **Foundation implemented:** Material 3 Expressive theme/tokens in
   `ui.theme` (`Color.kt`, `Type.kt`, `Shape.kt`, `Spacing.kt`, `Theme.kt`),
   the navigation shell (`ui.navigation`), Home dashboard/projects, SAF intake,
-  P2.15 review surface and P3.3-P3.6 sample editor screens (the P3.6 equation
-  route is unwired). Screen-specific patterns are hand-built in each feature
-  today.
-- **Target shared component layer:** not yet implemented. UI.1 establishes the
-  shared screen/state/component conventions below; later UI tasks consume them.
+  P2.15 review surface, persisted appearance preferences and P3.3-P3.8 editor
+  screens (the equation/shape/chart routes are unwired).
+- **Shared component layer implemented in UI.1:** `ui.components` contains
+  `StudioContentState`/`resolveStudioContentState`, `StudioSectionHeader`,
+  `StudioLoadingState`, `StudioEmptyState`, `StudioErrorState` and
+  `StudioListCard`. Projects, intake, review and appearance consume them while
+  preserving existing feature behavior, tags and dialog/editor patterns. Later
+  UI tasks reuse and extend these primitives instead of duplicating them.
 - Do not add a second design system or a third-party component library for
   problems Material 3 components already solve.
 
@@ -57,33 +60,36 @@
 
 ## Shared component inventory and conventions
 
-The audit found repeated but slightly different implementations of common
+The UI.0 audit found repeated but slightly different implementations of common
 patterns (empty/error/loading text, card-wrapped rows, project and review
-dialogs, editor button rows). UI.1 should introduce small shared composables
-for the repeated patterns rather than restyling per screen.
+dialogs, editor button rows). UI.1 introduced small shared composables for the
+clear repeated patterns rather than restyling per screen; complex or genuinely
+different feature patterns remain local and should be consolidated only when a
+later task touches them.
 
 | Area | Convention | Current state / next action |
 |---|---|---|
 | App bars | One `TopAppBar` per visible hierarchy level, from the hosting shell/workspace. Title, navigation icon, concise primary actions, overflow `DropdownMenu` for rare actions | Shell owns one top bar; nested workspace bar planned for UI.5 |
 | Bottom navigation / rail | Material 3 `NavigationBar`/`NavigationRail`; only primary destinations; selected state not icon-only | Present for current 5 destinations; change to 4 planned in UI.2 |
 | Navigation drawer | Not used for four destinations; do not add without IA need | Not implemented; not planned |
-| Buttons | `Button`/`FilledTonalButton`/`OutlinedButton`/`TextButton` by emphasis; one primary action per surface; loading state on the confirm button; no icon-only action without semantics | Existing usage varies; standardize in UI.1 |
-| Icon buttons | Material `IconButton` with `contentDescription`, 48 dp target; do not use icons without accessible labels for meaningful actions | Existing screens mostly comply; audit in UI.1 |
-| Cards | Use a card only when grouping a distinct item is useful; avoid wrapping every section and avoid oversized rounded cards. Prefer list rows plus dividers/surface containers for dense mobile lists | Home/project cards exist; density cleanup UI.3/UI.4 |
-| Lists | Vertical list rows with clear title/supporting text, trailing metadata/action; appropriate density for portrait; selection mode with checkboxes/selected tonal state | Documents list planned UI.4 |
+| Buttons | `Button`/`FilledTonalButton`/`OutlinedButton`/`TextButton` by emphasis; one primary action per surface; loading state on the confirm button; no icon-only action without semantics | Emphasis varies with context; shared states own only the optional primary retry action. Continue auditing in UI.6/UI.7 |
+| Icon buttons | Material `IconButton` with `contentDescription`, 48 dp target; do not use icons without accessible labels for meaningful actions | Audited in UI.1; device accessibility verification remains UI.12 |
+| Cards | Use a card only when grouping a distinct item is useful; avoid wrapping every section and avoid oversized rounded cards. Prefer list rows plus dividers/surface containers for dense mobile lists | `StudioListCard` now standardizes project/source list cards; Home/review density cleanup UI.3/UI.4 |
+| Lists | Vertical list rows with clear title/supporting text, trailing metadata/action; appropriate density for portrait; selection mode with checkboxes/selected tonal state | Shared list-card primitive exists; Documents list/search/selection planned UI.4 |
 | Search fields | Material 3 search bar/text field with leading search icon, clear action, visible result count and empty state; no auto-search claims without data | Planned UI.4 |
-| Text fields | `OutlinedTextField` with label, supporting/error text, validation and keyboard/IME type; preserve cursor/composition in editor fields | Existing in projects/editors/review; shared validation conventions UI.1 |
-| Chips | `FilterChip`/`AssistChip` only for short toggles or filters with clear selected semantics; not for primary navigation | Used in intake filters/editors; align in UI.1/UI.6 |
-| Dialogs | `AlertDialog` for short confirmations and single-value prompts; title, concise body, explicit confirm/dismiss; block dismissal only while a real mutation is in progress | Existing create/rename/delete and span dialogs; audit in UI.7 |
+| Text fields | `OutlinedTextField` with label, supporting/error text, validation and keyboard/IME type; preserve cursor/composition in editor fields | Existing projects/editors/review fields; no premature shared validation wrapper was added in UI.1 |
+| Chips | `FilterChip`/`AssistChip` only for short toggles or filters with clear selected semantics; not for primary navigation | Used in intake/review/editors; align in UI.6 |
+| Dialogs | `AlertDialog` for short confirmations and single-value prompts; title, concise body, explicit confirm/dismiss; block dismissal only while a real mutation is in progress | Projects/review/editor dialogs remain feature-specific; audit in UI.7 |
 | Bottom sheets | `ModalBottomSheet` for short contextual choices/pickers/action groups; not navigation, not long forms, not complex editing workflows | Existing metadata sheet; see `SHEET_DIALOG_USAGE.md` |
 | Menus | `DropdownMenu` for compact overflow/secondary commands; group labels where needed; avoid duplicate actions present both on screen and in overflow | Planned toolbar/overflow usage in UI.6 |
 | Toolbars | One selection-aware contextual toolbar per editor workspace with overflow and optional expandable panel | See `CONTEXTUAL_TOOLBARS.md`; UI.6 |
-| Selection controls | `Checkbox`/`Switch`/`RadioButton`/chips with label and semantic role; never color-only selection | Existing review/project toggles; standardize UI.1 |
-| Progress indicators | `LinearProgressIndicator` for determinate/indeterminate jobs, `CircularProgressIndicator` for short waits; always paired with an honest label/state | Existing intake/projects/review; shared async-state component UI.1 |
-| Empty states | Concise title, one helpful sentence and the single next action when meaningful; no promotional copy | Feature-specific today; shared state component UI.1 |
-| Error states | Plain-language summary, retry affordance when safe, technical detail only in expandable/secondary position; never hide failed writes | Feature-specific today; shared state component UI.1 |
-| Loading states | Skeleton/progress with accessible semantics; avoid flashing empty state before first load | Feature-specific today; shared state component UI.1 |
-| Snackbars | `SnackbarHost` for transient, non-blocking feedback with optional undo only when an undo command actually exists | No global host yet; decide in UI.1 |
+| Selection controls | `Checkbox`/`Switch`/`RadioButton`/chips with label and semantic role; never color-only selection | Existing project/review/appearance controls use Material selection semantics; no shared wrapper added in UI.1 |
+| Progress indicators | `LinearProgressIndicator` for determinate/indeterminate jobs, `CircularProgressIndicator` for short waits; always paired with an honest label/state | `StudioLoadingState` provides labeled circular loading for short waits; `LinearProgressIndicator` remains for intake refresh |
+| Section headers | Existing Material typography with heading semantics, optional trailing action, no decorative styling | `StudioSectionHeader` used in projects, intake library, review history and appearance sections |
+| Empty states | Concise title, one helpful sentence and the single next action when meaningful; no promotional copy | `StudioEmptyState` used by projects, intake library and review empty states; caller supplies any next action |
+| Error states | Plain-language summary, retry affordance when safe, technical detail only in expandable/secondary position; never hide failed writes | `StudioErrorState` supports an optional primary retry action and is used for load/retry errors; inline save/action errors remain local |
+| Loading states | Skeleton/progress with accessible semantics; avoid flashing empty state before first load | `StudioLoadingState` handles labeled short waits; no decorative skeleton added |
+| Snackbars | `SnackbarHost` for transient, non-blocking feedback with optional undo only when an undo command actually exists | No global host yet; no current feature needs transient snackbar feedback, decide when undo/transient feedback is implemented |
 
 ## Mobile density and layout
 
@@ -125,9 +131,11 @@ for the repeated patterns rather than restyling per screen.
 ## Testing conventions for shared components
 
 - Add host-side screenshot previews for light, dark, expressive shape and
-  large-text variants using the existing preview/reference workflow.
-- Add JVM tests for state/holders and pure component logic; add Compose
-  instrumented tests only for behavior that requires a UI runtime and report
-  device limitations honestly.
+  large-text variants using the existing preview/reference workflow. UI.1 added
+  `StudioComponentsScreenshotTest` with all four variants.
+- Add JVM tests for state/holders and pure component logic; UI.1 added
+  `StudioContentStateTest` for state precedence. Add Compose instrumented tests
+  only for behavior that requires a UI runtime and report device limitations
+  honestly.
 - Component changes must update all intentional screenshot reference changes
   in the same task, review them, and keep unrelated references untouched.

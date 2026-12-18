@@ -14,8 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +54,12 @@ import com.universaldocumentstudio.app.domain.review.ReviewItem
 import com.universaldocumentstudio.app.domain.review.ReviewSession
 import com.universaldocumentstudio.app.domain.review.ReviewStatus
 import com.universaldocumentstudio.app.domain.review.ReviewSummary
+import com.universaldocumentstudio.app.ui.components.StudioContentState
+import com.universaldocumentstudio.app.ui.components.StudioEmptyState
+import com.universaldocumentstudio.app.ui.components.StudioErrorState
+import com.universaldocumentstudio.app.ui.components.StudioLoadingState
+import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
+import com.universaldocumentstudio.app.ui.components.resolveStudioContentState
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 import java.text.DateFormat
 import java.util.Date
@@ -114,11 +118,17 @@ fun ReviewScreen(
     modifier: Modifier = Modifier,
     policy: ConfidencePolicy = ConfidencePolicy(),
 ) {
-    when {
-        state.isLoading -> LoadingState(modifier)
-        state.loadFailed -> LoadErrorState(actions.onRetryLoad, modifier)
-        state.session == null -> EmptyState(modifier)
-        else -> ReviewContent(
+    when (
+        resolveStudioContentState(
+            isLoading = state.isLoading,
+            loadFailed = state.loadFailed,
+            isEmpty = state.session == null,
+        )
+    ) {
+        StudioContentState.LOADING -> LoadingState(modifier)
+        StudioContentState.ERROR -> LoadErrorState(actions.onRetryLoad, modifier)
+        StudioContentState.EMPTY -> EmptyState(modifier)
+        StudioContentState.CONTENT -> ReviewContent(
             state = state,
             actions = actions,
             policy = policy,
@@ -130,28 +140,21 @@ fun ReviewScreen(
 @Composable
 private fun LoadingState(modifier: Modifier) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
+        StudioLoadingState(label = stringResource(R.string.review_loading))
     }
 }
 
 @Composable
 private fun LoadErrorState(onRetry: () -> Unit, modifier: Modifier) {
-    Column(
+    StudioErrorState(
+        message = stringResource(R.string.review_load_failed),
+        retryLabel = stringResource(R.string.review_load_retry),
+        onRetry = onRetry,
         modifier = modifier
             .fillMaxSize()
             .padding(StudioSpacing.content),
-        verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
-    ) {
-        Text(
-            text = stringResource(R.string.review_load_failed),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.testTag(ReviewTestTags.LOAD_ERROR),
-        )
-        Button(onClick = onRetry) {
-            Text(stringResource(R.string.review_load_retry))
-        }
-    }
+        messageModifier = Modifier.testTag(ReviewTestTags.LOAD_ERROR),
+    )
 }
 
 @Composable
@@ -162,10 +165,10 @@ private fun EmptyState(modifier: Modifier) {
             .padding(StudioSpacing.content),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = stringResource(R.string.review_empty),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        StudioEmptyState(
+            message = stringResource(R.string.review_empty),
+            messageStyle = MaterialTheme.typography.bodyLarge,
+            messageColor = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag(ReviewTestTags.EMPTY),
         )
     }
@@ -214,10 +217,10 @@ private fun ReviewContent(
         }
         if (visible.isEmpty()) {
             item(key = "empty") {
-                Text(
-                    text = stringResource(R.string.review_no_items),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                StudioEmptyState(
+                    message = stringResource(R.string.review_no_items),
+                    messageStyle = MaterialTheme.typography.bodyMedium,
+                    messageColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag(ReviewTestTags.EMPTY),
                 )
             }
@@ -649,10 +652,9 @@ private fun HistorySection(history: List<CorrectionEvent>) {
             .testTag(ReviewTestTags.HISTORY),
         verticalArrangement = Arrangement.spacedBy(StudioSpacing.small),
     ) {
-        Text(
-            text = stringResource(R.string.review_history_title),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() },
+        StudioSectionHeader(
+            title = stringResource(R.string.review_history_title),
+            titleStyle = MaterialTheme.typography.titleMedium,
         )
         if (history.isEmpty()) {
             Text(

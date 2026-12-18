@@ -93,10 +93,10 @@ feature work can extend without redesigning navigation for every new feature.
   `docs/specs/DOCUMENT_EDITOR_UX.md`, `docs/specs/CONTEXTUAL_TOOLBARS.md`,
   `docs/specs/SHEET_DIALOG_USAGE.md`,
   `docs/specs/UI_COMPONENT_GUIDELINES.md` and `docs/specs/UI_REDESIGN_PLAN.md`.
-- `docs/ROADMAP.md` gains an explicit UI redesign workstream (UI.0 complete as
-  documentation; UI.1-UI.12 pending) while the Phase 3 editor tasks P3.6-P3.9
-  remain pending. UI.1 (theme/component foundation) is the recommended next
-  implementation task; P3.6 remains the next Phase 3 task.
+- `docs/ROADMAP.md` gains an explicit UI redesign workstream (UI.0 documentation
+  complete and UI.1 shared component foundation complete; UI.2-UI.12 pending)
+  alongside the original roadmap. UI.2 is the next redesign implementation
+  task; P6.2 remains the next original roadmap task.
 - Current UI tests and screenshot references are unchanged because UI.0
   changes documentation only. No source, build, dependency, schema or string
   resource was modified.
@@ -110,3 +110,11 @@ feature work can extend without redesigning navigation for every new feature.
   Document IR mapping and unwired text-only screen now exist (ADR-0045).
   P3.7 is the next original Phase 3 task; this decision's navigation and
   workspace rules are unchanged.
+- Post-decision status (2026-12-18, UI.1): `ui.components` now implements the
+  shared state/header/loading/empty/error/list-card foundation for decision 7,
+  and projects, intake, review and appearance consume it using existing
+  Material theme roles and `StudioSpacing`. Complex feature-specific dialogs
+  and review/editor cards remain local until later tasks justify consolidation.
+  Palette, dynamic color, navigation, editor behavior, persistence and
+  dependencies are unchanged. UI.2 is the next redesign implementation task;
+  no new ADR was required for this implementation of ADR-0044.

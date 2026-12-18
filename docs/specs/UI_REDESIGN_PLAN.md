@@ -6,8 +6,8 @@ This is the Stage 1-4 deliverable of the UI/UX architecture redesign described
 in the repository's redesign task (ADR-0044). It is an **audit and
 specification only**: no production UI, logic, dependencies, resources, tests
 or schemas were changed by UI.0. Implementation is split into small tasks
-(UI.1-UI.12) in `docs/ROADMAP.md`; UI.1 is the recommended first
-implementation task.
+(UI.1-UI.12) in `docs/ROADMAP.md`; UI.1 is complete and UI.2 is the next
+recommended redesign implementation task.
 
 Audit baseline: commit `5ee1506` (2026-12-17), Phase 3 P3.1-P3.5 complete,
 P3.6 next in the original roadmap. The audit compared source code and tests
@@ -43,6 +43,15 @@ An unwired content-only `AppearancePreferencesScreen`/route provides isolated
 draft preview plus Apply/Cancel/Reset and launcher-retry states. The screen is
 not added to primary navigation until UI.2/UI.11, so the five-destination shell
 remains unchanged (ADR-0059).
+
+Post-audit update (UI.1, 2026-12-18): `ui.components` now provides shared
+`StudioContentState` precedence, section-header, labeled loading, empty,
+error/retry and tonal list-card composables using existing `MaterialTheme`
+tokens and `StudioSpacing`. Projects, intake, review and appearance consume
+them without changing navigation, editor behavior, persistence, palette or
+dynamic color. Focused JVM state tests, four light/dark/expressive/large-text
+previews and intentional reference updates cover the adoption. UI.2 is the
+next redesign implementation task; the original roadmap next task remains P6.2.
 
 Related specifications:
 
@@ -374,7 +383,7 @@ existing functionality and tests.
 
 | Task | Scope | Depends on | Exit criteria |
 |---|---|---|---|
-| UI.1 | Theme and component foundation audit: consolidate shared screen/state primitives (empty/loading/error/section header/row patterns), screen content conventions, theme token usage; keep current palette and behavior | UI.0 | Shared components + previews/screenshot coverage; no visual identity change; no navigation change |
+| UI.1 (complete) | Theme and component foundation audit: consolidate shared screen/state primitives (empty/loading/error/section header/row patterns), screen content conventions, theme token usage; keep current palette and behavior | UI.0 | Shared components + previews/screenshot coverage; no visual identity change; no navigation change |
 | UI.2 | Main navigation redesign: Home/Documents/Projects/Settings destinations; move project management to Projects; nest/label sample editors under Documents; preserve per-destination state and Back; intentional test/screenshot updates | UI.1; Settings tab only after a real section exists (UI.11) | Four primary destinations (Settings appears with its first backed section; no dead tab), reachable preserved functionality, honest sample labels, nav state/back tests, EN/MY strings |
 | UI.3 | Home screen cleanup: recent documents/projects/continue/quick import/status only from real data; remove stale copy; concise layout | UI.2 + real document data available for each shown item | No fabricated recents/status; honest empty/loading/error states |
 | UI.4 | Documents screen redesign: library list, search/sort/filter/selection/details/actions based on real repository support; import entry | UI.2; document repository/linking | Only real actions exposed; mobile list density; tests/previews |
@@ -397,11 +406,14 @@ Notes:
 - Every task verifies build/tests/lint, updates `STATUS.md`/`CHANGELOG.md` and
   its specs, reports device limitations honestly, and stops.
 
-## 6. Recommended first implementation task
+## 6. Recommended next implementation task
 
-**UI.1 — Theme and component foundation audit.** It is low-risk, does not
-change navigation or feature behavior, establishes shared screen/state
-primitives and token usage that every later UI task depends on, and can be
-verified with existing JVM/screenshot tooling until device verification is
-available. P3.7 remains the next item in the Phase 3 extraction/editor roadmap
-if editor-model work is prioritized instead.
+**UI.2 — Main navigation redesign.** UI.1 completed the low-risk theme and
+shared component foundation that later UI tasks depend on. The next UI task is
+UI.2: reduce primary destinations to Home, Documents, Projects and Settings,
+move project management to Projects, preserve existing sample editors under
+explicitly labelled Documents entries, and preserve per-destination state and
+Back behavior. Add Settings only with a real backed section (coordinating with
+UI.11 as needed); never ship a dead tab or adopt a navigation dependency without
+verification and an ADR. The next task in the original roadmap sequence remains
+P6.2.

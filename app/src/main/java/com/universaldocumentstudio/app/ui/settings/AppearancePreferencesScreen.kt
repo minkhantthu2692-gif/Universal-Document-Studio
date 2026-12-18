@@ -54,6 +54,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.universaldocumentstudio.app.R
 import com.universaldocumentstudio.app.domain.settings.AppIconVariant
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
+import com.universaldocumentstudio.app.ui.components.StudioErrorState
+import com.universaldocumentstudio.app.ui.components.StudioLoadingState
+import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 import com.universaldocumentstudio.app.ui.theme.studioShapes
 import com.universaldocumentstudio.app.ui.theme.toShapeProfile
@@ -146,8 +149,23 @@ fun AppearancePreferencesScreen(
         }
 
         when {
-            state.isLoading -> LoadingState()
-            state.loadFailed -> LoadErrorState(onRetry = actions.onRetryLoad)
+            state.isLoading -> StudioLoadingState(
+                label = stringResource(R.string.appearance_loading),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(AppearancePreferencesTestTags.LOADING),
+            )
+
+            state.loadFailed -> StudioErrorState(
+                message = stringResource(R.string.appearance_load_error),
+                retryLabel = stringResource(R.string.appearance_retry),
+                onRetry = actions.onRetryLoad,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(AppearancePreferencesTestTags.LOAD_ERROR),
+                retryModifier = Modifier.testTag(AppearancePreferencesTestTags.RETRY),
+            )
+
             else -> {
                 AppIconSection(
                     selected = state.draft.appIconVariant,
@@ -179,51 +197,13 @@ fun AppearancePreferencesScreen(
 }
 
 @Composable
-private fun LoadingState() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(AppearancePreferencesTestTags.LOADING),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
-    ) {
-        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-        Text(
-            text = stringResource(R.string.appearance_loading),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
-@Composable
-private fun LoadErrorState(onRetry: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(AppearancePreferencesTestTags.LOAD_ERROR),
-        verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
-    ) {
-        Message(
-            text = stringResource(R.string.appearance_load_error),
-            color = MaterialTheme.colorScheme.error,
-        )
-        Button(
-            onClick = onRetry,
-            modifier = Modifier.testTag(AppearancePreferencesTestTags.RETRY),
-        ) {
-            Text(stringResource(R.string.appearance_retry))
-        }
-    }
-}
-
-@Composable
 private fun AppIconSection(
     selected: AppIconVariant,
     enabled: Boolean,
     onSelect: (AppIconVariant) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium)) {
-        SectionHeading(stringResource(R.string.appearance_icon_section))
+        StudioSectionHeader(title = stringResource(R.string.appearance_icon_section))
         Text(
             text = stringResource(R.string.appearance_icon_description),
             style = MaterialTheme.typography.bodyMedium,
@@ -359,7 +339,7 @@ private fun ShapeSection(
         ShapePreference.EXPRESSIVE to stringResource(R.string.shape_profile_expressive),
     )
     Column(verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium)) {
-        SectionHeading(stringResource(R.string.appearance_shape_section))
+        StudioSectionHeader(title = stringResource(R.string.appearance_shape_section))
         Text(
             text = stringResource(R.string.appearance_shape_description),
             style = MaterialTheme.typography.bodyMedium,
@@ -529,15 +509,6 @@ private fun AppearanceActions(
             }
         }
     }
-}
-
-@Composable
-private fun SectionHeading(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.semantics { heading() },
-    )
 }
 
 @Composable

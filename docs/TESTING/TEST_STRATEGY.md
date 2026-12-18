@@ -93,6 +93,8 @@ P5.10 figure/table/chart AI assistance is host-JVM tested with fake adapters/vau
 
 P6.1 app icon and shape preferences are tested at four layers with no device/emulator attached. Settings/theme suites passed 27/27 on the host JVM: `AppSettingsTest` (2) defaults including icon; `SettingsCodecTest` (7) app-icon round trip, legacy schema-1 default and unknown-enum fallback; `DataStoreSettingsRepositoryTest` (6) persistence/update/reset; `SettingsThemeMappingTest` (2) theme and shape mapping; `AppearancePreferencesViewModelTest` (10) fake repository/switcher coverage of initial load, draft-only edits, Cancel, Reset, selective Apply persistence preserving unrelated fields, shape-only Apply skipping launcher refresh, save failure retaining draft, icon-switch failure/exception/retry and load failure/retry. `AppearancePreferencesScreenTest` (6 instrumented Compose tests) compiles in `:app:assembleDebugAndroidTest` and covers option selection/Apply enablement, Cancel, Reset, Apply callback, icon-switch retry and load-error retry but was not executed. Host screenshot tests commit light and dark appearance previews (saved icon-switch failure state) and the full screenshot suite passed with 38 previews. Actual launcher-alias switching, OEM cache timing, TalkBack and IME/focus behavior remain device-unverified; full `:app:testDebugUnitTest` was not run because of the known pre-existing P4.1 PDF and `TableEditorTest` failures.
 
+UI.1 theme/shared component foundation is host-JVM and screenshot tested. `StudioContentStateTest` (4) pins loading > error > empty > content precedence. `StudioComponentsScreenshotTest` adds four previews (light, dark, expressive shape and 1.3x large text), bringing the suite to 42 reference PNGs; `ProjectsListPreview`, `IntakeLibraryPreview` and `IntakeRegisteredPreview` were intentionally regenerated for shared list-card/header spacing and tone. Focused settings/theme/component JVM suites passed 31/31 (27 existing + 4 new); `:app:testDebugScreenshotTestDefaultTestSuite`, `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed (0 lint errors; 11 pre-existing findings, none in UI.1 files). Full `:app:testDebugUnitTest` was not run because of the known pre-existing P4.1 PDF and `TableEditorTest` failures. No device/emulator is attached: instrumented tests compiled but were not executed, and accessibility/large-text behavior on device remains unverified.
+
 ## UI redesign testing (ADR-0044, UI.0 2026-12-17)
 The UI/UX redesign is specified in `docs/specs/MOBILE_NAVIGATION.md`, `DOCUMENT_EDITOR_UX.md`,
 `CONTEXTUAL_TOOLBARS.md`, `SHEET_DIALOG_USAGE.md`, `UI_COMPONENT_GUIDELINES.md` and
@@ -105,8 +107,9 @@ The UI/UX redesign is specified in `docs/specs/MOBILE_NAVIGATION.md`, `DOCUMENT_
   intentional destination changes.
 - Selection-to-toolbar derivation and model command routing tested on the JVM; Compose/screenshot
   previews for no-selection and text/table/image contexts. Only implemented actions are asserted.
-- Shared component/state conventions (loading, empty, error, section headers) covered by JVM state
-  tests and light/dark/expressive-shape/large-text screenshot previews as part of UI.1.
+- Shared component/state conventions (loading, empty, error, section headers, list cards) are
+  covered by `StudioContentStateTest` on the JVM and light/dark/expressive-shape/large-text
+  `StudioComponentsScreenshotTest` previews; extend those tests for new shared components.
 - Settings and theme wiring tested at repository/state-holder level for saved vs preview values,
   Apply/Cancel/Reset, corrupt-data fallback and locale resources; screenshot previews must not be
   used to claim committed persistence.

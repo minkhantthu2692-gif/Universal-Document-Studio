@@ -19,6 +19,7 @@
     <string name="projects_title">Projects</string>
     <string name="projects_description">Projects group your work on this device. Documents can be added to a project in a later build.</string>
     <string name="projects_create">New project</string>
+    <string name="projects_loading">Loading projects…</string>
     <string name="projects_empty">No projects yet.</string>
     <string name="projects_empty_body">Create a project to start organizing your workspace.</string>
     <string name="projects_updated">Updated %1$s</string>
@@ -432,6 +433,7 @@
     <string name="shape_token_extra_large" translatable="false">Extra large</string>
     <string name="shape_radius_dp" translatable="false">%1$d dp</string>
     <string name="review_title">Review</string>
+    <string name="review_loading">Loading review…</string>
     <string name="review_document_id">Document ID: %1$s</string>
     <string name="review_load_failed">Could not open the review session.</string>
     <string name="review_load_retry">Try again</string>
