@@ -16,6 +16,11 @@
   (rich text, table, image) live under Documents and are explicitly labelled
   in-memory only. There is no document workspace, no Settings category forms
   (UI.11) and no navigation deep link.
+- **Home cleanup (UI.3, 2026-12-19):** Home now shows only real-data quick
+  import, recent imported documents and recent projects with honest
+  loading/empty/error states and Material 3 expressive presentation. Continue
+  editing and processing status remain omitted until document loading and job
+  UI exist; Home rows route to the existing Documents/Projects destinations.
 - **Post-audit status (P3.6):** an in-memory equation editor model and an
   unwired reusable `EquationEditorRoute/Screen` exist. They do not change the
   five current destinations; UI.5/UI.6 host the route under the document

@@ -40,10 +40,10 @@ Audit the actual implementation against docs, define the target mobile navigatio
 ## UI.1 - Theme and shared component foundation (complete)
 Implement only the theme/shared-component foundation audit from ADR-0044 and `UI_COMPONENT_GUIDELINES.md`: consolidate repeated screen/state patterns (empty/loading/error/section headers/list rows as justified) into shared composables using existing `MaterialTheme` color/typography/shape and `StudioSpacing` tokens, keeping the current palette and dynamic-color behavior unchanged. Do not change primary destinations, editor behavior, persistence or add dependencies/fake controls; add/update JVM and screenshot preview tests for light/dark/expressive-shape/large-text and stop.
 
-## UI.2 - Main navigation redesign (pending)
+## UI.2 - Main navigation redesign (complete)
 Reduce primary destinations to Home, Documents, Projects and Settings with compact `NavigationBar` and >=600 dp `NavigationRail`; move existing project management to Projects and keep existing sample editors reachable through explicitly labelled sample entries under Documents. Add Settings only when at least one real category/section is implemented (UI.11 may supply the first; never ship a dead placeholder tab). Preserve per-destination state and predictable Back behaviour; do not remove existing functionality, add fake screens/tools or adopt a navigation dependency without verification and an ADR. Update intentional navigation tests/screenshots/strings and docs; stop.
 
-## UI.3 - Home screen cleanup (pending)
+## UI.3 - Home screen cleanup (complete)
 Redesign Home as a concise mobile overview containing only real data-backed content (recent documents, continue editing, quick import, recent projects, processing status) with clear empty/loading/error states. Remove stale/promotional copy and excessive cards; do not fabricate recents, counts or save state. Depends on UI.2 and real document data for each item shown; add tests/previews and stop.
 
 ## UI.4 - Documents screen redesign (pending)

@@ -1,15 +1,15 @@
 # Project Status
 
-- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 optional AI is complete (P5.1-P5.10, ADR-0049 through ADR-0058). P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060); next original roadmap task is P6.3 backup and restore. UI/UX audit and redesign specification UI.0, theme/shared component foundation UI.1, and main navigation redesign UI.2 are complete; next UI redesign task is UI.3 Home screen cleanup.
+- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 optional AI is complete (P5.1-P5.10, ADR-0049 through ADR-0058). P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060); next original roadmap task is P6.3 backup and restore. UI/UX audit and redesign specification UI.0, theme/shared component foundation UI.1, main navigation redesign UI.2 and Home screen cleanup UI.3 are complete; next UI redesign task is UI.4 Documents screen redesign.
 - [x] P4.1 PDF export implementation: Compose-free PDF exporter converting Document IR to PDF with honest loss reporting, typed outcomes, and export limits
 - [x] P4.2 DOCX export implementation: native OOXML package writer for paragraphs, styles, tables, hyperlinks and bounded PNG images with typed outcomes and loss reporting
 - [x] P4.3 PPTX export implementation: native PresentationML package writer for slides, text, shapes, images, tables and supported charts with typed outcomes, limits and loss reporting
 - [x] P4.4 HTML/Markdown export implementation: native semantic HTML and Markdown writers with escaping, safe hyperlinks, tables, lists, embedded PNG data URIs, validators, limits and honest loss reporting
 - [x] P4.5 Fidelity and unsupported-element report: Compose-free cross-format `ExportFidelityReport`/reporter/formatter classifying converted, approximated, preserved-only and lost elements with notice/count summaries and strict lossless state
 
-- Current phase: Phase 6 - Settings and production (P6.1-P6.2 complete); next original roadmap task P6.3 backup and restore; UI/UX redesign workstream (ADR-0044, UI.1-UI.2 complete)
-- Current task: UI.2 main navigation redesign complete; next original task P6.3 backup and restore; next UI task UI.3 Home screen cleanup
-- Last updated: 2026-12-18
+- Current phase: Phase 6 - Settings and production (P6.1-P6.2 complete); next original roadmap task P6.3 backup and restore; UI/UX redesign workstream (ADR-0044, UI.1-UI.3 complete)
+- Current task: UI.3 Home screen cleanup complete; next original task P6.3 backup and restore; next UI task UI.4 Documents screen redesign
+- Last updated: 2026-12-19
 
 ## Completed
 - [x] Product decisions captured
@@ -84,6 +84,12 @@
 - [x] UI.2 Main navigation redesign: Home, Documents, Projects and Settings destinations with compact NavigationBar and >=600 dp NavigationRail; project management moved from Home to Projects destination; in-memory sample editors under explicitly labelled Documents entries; per-destination state preservation and predictable Back behaviour; test and screenshot references updated; English/Myanmar strings added
 - [x] P6.2 Animation and transition preferences: persisted motion preference maps to Material standard/expressive/reduced motion schemes, zero or invalid system animator scale forces reduced snap transitions, navigation content transitions use the active scheme, the unwired appearance screen adds isolated motion draft selection and preview with Apply/Cancel/Reset, English/Myanmar copy and focused tests/screenshots/docs (ADR-0060)
 - [x] UI.2 Main navigation redesign: four primary destinations (Home, Documents, Projects, Settings); project management moved from Home to Projects; in-memory sample editors (rich text, table, image) nested under explicitly labelled Documents entries; per-destination state preservation via `StudioNavigationStateSaver`; compact NavigationBar for <600 dp and NavigationRail for >=600 dp; English/Myanmar strings and new navigation icons; test and screenshot references updated
+- [x] UI.3 Home screen cleanup: real-data-only Home with a Material 3 expressive tonal hero and quick import, recent imported documents, recent projects, honest loading/empty/error/retry states, format badges, and updated English/Myanmar metadata copy; fabricated recents, counts, continue-editing and processing status remain omitted because those data sources do not exist yet
+
+## UI.3 verification
+- Focused `DashboardViewModelTest` passed 8/8 (real source/project loading, recency limits, cancellation/stale-result protection, project retry, no fabricated states). All `com.universaldocumentstudio.app.ui.*` host-JVM tests passed.
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed with 46 previews: 4 new Home content/empty/error/loading previews and 2 updated navigation Home references. `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed (0 errors; 12 pre-existing dependency/version/icon/unused-resource/TableEditor findings, none in new UI.3 files). `DashboardScreenTest` compiled but was not executed because no device/emulator is attached.
+- Full `:app:testDebugUnitTest` was attempted but did not complete: existing unrelated `PdfExportEngineTest` failures/OOM and `TableEditorTest` failures remain. No dependency, Room/IR schema, navigation destination, document loading/editing, project administration, AI or processing-job behavior changed. Home rows route to the existing Documents/Projects destinations; there is no document workspace or project document membership yet.
 
 ## P6.2 verification
 - Focused host-JVM settings/theme suites passed 31/31: `AppSettingsTest` (2), `SettingsCodecTest` (7), `DataStoreSettingsRepositoryTest` (6), `SettingsThemeMappingTest` (3 including motion mapping), `MotionTest` (3: positive-scale profile preservation, zero/NaN/negative system scale forcing reduced, and all six reduced spatial/effect specs using snap) and `AppearancePreferencesViewModelTest` (10 including motion draft, Reset/Cancel, motion persistence and shape/motion-only Apply without launcher refresh).

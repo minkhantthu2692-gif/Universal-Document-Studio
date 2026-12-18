@@ -73,6 +73,12 @@ fun StudioApp(modifier: Modifier = Modifier) {
                     onImportDocument = {
                         navigation = navigation.select(StudioDestination.DOCUMENTS)
                     },
+                    onOpenDocuments = {
+                        navigation = navigation.select(StudioDestination.DOCUMENTS)
+                    },
+                    onOpenProjects = {
+                        navigation = navigation.select(StudioDestination.PROJECTS)
+                    },
                 )
 
                 StudioDestination.DOCUMENTS -> when (val route = navigation.documentsRoute) {

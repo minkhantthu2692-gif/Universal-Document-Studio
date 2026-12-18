@@ -81,13 +81,13 @@ Related specifications:
   scale, three shape profiles (`BALANCED`, `ROUNDED`, `EXPRESSIVE`), internal
   spacing tokens; host-JVM token/contrast tests and host screenshot previews.
 - Navigation shell (`ui.navigation.StudioNavigationShell`): one `Scaffold`,
-  `TopAppBar`, compact `NavigationBar`/wide `NavigationRail` at 600 dp, five
-  current destinations (`HOME`, `DOCUMENTS`, `EDITOR`, `TABLE`, `IMAGE`),
-  saveable current destination, Back returns Home from non-Home.
-- Home dashboard (`ui.dashboard`): local-first empty state, retryable load
-  state, projects section backed by `ui.projects.ProjectsViewModel` and Room
-  repository; project create/rename/delete dialogs with validation, progress
-  and typed failure handling.
+  `TopAppBar`, compact `NavigationBar`/wide `NavigationRail` at 600 dp, four
+  primary destinations (`HOME`, `DOCUMENTS`, `PROJECTS`, `SETTINGS`),
+  saveable destination/nested state, and predictable Back behavior (UI.2).
+- Home overview (`ui.dashboard`): real-data quick import, recent imported
+  documents and recent projects with honest loading/empty/error states, format
+  badges and Material 3 expressive presentation (UI.3). Continue editing and
+  processing status remain omitted until document loading and job UI exist.
 - Local project repository: Room 2.8.5, exported schema, repository interface,
   no destructive fallback; project names validated; host-JVM and device tests
   recorded for earlier phases.
@@ -166,9 +166,9 @@ Related specifications:
   draft-effective scheme and an animated Play/Reset sample. The screen is not
   yet reachable from navigation (UI.2/UI.11); no palette UI, language selector
   or editor/AI/OCR/storage/backup/cache/privacy settings UI exists.
-- **Project management (P1.3):** CRUD works inside the Home dashboard; not a
-  primary destination, not linked to imported documents, no search/filter/
-  sort, no undo for deletion.
+- **Project management (P1.3):** CRUD works inside the Projects destination
+  (UI.2); not linked to imported documents, no search/filter/sort, no undo for
+  deletion. Home shows only recent project rows (UI.3).
 - **File intake (P0.4/post-P0.13):** imports and metadata sheet work; the shell
   copy still says viewing/editing is not implemented and the intake flow is not
   connected to extraction/review/editing.
@@ -396,8 +396,8 @@ existing functionality and tests.
 | Task | Scope | Depends on | Exit criteria |
 |---|---|---|---|
 | UI.1 (complete) | Theme and component foundation audit: consolidate shared screen/state primitives (empty/loading/error/section header/row patterns), screen content conventions, theme token usage; keep current palette and behavior | UI.0 | Shared components + previews/screenshot coverage; no visual identity change; no navigation change |
-| UI.2 | Main navigation redesign: Home/Documents/Projects/Settings destinations; move project management to Projects; nest/label sample editors under Documents; preserve per-destination state and Back; intentional test/screenshot updates | UI.1; Settings tab only after a real section exists (UI.11) | Four primary destinations (Settings appears with its first backed section; no dead tab), reachable preserved functionality, honest sample labels, nav state/back tests, EN/MY strings |
-| UI.3 | Home screen cleanup: recent documents/projects/continue/quick import/status only from real data; remove stale copy; concise layout | UI.2 + real document data available for each shown item | No fabricated recents/status; honest empty/loading/error states |
+| UI.2 (complete) | Main navigation redesign: Home/Documents/Projects/Settings destinations; move project management to Projects; nest/label sample editors under Documents; preserve per-destination state and Back; intentional test/screenshot updates | UI.1; Settings tab only after a real section exists (UI.11) | Four primary destinations (Settings appears with its first backed section; no dead tab), reachable preserved functionality, honest sample labels, nav state/back tests, EN/MY strings |
+| UI.3 (complete) | Home screen cleanup: recent documents/projects/quick import only from real data; remove stale copy; concise Material 3 expressive layout | UI.2 + real document data available for each shown item | No fabricated recents/status; honest empty/loading/error states; 8 focused VM tests, 4 Home previews, updated nav Home references |
 | UI.4 | Documents screen redesign: library list, search/sort/filter/selection/details/actions based on real repository support; import entry | UI.2; document repository/linking | Only real actions exposed; mobile list density; tests/previews |
 | UI.5 | Unified document editor workspace shell: nested workspace route, virtualized canvas/source viewer seam, selection model, honest sample mode; host existing P3.3-P3.6 editors | UI.2; P3.9 autosave session (host wiring still required); P3.2 viewer consumer | One editor workspace; no top-level content tabs; sample/real state labels honest |
 | UI.6 | Contextual editing toolbar: selection-driven primary toolbar + overflow + expandable panel; integrate existing text/table/image/equation controls | UI.5; content models | Only implemented actions shown (no formula rendering/symbol controls yet); selection derivation JVM-tested; a11y labels |
@@ -420,12 +420,11 @@ Notes:
 
 ## 6. Recommended next implementation task
 
-**UI.2 — Main navigation redesign.** UI.1 completed the low-risk theme and
-shared component foundation that later UI tasks depend on. The next UI task is
-UI.2: reduce primary destinations to Home, Documents, Projects and Settings,
-move project management to Projects, preserve existing sample editors under
-explicitly labelled Documents entries, and preserve per-destination state and
-Back behavior. Add Settings only with a real backed section (coordinating with
-UI.11 as needed); never ship a dead tab or adopt a navigation dependency without
-verification and an ADR. The next task in the original roadmap sequence remains
-P6.3.
+**UI.4 - Documents screen redesign.** UI.2 completed the four-destination
+navigation and UI.3 completed the real-data Home overview. The next UI task is
+UI.4: build the Documents library list with search, sort/filter, mobile list
+density, file-type indicators, selection mode and document actions only where
+repository/domain support exists, while keeping the SAF import entry. Reuse the
+UI.1 shared components and UI.2 navigation; never expose unimplemented actions
+or fabricate document metadata. The next task in the original roadmap sequence
+remains P6.3.

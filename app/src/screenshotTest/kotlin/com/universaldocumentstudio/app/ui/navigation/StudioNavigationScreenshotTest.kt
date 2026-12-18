@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import com.universaldocumentstudio.app.domain.editor.RichTextDocument
+import com.universaldocumentstudio.app.ui.dashboard.DashboardActions
 import com.universaldocumentstudio.app.ui.dashboard.DashboardScreen
+import com.universaldocumentstudio.app.ui.dashboard.DashboardUiState
 import com.universaldocumentstudio.app.ui.editor.ImageEditorScreen
 import com.universaldocumentstudio.app.ui.editor.RichTextEditorScreen
 import com.universaldocumentstudio.app.ui.editor.SAMPLE_IMAGE_ASSETS
@@ -82,7 +84,11 @@ private fun ShellPreview(state: StudioNavigationState) {
         ) { destination ->
             when (destination) {
                 StudioDestination.HOME -> DashboardScreen(
-                    onImportDocument = {},
+                    state = DashboardUiState(
+                        isLoadingDocuments = false,
+                        isLoadingProjects = false,
+                    ),
+                    actions = DashboardActions(),
                 )
 
                 StudioDestination.DOCUMENTS -> when (val route = state.documentsRoute) {

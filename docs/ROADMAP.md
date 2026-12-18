@@ -93,7 +93,7 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17, 
 - [x] UI.0 Complete UI/UX audit and redesign specification (documentation only: mobile navigation, editor UX, contextual toolbars, sheet/dialog rules, component guidelines, integration map, prioritized plan; ADR-0044)
 - [x] UI.1 Theme and shared component foundation audit/consolidation (shared `ui.components` state/section/loading/empty/error/list-card primitives; projects/intake/review/appearance adoption; JVM tests and previews)
 - [x] UI.2 Main navigation redesign (Home, Documents, Projects, Settings; nested sample editors under Documents)
-- [ ] UI.3 Home screen cleanup
+- [x] UI.3 Home screen cleanup (real-data recent documents/projects, quick import, honest states, Material 3 expressive presentation)
 - [ ] UI.4 Documents screen redesign (library/search/sort/filter/selection based on real data)
 - [ ] UI.5 Unified document editor workspace shell (nested route, canvas, selection model, honest sample mode)
 - [ ] UI.6 Contextual editing toolbar (selection-driven primary toolbar, overflow, expandable panel)
@@ -104,4 +104,4 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17, 
 - [ ] UI.11 Settings reorganization (incremental categories backed by real settings)
 - [ ] UI.12 Localization and accessibility review
 
-Phase 5 is complete through P5.10 (ADR-0049 through ADR-0058), P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060) and UI.1 theme/shared component foundation and UI.2 main navigation redesign are complete. Recommended next redesign implementation task: UI.3 (Home screen cleanup); next original roadmap task is P6.3 (backup and restore).
+Phase 5 is complete through P5.10 (ADR-0049 through ADR-0058), P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060) and UI.1 theme/shared component foundation, UI.2 main navigation redesign and UI.3 Home screen cleanup are complete. Recommended next redesign implementation task: UI.4 (Documents screen redesign); next original roadmap task is P6.3 (backup and restore).

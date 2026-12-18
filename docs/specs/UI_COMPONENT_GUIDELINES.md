@@ -4,15 +4,17 @@
 
 - **Foundation implemented:** Material 3 Expressive theme/tokens in
   `ui.theme` (`Color.kt`, `Type.kt`, `Shape.kt`, `Spacing.kt`, `Theme.kt`),
-  the navigation shell (`ui.navigation`), Home dashboard/projects, SAF intake,
-  P2.15 review surface, persisted appearance preferences and P3.3-P3.8 editor
-  screens (the equation/shape/chart routes are unwired).
+  the navigation shell (`ui.navigation`), real-data Home overview (UI.3),
+  Projects, SAF intake, P2.15 review surface, persisted appearance preferences
+  and P3.3-P3.8 editor screens (the equation/shape/chart routes are unwired).
 - **Shared component layer implemented in UI.1:** `ui.components` contains
   `StudioContentState`/`resolveStudioContentState`, `StudioSectionHeader`,
   `StudioLoadingState`, `StudioEmptyState`, `StudioErrorState` and
-  `StudioListCard`. Projects, intake, review and appearance consume them while
-  preserving existing feature behavior, tags and dialog/editor patterns. Later
-  UI tasks reuse and extend these primitives instead of duplicating them.
+  `StudioListCard`. Projects, intake, review, appearance and Home consume them
+  while preserving existing feature behavior, tags and dialog/editor patterns.
+  UI.3 added optional leading content to `StudioListCard` for file-format and
+  project badges. Later UI tasks reuse and extend these primitives instead of
+  duplicating them.
 - Do not add a second design system or a third-party component library for
   problems Material 3 components already solve.
 
@@ -74,7 +76,7 @@ later task touches them.
 | Navigation drawer | Not used for four destinations; do not add without IA need | Not implemented; not planned |
 | Buttons | `Button`/`FilledTonalButton`/`OutlinedButton`/`TextButton` by emphasis; one primary action per surface; loading state on the confirm button; no icon-only action without semantics | Emphasis varies with context; shared states own only the optional primary retry action. Continue auditing in UI.6/UI.7 |
 | Icon buttons | Material `IconButton` with `contentDescription`, 48 dp target; do not use icons without accessible labels for meaningful actions | Audited in UI.1; device accessibility verification remains UI.12 |
-| Cards | Use a card only when grouping a distinct item is useful; avoid wrapping every section and avoid oversized rounded cards. Prefer list rows plus dividers/surface containers for dense mobile lists | `StudioListCard` now standardizes project/source list cards; Home/review density cleanup UI.3/UI.4 |
+| Cards | Use a card only when grouping a distinct item is useful; avoid wrapping every section and avoid oversized rounded cards. Prefer list rows plus dividers/surface containers for dense mobile lists | `StudioListCard` standardizes project/source/Home list rows with optional leading content; Home cleanup completed UI.3; review/dialog cleanup remains UI.7 |
 | Lists | Vertical list rows with clear title/supporting text, trailing metadata/action; appropriate density for portrait; selection mode with checkboxes/selected tonal state | Shared list-card primitive exists; Documents list/search/selection planned UI.4 |
 | Search fields | Material 3 search bar/text field with leading search icon, clear action, visible result count and empty state; no auto-search claims without data | Planned UI.4 |
 | Text fields | `OutlinedTextField` with label, supporting/error text, validation and keyboard/IME type; preserve cursor/composition in editor fields | Existing projects/editors/review fields; no premature shared validation wrapper was added in UI.1 |
