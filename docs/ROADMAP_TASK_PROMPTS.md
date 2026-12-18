@@ -2,7 +2,10 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-18):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16, P3.1-P3.9, P4.1-P4.5, P5.1 and UI.0 (UI/UX audit and redesign documentation) are complete. Phase 4 is complete and Phase 5 has started; next roadmap task in the original sequence is P5.2 (provider adapter contract); recommended first UI redesign implementation task is UI.1 (theme and shared component foundation). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-18):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16, P3.1-P3.9, P4.1-P4.5, P5.1, P5.2 and UI.0 (UI/UX audit and redesign documentation) are complete. Phase 4 is complete and Phase 5 has started; next roadmap task in the original sequence is P5.3 (dynamic model catalog discovery); recommended first UI redesign implementation task is UI.1 (theme and shared component foundation). Completed prompts stay below for reference; do not rerun them.
+
+## P5.2 - Provider adapter contract (complete)
+Implement only the Compose-free `domain.ai` provider adapter contract: capability enum, model id, provider descriptor, bounded message/image parts, redacted auth reference, generation request/parameters/response, explicit token usage, typed provider errors/results and stream events, the replaceable `AiProviderAdapter` interface with missing-capability helpers and an immutable exact-lookup `AiProviderRegistry`. Add host-JVM tests with fake adapters; no network client, concrete provider, hard-coded model catalog, discovery, health, usage guardrail, key selection/default, UI, dependency, Room or IR change. ADR-0050 records the decision.
 
 ## P5.1 - Secure API key vault (complete)
 Implement only the Compose-free `domain.ai` vault contract/models and Android Keystore-backed encrypted storage in `data.ai`: redacted secret wrapper, printable-ASCII secret/label validation, typed save/reveal/delete outcomes, AES-256-GCM randomized-IV sealing, atomic app-private metadata index plus encrypted blobs, fail-closed corrupt/unsupported index, focused host-JVM tests and a compiled-but-unexecuted instrumented Keystore test. No UI, provider adapter, model catalog, health status, default selection, network code, credential export/backup, dependency or schema change. ADR-0049 records the decision.

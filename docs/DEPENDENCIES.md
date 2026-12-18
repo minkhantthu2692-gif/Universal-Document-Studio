@@ -46,6 +46,8 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 
 **P5.1 added the encrypted API key vault with no dependency change.** `domain.ai` and `data.ai` use platform `android.security.keystore`/`javax.crypto` AES-256-GCM APIs, `java.io`/`java.nio.file`, and the existing kotlinx.serialization/coroutines stacks only. No crypto library, network client, Room schema, Document IR schema or version change was added; release size and module counts were not re-measured in this task (ADR-0049).
 
+**P5.2 added the provider adapter contract with no dependency change.** `domain.ai` uses the Kotlin standard library, existing kotlinx.coroutines flows, existing kotlinx.serialization JSON validation for schema objects and the existing `ApiKeySecret` type only. No HTTP/network client, JSON-schema library, concrete provider SDK, Room schema or IR schema/version change was added; release size and module counts were not re-measured in this task (ADR-0050).
+
 ## 1. Adopted runtime dependencies (shipped)
 
 All rows resolve into the release APK. Licenses for AndroidX/Compose are Apache-2.0 and were confirmed from POM metadata or the `META-INF/.../LICENSE.txt` entries packaged in the APK.

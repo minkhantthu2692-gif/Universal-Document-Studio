@@ -1,14 +1,14 @@
 # Project Status
 
-- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 has started with P5.1 secure API key vault complete. Next original roadmap task is P5.2 provider adapter contract; UI/UX audit and redesign specification UI.0 is complete and UI.1 is the recommended first redesign implementation task.
+- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 has started with P5.1 secure API key vault and P5.2 provider adapter contract complete. Next original roadmap task is P5.3 dynamic model catalog discovery; UI/UX audit and redesign specification UI.0 is complete and UI.1 is the recommended first redesign implementation task.
 - [x] P4.1 PDF export implementation: Compose-free PDF exporter converting Document IR to PDF with honest loss reporting, typed outcomes, and export limits
 - [x] P4.2 DOCX export implementation: native OOXML package writer for paragraphs, styles, tables, hyperlinks and bounded PNG images with typed outcomes and loss reporting
 - [x] P4.3 PPTX export implementation: native PresentationML package writer for slides, text, shapes, images, tables and supported charts with typed outcomes, limits and loss reporting
 - [x] P4.4 HTML/Markdown export implementation: native semantic HTML and Markdown writers with escaping, safe hyperlinks, tables, lists, embedded PNG data URIs, validators, limits and honest loss reporting
 - [x] P4.5 Fidelity and unsupported-element report: Compose-free cross-format `ExportFidelityReport`/reporter/formatter classifying converted, approximated, preserved-only and lost elements with notice/count summaries and strict lossless state
 
-- Current phase: Phase 5 - Optional AI started (P5.1 complete; next P5.2 provider adapter contract); UI/UX redesign workstream (ADR-0044)
-- Current task: P5.1 secure API key vault complete
+- Current phase: Phase 5 - Optional AI started (P5.1 and P5.2 complete; next P5.3 dynamic model catalog discovery); UI/UX redesign workstream (ADR-0044)
+- Current task: P5.2 provider adapter contract complete
 - Last updated: 2026-12-18
 
 ## Completed
@@ -70,6 +70,12 @@
 - [x] P4.4 HTML/Markdown export native semantic writers, safe hyperlink filtering, PNG data URIs, output validators, typed outcomes and focused tests implemented
 - [x] P4.5 fidelity and unsupported-element report: cross-format domain reporter, status/notice summaries, deterministic text formatter and focused tests implemented
 - [x] P5.1 Secure API key vault: Compose-free `domain.ai` vault contract/models with redacted secrets and typed outcomes, Android Keystore-backed AES-256-GCM `SecretCipher`, atomic app-private file storage with fail-closed metadata index, and host-JVM plus instrumented tests (ADR-0049)
+- [x] P5.2 Provider adapter contract: Compose-free `domain.ai` capability/model/message/request/response/stream/usage/error models, redacted call-time auth reference, replaceable `AiProviderAdapter` interface with missing-capability helpers, immutable exact-lookup `AiProviderRegistry`, and host-JVM tests with fake adapters (ADR-0050)
+
+## P5.2 verification
+- `AiProviderModelsTest`: 11/11 passed; `AiProviderRegistryTest`: 6/6 passed (17/17 host-JVM): model id and descriptor validation, bounded text/image message parts with defensive byte copies and redacted formatting, generation parameter bounds, request message/timeout/total-content limits and derived capabilities (including JSON-schema structured output), JSON-schema format validation, auth/request secret redaction, token-usage invariants, error-message bounds, response/result/stream invariants, registry exact lookup with no fallback, duplicate-provider rejection, capability queries, missing-capability helpers, fake adapter success/unsupported/failure/stream passthrough and coroutine cancellation propagation.
+- `:app:assembleDebug`: passed. `:app:assembleDebugAndroidTest`: passed. `:app:lintDebug`: passed with 0 errors, 9 existing warnings and 2 existing hints (no findings in new provider files).
+- Full `:app:testDebugUnitTest`: not run; known pre-existing P4.1 PDF test failures and `TableEditorTest` failures remain. The provider contract is Compose-free domain only: no network client, concrete provider adapter, built-in model catalog, discovery, health check, key selection/default, usage guardrail, request preview, retry policy, UI, dependency, Room or IR schema change. Nothing calls the contract, so AI remains absent from the working app; no device/emulator verification is needed because no transport or UI exists.
 
 ## P5.1 verification
 - `ApiKeyVaultModelsTest`: 7/7 passed; `ApiKeyVaultCodecTest`: 5/5 passed; `FileApiKeyVaultTest`: 18/18 passed (30/30 host-JVM): provider/credential id and label/secret validation, secret redaction and masking, encrypted index codec, round trip/restart persistence, update replacement with preserved creation time, multiple keys per provider, delete, invalid-input rejection without writes, cipher failure, tampered/missing blobs, unavailable cipher, corrupt/unsupported index fail-closed behavior without modifying stored files, orphan/temp cleanup, credential limit and negative clock.
@@ -205,7 +211,7 @@ All documentation was reviewed and synchronized at P0.9 (2026-12-13); the depend
 
 P2.14 added ADR-0036 and updated `docs/specs/DOCUMENT_IR.md`, `CONFIDENCE_UNCERTAINTY.md`, `HUMAN_CORRECTION.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG, ROADMAP and task prompts. The production IR is now schema v2 with versioned confidence, provenance and uncertainty regions.
 
-P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_UNCERTAINTY.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG, ROADMAP and task prompts. Review/correction state is now production, Compose-free, file-backed and auditable, with a Material 3 review screen pending navigation wiring.
+P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_UNCERTAINTY.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG, ROADMAP and task prompts. Review/correction state is now production, Compose-free, file-backed and auditable, with a Material 3 review screen pending navigation wiring. P5.1 added ADR-0049 and updated the AI/BYOK, security and backup specs, architecture, test strategy, dependency register, STATUS, CHANGELOG, ROADMAP and task prompts. P5.2 added ADR-0050 and updated `docs/specs/AI_BYOK.md`, `docs/SECURITY_PRIVACY.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, STATUS, CHANGELOG, ROADMAP and task prompts.
 
 ## Current blockers
 - No Android emulator/AVD is available. The Compose test-host suites still cannot run on the Redmi Note 13 5G, but the plain `AndroidJUnitRunner` Room, WorkManager and DataStore suites were executed over USB on 2026-12-14 (12/12 passed).
