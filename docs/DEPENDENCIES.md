@@ -48,6 +48,8 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 
 **P5.2 added the provider adapter contract with no dependency change.** `domain.ai` uses the Kotlin standard library, existing kotlinx.coroutines flows, existing kotlinx.serialization JSON validation for schema objects and the existing `ApiKeySecret` type only. No HTTP/network client, JSON-schema library, concrete provider SDK, Room schema or IR schema/version change was added; release size and module counts were not re-measured in this task (ADR-0050).
 
+**P5.3 added dynamic model catalog discovery and cache with no dependency change.** `domain.ai` and `data.ai` use the Kotlin standard library, existing kotlinx.coroutines mutex/IO, existing kotlinx.serialization JSON and `java.io`/`java.nio.file` only. No HTTP/network client, JSON-schema library, concrete provider SDK, new serialization format, Room schema or IR schema/version change was added; release size and module counts were not re-measured in this task (ADR-0051).
+
 ## 1. Adopted runtime dependencies (shipped)
 
 All rows resolve into the release APK. Licenses for AndroidX/Compose are Apache-2.0 and were confirmed from POM metadata or the `META-INF/.../LICENSE.txt` entries packaged in the APK.
