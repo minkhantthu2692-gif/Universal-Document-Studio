@@ -8,12 +8,266 @@
 - [x] P4.5 Fidelity and unsupported-element report: Compose-free cross-format `ExportFidelityReport`/reporter/formatter classifying converted, approximated, preserved-only and lost elements with notice/count summaries and strict lossless state
 
 - Current phase: Phase 5 - Optional AI started (P5.1-P5.4 complete; next P5.5 global AI defaults and task overrides); UI/UX redesign workstream (ADR-0044)
-- Current task: P5.4 multiple keys per provider complete
+- Current task: P5.5 global AI defaults and task overrides complete
 - Last updated: 2026-12-18
 
 ## Completed
 - [x] Product decisions captured
 - [x] Agentic workflow and Git/GitHub rules defined
+- [x] Initial architecture and module boundaries documented
+- [x] Real-world extraction specifications added (preprocessing, quality, OCR/handwriting, layout, tables/figures, confidence, human correction, benchmarking)
+- [x] Feature specifications outlined
+- [x] GitHub repository initialized locally and `origin` configured
+- [x] Android repository initialized with compiling app (P0.1)
+- [x] Material 3 Expressive design tokens and theme preview shell (P0.2)
+- [x] Universal Document IR v1 schema approved (P0.3)
+- [x] Storage Access Framework document intake (P0.4)
+- [x] PDF renderer/parser feasibility spike (P0.5)
+- [x] DOCX OOXML parsing compatibility spike (P0.6)
+- [x] PPTX OOXML parsing compatibility spike (P0.7)
+- [x] Myanmar OCR model feasibility benchmark (P0.8)
+- [x] Rich text editing and Unicode/IME spike (P0.9)
+- [x] Dependency compatibility prototype completed (P0.10 audit)
+- [x] Image quality and adaptive preprocessing feasibility spike (P0.11)
+- [x] Layout analysis, table and math engine feasibility spike (P0.12)
+- [x] Handwriting recognition feasibility spike (P0.13)
+- [x] Confidence/uncertainty and human-correction UX prototype (P0.14)
+- [x] Extraction benchmark corpus and harness design (P0.15)
+- [x] Navigation shell and dashboard (P1.1)
+- [x] Local project repository and Room schema (P1.2)
+- [x] Project management (P1.3)
+- [x] Background job framework and progress state (P1.4)
+- [x] App settings foundation (P1.5)
+- [x] PDF text and geometry extraction (P2.1)
+- [x] DOCX paragraphs, styles and tables (P2.2)
+- [x] PPTX slides, text and basic shapes (P2.3)
+- [x] Embedded image extraction (P2.4)
+- [x] OCR language pack manager (P2.5)
+- [x] English printed-OCR integration (P2.6)
+- [x] Myanmar printed-OCR integration (P2.7)
+- [x] Table/layout detection and review (P2.8)
+- [x] Document quality assessment and adaptive preprocessing pipeline (P2.9)
+- [x] Layout analysis, reading order and region classification (P2.10)
+- [x] Table structure and borderless/merged-cell recognition (P2.11)
+- [x] Mathematical expression recognition production boundary (P2.12)
+- [x] Handwriting recognition integration boundary (P2.13)
+- [x] Versioned confidence, uncertainty and low-confidence region model (P2.14)
+- [x] Human-in-the-loop text, region, table and reading-order correction (P2.15)
+- [x] Extraction benchmarking harness and golden corpus (P2.16)
+- [x] IR normalization and source mapping (P3.1)
+- [x] Page renderer and virtualization (P3.2)
+- [x] Rich text editor (P3.3)
+- [x] Table editor (P3.4)
+- [x] Figure/image editor (P3.5)
+- [x] Equation editor (P3.6)
+- [x] Vector shapes and diagrams (P3.7)
+- [x] Data-driven chart editor (P3.8)
+- [x] Command-based undo/redo and autosave (P3.9)
+- [x] Complete UI/UX audit and redesign specification (UI.0, documentation only)
+- [x] P4.1 PDF export models, text engine, document writer, output validator, and export engine implemented
+- [x] P4.2 DOCX export native OOXML package writer, PNG image embedding, structural validator, typed outcomes and focused tests implemented
+- [x] P4.3 PPTX export native PresentationML package writer, shared PNG encoder, structural validator, typed outcomes and focused tests implemented
+- [x] P4.4 HTML/Markdown export native semantic writers, safe hyperlink filtering, PNG data URIs, output validators, typed outcomes and focused tests implemented
+- [x] P4.5 fidelity and unsupported-element report: cross-format domain reporter, status/notice summaries, deterministic text formatter and focused tests implemented
+- [x] P5.1 Secure API key vault: Compose-free `domain.ai` vault contract/models with redacted secrets and typed outcomes, Android Keystore-backed AES-256-GCM `SecretCipher`, atomic app-private file storage with fail-closed metadata index, and host-JVM plus instrumented tests (ADR-0049)
+- [x] P5.2 Provider adapter contract: Compose-free `domain.ai` capability/model/message/request/response/stream/usage/error models, redacted call-time auth reference, replaceable `AiProviderAdapter` interface with missing-capability helpers, immutable exact-lookup `AiProviderRegistry`, and host-JVM tests with fake adapters (ADR-0050)
+- [x] P5.3 Dynamic model catalog discovery: Compose-free `domain.ai` catalog model/snapshot/state/query models, discovery source boundary and typed results, exact-provider `AiModelCatalogService` with timestamped cache refresh and bounded favorites/recent/user-entered metadata, and app-private atomic fail-closed `data.ai.FileAiModelCatalogStore` with host-JVM tests (ADR-0051)
+- [x] P5.4 Multiple keys per provider: `selectedAsDefault` credential metadata with at most one default per provider, atomic typed `selectDefault`/`clearDefault`, `rename` without re-sealing the secret, no silent promotion, and version 2 vault index with version 1 read compatibility and host-JVM tests (ADR-0052)
+- [x] P5.5 Global AI defaults and task overrides: Compose-free routing configuration contract, app-private atomic `data.ai.FileAiRoutingStore` with versioned JSON, provider and credential validation against the registry and vault, task-override-first resolution with no silent fallbacks, and focused host-JVM tests (ADR-0053)
+
+## P5.5 verification
+- `AiRoutingModelsTest`: 3/3 passed; `AiRoutingServiceTest`: 10/10 passed (13/27 host-JVM); `AiRoutingCodecTest`: 5/5 passed; `FileAiRoutingStoreTest`: 4/4 passed (22/27 host-JVM): 3 task-kind enumeration tests, 13 routing and override resolution tests, 5 codec round-trip/fail-closed/unknown-field tolerance tests, 4 file-store round-trip/restart/write-failure tests; no health status, no network, no usage guardrail, no UI, no dependency, no IR/Room schema change; corrupt/unreadable/oversized files read as `null` and write failures return `false` without overwriting stored data; focused unit tests passed, debug build, androidTest compile and lint all passed (0 errors, no findings in new routing files; 11 pre-existing dependency/version/icon/TableEditor findings remain).
+- `:app:assembleDebug`: passed. `:app:assembleDebugAndroidTest`: passed (existing instrumented Keystore test still compiles; not executed because no device/emulator is attached). `:app:lintDebug`: passed with 0 errors and no findings in the changed routing files (11 pre-existing dependency/version/icon/TableEditor findings remain).
+- Full `:app:testDebugUnitTest`: not run; known pre-existing P4.1 PDF test failures and `TableEditorTest` failures remain. P5.5 is routing-configuration-domain only: no health status/last-tested time (P5.6), usage guardrail (P5.7), network client, concrete provider adapter, model catalog parsing, key selection, default-promotion, request preview, retry policy, UI, dependency, Room or IR schema change. The vault/store is never called from UI or feature screens; AI remains absent from the working app. No device/emulator verification is needed because no transport or UI exists.
+
+## P5.4 verification
+- `ApiKeyVaultModelsTest`: 7/7 passed; `ApiKeyVaultCodecTest`: 7/7 passed; `FileApiKeyVaultTest`: 29/29 passed (43/43 host-JVM): credential default metadata, v2 default round trip, version 1 legacy decode without defaults, missing/unsupported/malformed version rejection, duplicate-default-per-provider fail-closed decoding with distinct-provider defaults allowed, single-default-per-provider selection and switching with provider isolation and restart persistence, no-op selection/clearing without index writes, clearing one provider preserving another provider's default, rename trimming/bounding/timestamp rules without touching the encrypted blob or default flag, invalid-label and unknown-id rejection without writes, negative-clock rename failure, default retention only for the same provider on update, delete leaving no default and promoting nothing, corrupt-index fail-closed selection/clear/rename, write-failure state retention and version 1 index upgrade on write.
+- `:app:assembleDebug`: passed. `:app:assembleDebugAndroidTest`: passed (existing instrumented Keystore test still compiles; not executed because no device/emulator is attached). `:app:lintDebug`: passed with 0 errors and no findings in the changed vault files (11 pre-existing dependency/version/icon/TableEditor findings remain).
+- Full `:app:testDebugUnitTest`: not run; known pre-existing P4.1 PDF test failures and `TableEditorTest` failures remain. This task is domain/data only: no health status or last-tested timestamp (P5.6), global defaults/task overrides (P5.5), network client, concrete provider adapter, usage guardrail, request preview, retry policy, UI, dependency, Room or IR schema change. Nothing calls the vault from a UI or feature, so AI remains absent from the working app. No device/emulator verification is needed because no transport or UI exists.
+
+## P5.3 verification
+- `AiModelCatalogModelsTest`: 5/5 passed; `AiModelCatalogServiceTest`: 7/7 passed; `AiModelCatalogCodecTest`: 4/4 passed; `FileAiModelCatalogStoreTest`: 4/4 passed (20/20 host-JVM): catalog display-name/version/timestamp/model bounds, user-entered origin labels with rejected declared capabilities, discovery result validation, query search/capability filtering (unknown and user-entered capabilities excluded) and favorites/recent ordering, state provider/unique/limit invariants, service refresh with clock/TTL and preserved metadata, unsupported descriptor/adapter/discovery outcomes without cache changes, provider-failure passthrough, unregistered provider and credential mismatch rejection, uncached-success reporting and invalid clock rejection, user-entered/favorite/recent updates with limits and storage failures, cancellation propagation, codec round trip/determinism/unknown-field tolerance/fail-closed invalid decoding, and file-store round trip, restart persistence, provider isolation, corrupt/unsupported/oversized fail-closed reads and write failure.
+- `:app:assembleDebug`: passed. `:app:lintDebug`: passed with 0 errors, 9 existing warnings and 2 existing hints (no findings in new catalog files). `:app:assembleDebugAndroidTest` was not rerun because no Android test changed; the catalog has no UI or transport.
+- Full `:app:testDebugUnitTest`: not run; known pre-existing P4.1 PDF test failures and `TableEditorTest` failures remain. The catalog is domain/data only: no network client, concrete provider adapter, provider endpoint parsing, health/status check, key selection/default, global defaults/task overrides, usage guardrail, request preview, retry policy, UI, dependency, Room or IR schema change. Nothing calls the catalog service yet, so AI remains absent from the working app. A corrupt `catalog.json` returns empty state and rebuilds on the next write, so user-entered IDs, favorites and recent entries can be lost on corruption; no device/emulator verification is needed because no transport or UI exists.
+
+## P5.2 verification
+- `AiProviderModelsTest`: 11/11 passed; `AiProviderRegistryTest`: 6/6 passed (17/17 host-JVM): model id and descriptor validation, bounded text/image message parts with defensive byte copies and redacted formatting, generation parameter bounds, request message/timeout/total-content limits and derived capabilities (including JSON-schema structured output), JSON-schema format validation, auth/request secret redaction, token-usage invariants, error-message bounds, response/result/stream invariants, registry exact lookup with no fallback, duplicate-provider rejection, capability queries, missing-capability helpers, fake adapter success/unsupported/failure/stream passthrough and coroutine cancellation propagation.
+- `:app:assembleDebug`: passed. `:app:assembleDebugAndroidTest`: passed. `:app:lintDebug`: passed with 0 errors, 9 existing warnings and 2 existing hints (no findings in new provider files).
+- Full `:app:testDebugUnitTest`: not run; known pre-existing P4.1 PDF test failures and `TableEditorTest` failures remain. The provider contract is Compose-free domain only: no network client, concrete provider adapter, built-in model catalog, discovery, health check, key selection/default, usage guardrail, request preview, retry policy, UI, dependency, Room or IR schema change. Nothing calls the contract, so AI remains absent from the working app; no device/emulator verification is needed because no transport or UI exists.
+
+## P5.1 verification
+- `ApiKeyVaultModelsTest`: 7/7 passed; `ApiKeyVaultCodecTest`: 5/5 passed; `FileApiKeyVaultTest`: 18/18 passed (30/30 host-JVM): provider/credential id and label/secret validation, secret redaction and masking, encrypted index codec, round trip/restart persistence, update replacement with preserved creation time, multiple keys per provider, delete, invalid-input rejection without writes, cipher failure, tampered/missing blobs, unavailable cipher, corrupt/unsupported index fail-closed behavior without modifying stored files, orphan/temp cleanup, credential limit and negative clock.
+- `:app:assembleDebug`: passed. `:app:assembleDebugAndroidTest`: passed. `:app:lintDebug`: passed with 0 errors, 9 existing warnings and 2 existing hints (no findings in new vault files).
+- `AndroidKeystoreSecretCipherInstrumentedTest` compiled in `:app:assembleDebugAndroidTest` but was not executed: `adb devices -l` reported no attached device/emulator. Real Android Keystore key generation, IV handling, authentication failure and on-device vault wiring remain device-unverified.
+- Full `:app:testDebugUnitTest`: not run; known pre-existing P4.1 PDF test failures and `TableEditorTest` failures remain. The vault is domain/data only: no UI, provider adapter, model catalog, health status, default selection, network code, encrypted credential export, Room/IR schema or dependency change. A corrupt index emits an empty metadata list to Flow collectors while save/reveal/delete fail closed with `STORAGE_FAILURE`; status/last-tested/default fields are deferred to P5.4/P5.6, and no secret is logged, exported or included in backup.
+
+## P4.5 verification
+- `ExportFidelityReportTest`: 3/3 passed (actual HTML converted/approximated/preserved-only/lost report with document notice, clean lossless report and verification gates, synthetic mixed-notice/type-count/unlinked-notice report and formatter privacy).
+- `:app:assembleDebug`: passed.
+- `:app:lintDebug`: passed with 0 errors, 9 existing warnings and 2 hints (no findings in new fidelity files).
+- Full `:app:testDebugUnitTest`: not run; known pre-existing P4.1 PDF test failures and `TableEditorTest` failures remain. The fidelity report is domain-only and not yet wired to UI/export flows; classification relies on engine-emitted notices and exported type counts, approximated elements are not individually guaranteed exported, and unexplained unexported elements are conservatively reported as lost. No dependency, IR/Room schema, UI or navigation change.
+
+## P4.4 verification
+- `HtmlExportEngineTest`: 7/7 passed; `MarkdownExportEngineTest`: 6/6 passed (semantic text, lists, tables, images, escaping, unsafe links, unsupported reporting, limits, validators, cancellation).
+- `:app:assembleDebug`: passed.
+- `:app:lintDebug`: passed with 0 errors, 9 existing warnings and 2 hints (no findings in new export files).
+- Full `:app:testDebugUnitTest`: not run; known pre-existing P4.1 PDF test failures and `TableEditorTest` failures remain. HTML/Markdown styling and fixed-layout fidelity are approximate and the exporters are not yet wired to any UI/export flow.
+
+## P4.3 verification
+- `PptxExportEngineTest`: 13/13 passed (including comprehensive package, flow/hybrid pagination, charts, images, unsupported reporting, limits, cancellation, validator negative cases and PPTX import round trip).
+- `DocxExportEngineTest`: 7/7 passed after extracting `ExportPngEncoder`.
+- `:app:assembleDebug`: passed.
+- `:app:lintDebug`: passed with 0 errors, 9 existing warnings and 2 hints (no findings in new export files).
+- Full `:app:testDebugUnitTest`: not run; known pre-existing P4.1 PDF test failures and `TableEditorTest` failures remain. PPTX theme/font fidelity is approximate and the exporter is not yet wired to any UI/export flow.
+
+## P4.1/P4.2 verification
+- `DocxExportEngineTest`: 7/7 passed.
+- `:app:assembleDebug`: passed.
+- `:app:lintDebug`: passed with 0 errors, 9 existing warnings and 2 hints.
+- Full `:app:testDebugUnitTest`: did not pass because of known P4.1 PDF export test failures and pre-existing TableEditorTest failures; no DOCX export test failures remained.
+
+## P0.1 verification
+- `:app:assembleDebug` passed (AGP 9.5.3, Gradle 9.6.0, JDK 25 runtime, JVM target 17).
+- APK verified: package `com.universaldocumentstudio.app`, version 0.1.0, minSdk 26, targetSdk 37, launchable `MainActivity`.
+- Toolchain baseline recorded in `docs/DECISIONS/ADR-0002-toolchain-baseline.md`.
+
+## P0.2 verification
+- Added tokenized color roles, full Material typography scale, spacing tokens and balanced/rounded/expressive shape profiles.
+- Added a live preview shell for system/light/dark modes, dynamic color, shape profiles, color roles, typography and shape tokens. Preview state is intentionally temporary and labeled as unsaved.
+- `:app:testDebugUnitTest` passed: 10 tests, 0 failures, including contrast checks (4.5:1 text, 3:1 outline) and token ordering.
+- `:app:assembleDebug` and `:app:assembleDebugAndroidTest` passed.
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed: 4 host-side previews (light, dark, expressive shapes, 1.3x large text); references committed under `app/src/screenshotTestDefaultDebug/reference/`.
+- `:app:lintDebug` passed: 0 errors, 4 warnings (newer Gradle/Kotlin/screenshot-engine versions available; adaptive-icon `-v26` folder required by AAPT).
+- Design-system decisions recorded in `docs/DECISIONS/ADR-0004-design-system-foundation.md`.
+
+## P0.3 verification
+- Added `com.universaldocumentstudio.app.domain.ir` with no Compose or Android UI imports: `DocumentIr`, source/settings/metadata/revision types, sections, pages, assets and element payload families.
+- Added common element fields (`id`, `type`, `parentId`, `order`, `layoutMode`, `bounds`, `style`, `sourceMapping`, `confidence`, `editability`, `extensions`), source coordinates/units, raw OCR text, style extensions and external asset references.
+- Added `DocumentIrJson`, `DocumentIrCodec`, schema-version gating, `SchemaMigration`/`IrMigrator` and typed errors for missing/newer versions and missing migrations.
+- Added `DocumentIrValidator` for duplicate IDs, unknown parent/asset references, payload/type mismatches, invalid confidence and invalid bounds/page sizes.
+- `:app:testDebugUnitTest` passed: 32 tests, 0 failures (22 new IR tests).
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed; lint reports 0 errors and 6 warnings (version-update notices plus the existing adaptive-icon `-v26` folder).
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed: 4 previews unchanged.
+- Documentation: `docs/specs/DOCUMENT_IR.md`, `docs/DECISIONS/ADR-0005-document-ir-v1.md`, `docs/DEPENDENCIES.md` and `gradle/libs.versions.toml`.
+
+## P0.4 verification
+- Added SAF intake in `com.universaldocumentstudio.app.domain.intake`, `data.intake` and `ui.intake`: `SourceFormat`, `IntakePolicy`/`IntakeSource`/`IntakeResult`, `FileSignatureDetector`, `SourceValidator`, `SourceIntakeService`, `SafSourceReader`, `LocalSourceStore`, `FileIntakeViewModel` and `FileIntakeScreen`.
+- Accepts PDF, DOCX, PPTX, PNG, JPEG, WEBP, TIFF and plain text; rejects empty, oversized (>200 MiB), unsupported and signature-conflicting selections with typed reasons.
+- Copies each selection once into `filesDir/sources/<id>/original.<ext>` with a hard byte limit, SHA-256 digest, atomic move and read-only flag; metadata persists in `sources/index.json`.
+- Root screen now opens the intake flow; English and provisional Myanmar strings, semantic labels and test tags added.
+- `:app:testDebugUnitTest` passed: 62 tests, 0 failures (30 new intake tests).
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed: 6 previews (4 unchanged design previews plus empty/registered/rejected intake previews); references committed.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed; lint reports 0 errors and 8 warnings (version-update notices plus the existing adaptive-icon `-v26` folder).
+- Physical-device verification on a Redmi Note 13 5G (Android 15) over wireless ADB: installed and launched; imported real PDF, TXT and DOCX selections; rejected a ZIP payload declared as PDF; confirmed the registry entries, read-only `0400` original file, and that the stored SHA-256 matches the source byte-for-byte.
+- Documentation: `docs/DECISIONS/ADR-0006-saf-document-intake.md` and `docs/DEPENDENCIES.md`.
+
+## P0.5 verification
+- Added a test-only instrumented feasibility probe at `app/src/androidTest/java/com/universaldocumentstudio/app/spike/pdf/PdfFeasibilityProbeTest.kt`; no production PDF UI or parser was added.
+- Added a reproducible synthetic corpus generator (`tools/pdf_spike/generate_corpus.py`) and four committed PDF assets: two-page text, links, image-only and AES-256 encrypted. The probe also generates text, 40-page, image-only, large-page and corrupt PDFs at runtime.
+- Probed two external public PDFs without committing them: W3C dummy (1 page) and arXiv 1706.03762v7 (15 pages, 2.2 MB).
+- On the Redmi Note 13 5G (Android 15, API 35, S extension 13), the probe passed: page count/size, text extraction, search, line selection, links, rendering, AES-256 password handling and graceful rejection of empty/random/truncated PDFs.
+- `getTextContents()` returned text but empty bounds on every sample; `searchText()`/`selectContent()` returned valid line bounds (56/56 lines on the arXiv first page, 149 ms). Image APIs expose alt text only, not image bytes or embedded fonts.
+- Rendering was fast: 0-6 ms for a 595x842 page and 20 ms for a 2000x3000 page at 1080x1620. Complex text extraction raised PSS by about 16 MB; render peak was about 18 MB above baseline and stayed about 13 MB above baseline after close. Six open/render/close cycles stayed around 123-124 MB with no OOM.
+- API tiers recorded: API 35+ full rewritten renderer (feature-flagged text), API 30-34 `PdfRendererPreV` with S extension >= 13 (compile-verified only), API 26-29 legacy render-only. API 26-29 must degrade explicitly or use OCR/another parser.
+- Documentation: `docs/spikes/PDF_FEASIBILITY.md`, `docs/DECISIONS/ADR-0007-pdf-platform-renderer.md` and `docs/DEPENDENCIES.md`.
+- No new production dependency was added. PDFBox-Android was desk-rejected (last release 2023, vulnerable transitive BouncyCastle); a maintained PDFium wrapper is deferred to P2.4 if original assets/fonts are required.
+
+## P0.6 verification
+- Added a spike-only, Compose-free DOCX pipeline in `com.universaldocumentstudio.app.spike.docx`: package reader (`java.util.zip.ZipFile`), SAX document/styles/core-properties parsers and a Document IR v1 mapper. No production DOCX UI, export or dependency was added.
+- Added a deterministic raw-OOXML corpus generator (`tools/docx_spike/generate_corpus.py`) and two committed samples (basic paragraphs/styles/heading/link/list/table/PNG/unknown parts; mixed Myanmar-English/footnote/comment/OMML/content-control/vertical-merge/landscape). Negative cases are generated in tests.
+- Mapping: heading styles via `styles.xml`, runs with bold/italic/underline/font/size/colour, hyperlinks, numbered paragraphs, tables with `gridSpan` and recorded `vMerge`, inline images as external assets (MIME, size, SHA-256, PNG dimensions), page size in points and core metadata. Every element carries a source mapping.
+- Unknown/unmodeled parts are reported and can be preserved byte-for-byte with SHA-256; unsupported structures are reported as typed codes. Safety limits reject path traversal, entry-count/size abuse, compression-ratio bombs and missing/malformed main parts; DTDs and external entities are disabled.
+- `:app:testDebugUnitTest` passed: 74 tests, 0 failures (12 new DOCX tests). IR validator reported 0 issues and the basic IR round-tripped through the JSON codec.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest`, `:app:testDebugScreenshotTestDefaultTestSuite` and `:app:lintDebug` passed; lint reports 0 errors, 8 warnings (version-update notices plus the adaptive-icon `-v26` folder).
+- Instrumented `DocxFeasibilityProbeTest` passed on the Redmi Note 13 5G (Android 15, API 35): basic 4.4 KB DOCX imported in 103 ms cold, mixed sample in 11 ms; generated 2,800-paragraph/147k-character DOCX imported in 352 ms with PSS 110.5 MB -> 113.5 MB; six repeated imports grew PSS 114.6 MB -> 115.8 MB with no OOM.
+- Library evaluation: Apache POI/poi-on-android rejected (StAX/java.awt workarounds, shaded jar, large transitive surface), docx4j rejected (stale Android support, JAXB weight), java-mammoth 1.13.0 rejected as primary (HTML intermediate, lost unknown parts/mappings, past traversal CVE). No dependency added.
+- Android instrumentation APK installation required manual `adb install` because MIUI intermittently rejects Gradle's streamed install with `INSTALL_FAILED_USER_RESTRICTED`.
+- Documentation: `docs/spikes/DOCX_FEASIBILITY.md` and `docs/DECISIONS/ADR-0008-docx-native-ooxml-parsing.md`.
+
+## P0.7 verification
+- Added a spike-only, Compose-free PPTX pipeline in `com.universaldocumentstudio.app.spike.pptx`: native package reader (`java.util.zip.ZipFile`), SAX presentation/slide/chart parser and a Document IR v1 mapper. No production PPTX UI, renderer, editor, exporter or dependency was added.
+- Added a deterministic raw-PresentationML corpus generator (`tools/pptx_spike/generate_corpus.py`) and one committed 10,244 B/22-part sample covering slide order and 16:9 size, master/layout/theme rels, title/body text, bullets, filled shape, picture, grouped shapes, bar chart, table, notes, hidden slide, media clip, transition/animation and `customXml`. Negative cases are generated in tests.
+- Mapping: slides become fixed-layout pages with `ppt/slides/slideN.xml` source mappings; title placeholders become headings; runs keep bold/italic/underline/size/colour; preset shapes keep geometry, fill and stroke; group child coordinates are transformed into slide coordinates; pictures become external assets (MIME, size, SHA-256, PNG dimensions); chart parts map kind/title/categories/series/values; tables map rows/cells.
+- Unsupported features are reported as typed codes (`SLIDE_LAYOUT_NOT_APPLIED`, `THEME_NOT_APPLIED`, `NOTES_SLIDE_NOT_IMPORTED`, `HIDDEN_SLIDE`, `MEDIA_CLIP`, `SLIDE_TRANSITION`, `ANIMATION`, `SLIDE_FIELD`, `SMARTART`, `OLE_EMBEDDED`, `EXTERNAL_IMAGE`). Unknown parts (layouts, masters, themes, notes, custom XML) are reported and preservable byte-for-byte with SHA-256.
+- Package safety: 4,096 entries, 64 MiB per entry, 256 MiB total, 200:1 compression ratio above 1 MiB, 32M text characters and 2,000 slides; entry-name traversal/absolute/backslash checks; DTDs and external entities disabled.
+- `:app:testDebugUnitTest` passed: 91 tests, 0 failures (17 new PPTX tests: 7 extraction/preservation, 10 safety guards). IR validator reported 0 issues and the document round-tripped through the JSON codec.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest`, `:app:testDebugScreenshotTestDefaultTestSuite` and `:app:lintDebug` passed; lint reports 0 errors, 8 warnings (version-update notices plus the adaptive-icon `-v26` folder).
+- `PptxFeasibilityProbeTest` (corpus assertions, 80-slide/1,600-text-element generated deck, six repeated imports with PSS sampling) compiled but was **not executed**: no Android device/emulator was attached and the previous wireless endpoint was offline. No Android performance or memory claim is made for PPTX.
+- Library evaluation: Apache POI/XSLF and docx4j rejected for the same Android StAX/`java.awt`/XMLBeans/JAXB reasons recorded for DOCX; commercial SDKs rejected for licensing and IR control. No dependency added.
+- Documentation: `docs/spikes/PPTX_FEASIBILITY.md` and `docs/DECISIONS/ADR-0009-pptx-native-ooxml-parsing.md`.
+
+## P0.8 verification
+- Added a reproducible synthetic Myanmar OCR corpus and harness under `tools/ocr_bench/` (not shipped in the APK): `generate_corpus.py` renders with headless Chrome/Noto Sans Myanmar (HarfBuzz shaping), `benchmark_tesseract.js` runs Tesseract LSTM via tesseract.js, and `score_results.py` computes NFC CER/WER. No production OCR code, UI or dependency was added.
+- Corpus: 10 committed PNGs (clean Myanmar, mixed Myanmar/English, stacked marks, English control, small text, low resolution, blur, JPEG/noise, 3° rotation, low contrast) plus `metadata.json` with ground truth. No private documents used.
+- Candidate survey: Tesseract 5 + Tesseract4Android 4.9.0 (Apache-2.0, Tesseract 5.5.1, custom `tessdata`) is the only ready-made offline Myanmar recognizer found. ML Kit Text Recognition v2 supports Latin/Chinese/Devanagari/Japanese/Korean only; PaddleOCR PP-OCRv5/v6 and EasyOCR do not ship a Burmese model.
+- Benchmark (desktop WASM, not Android): `tessdata_fast/mya` 4.64 MB + `eng` 4.11 MB; Myanmar `psm 3`/`psm 6` mean CER 30.8%, WER 38.1%, confidence 61.7% over 9 samples; `mya+eng` CER 14.0% on the single mixed sample; English control CER 0.0%. `psm 6` produced identical text. `tessdata_best` failed to initialize in this tesseract.js build (`DotProductSSE`), so it was not scored.
+- Error analysis: spurious lines formed from detached medials/marks, missing/variant combining marks, and uncalibrated confidence. The clean render was worse than the blurred variant, showing preprocessing changes segmentation materially; no blanket preprocessing rule is adopted.
+- No Android latency, memory, model download or Tesseract4Android packaging measurement is claimed; no device/emulator was attached.
+- Documentation: `docs/spikes/MYANMAR_OCR_FEASIBILITY.md`, `docs/DECISIONS/ADR-0010-myanmar-ocr-candidate.md` and `tools/ocr_bench/BENCHMARK.md`.
+
+## P0.9 verification
+- Added a spike-only, Compose-free rich text layer in `com.universaldocumentstudio.app.spike.text`: Myanmar-aware cluster segmentation (medials/marks, U+1039 stacking, ZWSP/ZWNJ/ZWJ, emoji ZWJ and regional-indicator pairs), cluster-boundary snapping, script classification/runs, zero-width counting and NFC/NFD helpers; plus a plain-text document with non-overlapping bold/italic spans, cluster-safe style toggling, diff-based text replacement and a bounded undo/redo stack. No production editor, persistence or dependency was added.
+- Added a debug-only Material 3 Compose rich text screen and activity (`ui.spike.richtext` / `spike.text.RichTextSpikeActivity`): `OutlinedTextField` with `KeyboardType.Text`, Bold/Italic `FilterChip`s, Undo/Redo, sample/clear actions and live code-unit, code-point, cluster, zero-width, script-run and snapped-selection measurements. It is not reachable from the release app or `MainActivity`.
+- Added 32 JVM tests (123 total, 0 failures) for segmentation, snapping, script runs, normalization, span normalization/toggling/remapping and history bounds; added an instrumented Compose probe for cluster counting, snapped bold and undo/redo state.
+- Measured on the host JVM: မြန်မာ is 6 code units but 3 clusters; `BreakIterator` split a Myanmar vowel sign (`0,2,4,5,6`) and a virama stack (`0,2,3`), so the app must own its segmentation rules. NFC composes U+1025 U+102E into U+1026, changing offsets by one.
+- Not measured: no device or emulator was attached, so the instrumented probe compiled but did not run. Myanmar IME composition, caret/backspace behaviour, autocorrect, TalkBack, typing latency, recomposition cost and on-device rendering remain unverified.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed; lint reports 0 errors and 8 warnings. Screenshot tests were not rerun because no committed preview changed and no new reference was added.
+- Documentation: `docs/spikes/RICH_TEXT_EDITING.md` and `docs/DECISIONS/ADR-0011-rich-text-editing.md`.
+
+## P0.10 verification
+- Audited the resolved build rather than the catalog: `releaseRuntimeClasspath` resolved 106 modules, `debugUnitTestRuntimeClasspath` 115 and `debugAndroidTestRuntimeClasspath` 103 through Gradle. No version conflict, forced version or dependency substitution is in use.
+- Licenses measured from local POM/Gradle-module metadata and packaged artifacts: 86 runtime modules declare Apache-2.0, 5 more ship an Apache-2.0 `LICENSE.txt`, and 15 publish neither locally (small AndroidX POMs without `<licenses>`, `kotlinx-coroutines`, `org.jetbrains:annotations`, `jspecify`, and the empty Guava `listenablefuture` stub). No GPL/AGPL, proprietary or commercially restricted runtime dependency; JUnit 4.13.2 is EPL-1.0 and test-only.
+- APK size baseline from fresh builds: release 9,482,192 B (9.0 MiB) unminified/unsplit with 8,592.3 KB compressed DEX, 530.6 KB `resources.arsc` and 34.8 KB native libs; debug 14,013,118 B with 13 DEX files. `apkanalyzer` attributes 9.32 MB of 11.35 MB DEX bytes to `androidx` (Compose 7.65 MB, Material 3 2.63 MB), 0.93 MB to Kotlin, 0.67 MB to kotlinx and 0.37 MB to app code.
+- Update check (lint, configured repositories): Gradle 9.6.0 -> 9.9.4, Kotlin 2.2.10 -> 2.5.0, serialization 1.9.0 -> 1.13.0, coroutines 1.9.0 -> 1.11.0, screenshot engine alpha16 -> alpha17. Compose BOM 2026.12.00, Material 3 1.5.0, Activity 1.13.0, Core 1.19.1, Lifecycle 2.11.1 and AndroidX Test versions are current. All updates were deliberately deferred to dedicated tasks; P0.10 changed no version.
+- Noted compatibility drift: Compose 1.13.1 selects `kotlin-stdlib` 2.2.20 while the Kotlin plugin is pinned at 2.2.10; no conflict was reported but both must be aligned on upgrade. Only one native library ships (`androidx.graphics.path`, 4 ABIs).
+- Gaps recorded, not solved: no automated CVE/advisory scan or Gradle dependency verification; release build has R8/resource shrinking/per-ABI splits disabled; 15 modules lack local license metadata and need confirmation when a `NOTICES` file is generated; screenshot engine remains alpha.
+- `:app:assembleDebug`, `:app:assembleRelease` and `:app:lintDebug` passed; lint reports 0 errors and 8 warnings (7 version-update notices, 1 unnecessary `-v26` resource folder). No code, test or dependency changed.
+- Documentation: `docs/DEPENDENCIES.md` rewritten as the measured P0.10 audit. No ADR was needed because no decision changed.
+
+## Documentation status
+All documentation was reviewed and synchronized at P0.9 (2026-12-13); the dependency register, README, STATUS, CHANGELOG and ROADMAP were refreshed at P0.10 and P0.11, and P0.12 updated the layout/table/math specs, spike report, ADR-0013, CHANGELOG, ROADMAP and task prompts. P0.13 updated the OCR/handwriting spec, spike report, ADR-0014, CHANGELOG, ROADMAP, README, dependency register and task prompts. The post-P0.13 startup/intake feedback fix added ADR-0015 and updated the design-system spec, README, dependency register, CHANGELOG and STATUS. P0.14 added ADR-0016, the confidence/correction UX spike report, and updated the confidence and human-correction specs, README, CHANGELOG, ROADMAP and task prompts. P0.15 added ADR-0017, the extraction-benchmark design report, and updated the benchmarking spec, README, CHANGELOG, ROADMAP and task prompts; Phase 0 is now complete. P1.1 added ADR-0018 and updated the design-system spec, architecture, README, CHANGELOG, ROADMAP and task prompts. P1.2 added ADR-0019 and updated the architecture, dependency register, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.3 added ADR-0020 and updated the design-system spec, architecture, test strategy, README, CHANGELOG, ROADMAP and task prompts. P1.4 added ADR-0021 and updated the architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P1.5 added ADR-0022 and updated the settings spec, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts; Phase 1 is now complete. P2.1 added ADR-0023, P2.2 added ADR-0024, P2.3 added ADR-0025 and P2.4 added ADR-0026; they updated the DOCX/PPTX feasibility reports, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P2.5 added ADR-0027 and updated the OCR language-pack spec, architecture, test strategy, dependency register, README, CHANGELOG, ROADMAP and task prompts. P2.6 added ADR-0028 and updated the OCR/handwriting sp... [truncated] P2.14 added ADR-0036 and updated `docs/specs/DOCUMENT_IR.md`, `CONFIDENCE_UNCERTAINTY.md`, `HUMAN_CORRECTION.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG, ROADMAP and task prompts. The production IR is now schema v2 with versioned confidence, provenance and uncertainty regions.
+
+P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_UNCERTAINTY.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, README, CHANGELOG, ROADMAP and task prompts. Review/correction state is now production, Compose-free, file-backed and auditable, with a Material 3 review screen pending navigation wiring. P5.1 added ADR-0049 and updated the AI/BYOK, security and backup specs, architecture, test strategy, dependency register, STATUS, CHANGELOG, ROADMAP and task prompts. P5.2 added ADR-0050 and updated `docs/specs/AI_BYOK.md`, `docs/SECURITY_PRIVACY.md`, `docs/ARCHITECTURE.md`, `docs/TESTING/TEST_STRATEGY.md`, `docs/DEPENDENCIES.md`, STATUS, CHANGELOG, ROADMAP and task prompts. P5.3 added ADR-0051 and updated the same AI/status/roadmap/task-prompt documentation set. P5.4 added ADR-0052 and updated the AI/security/architecture/test/dependency/status/roadmap/task-prompt documents. P5.5 added ADR-0053 and updated AI, status, roadmap and task-prompt documents.
+
+## Current blockers
+- No Android emulator/AVD is available. The Compose test-host suites still cannot run on the Redmi Note 13 5G, but the plain `AndroidJUnitRunner` Room, WorkManager and DataStore suites were executed over USB on 2026-12-14 (12/12 passed).
+- On the physical Redmi Note 13 5G, MIUI blocks the Compose test host activity launch (`androidx.activity.ComponentActivity`, "Permission Denied Activity"), so the Compose instrumented suite hangs; manual end-to-end SAF verification was used instead. Plain `AndroidJUnitRunner` tests that do not launch `createComposeRule` work on this device, as demonstrated by the P0.5 PDF probe.
+- `PdfRendererPreV` for API 30-34 is compile-verified only; no API 30-34 device or emulator was available to execute it.
+- The P0.7 PPTX probe is compile-verified only: no device/emulator was attached during the task. Its Android timing and memory numbers are therefore unmeasured.
+- The P0.5 corpus is synthetic plus two public PDFs. Real-world scanned, low-quality, complex-layout and Myanmar PDFs still need a dedicated fidelity and performance corpus.
+- The P0.6 DOCX corpus is synthetic raw OOXML plus a generated stress package. Real-world Word, Google Docs, LibreOffice, bilingual, tracked-change, header/footer and malformed DOCX files are still needed before claiming compatibility. Headers/footers, notes, comments, numbering definitions, style inheritance, vertical-merge resolution and content-control semantics are not modeled yet.
+- The DOCX and PPTX production engines dispatch parsing to IO with cancellation and progress; the debug-only P0.6/P0.7 spikes remain caller-thread prototypes and must not be used for production imports.
+- The P2.3 PPTX engine is verified only against the synthetic corpus: real PowerPoint, Google Slides and LibreOffice files, theme/layout inheritance, backgrounds, effects, freeform geometry, hyperlinks, merged tables, notes content, chart workbook data, strict z-order and embedded table/chart extraction remain unmodeled. No device/emulator was attached, so Android timing, PSS and rendering are unmeasured.
+- P2.4 extracts inline DOCX and non-media PPTX pictures into external assets, but SVG/EMF/WMF/ICO are stored without rasterization or dimensions, TIFF dimensions are not parsed, JPEG header scanning is bounded to 1 MiB, EXIF orientation and image decoding/cropping are not handled, DOCX anchored placement, table-cell images and standalone image parts are reported rather than extracted, and the synthetic corpus does not prove real-world Office interoperability. No device/emulator was attached, so instrumentation compiled but was not run.
+- The OCR pack manager still ships no pack and no downloader, and source/license review of any real `traineddata` payload is future work. Removal dependency warnings require a caller-supplied `OcrPackDependencyChecker`; projects are not yet linked to packs, so the shipped default reports no dependents. A corrupt `pack-index.json` falls back to an empty install list and leaves orphan payload files, and a crash between the payload move and the index commit can orphan a verified payload.
+- The PPTX spike is partial: layout/master inheritance, theme colours/fonts, backgrounds, effects, freeform geometry, hyperlinks, merged-table resolution, notes content, chart workbook data and strict z-order are not modeled. The corpus is synthetic; real PowerPoint/Google Slides/LibreOffice files are still needed before claiming compatibility.
+- The P0.8 Myanmar OCR benchmark is synthetic (one font, four ground-truth texts) and ran on desktop WASM, not native Android. Tesseract's 30.8% mean CER is far above a shippable threshold; real scans, multiple fonts, camera captures and handwriting still need a dedicated corpus. `tessdata_best` and Tesseract4Android native timing remain unmeasured.
+- P2.7 wires the Myanmar `mya` path and mixed `mya+eng` companions, but no Burmese accuracy, latency, memory or confidence-calibration number was measured on a device; the committed `mya.traineddata`/`eng.traineddata` are still not shipped or downloaded. The 60% low-confidence review threshold is a product policy, not calibrated accuracy, and two companion packs that map to one traineddata code collapse to the first staged payload.
+- P2.8–P2.12 are host-JVM verified only. P2.12 wraps an unsupported-only maths contract/coordinator around the P0.12 equation fixtures; no recognition engine or on-device measurement is claimed. P2.10 adds replaceable region-classifier and reading-order interfaces and classifies only top-margin `HEADING`, bottom-margin `FOOTER`, whitespace-grid `TABLE`, centred `EQUATION` priors and body `COLUMN` blocks; it does not classify text blocks, figures or running header/footer semantics, recognize maths or text, or handle skew, vertical, overlapping/irregular or Burmese/mixed-script layouts. Thresholds are calibrated only on the synthetic P0.12 corpus. P2.11 adds simple axis-aligned inferred spans and explicit covered grid slots, but empty cells and merged cells are indistinguishable from ink alone, so a single adjacent anchor can be a false inference. Ruled/bordered and nested tables, complex/irregular or split-cell semantics, header designation and cell text remain `Unsupported`/`Unknown`; confidence is always `Unknown`. No UI consumes the contracts yet. No Android device/emulator was attached, so the opt-in instrumented test compiled but was not executed and Android timing, PSS and decoder behavior remain unmeasured.
+- PaddleOCR/EasyOCR were not run because their published language/model sets exclude Burmese; ML Kit recognition excludes Myanmar by design.
+- The screenshot test engine is experimental and emits slow-render warnings on this machine; the suite still passes.
+- MIUI intermittently rejects streamed APK installs over USB/wireless ADB (`INSTALL_FAILED_USER_RESTRICTED`); retry or install manually with `adb install -r -t`.
+- The P0.9 rich text spike is host-JVM verified only: no device was available, so Myanmar IME composition, caret movement, backspace over marks, TalkBack, typing latency and on-device rendering are unmeasured. P3.3 requires a device-lab check with at least two Myanmar Unicode IMEs first.
+- The P0.12 layout/table/equation baseline is host-JVM verified only and its corpus is synthetic, single-font, horizontal and clean. Production layout integration is P2.10, simple table span inference is P2.11 and maths recognition remains P2.12. Skew, perspective, overlapping/vertical text, ruled and nested tables, complex/merged-cell spans beyond simple rectangles, Burmese/mixed-script layout and all maths recognition remain unmeasured. No layout, table or maths model was benchmarked on Android.
+- The P0.13 handwriting benchmark is desktop-only and small: 20 in-domain IAM English lines plus one Burmese sentence from 20 BHSD writers. Mixed print/handwriting, real scans, multiple styles/fonts, the full BHSD writer-disjoint test split and all Android latency, memory and model-pack cost remain unmeasured. No handwriting engine was adopted; the strongest open Myanmar candidate is non-commercial and not Android-ready.
+- The app still cannot view, parse or edit an imported document. An imported-document tap only opens a metadata sheet that states this limitation; no document content is rendered or fabricated. Viewing/editing remains later roadmap work.
+- P3.2 adds the renderer/virtualization layer but no Compose viewer consumes it, so the app still cannot display a document page. On-device PDF raster output, timing, PSS and password handling remain unverified; non-PDF sources report typed `SOURCE_TYPE_UNSUPPORTED`, and the platform renderer reopens the PDF per page.
+- The launch splash uses the light/night window background and a static icon; it does not apply dynamic color or a user-selected theme because user settings are not persisted yet.
+- The new Compose instrumented intake test compiles but cannot run on the available Redmi Note 13 5G for the same MIUI reason as the existing Compose suite; the splash, card tap, sheet dismissal and Refresh were verified manually on that device.
+- The P0.14 confidence/correction prototype is host-JVM and screenshot verified only: no device/emulator was attached, so on-device rendering, TalkBack, IME and the debug activity were not executed. Confidence calibration, real engine integration, persistence and versioned IR provenance remain unmeasured; sample data is synthetic.
+- P0.15 is design-only: no unified benchmark harness, golden corpus, threshold value or engine was implemented or adopted. The existing spike corpora remain synthetic/small, and no accuracy, latency, memory or calibration number is added by P0.15. Implementation is P2.16.
+- The P1.1 navigation shell is host-side and screenshot verified only: the instrumented shell test compiles but cannot run on the available Redmi Note 13 5G for the same MIUI Compose test-host reason, and no emulator is available. On-device rendering, TalkBack, the 600 dp rail transition and system Back behaviour remain unverified on hardware.
+- The P1.2 Room work is now device-verified for correctness but not performance: `ProjectDatabaseTest` (4 tests, in-memory CRUD/ordering/validation) and `ProjectSchemaTest` (1 test, `MigrationTestHelper` opening version 1 from the committed asset) passed on the Redmi Note 13 5G on 2026-12-14. No on-device latency or storage measurement was made. The schema is still version 1, so migration correctness remains unexercised until the first schema change.
+- The P1.2 schema is version 1 with no historical migration, so migration correctness is unexercised until the first schema change.
+- The P1.3 project management UI is now manually device-verified for its main path: create opened a Material 3 dialog, the project card rendered with its timestamp, it survived a force-stop/cold restart, and delete required confirmation and removed it (Redmi Note 13 5G, 2026-12-14). TalkBack traversal, focus order, validation/error dialogs, Myanmar name entry through a real IME and the write-failure retry path were still not exercised. The project list is not yet linked to imported documents, and deleting a project has no undo.
+- The P1.4 job framework is now device-verified for its main paths via `WorkManagerJobRepositoryTest` (4/4 passed on the Redmi Note 13 5G, 2026-12-14): handler success, missing handler, permanent failure and an exhausted retry budget. Cancellation, real backoff timing, progress persistence across process death and on-device performance were not exercised. No production job handler exists yet, so every enqueued job currently ends in `NO_HANDLER`; no progress or failure text is localized until a job surface exists. The handler registry is process-wide mutable state pending dependency injection, and finished WorkManager records are eventually pruned, after which `observe` emits null.
+- The P1.5 settings foundation is now device-verified via `DataStoreSettingsPersistenceTest` (3/3 passed on the Redmi Note 13 5G, 2026-12-14): defaults on a new file, update persistence to a real preferences file and reset. No screen consumes the settings yet. No screen or theme wiring consumes the repository yet, so persisted settings have no visible effect; sound, haptics and notification preferences are inert until their features exist. The DataStore dependency costs +678,678 B and +17 modules, and the size has not been re-measured with R8/shrinking enabled.
+- Library compatibility still has to be validated by later Phase 0 spikes.
+- P2.14 is host-JVM verified only: confidence calibration, threshold behavior on real engine output and migration of real v1 projects remain unmeasured. The 0.60 review threshold is an uncalibrated policy, not accuracy. Most producers still omit confidence or preserve the native `1.0`.
+- P2.15 review is host-JVM and screenshot verified only: there is no navigation entry or source-page renderer, no export engine consumes `ReviewResult` yet, and on-device rendering, TalkBack, IME, autosave/recovery and timing were not exercised. Only payload-compatible text roles can be reclassified; standalone uncertainty regions have no content to author; confidence remains uncalibrated.
+- The full JVM suite still stalls in the existing `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine`; P2.15 verified all other suites (524 tests across 66 suites) and did not change layout code. The full suite is not reported as passing.
+
+[read_files: showing lines 1-264 of 614. The window was shortened to stay under 50,000 characters. Lines over 2,000 characters are clipped; the clip marker is not part of the file. Use code_search to locate the part you need and read a window around it, or call read_files again with offset=265 to continue.]- [x] Agentic workflow and Git/GitHub rules defined
 - [x] Initial architecture and module boundaries documented
 - [x] Real-world extraction specifications added (preprocessing, quality, OCR/handwriting, layout, tables/figures, confidence, human correction, benchmarking)
 - [x] Feature specifications outlined
