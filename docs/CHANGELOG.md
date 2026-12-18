@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-18 - P4.3 PPTX export
+- Added `ExportFormat.PPTX`, `PptxExporter`, `PptxExportRequest`, `PptxExportResult`, `PptxExportLimits` and native `PptxExportEngine` writing bounded PresentationML packages with platform ZIP/XML APIs only.
+- Export supports fixed pages and flow sections (paginated with estimated element heights), text boxes with paragraphs/runs/lists/hyperlinks, rect/ellipse/line shapes, PNG images (embedded, deduplicated, bounded by pixel and count limits), tables (merged grid spans, header row, borderless style, captions) and cached bar/line/pie/area charts, backed by a native slide renderer in `PptxSlideRenderer.kt`.
+- Added `PptxOutputValidator` checking ZIP safety limits, required parts, XML well-formedness, content types, relationship targets and slide references.
+- Added honest notices/reporting for flow pagination, hybrid documents, element overflow/clamping, differing page sizes, out-of-bounds placements, unknown units, unsupported shapes/charts/elements, missing/oversized/over-limit images, group flattening, z-order clamping, fonts, tables and text approximations.
+- Extracted shared `ExportPngEncoder` from the DOCX exporter and reused it for PPTX media.
+- Added 13 focused host-JVM tests in `PptxExportEngineTest`; no dependency, IR schema, Room schema or navigation change.
+- Verification: `PptxExportEngineTest` 13/13 and `DocxExportEngineTest` 7/7 passed; `:app:assembleDebug` and `:app:lintDebug` passed (0 errors, 9 pre-existing warnings, 2 pre-existing hints). Full unit suite not run due to known pre-existing P4.1 PDF and `TableEditorTest` failures; exporter not yet wired to UI; theme/font fidelity approximate; no device/emulator verification.
+
 ## 2026-12-17 - P4.1/P4.2 PDF and DOCX export
 - Completed P4.1 PDF export and P4.2 DOCX export on native, offline-capable boundaries. PDF remains a Compose-free PDF 1.4 writer with paginated layout and structural validation; DOCX is a native OOXML ZIP package writer with document properties, styles, paragraphs, hyperlinks, tables and bounded PNG image embedding.
 - Added `domain.export.DocxExporter/DocxExportRequest/DocxExportResult/DocxExportLimits`, `data.export.DocxExportEngine`, and `DocxOutputValidator`. Export reports distinguish exported element counts from missing assets and unsupported shapes/charts/equations/annotations.

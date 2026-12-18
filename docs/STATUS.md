@@ -1,12 +1,13 @@
 # Project Status
 
-- Overall status: P4.1 PDF export and P4.2 DOCX export complete. P4.3 is the next original roadmap task; UI/UX audit and redesign specification UI.0 is complete.
+- Overall status: P4.1 PDF export, P4.2 DOCX export and P4.3 PPTX export complete. P4.4 is the next original roadmap task; UI/UX audit and redesign specification UI.0 is complete.
 - [x] P4.1 PDF export implementation: Compose-free PDF exporter converting Document IR to PDF with honest loss reporting, typed outcomes, and export limits
 - [x] P4.2 DOCX export implementation: native OOXML package writer for paragraphs, styles, tables, hyperlinks and bounded PNG images with typed outcomes and loss reporting
+- [x] P4.3 PPTX export implementation: native PresentationML package writer for slides, text, shapes, images, tables and supported charts with typed outcomes, limits and loss reporting
 
-- Current phase: Phase 4 - Export (P4.1/P4.2 complete), P4.3-P4.5 remaining; UI/UX redesign workstream (ADR-0044)
-- Current task: P4.2 DOCX export implementation complete
-- Last updated: 2026-12-17
+- Current phase: Phase 4 - Export (P4.1/P4.2/P4.3 complete), P4.4-P4.5 remaining; UI/UX redesign workstream (ADR-0044)
+- Current task: P4.3 PPTX export implementation complete
+- Last updated: 2026-12-18
 
 ## Completed
 - [x] Product decisions captured
@@ -63,6 +64,14 @@
 - [x] Complete UI/UX audit and redesign specification (UI.0, documentation only)
 - [x] P4.1 PDF export models, text engine, document writer, output validator, and export engine implemented
 - [x] P4.2 DOCX export native OOXML package writer, PNG image embedding, structural validator, typed outcomes and focused tests implemented
+- [x] P4.3 PPTX export native PresentationML package writer, shared PNG encoder, structural validator, typed outcomes and focused tests implemented
+
+## P4.3 verification
+- `PptxExportEngineTest`: 13/13 passed (including comprehensive package, flow/hybrid pagination, charts, images, unsupported reporting, limits, cancellation, validator negative cases and PPTX import round trip).
+- `DocxExportEngineTest`: 7/7 passed after extracting `ExportPngEncoder`.
+- `:app:assembleDebug`: passed.
+- `:app:lintDebug`: passed with 0 errors, 9 existing warnings and 2 hints (no findings in new export files).
+- Full `:app:testDebugUnitTest`: not run; known pre-existing P4.1 PDF test failures and `TableEditorTest` failures remain. PPTX theme/font fidelity is approximate and the exporter is not yet wired to any UI/export flow.
 
 ## P4.1/P4.2 verification
 - `DocxExportEngineTest`: 7/7 passed.

@@ -7,6 +7,7 @@ import com.universaldocumentstudio.app.domain.ir.ElementType
 enum class ExportFormat {
     PDF,
     DOCX,
+    PPTX,
 }
 
 /** Engine-level export failures. Content that cannot be represented is reported in [ExportReport]. */
@@ -184,4 +185,62 @@ sealed interface DocxExportResult {
 /** Replaceable, Compose-free DOCX export boundary. Implementations must not block the caller's UI. */
 interface DocxExporter {
     suspend fun export(request: DocxExportRequest): DocxExportResult
+}
+
+/** Limits applied before or during PPTX export to keep memory and output bounded. */
+data class PptxExportLimits(
+    val maxSlides: Int = 1_000,
+    val maxElements: Int = 100_000,
+    val maxOutputBytes: Int = 64 * 1024 * 1024,
+    val maxImagePixels: Long = 16_000_000L,
+    val maxImages: Int = 2_000,
+    val maxTableRows: Int = 10_000,
+    val maxTableCells: Int = 100_000,
+    val maxSlideDimensionPt: Double = 4_032.0,
+    val defaultSlideWidthPt: Double = 960.0,
+    val defaultSlideHeightPt: Double = 540.0,
+    val marginPt: Double = 48.0,
+) {
+    init {
+        require(maxSlides > 0) { "maxSlides must be positive" }
+        require(maxElements > 0) { "maxElements must be positive" }
+        require(maxOutputBytes > 0) { "maxOutputBytes must be positive" }
+        require(maxImagePixels > 0L) { "maxImagePixels must be positive" }
+        require(maxImages > 0) { "maxImages must be positive" }
+        require(maxTableRows > 0) { "maxTableRows must be positive" }
+        require(maxTableCells > 0) { "maxTableCells must be positive" }
+        require(maxSlideDimensionPt > 0.0) { "maxSlideDimensionPt must be positive" }
+        require(defaultSlideWidthPt > 0.0) { "defaultSlideWidthPt must be positive" }
+        require(defaultSlideHeightPt > 0.0) { "defaultSlideHeightPt must be positive" }
+        require(marginPt >= 0.0) { "marginPt must be non-negative" }
+    }
+}
+
+/**
+ * Request to export one validated Document IR document to PPTX PresentationML.
+ *
+ * [images] supplies decoded rasters keyed by [com.universaldocumentstudio.app.domain.ir.DocumentAsset.id].
+ * Missing assets are reported and skipped; the exporter never invents image data or decodes files.
+ */
+data class PptxExportRequest(
+    val document: DocumentIr,
+    val images: Map<String, ExportedImage> = emptyMap(),
+)
+
+sealed interface PptxExportResult {
+    data class Success(
+        val pptxBytes: ByteArray,
+        val report: ExportReport,
+    ) : PptxExportResult
+
+    data class Failure(
+        val reason: ExportFailureReason,
+        val detail: String? = null,
+        val report: ExportReport? = null,
+    ) : PptxExportResult
+}
+
+/** Replaceable, Compose-free PPTX export boundary. Implementations must not block the caller's UI. */
+interface PptxExporter {
+    suspend fun export(request: PptxExportRequest): PptxExportResult
 }
