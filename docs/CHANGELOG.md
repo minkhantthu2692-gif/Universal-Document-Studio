@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-18 - P4.4 HTML/Markdown export
+- Added `ExportFormat.HTML`, `ExportFormat.MARKDOWN`, `HtmlExporter`/`HtmlExportLimits`/`HtmlExportRequest`/`HtmlExportResult`, `MarkdownExporter`/`MarkdownExportLimits`/`MarkdownExportRequest`/`MarkdownExportResult` and shared Compose-free markup helpers in `MarkupExportSupport.kt`.
+- Added `HtmlExportEngine` and `HtmlOutputValidator`: full UTF-8 HTML document with language/metadata head, semantic headings, paragraphs, quotes, code, nested lists, tables with spans/captions, figures and PNG data-URI images; escaped text/attributes, safe http/https/mailto/fragment hyperlinks, fixed-layout/style/rotation notices and unsupported-element reporting.
+- Added `MarkdownExportEngine` and `MarkdownOutputValidator`: title/heading/paragraph/list/blockquote/code/table/figure output, escaping, safe links, escaped pipe tables with empty-header/merged-cell/multiple-header notices, bounded PNG data URIs and unsupported-element reporting.
+- Both exporters enforce element/table/image/output limits, validate UTF-8 structure, return typed failures, propagate cancellation and report exported counts plus losses. No dependency, IR schema, Room schema, UI or navigation change.
+- Added 13 focused host-JVM tests across `HtmlExportEngineTest` (7) and `MarkdownExportEngineTest` (6). Verification: both suites passed (13/13); `:app:assembleDebug` passed and `:app:lintDebug` passed (0 errors, 9 existing warnings, 2 pre-existing hints). Full unit suite not run due to known pre-existing P4.1 PDF and `TableEditorTest` failures; exporters not yet wired to UI; visual styling/fixed-layout fidelity approximate; no device/emulator verification.
+
 ## 2026-12-18 - P4.3 PPTX export
 - Added `ExportFormat.PPTX`, `PptxExporter`, `PptxExportRequest`, `PptxExportResult`, `PptxExportLimits` and native `PptxExportEngine` writing bounded PresentationML packages with platform ZIP/XML APIs only.
 - Export supports fixed pages and flow sections (paginated with estimated element heights), text boxes with paragraphs/runs/lists/hyperlinks, rect/ellipse/line shapes, PNG images (embedded, deduplicated, bounded by pixel and count limits), tables (merged grid spans, header row, borderless style, captions) and cached bar/line/pie/area charts, backed by a native slide renderer in `PptxSlideRenderer.kt`.

@@ -63,7 +63,7 @@ Phase 2 is complete (P2.1-P2.16). Phase 3 is also complete (P3.1-P3.9).
 - [x] P4.1 PDF export
 - [x] P4.2 DOCX export
 - [x] P4.3 PPTX export
-- [ ] P4.4 HTML/Markdown export
+- [x] P4.4 HTML/Markdown export
 - [ ] P4.5 Fidelity and unsupported-element report
 
 ## Phase 5 — Optional AI
@@ -104,4 +104,4 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17. 
 - [ ] UI.11 Settings reorganization (incremental categories backed by real settings)
 - [ ] UI.12 Localization and accessibility review
 
-Recommended first redesign implementation task: UI.1. Phase 3 is complete; next original roadmap task is P4.4 (HTML/Markdown export).
+Recommended first redesign implementation task: UI.1. Phase 3 is complete; next original roadmap task is P4.5 (fidelity and unsupported-element report).

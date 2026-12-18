@@ -8,6 +8,8 @@ enum class ExportFormat {
     PDF,
     DOCX,
     PPTX,
+    HTML,
+    MARKDOWN,
 }
 
 /** Engine-level export failures. Content that cannot be represented is reported in [ExportReport]. */
@@ -243,4 +245,100 @@ sealed interface PptxExportResult {
 /** Replaceable, Compose-free PPTX export boundary. Implementations must not block the caller's UI. */
 interface PptxExporter {
     suspend fun export(request: PptxExportRequest): PptxExportResult
+}
+
+/** Limits applied before or during HTML export to keep memory and output bounded. */
+data class HtmlExportLimits(
+    val maxElements: Int = 100_000,
+    val maxOutputBytes: Int = 64 * 1024 * 1024,
+    val maxImagePixels: Long = 16_000_000L,
+    val maxImages: Int = 2_000,
+    val maxTableRows: Int = 10_000,
+    val maxTableCells: Int = 100_000,
+) {
+    init {
+        require(maxElements > 0) { "maxElements must be positive" }
+        require(maxOutputBytes > 0) { "maxOutputBytes must be positive" }
+        require(maxImagePixels > 0L) { "maxImagePixels must be positive" }
+        require(maxImages > 0) { "maxImages must be positive" }
+        require(maxTableRows > 0) { "maxTableRows must be positive" }
+        require(maxTableCells > 0) { "maxTableCells must be positive" }
+    }
+}
+
+/**
+ * Request to export one validated Document IR document to semantic HTML.
+ *
+ * [images] supplies decoded rasters keyed by [com.universaldocumentstudio.app.domain.ir.DocumentAsset.id].
+ * Embedded images are encoded as bounded PNG data URIs; missing assets are reported and skipped.
+ */
+data class HtmlExportRequest(
+    val document: DocumentIr,
+    val images: Map<String, ExportedImage> = emptyMap(),
+)
+
+sealed interface HtmlExportResult {
+    data class Success(
+        val htmlBytes: ByteArray,
+        val report: ExportReport,
+    ) : HtmlExportResult
+
+    data class Failure(
+        val reason: ExportFailureReason,
+        val detail: String? = null,
+        val report: ExportReport? = null,
+    ) : HtmlExportResult
+}
+
+/** Replaceable, Compose-free HTML export boundary. Implementations must not block the caller's UI. */
+interface HtmlExporter {
+    suspend fun export(request: HtmlExportRequest): HtmlExportResult
+}
+
+/** Limits applied before or during Markdown export to keep memory and output bounded. */
+data class MarkdownExportLimits(
+    val maxElements: Int = 100_000,
+    val maxOutputBytes: Int = 64 * 1024 * 1024,
+    val maxImagePixels: Long = 16_000_000L,
+    val maxImages: Int = 2_000,
+    val maxTableRows: Int = 10_000,
+    val maxTableCells: Int = 100_000,
+) {
+    init {
+        require(maxElements > 0) { "maxElements must be positive" }
+        require(maxOutputBytes > 0) { "maxOutputBytes must be positive" }
+        require(maxImagePixels > 0L) { "maxImagePixels must be positive" }
+        require(maxImages > 0) { "maxImages must be positive" }
+        require(maxTableRows > 0) { "maxTableRows must be positive" }
+        require(maxTableCells > 0) { "maxTableCells must be positive" }
+    }
+}
+
+/**
+ * Request to export one validated Document IR document to Markdown.
+ *
+ * [images] supplies decoded rasters keyed by [com.universaldocumentstudio.app.domain.ir.DocumentAsset.id].
+ * Embedded images are encoded as bounded PNG data URIs; missing assets are reported and skipped.
+ */
+data class MarkdownExportRequest(
+    val document: DocumentIr,
+    val images: Map<String, ExportedImage> = emptyMap(),
+)
+
+sealed interface MarkdownExportResult {
+    data class Success(
+        val markdownBytes: ByteArray,
+        val report: ExportReport,
+    ) : MarkdownExportResult
+
+    data class Failure(
+        val reason: ExportFailureReason,
+        val detail: String? = null,
+        val report: ExportReport? = null,
+    ) : MarkdownExportResult
+}
+
+/** Replaceable, Compose-free Markdown export boundary. Implementations must not block the caller's UI. */
+interface MarkdownExporter {
+    suspend fun export(request: MarkdownExportRequest): MarkdownExportResult
 }
