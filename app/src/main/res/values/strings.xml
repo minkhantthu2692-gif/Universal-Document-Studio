@@ -4,9 +4,12 @@
 
     <string name="nav_home">Home</string>
     <string name="nav_documents">Documents</string>
-    <string name="nav_editor">Editor</string>
-    <string name="nav_table">Table</string>
-    <string name="nav_image">Image</string>
+    <string name="nav_projects">Projects</string>
+    <string name="nav_settings">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="documents_samples_title">Sample editors</string>
+    <string name="documents_samples_description">These editors use in-memory sample content. Changes are not saved.</string>
+    <string name="documents_samples_note">In-memory sample</string>
     <string name="dashboard_headline">Your local workspace</string>
     <string name="dashboard_description">Import a PDF, Word, PowerPoint, image or text file. Files are copied into private app storage and the original is never changed.</string>
     <string name="dashboard_start_title">Start with a document</string>

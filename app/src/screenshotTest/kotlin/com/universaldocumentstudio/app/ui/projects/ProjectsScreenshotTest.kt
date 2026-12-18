@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import com.universaldocumentstudio.app.domain.project.Project
-import com.universaldocumentstudio.app.ui.dashboard.DashboardScreen
 import com.universaldocumentstudio.app.ui.theme.ThemeMode
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
 
@@ -43,10 +42,9 @@ private fun Frame(state: ProjectsUiState) {
         themeMode = ThemeMode.LIGHT,
         dynamicColor = false,
     ) {
-        DashboardScreen(
-            onImportDocument = {},
-            projectsState = state,
-            projectsActions = ProjectsActions(),
+        ProjectsScreen(
+            state = state,
+            actions = ProjectsActions(),
         )
     }
 }

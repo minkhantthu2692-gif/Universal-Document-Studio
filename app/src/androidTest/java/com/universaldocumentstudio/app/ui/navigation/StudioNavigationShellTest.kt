@@ -26,6 +26,33 @@ class StudioNavigationShellTest {
 
     @Test
     fun selectingDocumentsDestinationShowsDocumentsContent() {
+        setShell()
+
+        composeRule.onNodeWithTag(contentTag(StudioDestination.HOME)).assertIsDisplayed()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.DOCUMENTS))
+            .performClick()
+
+        composeRule.onNodeWithTag(contentTag(StudioDestination.DOCUMENTS)).assertIsDisplayed()
+    }
+
+    @Test
+    fun selectingProjectsAndSettingsDestinationsShowsTheirContent() {
+        setShell()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.PROJECTS))
+            .performClick()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.PROJECTS)).assertIsDisplayed()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.SETTINGS))
+            .performClick()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.SETTINGS)).assertIsDisplayed()
+    }
+
+    private fun setShell() {
         composeRule.setContent {
             UniversalDocumentStudioTheme(
                 themeMode = ThemeMode.LIGHT,
@@ -43,14 +70,6 @@ class StudioNavigationShellTest {
                 }
             }
         }
-
-        composeRule.onNodeWithTag(contentTag(StudioDestination.HOME)).assertIsDisplayed()
-
-        composeRule
-            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.DOCUMENTS))
-            .performClick()
-
-        composeRule.onNodeWithTag(contentTag(StudioDestination.DOCUMENTS)).assertIsDisplayed()
     }
 
     private fun contentTag(destination: StudioDestination): String =
