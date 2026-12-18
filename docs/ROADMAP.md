@@ -19,7 +19,7 @@ Each task is a separate coding-agent session. Do not combine adjacent tasks.
 - [x] P0.14 Confidence/uncertainty and human-correction UX prototype
 - [x] P0.15 Extraction benchmark corpus and harness design
 
-Phase 0, Phase 1, Phase 2, Phase 3 and Phase 4 are complete (P4.1-P4.5). Phase 5 has started with P5.1-P5.8 complete; P5.9 is next. The UI/UX redesign workstream (UI.0 complete as a documentation audit/specification; UI.1-UI.12 pending) is defined below and may be scheduled alongside or between Phase 5 tasks; prompts are added per task.
+Phase 0, Phase 1, Phase 2, Phase 3 and Phase 4 are complete (P4.1-P4.5). Phase 5 has started with P5.1-P5.9 complete; P5.10 is next. The UI/UX redesign workstream (UI.0 complete as a documentation audit/specification; UI.1-UI.12 pending) is defined below and may be scheduled alongside or between Phase 5 tasks; prompts are added per task.
 
 ## Phase 1 — App foundation
 - [x] P1.1 Navigation shell and dashboard
@@ -75,7 +75,7 @@ Phase 2 is complete (P2.1-P2.16). Phase 3 is also complete (P3.1-P3.9).
 - [x] P5.6 API health/status diagnostics
 - [x] P5.7 Usage guardrails and request preview
 - [x] P5.8 Writing and translation tools
-- [ ] P5.9 Document Q&A
+- [x] P5.9 Document Q&A
 - [ ] P5.10 Figure/table/chart AI assistance
 
 ## Phase 6 — Settings and production
@@ -104,4 +104,4 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17. 
 - [ ] UI.11 Settings reorganization (incremental categories backed by real settings)
 - [ ] UI.12 Localization and accessibility review
 
-Recommended first redesign implementation task: UI.1. Phase 4 is complete; P5.1-P5.8 are complete (ADR-0049 through ADR-0056); next original roadmap task is P5.9 (document Q&A).
+Recommended first redesign implementation task: UI.1. Phase 4 is complete; P5.1-P5.9 are complete (ADR-0049 through ADR-0057); next original roadmap task is P5.10 (figure/table/chart AI assistance).
