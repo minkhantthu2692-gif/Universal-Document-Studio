@@ -3,6 +3,7 @@ package com.universaldocumentstudio.app.data.settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
+import com.universaldocumentstudio.app.domain.settings.AppIconVariant
 import com.universaldocumentstudio.app.domain.settings.AppSettings
 import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
@@ -30,6 +31,7 @@ class DataStoreSettingsRepositoryTest {
         val updated = repository.update { current ->
             current.copy(
                 themeMode = ThemePreference.DARK,
+                appIconVariant = AppIconVariant.PAPER,
                 shapeProfile = ShapePreference.ROUNDED,
                 motionProfile = MotionPreference.EXPRESSIVE,
                 notificationsEnabled = true,
@@ -38,6 +40,7 @@ class DataStoreSettingsRepositoryTest {
 
         assertEquals(ThemePreference.DARK, updated.themeMode)
         assertEquals(updated, repository.settings.first())
+        assertEquals(AppIconVariant.PAPER, repository.settings.first().appIconVariant)
         assertEquals(ShapePreference.ROUNDED, repository.settings.first().shapeProfile)
     }
 
@@ -68,6 +71,7 @@ class DataStoreSettingsRepositoryTest {
         repository.update {
             it.copy(
                 themeMode = ThemePreference.DARK,
+                appIconVariant = AppIconVariant.MIDNIGHT,
                 dynamicColorEnabled = false,
                 shapeProfile = ShapePreference.EXPRESSIVE,
                 notificationsEnabled = true,

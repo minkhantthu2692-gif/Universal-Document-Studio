@@ -59,10 +59,12 @@
 - Validate archive before restore; preview contents; detect conflicts; never overwrite without confirmation.
 - Support restore rollback or staging before commit.
 
-## Implementation status (P1.5)
-The persisted settings foundation exists: `domain.settings.AppSettings`/`SettingsRepository` and a Preferences DataStore implementation with a versioned JSON envelope (schema version 1). It stores theme mode, dynamic color, shape profile, motion profile, sound effects, haptics and notification preferences with typed defaults and safe fallback for corrupt or unsupported data.
+## Implementation status (P6.1)
+The persisted settings foundation exists: `domain.settings.AppSettings`/`SettingsRepository` and a Preferences DataStore implementation with a versioned JSON envelope (schema version 1). It stores theme mode, dynamic color, shape profile, app icon variant, motion profile, sound effects, haptics and notification preferences with typed defaults and safe fallback for corrupt or unsupported data.
 
-No settings screen, theme apply flow or localization selector exists yet, so the active theme still uses hard-coded defaults and the app follows the system locale. Sound, haptics and notification flags are stored ahead of the features that will honour them. Custom/pure-color palettes, language, editor, AI, storage, fonts, backup, cache, privacy and about sections remain unimplemented and belong to later phases. See ADR-0022.
+P6.1 adds `AppIconVariant` (`STUDIO`, `MIDNIGHT`, `PAPER`, default `STUDIO`) as an additive schema-1 field, adaptive/monochrome preview assets, three manifest launcher aliases and a safe enable-target-first/rollback `AndroidAppIconSwitcher` that explains launcher caching limits. `StudioApp` now applies persisted theme mode, dynamic color and shape. `AppearancePreferencesViewModel` and content-only `AppearancePreferencesScreen`/`AppearancePreferencesRoute` implement isolated draft icon/shape preview, Apply persisting only those two fields, Cancel, Reset, typed load/save errors and retryable launcher refresh failure, with English/Myanmar strings. The route is intentionally **not wired** into the current five-destination shell until UI.2/UI.11; no dead Settings destination exists yet. Launcher behavior and Compose interactions remain device-unverified.
+
+No localization selector exists yet; the app follows the system locale. Motion, sound, haptics and notification flags are stored ahead of the features that will honour them. Custom/pure-color palettes, language, editor, AI, storage, fonts, backup, cache, privacy and about sections remain unimplemented and belong to later phases. See ADR-0022 and ADR-0059.
 
 ## UI organization (target, designed in ADR-0044; not implemented)
 Settings becomes a primary destination with a short category list leading to dedicated section screens, never one long scrolling form and never placeholder categories for features that do not exist. The target grouping follows the sections above:

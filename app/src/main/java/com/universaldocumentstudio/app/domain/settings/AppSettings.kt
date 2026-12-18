@@ -16,6 +16,19 @@ enum class ThemePreference {
     DARK,
 }
 
+/** Supported launcher icon variants backed by adaptive and monochrome resources. */
+@Serializable
+enum class AppIconVariant {
+    @SerialName("studio")
+    STUDIO,
+
+    @SerialName("midnight")
+    MIDNIGHT,
+
+    @SerialName("paper")
+    PAPER,
+}
+
 /** Material shape profile (tokenized; the exact corner sizes stay in the theme layer). */
 @Serializable
 enum class ShapePreference {
@@ -46,8 +59,9 @@ enum class MotionPreference {
  * Persisted, user-owned application settings.
  *
  * Defaults match the behaviour of the current app: system theme with dynamic color where available,
- * balanced shapes, system motion, no sound effects, standard haptics and notifications off until the
- * user opts in. No document content, credentials or file paths belong here.
+ * balanced shapes, the studio launcher icon, system motion, no sound effects, standard haptics and
+ * notifications off until the user opts in. No document content, credentials or file paths belong
+ * here.
  *
  * Sound, haptics and notification preferences are persisted ahead of the features that will honour
  * them; no settings screen exposes them yet, so they cannot mislead a user today. Custom and
@@ -56,6 +70,7 @@ enum class MotionPreference {
 @Serializable
 data class AppSettings(
     val themeMode: ThemePreference = ThemePreference.SYSTEM,
+    val appIconVariant: AppIconVariant = AppIconVariant.STUDIO,
     val dynamicColorEnabled: Boolean = true,
     val shapeProfile: ShapePreference = ShapePreference.BALANCED,
     val motionProfile: MotionPreference = MotionPreference.SYSTEM,

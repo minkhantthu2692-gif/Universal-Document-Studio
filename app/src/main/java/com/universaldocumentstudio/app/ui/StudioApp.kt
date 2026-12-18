@@ -4,9 +4,14 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.universaldocumentstudio.app.data.settings.DataStoreSettingsRepository
+import com.universaldocumentstudio.app.domain.settings.AppSettings
 import com.universaldocumentstudio.app.ui.dashboard.DashboardRoute
 import com.universaldocumentstudio.app.ui.editor.ImageEditorRoute
 import com.universaldocumentstudio.app.ui.editor.RichTextEditorRoute
@@ -17,10 +22,24 @@ import com.universaldocumentstudio.app.ui.navigation.StudioNavigationShell
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationState
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationStateSaver
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
+import com.universaldocumentstudio.app.ui.theme.toShapeProfile
+import com.universaldocumentstudio.app.ui.theme.toThemeMode
 
 @Composable
 fun StudioApp(modifier: Modifier = Modifier) {
-    UniversalDocumentStudioTheme {
+    val context = LocalContext.current
+    val settingsRepository = remember {
+        DataStoreSettingsRepository.create(context.applicationContext)
+    }
+    val settings by settingsRepository.settings.collectAsStateWithLifecycle(
+        initialValue = AppSettings.Default,
+    )
+
+    UniversalDocumentStudioTheme(
+        themeMode = settings.themeMode.toThemeMode(),
+        dynamicColor = settings.dynamicColorEnabled,
+        shapeProfile = settings.shapeProfile.toShapeProfile(),
+    ) {
         var navigation by rememberSaveable(stateSaver = StudioNavigationStateSaver) {
             mutableStateOf(StudioNavigationState())
         }

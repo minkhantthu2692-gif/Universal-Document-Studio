@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.data.settings
 
+import com.universaldocumentstudio.app.domain.settings.AppIconVariant
 import com.universaldocumentstudio.app.domain.settings.AppSettings
 import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
@@ -12,6 +13,7 @@ class SettingsCodecTest {
     fun `all fields round-trip`() {
         val settings = AppSettings(
             themeMode = ThemePreference.DARK,
+            appIconVariant = AppIconVariant.MIDNIGHT,
             dynamicColorEnabled = false,
             shapeProfile = ShapePreference.EXPRESSIVE,
             motionProfile = MotionPreference.REDUCED,
@@ -45,10 +47,23 @@ class SettingsCodecTest {
     }
 
     @Test
+    fun `legacy data without an icon variant keeps other settings`() {
+        val raw = """{"version":1,"settings":{"themeMode":"dark","shapeProfile":"rounded"}}"""
+
+        val decoded = SettingsCodec.decode(raw)
+
+        assertEquals(AppIconVariant.STUDIO, decoded.appIconVariant)
+        assertEquals(ThemePreference.DARK, decoded.themeMode)
+        assertEquals(ShapePreference.ROUNDED, decoded.shapeProfile)
+    }
+
+    @Test
     fun `unknown enum values decode to defaults`() {
         val raw = """{"version":1,"settings":{"themeMode":"sepia","shapeProfile":"sharp"}}"""
+        val unknownIcon = """{"version":1,"settings":{"appIconVariant":"neon"}}"""
 
         assertEquals(AppSettings.Default, SettingsCodec.decode(raw))
+        assertEquals(AppSettings.Default, SettingsCodec.decode(unknownIcon))
     }
 
     @Test

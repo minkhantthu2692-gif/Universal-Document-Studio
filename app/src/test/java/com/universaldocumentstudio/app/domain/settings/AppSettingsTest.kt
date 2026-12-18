@@ -11,6 +11,7 @@ class AppSettingsTest {
         val defaults = AppSettings.Default
 
         assertEquals(ThemePreference.SYSTEM, defaults.themeMode)
+        assertEquals(AppIconVariant.STUDIO, defaults.appIconVariant)
         assertTrue(defaults.dynamicColorEnabled)
         assertEquals(ShapePreference.BALANCED, defaults.shapeProfile)
         assertEquals(MotionPreference.SYSTEM, defaults.motionProfile)

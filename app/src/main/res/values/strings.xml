@@ -60,6 +60,32 @@
     <string name="design_shape_tokens_section">Shape tokens</string>
     <string name="design_reset">Reset preview</string>
 
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_note">Preview icon and shape changes here, then apply them to the app.</string>
+    <string name="appearance_loading">Loading appearance settings…</string>
+    <string name="appearance_load_error">Appearance settings could not be loaded.</string>
+    <string name="appearance_retry">Try again</string>
+    <string name="appearance_icon_section">App icon</string>
+    <string name="appearance_icon_description">Choose the launcher icon. Some launchers cache icons and may not update immediately.</string>
+    <string name="appearance_icon_studio">Studio blue</string>
+    <string name="appearance_icon_midnight">Midnight</string>
+    <string name="appearance_icon_paper">Paper</string>
+    <string name="appearance_icon_monochrome_title">Themed icon layer</string>
+    <string name="appearance_icon_monochrome_description">Launchers that support themed icons can tint this monochrome layer.</string>
+    <string name="appearance_shape_section">Shape profile</string>
+    <string name="appearance_shape_description">Changes corners on buttons, cards, fields and surfaces across the preview.</string>
+    <string name="appearance_preview_title">Shape preview</string>
+    <string name="appearance_preview_body">A quick sample of how surfaces look with this profile.</string>
+    <string name="appearance_preview_button">Sample button</string>
+    <string name="appearance_preview_outlined">Outlined</string>
+    <string name="appearance_reset">Reset defaults</string>
+    <string name="appearance_cancel">Cancel</string>
+    <string name="appearance_apply">Apply</string>
+    <string name="appearance_applying">Applying…</string>
+    <string name="appearance_save_error">Appearance could not be saved. Try again.</string>
+    <string name="appearance_icon_switch_error">Saved, but the launcher icon could not be updated. Some launchers cache the old icon.</string>
+    <string name="appearance_icon_switch_retry">Retry icon update</string>
+
     <string name="intake_title">Documents</string>
     <string name="intake_headline">Import a document</string>
     <string name="intake_description">Choose a PDF, Word, PowerPoint, image or text file. The app copies it into private storage and keeps the original unchanged.</string>

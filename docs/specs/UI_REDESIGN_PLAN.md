@@ -36,6 +36,14 @@ and an `EditorAutosaveSession` with debounced saves, retry and process-death
 recovery now exist and are host-JVM tested (ADR-0048). Editor screens remain
 in-memory samples and no screen is wired to autosave yet.
 
+Post-audit update (P6.1, 2026-12-18): persisted app icon and shape preferences
+now exist with adaptive/monochrome previews, launcher aliases and safe alias
+switching; `StudioApp` applies persisted theme mode, dynamic color and shape.
+An unwired content-only `AppearancePreferencesScreen`/route provides isolated
+draft preview plus Apply/Cancel/Reset and launcher-retry states. The screen is
+not added to primary navigation until UI.2/UI.11, so the five-destination shell
+remains unchanged (ADR-0059).
+
 Related specifications:
 
 - `docs/specs/MOBILE_NAVIGATION.md`
@@ -83,7 +91,11 @@ Related specifications:
   typing coalescing, and a file-backed autosave draft session with recovery
   (P3.3-P3.9; screens remain sample/unwired as noted in section B).
 - Persisted settings foundation: Preferences DataStore versioned JSON for
-  theme mode, dynamic color, shape, motion, sound, haptics, notifications.
+  theme mode, dynamic color, shape, app icon variant, motion, sound, haptics
+  and notifications. P6.1 applies persisted theme/dynamic-color/shape at the
+  app root and adds an unwired content-only appearance screen with isolated
+  icon/shape preview, Apply/Cancel/Reset and retryable launcher refresh
+  (ADR-0059); the screen is not yet a navigation destination.
 - WorkManager deferrable job framework with persisted progress/failure state;
   no production handler registered yet.
 - Debug/testing surfaces: host Compose screenshot preview screen (not wired
@@ -127,10 +139,12 @@ Related specifications:
 - **Page rendering (P3.2):** Compose-free renderer, virtualization, bounded
   cache and coordinator exist with a platform PDF renderer; **no Compose
   viewer consumes them**; non-PDF renderer returns typed unsupported.
-- **Settings (P1.5):** values persist, but no screen consumes them; the active
-  theme uses hardcoded defaults and the app follows system locale. No theme
-  apply/preview flow, language selector, palettes, editor/AI/OCR/storage/
-  backup/cache/privacy settings UI exists.
+- **Settings (P1.5, P6.1):** values persist; P6.1 now applies persisted theme
+  mode, dynamic color and shape at the app root and provides an unwired
+  content-only appearance screen for icon/shape draft preview, Apply, Cancel,
+  Reset and launcher-refresh retry. The screen is not yet reachable from
+  navigation (UI.2/UI.11); no motion UI, palette UI, language selector or
+  editor/AI/OCR/storage/backup/cache/privacy settings UI exists.
 - **Project management (P1.3):** CRUD works inside the Home dashboard; not a
   primary destination, not linked to imported documents, no search/filter/
   sort, no undo for deletion.
@@ -157,9 +171,11 @@ Related specifications:
 - Phase 5 optional BYOK AI: encrypted key vault, provider adapters, dynamic
   model catalogs, multiple keys, global/task defaults, health status, usage
   guardrails, writing/translation/Q&A/figure-table-chart assistance.
-- Phase 6: app icon/shape/motion preferences UI, backup/restore, file path
-  management, cache management, font manager, localization selector,
-  performance/security testing, plus optional cloud sync later.
+- Phase 6: app icon/shape preferences persistence, theme/shape root wiring and
+  the unwired appearance screen are implemented (P6.1); motion preferences UI,
+  the navigable Settings destination, backup/restore, file path management,
+  cache management, font manager, localization selector, performance/security
+  testing and optional cloud sync remain later work.
 - Full OCR/quality/preprocessing pipeline wiring, extraction-to-project
   document assembly, additional OCR language downloads, real handwriting/maths
   recognition, full layout/region and complex table recognition, full

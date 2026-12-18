@@ -60,6 +60,32 @@
     <string name="design_shape_tokens_section">ပုံသဏ္ဌာန် တိုကင်များ</string>
     <string name="design_reset">အစမ်းကြည့်မှုကို ပြန်လည်သတ်မှတ်ရန်</string>
 
+    <string name="appearance_title">အပြင်အဆင်</string>
+    <string name="appearance_note">အိုင်ကွန်နှင့် ပုံသဏ္ဌာန် ပြောင်းလဲမှုများကို ဤနေရာတွင် အစမ်းကြည့်ပြီး အက်ပ်သို့ အသုံးချပါ။</string>
+    <string name="appearance_loading">အပြင်အဆင် ဆက်တင်များကို ဖွင့်နေသည်…</string>
+    <string name="appearance_load_error">အပြင်အဆင် ဆက်တင်များကို ဖွင့်၍ မရပါ။</string>
+    <string name="appearance_retry">ထပ်မံကြိုးစားပါ</string>
+    <string name="appearance_icon_section">အက်ပ် အိုင်ကွန်</string>
+    <string name="appearance_icon_description">Launcher အိုင်ကွန်ကို ရွေးချယ်ပါ။ အချို့ launcher များသည် အိုင်ကွန်ကို သိမ်းထားနိုင်ပြီး ချက်ချင်း မပြောင်းလဲနိုင်ပါ။</string>
+    <string name="appearance_icon_studio">Studio အပြာရောင်</string>
+    <string name="appearance_icon_midnight">သန်းခေါင်အမှောင်</string>
+    <string name="appearance_icon_paper">စာရွက်ရောင်</string>
+    <string name="appearance_icon_monochrome_title">အပြင်အဆင် အိုင်ကွန် အလွှာ</string>
+    <string name="appearance_icon_monochrome_description">အပြင်အဆင် အိုင်ကွန်များကို ပံ့ပိုးသော launcher များသည် ဤ အရောင်တစ်မျိုးတည်း အလွှာကို အရောင်ခြယ်နိုင်သည်။</string>
+    <string name="appearance_shape_section">ပုံသဏ္ဌာန် ပရိုဖိုင်</string>
+    <string name="appearance_shape_description">အစမ်းကြည့်မှုရှိ ခလုတ်များ၊ ကတ်များ၊ အကွက်များနှင့် မျက်နှာပြင်များ၏ ထောင့်များကို ပြောင်းလဲသည်။</string>
+    <string name="appearance_preview_title">ပုံသဏ္ဌာန် အစမ်းကြည့်ရန်</string>
+    <string name="appearance_preview_body">ဤပရိုဖိုင်ဖြင့် မျက်နှာပြင်များ မည်သို့ပေါ်လာသည်ကို နမူနာအဖြစ် ကြည့်ပါ။</string>
+    <string name="appearance_preview_button">နမူနာ ခလုတ်</string>
+    <string name="appearance_preview_outlined">အနားမျဉ်းခလုတ်</string>
+    <string name="appearance_reset">မူလသို့ ပြန်လည်သတ်မှတ်ရန်</string>
+    <string name="appearance_cancel">မလုပ်တော့ပါ</string>
+    <string name="appearance_apply">အသုံးချရန်</string>
+    <string name="appearance_applying">အသုံးချနေသည်…</string>
+    <string name="appearance_save_error">အပြင်အဆင်ကို သိမ်း၍ မရပါ။ ထပ်မံကြိုးစားပါ။</string>
+    <string name="appearance_icon_switch_error">သိမ်းပြီးပါပြီ၊ သို့သော် launcher အိုင်ကွန်ကို မပြောင်းနိုင်ပါ။ အချို့ launcher များသည် အိုင်ကွန်အဟောင်းကို သိမ်းထားနိုင်ပါသည်။</string>
+    <string name="appearance_icon_switch_retry">အိုင်ကွန် ပြန်လည်ပြောင်းရန် ထပ်မံကြိုးစားပါ</string>
+
     <string name="intake_title">စာတမ်းများ</string>
     <string name="intake_headline">စာတမ်း တင်သွင်းရန်</string>
     <string name="intake_description">PDF၊ Word၊ PowerPoint၊ ပုံ သို့မဟုတ် စာသားဖိုင် ရွေးချယ်ပါ။ အက်ပ်သည် ဖိုင်ကို ကိုယ်ပိုင်သိုလှောင်ခန်းသို့ ကူးယူပြီး မူရင်းဖိုင်ကို မပြောင်းလဲပါ။</string>
