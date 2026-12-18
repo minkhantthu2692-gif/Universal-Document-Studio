@@ -1,5 +1,11 @@
 package com.universaldocumentstudio.app.ui.settings
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -21,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +41,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,12 +64,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.universaldocumentstudio.app.R
 import com.universaldocumentstudio.app.domain.settings.AppIconVariant
+import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
 import com.universaldocumentstudio.app.ui.components.StudioErrorState
 import com.universaldocumentstudio.app.ui.components.StudioLoadingState
 import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
+import com.universaldocumentstudio.app.ui.theme.LocalStudioMotion
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
+import com.universaldocumentstudio.app.ui.theme.motionSchemeFor
+import com.universaldocumentstudio.app.ui.theme.resolveEffectiveMotionProfile
 import com.universaldocumentstudio.app.ui.theme.studioShapes
+import com.universaldocumentstudio.app.ui.theme.toMotionProfile
 import com.universaldocumentstudio.app.ui.theme.toShapeProfile
 
 object AppearancePreferencesTestTags {
@@ -68,6 +84,10 @@ object AppearancePreferencesTestTags {
     const val RETRY = "appearance-retry"
     const val MONOCHROME_PREVIEW = "appearance-monochrome-preview"
     const val SHAPE_PREVIEW = "appearance-shape-preview"
+    const val MOTION_PREVIEW = "appearance-motion-preview"
+    const val MOTION_PREVIEW_START = "appearance-motion-preview-start"
+    const val MOTION_PREVIEW_MOVED = "appearance-motion-preview-moved"
+    const val MOTION_PREVIEW_ACTION = "appearance-motion-preview-action"
     const val RESET = "appearance-reset"
     const val CANCEL = "appearance-cancel"
     const val APPLY = "appearance-apply"
@@ -76,15 +96,19 @@ object AppearancePreferencesTestTags {
     const val ICON_SWITCH_RETRY = "appearance-icon-switch-retry"
     const val ICON_OPTION_PREFIX = "appearance-icon-option"
     const val SHAPE_OPTION_PREFIX = "appearance-shape-option"
+    const val MOTION_OPTION_PREFIX = "appearance-motion-option"
 
     fun iconOption(variant: AppIconVariant): String = "$ICON_OPTION_PREFIX-${variant.name}"
 
     fun shapeOption(profile: ShapePreference): String = "$SHAPE_OPTION_PREFIX-${profile.name}"
+
+    fun motionOption(profile: MotionPreference): String = "$MOTION_OPTION_PREFIX-${profile.name}"
 }
 
 data class AppearancePreferencesActions(
     val onIconSelect: (AppIconVariant) -> Unit,
     val onShapeSelect: (ShapePreference) -> Unit,
+    val onMotionSelect: (MotionPreference) -> Unit,
     val onReset: () -> Unit,
     val onCancel: () -> Unit,
     val onApply: () -> Unit,
@@ -105,6 +129,7 @@ fun AppearancePreferencesRoute(
         actions = AppearancePreferencesActions(
             onIconSelect = viewModel::selectAppIcon,
             onShapeSelect = viewModel::selectShapeProfile,
+            onMotionSelect = viewModel::selectMotionProfile,
             onReset = viewModel::resetToDefaults,
             onCancel = viewModel::cancelChanges,
             onApply = viewModel::applyChanges,
@@ -176,6 +201,11 @@ fun AppearancePreferencesScreen(
                     selected = state.draft.shapeProfile,
                     enabled = !state.isSaving,
                     onSelect = actions.onShapeSelect,
+                )
+                MotionSection(
+                    selected = state.draft.motionProfile,
+                    enabled = !state.isSaving,
+                    onSelect = actions.onMotionSelect,
                 )
                 if (state.saveFailed) {
                     Message(
@@ -431,6 +461,176 @@ private fun ShapePreview(shapePreference: ShapePreference) {
                             ),
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun MotionSection(
+    selected: MotionPreference,
+    enabled: Boolean,
+    onSelect: (MotionPreference) -> Unit,
+) {
+    val options = listOf(
+        MotionPreference.SYSTEM to stringResource(R.string.motion_profile_system),
+        MotionPreference.REDUCED to stringResource(R.string.motion_profile_reduced),
+        MotionPreference.EXPRESSIVE to stringResource(R.string.motion_profile_expressive),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium)) {
+        StudioSectionHeader(title = stringResource(R.string.appearance_motion_section))
+        Text(
+            text = stringResource(R.string.appearance_motion_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            options.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = selected == option.first,
+                    onClick = { onSelect(option.first) },
+                    enabled = enabled,
+                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                    modifier = Modifier.testTag(
+                        AppearancePreferencesTestTags.motionOption(option.first),
+                    ),
+                    label = {
+                        Text(
+                            text = option.second,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                )
+            }
+        }
+        MotionPreview(
+            motionPreference = selected,
+            enabled = enabled,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun MotionPreview(
+    motionPreference: MotionPreference,
+    enabled: Boolean,
+) {
+    val rootMotion = LocalStudioMotion.current
+    val effectiveMotion = remember(motionPreference, rootMotion.systemAnimatorScale) {
+        resolveEffectiveMotionProfile(
+            requestedProfile = motionPreference.toMotionProfile(),
+            systemAnimatorScale = rootMotion.systemAnimatorScale,
+        )
+    }
+    val previewMotionScheme = remember(effectiveMotion) { motionSchemeFor(effectiveMotion) }
+    var moved by rememberSaveable { mutableStateOf(false) }
+    MaterialTheme(
+        colorScheme = MaterialTheme.colorScheme,
+        motionScheme = previewMotionScheme,
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes,
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(AppearancePreferencesTestTags.MOTION_PREVIEW),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            Column(
+                modifier = Modifier.padding(StudioSpacing.large),
+                verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
+            ) {
+                Text(
+                    text = stringResource(R.string.appearance_motion_preview_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(R.string.appearance_motion_preview_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                AnimatedContent(
+                    targetState = moved,
+                    transitionSpec = {
+                        val enter = fadeIn(
+                            animationSpec = previewMotionScheme.defaultEffectsSpec(),
+                        ) + scaleIn(
+                            initialScale = 0.94f,
+                            animationSpec = previewMotionScheme.defaultSpatialSpec(),
+                        )
+                        val exit = fadeOut(
+                            animationSpec = previewMotionScheme.fastEffectsSpec(),
+                        ) + scaleOut(
+                            targetScale = 0.94f,
+                            animationSpec = previewMotionScheme.fastSpatialSpec(),
+                        )
+                        enter togetherWith exit
+                    },
+                    label = "appearance-motion-preview",
+                ) { isMoved ->
+                    val containerColor = if (isMoved) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    }
+                    val contentColor = if (isMoved) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    }
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(
+                                if (isMoved) {
+                                    AppearancePreferencesTestTags.MOTION_PREVIEW_MOVED
+                                } else {
+                                    AppearancePreferencesTestTags.MOTION_PREVIEW_START
+                                },
+                            ),
+                        shape = if (isMoved) {
+                            MaterialTheme.shapes.large
+                        } else {
+                            MaterialTheme.shapes.small
+                        },
+                        color = containerColor,
+                        contentColor = contentColor,
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (isMoved) {
+                                    R.string.appearance_motion_preview_moved
+                                } else {
+                                    R.string.appearance_motion_preview_start
+                                },
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(
+                                horizontal = StudioSpacing.large,
+                                vertical = StudioSpacing.medium,
+                            ),
+                        )
+                    }
+                }
+                TextButton(
+                    onClick = { moved = !moved },
+                    enabled = enabled,
+                    modifier = Modifier.testTag(AppearancePreferencesTestTags.MOTION_PREVIEW_ACTION),
+                ) {
+                    Text(
+                        stringResource(
+                            if (moved) {
+                                R.string.appearance_motion_preview_reset
+                            } else {
+                                R.string.appearance_motion_preview_play
+                            },
+                        ),
+                    )
                 }
             }
         }

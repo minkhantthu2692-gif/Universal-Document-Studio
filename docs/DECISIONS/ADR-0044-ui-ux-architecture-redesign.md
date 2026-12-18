@@ -94,9 +94,9 @@ feature work can extend without redesigning navigation for every new feature.
   `docs/specs/SHEET_DIALOG_USAGE.md`,
   `docs/specs/UI_COMPONENT_GUIDELINES.md` and `docs/specs/UI_REDESIGN_PLAN.md`.
 - `docs/ROADMAP.md` gains an explicit UI redesign workstream (UI.0 documentation
-  complete and UI.1 shared component foundation complete; UI.2-UI.12 pending)
-  alongside the original roadmap. UI.2 is the next redesign implementation
-  task; P6.2 remains the next original roadmap task.
+  complete, P6.2 complete and UI.1 shared component foundation complete;
+  UI.2-UI.12 pending) alongside the original roadmap. UI.2 is the next
+  redesign implementation task; P6.3 remains the next original roadmap task.
 - Current UI tests and screenshot references are unchanged because UI.0
   changes documentation only. No source, build, dependency, schema or string
   resource was modified.
@@ -118,3 +118,11 @@ feature work can extend without redesigning navigation for every new feature.
   Palette, dynamic color, navigation, editor behavior, persistence and
   dependencies are unchanged. UI.2 is the next redesign implementation task;
   no new ADR was required for this implementation of ADR-0044.
+- Post-decision status (2026-12-18, P6.2): persisted motion preferences are now
+  honored through Material standard/expressive/reduced-snap motion schemes,
+  system animator-scale observation and navigation fade/scale transitions, and
+  the unwired appearance screen adds isolated draft motion selection and
+  preview (ADR-0060). Navigation destinations, editor behavior and the
+  navigation/settings decision remain unchanged; the appearance route stays
+  unwired until UI.2/UI.11. UI.2 is the next redesign implementation task and
+  P6.3 is the next original roadmap task.

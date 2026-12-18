@@ -1,5 +1,11 @@
 package com.universaldocumentstudio.app.ui.navigation
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -7,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -39,6 +47,7 @@ internal val NavigationRailBreakpoint = 600.dp
  * a [NavigationRail]. The shell owns the top app bar and the scaffold so screens
  * stay content-only and do not nest scaffolds or double-apply window insets.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun StudioNavigationShell(
     state: StudioNavigationState,
@@ -46,6 +55,7 @@ fun StudioNavigationShell(
     modifier: Modifier = Modifier,
     content: @Composable (StudioDestination) -> Unit,
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val useRail = maxWidth >= NavigationRailBreakpoint
         Scaffold(
@@ -71,12 +81,27 @@ fun StudioNavigationShell(
                         onSelectDestination = onSelectDestination,
                     )
                 }
-                Box(
+                AnimatedContent(
+                    targetState = state.current,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize(),
-                ) {
-                    content(state.current)
+                    transitionSpec = {
+                        val enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
+                            scaleIn(
+                                initialScale = 0.96f,
+                                animationSpec = motionScheme.defaultSpatialSpec(),
+                            )
+                        val exit = fadeOut(animationSpec = motionScheme.fastEffectsSpec()) +
+                            scaleOut(
+                                targetScale = 0.96f,
+                                animationSpec = motionScheme.fastSpatialSpec(),
+                            )
+                        enter togetherWith exit
+                    },
+                    label = "studio-destination",
+                ) { destination ->
+                    content(destination)
                 }
             }
         }

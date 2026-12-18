@@ -62,7 +62,7 @@
     <string name="design_reset">Reset preview</string>
 
     <string name="appearance_title">Appearance</string>
-    <string name="appearance_note">Preview icon and shape changes here, then apply them to the app.</string>
+    <string name="appearance_note">Preview icon, shape and motion changes here, then apply them to the app.</string>
     <string name="appearance_loading">Loading appearance settings…</string>
     <string name="appearance_load_error">Appearance settings could not be loaded.</string>
     <string name="appearance_retry">Try again</string>
@@ -79,6 +79,17 @@
     <string name="appearance_preview_body">A quick sample of how surfaces look with this profile.</string>
     <string name="appearance_preview_button">Sample button</string>
     <string name="appearance_preview_outlined">Outlined</string>
+    <string name="appearance_motion_section">Motion</string>
+    <string name="appearance_motion_description">Changes how screens and controls animate. System follows your device animation settings.</string>
+    <string name="motion_profile_system">System</string>
+    <string name="motion_profile_reduced">Reduced</string>
+    <string name="motion_profile_expressive">Expressive</string>
+    <string name="appearance_motion_preview_title">Motion preview</string>
+    <string name="appearance_motion_preview_body">Play a sample transition using this profile. Reduced motion uses no animation.</string>
+    <string name="appearance_motion_preview_start">Start</string>
+    <string name="appearance_motion_preview_moved">Moved</string>
+    <string name="appearance_motion_preview_play">Play preview</string>
+    <string name="appearance_motion_preview_reset">Reset preview</string>
     <string name="appearance_reset">Reset defaults</string>
     <string name="appearance_cancel">Cancel</string>
     <string name="appearance_apply">Apply</string>

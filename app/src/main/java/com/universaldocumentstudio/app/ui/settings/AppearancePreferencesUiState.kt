@@ -1,12 +1,14 @@
 package com.universaldocumentstudio.app.ui.settings
 
 import com.universaldocumentstudio.app.domain.settings.AppIconVariant
+import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
 
-/** The appearance fields owned by the P6.1 screen. */
+/** The appearance fields owned by the P6.1/P6.2 screen. */
 data class AppearanceSelection(
     val appIconVariant: AppIconVariant = AppIconVariant.STUDIO,
     val shapeProfile: ShapePreference = ShapePreference.BALANCED,
+    val motionProfile: MotionPreference = MotionPreference.SYSTEM,
 ) {
     companion object {
         val Default: AppearanceSelection = AppearanceSelection()
@@ -17,7 +19,8 @@ data class AppearanceSelection(
  * Draft and committed appearance choices.
  *
  * [draft] drives the isolated preview and is never applied until the user presses Apply. [committed]
- * mirrors persisted settings; Apply writes only icon and shape and preserves unrelated settings.
+ * mirrors persisted settings; Apply writes only icon, shape and motion and preserves unrelated
+ * settings.
  */
 data class AppearancePreferencesUiState(
     val isLoading: Boolean = true,

@@ -43,10 +43,11 @@ class AppearancePreferencesViewModelTest {
     }
 
     @Test
-    fun `loads persisted icon and shape without pending changes`() {
+    fun `loads persisted icon shape and motion without pending changes`() {
         repository.current.value = AppSettings(
             appIconVariant = AppIconVariant.PAPER,
             shapeProfile = ShapePreference.ROUNDED,
+            motionProfile = MotionPreference.EXPRESSIVE,
         )
 
         val viewModel = AppearancePreferencesViewModel(repository, switcher)
@@ -56,6 +57,7 @@ class AppearancePreferencesViewModelTest {
         assertFalse(state.loadFailed)
         assertEquals(AppIconVariant.PAPER, state.committed.appIconVariant)
         assertEquals(ShapePreference.ROUNDED, state.draft.shapeProfile)
+        assertEquals(MotionPreference.EXPRESSIVE, state.draft.motionProfile)
         assertFalse(state.hasPendingChanges)
         assertFalse(state.canApply)
     }
@@ -66,11 +68,14 @@ class AppearancePreferencesViewModelTest {
 
         viewModel.selectAppIcon(AppIconVariant.MIDNIGHT)
         viewModel.selectShapeProfile(ShapePreference.EXPRESSIVE)
+        viewModel.selectMotionProfile(MotionPreference.REDUCED)
 
         val state = viewModel.state.value
         assertEquals(AppIconVariant.MIDNIGHT, state.draft.appIconVariant)
         assertEquals(ShapePreference.EXPRESSIVE, state.draft.shapeProfile)
+        assertEquals(MotionPreference.REDUCED, state.draft.motionProfile)
         assertEquals(AppIconVariant.STUDIO, state.committed.appIconVariant)
+        assertEquals(MotionPreference.SYSTEM, state.committed.motionProfile)
         assertTrue(state.canApply)
         assertTrue(state.canCancel)
         assertEquals(0, repository.updateCount)
@@ -81,11 +86,13 @@ class AppearancePreferencesViewModelTest {
         val viewModel = AppearancePreferencesViewModel(repository, switcher)
         viewModel.selectAppIcon(AppIconVariant.MIDNIGHT)
         viewModel.selectShapeProfile(ShapePreference.ROUNDED)
+        viewModel.selectMotionProfile(MotionPreference.REDUCED)
 
         viewModel.cancelChanges()
 
         val state = viewModel.state.value
         assertEquals(state.committed, state.draft)
+        assertEquals(MotionPreference.SYSTEM, state.draft.motionProfile)
         assertFalse(state.hasPendingChanges)
         assertEquals(0, repository.updateCount)
     }
@@ -95,6 +102,7 @@ class AppearancePreferencesViewModelTest {
         repository.current.value = AppSettings(
             appIconVariant = AppIconVariant.MIDNIGHT,
             shapeProfile = ShapePreference.EXPRESSIVE,
+            motionProfile = MotionPreference.EXPRESSIVE,
         )
         val viewModel = AppearancePreferencesViewModel(repository, switcher)
 
@@ -103,12 +111,13 @@ class AppearancePreferencesViewModelTest {
         val state = viewModel.state.value
         assertEquals(AppearanceSelection.Default, state.draft)
         assertEquals(AppIconVariant.MIDNIGHT, state.committed.appIconVariant)
+        assertEquals(MotionPreference.EXPRESSIVE, state.committed.motionProfile)
         assertTrue(state.hasPendingChanges)
         assertEquals(0, repository.updateCount)
     }
 
     @Test
-    fun `apply persists only icon and shape and refreshes the launcher`() = runTest(dispatcher) {
+    fun `apply persists icon shape and motion and refreshes the launcher`() = runTest(dispatcher) {
         repository.current.value = AppSettings(
             themeMode = ThemePreference.DARK,
             dynamicColorEnabled = false,
@@ -118,6 +127,7 @@ class AppearancePreferencesViewModelTest {
         val viewModel = AppearancePreferencesViewModel(repository, switcher)
         viewModel.selectAppIcon(AppIconVariant.MIDNIGHT)
         viewModel.selectShapeProfile(ShapePreference.EXPRESSIVE)
+        viewModel.selectMotionProfile(MotionPreference.EXPRESSIVE)
 
         viewModel.applyChanges()
 
@@ -129,21 +139,23 @@ class AppearancePreferencesViewModelTest {
         assertFalse(state.hasPendingChanges)
         assertEquals(AppIconVariant.MIDNIGHT, persisted.appIconVariant)
         assertEquals(ShapePreference.EXPRESSIVE, persisted.shapeProfile)
+        assertEquals(MotionPreference.EXPRESSIVE, persisted.motionProfile)
         assertEquals(ThemePreference.DARK, persisted.themeMode)
         assertFalse(persisted.dynamicColorEnabled)
-        assertEquals(MotionPreference.REDUCED, persisted.motionProfile)
         assertTrue(persisted.notificationsEnabled)
         assertEquals(listOf(AppIconVariant.MIDNIGHT), switcher.applied)
     }
 
     @Test
-    fun `shape-only apply does not refresh the launcher icon`() = runTest(dispatcher) {
+    fun `shape and motion only apply does not refresh the launcher`() = runTest(dispatcher) {
         val viewModel = AppearancePreferencesViewModel(repository, switcher)
         viewModel.selectShapeProfile(ShapePreference.ROUNDED)
+        viewModel.selectMotionProfile(MotionPreference.REDUCED)
 
         viewModel.applyChanges()
 
         assertEquals(ShapePreference.ROUNDED, repository.current.value.shapeProfile)
+        assertEquals(MotionPreference.REDUCED, repository.current.value.motionProfile)
         assertTrue(switcher.applied.isEmpty())
         assertFalse(viewModel.state.value.canApply)
     }

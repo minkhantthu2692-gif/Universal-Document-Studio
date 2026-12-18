@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.ui.theme
 
+import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
 import com.universaldocumentstudio.app.domain.settings.ThemePreference
 
@@ -13,4 +14,10 @@ internal fun ShapePreference.toShapeProfile(): ShapeProfile = when (this) {
     ShapePreference.BALANCED -> ShapeProfile.BALANCED
     ShapePreference.ROUNDED -> ShapeProfile.ROUNDED
     ShapePreference.EXPRESSIVE -> ShapeProfile.EXPRESSIVE
+}
+
+internal fun MotionPreference.toMotionProfile(): MotionProfile = when (this) {
+    MotionPreference.SYSTEM -> MotionProfile.SYSTEM
+    MotionPreference.REDUCED -> MotionProfile.REDUCED
+    MotionPreference.EXPRESSIVE -> MotionProfile.EXPRESSIVE
 }

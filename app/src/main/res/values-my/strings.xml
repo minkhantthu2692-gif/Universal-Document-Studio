@@ -62,7 +62,7 @@
     <string name="design_reset">အစမ်းကြည့်မှုကို ပြန်လည်သတ်မှတ်ရန်</string>
 
     <string name="appearance_title">အပြင်အဆင်</string>
-    <string name="appearance_note">အိုင်ကွန်နှင့် ပုံသဏ္ဌာန် ပြောင်းလဲမှုများကို ဤနေရာတွင် အစမ်းကြည့်ပြီး အက်ပ်သို့ အသုံးချပါ။</string>
+    <string name="appearance_note">အိုင်ကွန်၊ ပုံသဏ္ဌာန်နှင့် လှုပ်ရှားမှု ပြောင်းလဲမှုများကို ဤနေရာတွင် အစမ်းကြည့်ပြီး အက်ပ်သို့ အသုံးချပါ။</string>
     <string name="appearance_loading">အပြင်အဆင် ဆက်တင်များကို ဖွင့်နေသည်…</string>
     <string name="appearance_load_error">အပြင်အဆင် ဆက်တင်များကို ဖွင့်၍ မရပါ။</string>
     <string name="appearance_retry">ထပ်မံကြိုးစားပါ</string>
@@ -79,6 +79,17 @@
     <string name="appearance_preview_body">ဤပရိုဖိုင်ဖြင့် မျက်နှာပြင်များ မည်သို့ပေါ်လာသည်ကို နမူနာအဖြစ် ကြည့်ပါ။</string>
     <string name="appearance_preview_button">နမူနာ ခလုတ်</string>
     <string name="appearance_preview_outlined">အနားမျဉ်းခလုတ်</string>
+    <string name="appearance_motion_section">လှုပ်ရှားမှု</string>
+    <string name="appearance_motion_description">မျက်နှာပြင်များနှင့် ထိန်းချုပ်ကိရိယာများ၏ လှုပ်ရှားပြောင်းလဲမှုကို ပြောင်းလဲသည်။ System သည် သင့်စက်၏ လှုပ်ရှားမှု ဆက်တင်များကို လိုက်နာသည်။</string>
+    <string name="motion_profile_system">စနစ်</string>
+    <string name="motion_profile_reduced">လျှော့ချ</string>
+    <string name="motion_profile_expressive">ထင်ရှား</string>
+    <string name="appearance_motion_preview_title">လှုပ်ရှားမှု အစမ်းကြည့်ရန်</string>
+    <string name="appearance_motion_preview_body">ဤပရိုဖိုင်ဖြင့် နမူနာ အပြောင်းအလဲကို ကြည့်ရန် နှိပ်ပါ။ လျှော့ချထားသော လှုပ်ရှားမှုသည် လှုပ်ရှားခြင်းမရှိဘဲ ပြောင်းလဲသည်။</string>
+    <string name="appearance_motion_preview_start">အစ</string>
+    <string name="appearance_motion_preview_moved">ရွှေ့ပြီး</string>
+    <string name="appearance_motion_preview_play">အစမ်းကြည့်ရန်</string>
+    <string name="appearance_motion_preview_reset">အစမ်းကြည့်မှု ပြန်လည်သတ်မှတ်ရန်</string>
     <string name="appearance_reset">မူလသို့ ပြန်လည်သတ်မှတ်ရန်</string>
     <string name="appearance_cancel">မလုပ်တော့ပါ</string>
     <string name="appearance_apply">အသုံးချရန်</string>

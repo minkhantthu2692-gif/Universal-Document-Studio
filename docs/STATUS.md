@@ -1,14 +1,14 @@
 # Project Status
 
-- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 optional AI is complete (P5.1-P5.10, ADR-0049 through ADR-0058). P6.1 app icon and shape preferences is complete (ADR-0059); next original roadmap task is P6.2 animation and transition preferences. UI/UX audit and redesign specification UI.0 and theme/shared component foundation UI.1 are complete; next UI redesign task is UI.2 main navigation redesign.
+- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 optional AI is complete (P5.1-P5.10, ADR-0049 through ADR-0058). P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060); next original roadmap task is P6.3 backup and restore. UI/UX audit and redesign specification UI.0 and theme/shared component foundation UI.1 are complete; next UI redesign task is UI.2 main navigation redesign.
 - [x] P4.1 PDF export implementation: Compose-free PDF exporter converting Document IR to PDF with honest loss reporting, typed outcomes, and export limits
 - [x] P4.2 DOCX export implementation: native OOXML package writer for paragraphs, styles, tables, hyperlinks and bounded PNG images with typed outcomes and loss reporting
 - [x] P4.3 PPTX export implementation: native PresentationML package writer for slides, text, shapes, images, tables and supported charts with typed outcomes, limits and loss reporting
 - [x] P4.4 HTML/Markdown export implementation: native semantic HTML and Markdown writers with escaping, safe hyperlinks, tables, lists, embedded PNG data URIs, validators, limits and honest loss reporting
 - [x] P4.5 Fidelity and unsupported-element report: Compose-free cross-format `ExportFidelityReport`/reporter/formatter classifying converted, approximated, preserved-only and lost elements with notice/count summaries and strict lossless state
 
-- Current phase: Phase 6 - Settings and production (P6.1 complete); next original roadmap task P6.2 animation and transition preferences; UI/UX redesign workstream (ADR-0044, UI.1 complete)
-- Current task: UI.1 theme and shared component foundation complete; next original task P6.2 or next UI task UI.2
+- Current phase: Phase 6 - Settings and production (P6.1-P6.2 complete); next original roadmap task P6.3 backup and restore; UI/UX redesign workstream (ADR-0044, UI.1 complete)
+- Current task: P6.2 animation and transition preferences complete; next original task P6.3 or next UI task UI.2
 - Last updated: 2026-12-18
 
 ## Completed
@@ -81,6 +81,13 @@
 - [x] P5.10 Figure/table/chart AI assistance: Compose-free `domain.ai` selected-element requests (image and/or verbatim bounded context, figure requires image), redacted models/suggestion wrappers, metadata-only `SELECTED_ELEMENT` and `IMAGE` preview with capability prechecks (`TEXT`, `STRUCTURED_OUTPUT`, plus `VISION` for images), approval-gated exact-route single adapter call, strict `{summary, suggestions}` JSON validation with consumed-attempt invalid-response handling, review-only suggestions and no extraction/IR integration, persistence, UI, retry or document mutation
 - [x] P6.1 App icon and shape preferences: persisted `AppIconVariant` (`STUDIO`/`MIDNIGHT`/`PAPER`) with additive schema-1 compatibility, adaptive/monochrome icon previews and three manifest launcher aliases, safe `AndroidAppIconSwitcher` enable-then-disable/rollback behavior, app-root persisted theme/dynamic-color/shape application, and an unwired content-only appearance screen with isolated draft Apply/Cancel/Reset/icon-retry state (ADR-0059)
 - [x] UI.1 Theme and shared component foundation: shared `ui.components` state resolver, section header, labeled loading, empty, error/retry and tonal list-card composables adopted in projects, intake, review and appearance screens using existing theme/spacing tokens (ADR-0044)
+- [x] P6.2 Animation and transition preferences: persisted motion preference maps to Material standard/expressive/reduced motion schemes, zero or invalid system animator scale forces reduced snap transitions, navigation content transitions use the active scheme, the unwired appearance screen adds isolated motion draft selection and preview with Apply/Cancel/Reset, English/Myanmar copy and focused tests/screenshots/docs (ADR-0060)
+
+## P6.2 verification
+- Focused host-JVM settings/theme suites passed 31/31: `AppSettingsTest` (2), `SettingsCodecTest` (7), `DataStoreSettingsRepositoryTest` (6), `SettingsThemeMappingTest` (3 including motion mapping), `MotionTest` (3: positive-scale profile preservation, zero/NaN/negative system scale forcing reduced, and all six reduced spatial/effect specs using snap) and `AppearancePreferencesViewModelTest` (10 including motion draft, Reset/Cancel, motion persistence and shape/motion-only Apply without launcher refresh).
+- `:app:testDebugScreenshotTestDefaultTestSuite` passed with 42 previews; the light/dark appearance references were intentionally regenerated for the motion section and localized copy (height 1520 dp). `AppearancePreferencesScreenTest` (7 instrumented Compose tests, including motion selection and preview Play/Reset sample states) compiled in `:app:assembleDebugAndroidTest` but was not executed because no device/emulator is attached.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed (0 errors; 11 pre-existing dependency/version/icon/TableEditor findings, none in new P6.2 files). Full `:app:testDebugUnitTest` was not run because known pre-existing P4.1 PDF and `TableEditorTest` failures remain.
+- P6.2 limitations: system animator-scale observation, runtime navigation/preview transitions and reduced-motion accessibility behavior remain device-unverified; no motion-only state is conveyed, and the appearance route stays intentionally unwired until UI.2/UI.11. No dependency, settings schema, palette, sound/haptic/notification behavior, navigation destination, Room/IR schema or editor change. Recommended next original roadmap task: P6.3; next UI task: UI.2.
 
 ## UI.1 verification
 - Focused host-JVM settings/theme/component suites passed 31/31: `StudioContentStateTest` (4: loading > error > empty > content precedence) plus the 27 existing P6.1 suites (`AppSettingsTest`, `SettingsCodecTest`, `DataStoreSettingsRepositoryTest`, `SettingsThemeMappingTest`, `AppearancePreferencesViewModelTest`).
@@ -904,8 +911,8 @@ P2.15 added ADR-0037 and updated `docs/specs/HUMAN_CORRECTION.md`, `CONFIDENCE_U
 - Limitations: editor screens remain in-memory samples and are not wired to `EditorAutosaveSession`; there is no save/saved/failed UI state, lifecycle flush hook, document loading, project linking or document workspace yet (UI.5/UI.6 and later loading work must host the session and show real save state). Only rich text input uses typing coalescing. Draft storage has no cleanup for deleted documents/projects, and no device/emulator verification was performed. Three pre-existing `TableEditorTest` failures and the `LocalLayoutAnalyzerTest` stall remain unchanged.
 
 ## Next recommended task
-- Recommended first UI redesign implementation task: UI.1 - Theme and shared component foundation (documentation/planning source: ADR-0044 and `docs/specs/UI_REDESIGN_PLAN.md`).
-- Phase 3 is complete. P4.1 and P4.2 are complete. Next original roadmap task is P4.3: PPTX export.
+- Recommended next UI redesign implementation task: UI.2 - Main navigation redesign (planning source: ADR-0044 and `docs/specs/UI_REDESIGN_PLAN.md`).
+- Phase 6 is in progress through P6.2. Next original roadmap task is P6.3: Backup and restore.
 
 ## Previous recommended task (completed)
-P3.9: Command-based undo/redo and autosave (ADR-0048).
+P6.2: Animation and transition preferences (ADR-0060).

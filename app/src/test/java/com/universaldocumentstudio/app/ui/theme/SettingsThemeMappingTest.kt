@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.ui.theme
 
+import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
 import com.universaldocumentstudio.app.domain.settings.ThemePreference
 import org.junit.Assert.assertEquals
@@ -18,5 +19,12 @@ class SettingsThemeMappingTest {
         assertEquals(ShapeProfile.BALANCED, ShapePreference.BALANCED.toShapeProfile())
         assertEquals(ShapeProfile.ROUNDED, ShapePreference.ROUNDED.toShapeProfile())
         assertEquals(ShapeProfile.EXPRESSIVE, ShapePreference.EXPRESSIVE.toShapeProfile())
+    }
+
+    @Test
+    fun `motion preferences map to motion profiles`() {
+        assertEquals(MotionProfile.SYSTEM, MotionPreference.SYSTEM.toMotionProfile())
+        assertEquals(MotionProfile.REDUCED, MotionPreference.REDUCED.toMotionProfile())
+        assertEquals(MotionProfile.EXPRESSIVE, MotionPreference.EXPRESSIVE.toMotionProfile())
     }
 }

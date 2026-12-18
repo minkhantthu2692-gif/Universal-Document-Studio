@@ -19,7 +19,7 @@ Each task is a separate coding-agent session. Do not combine adjacent tasks.
 - [x] P0.14 Confidence/uncertainty and human-correction UX prototype
 - [x] P0.15 Extraction benchmark corpus and harness design
 
-Phase 0, Phase 1, Phase 2, Phase 3, Phase 4 and Phase 5 are complete (P4.1-P4.5, P5.1-P5.10). Phase 6 is in progress (P6.1 complete; P6.2-P6.8 pending). The UI/UX redesign workstream (UI.0 documentation audit/specification and UI.1 theme/shared component foundation complete; UI.2-UI.12 pending) is defined below and may be scheduled alongside or between Phase 6 tasks; prompts are added per task.
+Phase 0, Phase 1, Phase 2, Phase 3, Phase 4 and Phase 5 are complete (P4.1-P4.5, P5.1-P5.10). Phase 6 is in progress (P6.1-P6.2 complete; P6.3-P6.8 pending). The UI/UX redesign workstream (UI.0 documentation audit/specification and UI.1 theme/shared component foundation complete; UI.2-UI.12 pending) is defined below and may be scheduled alongside or between Phase 6 tasks; prompts are added per task.
 
 ## Phase 1 — App foundation
 - [x] P1.1 Navigation shell and dashboard
@@ -80,7 +80,7 @@ Phase 2 is complete (P2.1-P2.16). Phase 3 is also complete (P3.1-P3.9).
 
 ## Phase 6 — Settings and production
 - [x] P6.1 App icon and shape preferences
-- [ ] P6.2 Animation and transition preferences
+- [x] P6.2 Animation and transition preferences
 - [ ] P6.3 Backup and restore
 - [ ] P6.4 File path management
 - [ ] P6.5 Cache management
@@ -104,4 +104,4 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17, 
 - [ ] UI.11 Settings reorganization (incremental categories backed by real settings)
 - [ ] UI.12 Localization and accessibility review
 
-Phase 5 is complete through P5.10 (ADR-0049 through ADR-0058), P6.1 app icon and shape preferences is complete (ADR-0059) and UI.1 theme/shared component foundation is complete. Recommended next redesign implementation task: UI.2 (main navigation redesign); next original roadmap task is P6.2 (animation and transition preferences).
+Phase 5 is complete through P5.10 (ADR-0049 through ADR-0058), P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060) and UI.1 theme/shared component foundation is complete. Recommended next redesign implementation task: UI.2 (main navigation redesign); next original roadmap task is P6.3 (backup and restore).

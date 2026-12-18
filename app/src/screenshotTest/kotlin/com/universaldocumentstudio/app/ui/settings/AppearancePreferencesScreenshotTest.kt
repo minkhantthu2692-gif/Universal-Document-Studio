@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import com.universaldocumentstudio.app.domain.settings.AppIconVariant
+import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
 import com.universaldocumentstudio.app.ui.theme.ShapeProfile
 import com.universaldocumentstudio.app.ui.theme.ThemeMode
@@ -18,7 +19,7 @@ import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
     name = "appearance light",
     showBackground = true,
     widthDp = 412,
-    heightDp = 1200,
+    heightDp = 1520,
 )
 @Composable
 fun AppearanceLightPreview() {
@@ -30,7 +31,7 @@ fun AppearanceLightPreview() {
     name = "appearance dark",
     showBackground = true,
     widthDp = 412,
-    heightDp = 1200,
+    heightDp = 1520,
 )
 @Composable
 fun AppearanceDarkPreview() {
@@ -54,16 +55,19 @@ private fun AppearancePreviewFrame(themeMode: ThemeMode) {
                     committed = AppearanceSelection(
                         appIconVariant = AppIconVariant.STUDIO,
                         shapeProfile = ShapePreference.ROUNDED,
+                        motionProfile = MotionPreference.SYSTEM,
                     ),
                     draft = AppearanceSelection(
                         appIconVariant = AppIconVariant.PAPER,
                         shapeProfile = ShapePreference.ROUNDED,
+                        motionProfile = MotionPreference.EXPRESSIVE,
                     ),
                     iconSwitchFailed = true,
                 ),
                 actions = AppearancePreferencesActions(
                     onIconSelect = {},
                     onShapeSelect = {},
+                    onMotionSelect = {},
                     onReset = {},
                     onCancel = {},
                     onApply = {},

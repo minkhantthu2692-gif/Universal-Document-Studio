@@ -22,6 +22,7 @@ import com.universaldocumentstudio.app.ui.navigation.StudioNavigationShell
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationState
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationStateSaver
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
+import com.universaldocumentstudio.app.ui.theme.toMotionProfile
 import com.universaldocumentstudio.app.ui.theme.toShapeProfile
 import com.universaldocumentstudio.app.ui.theme.toThemeMode
 
@@ -39,6 +40,7 @@ fun StudioApp(modifier: Modifier = Modifier) {
         themeMode = settings.themeMode.toThemeMode(),
         dynamicColor = settings.dynamicColorEnabled,
         shapeProfile = settings.shapeProfile.toShapeProfile(),
+        motionProfile = settings.motionProfile.toMotionProfile(),
     ) {
         var navigation by rememberSaveable(stateSaver = StudioNavigationStateSaver) {
             mutableStateOf(StudioNavigationState())

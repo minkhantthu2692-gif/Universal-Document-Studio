@@ -12,6 +12,7 @@ import com.universaldocumentstudio.app.domain.settings.AppIconSwitchResult
 import com.universaldocumentstudio.app.domain.settings.AppIconSwitcher
 import com.universaldocumentstudio.app.domain.settings.AppIconVariant
 import com.universaldocumentstudio.app.domain.settings.AppSettings
+import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.SettingsRepository
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
 import kotlinx.coroutines.CancellationException
@@ -27,10 +28,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * State holder for app icon and shape preferences.
+ * State holder for app icon, shape and motion preferences.
  *
- * Draft edits stay local to the screen preview until Apply. Apply persists only icon and shape so
- * unrelated settings such as theme, motion or notifications are preserved. Launcher icon refresh
+ * Draft edits stay local to the screen preview until Apply. Apply persists only icon, shape and
+ * motion so unrelated settings such as theme or notifications are preserved. Launcher icon refresh
  * happens after persistence and is reported separately because launchers may cache or reject it.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -119,6 +120,18 @@ class AppearancePreferencesViewModel(
         }
     }
 
+    fun selectMotionProfile(profile: MotionPreference) {
+        val current = _state.value
+        if (current.isLoading || current.loadFailed || current.isSaving) return
+        if (current.draft.motionProfile == profile) return
+        _state.update {
+            it.copy(
+                draft = it.draft.copy(motionProfile = profile),
+                saveFailed = false,
+            )
+        }
+    }
+
     fun cancelChanges() {
         val current = _state.value
         if (!current.canCancel) return
@@ -155,6 +168,7 @@ class AppearancePreferencesViewModel(
                     settings.copy(
                         appIconVariant = target.appIconVariant,
                         shapeProfile = target.shapeProfile,
+                        motionProfile = target.motionProfile,
                     )
                 }
             } catch (error: CancellationException) {
@@ -212,6 +226,7 @@ class AppearancePreferencesViewModel(
     private fun AppSettings.toSelection(): AppearanceSelection = AppearanceSelection(
         appIconVariant = appIconVariant,
         shapeProfile = shapeProfile,
+        motionProfile = motionProfile,
     )
 
     companion object {

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.universaldocumentstudio.app.domain.settings.AppIconVariant
+import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
 import org.junit.Assert.assertEquals
@@ -28,7 +29,7 @@ class AppearancePreferencesScreenTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun iconAndShapeSelectionsUpdateDraftAndEnableApply() {
+    fun iconShapeAndMotionSelectionsUpdateDraftAndEnableApply() {
         setScreen()
 
         composeRule.onNodeWithTag(
@@ -37,15 +38,42 @@ class AppearancePreferencesScreenTest {
         composeRule.onNodeWithTag(
             AppearancePreferencesTestTags.shapeOption(ShapePreference.EXPRESSIVE),
         ).performScrollTo().performClick().assertIsSelected()
+        composeRule.onNodeWithTag(
+            AppearancePreferencesTestTags.motionOption(MotionPreference.EXPRESSIVE),
+        ).performScrollTo().performClick().assertIsSelected()
         composeRule.onNodeWithTag(AppearancePreferencesTestTags.APPLY)
             .performScrollTo().assertIsEnabled()
     }
 
     @Test
+    fun motionPreviewTogglesBetweenSampleStates() {
+        setScreen()
+
+        composeRule.onNodeWithTag(AppearancePreferencesTestTags.MOTION_PREVIEW_START)
+            .performScrollTo().assertExists()
+        composeRule.onNodeWithTag(AppearancePreferencesTestTags.MOTION_PREVIEW_ACTION)
+            .performScrollTo().performClick()
+        composeRule.onNodeWithTag(AppearancePreferencesTestTags.MOTION_PREVIEW_MOVED)
+            .assertExists()
+        composeRule.onNodeWithTag(AppearancePreferencesTestTags.MOTION_PREVIEW_ACTION)
+            .performScrollTo().performClick()
+        composeRule.onNodeWithTag(AppearancePreferencesTestTags.MOTION_PREVIEW_START)
+            .assertExists()
+    }
+
+    @Test
     fun cancelRestoresCommittedChoices() {
         setScreen(
-            committed = AppearanceSelection(AppIconVariant.STUDIO, ShapePreference.BALANCED),
-            draft = AppearanceSelection(AppIconVariant.MIDNIGHT, ShapePreference.ROUNDED),
+            committed = AppearanceSelection(
+                AppIconVariant.STUDIO,
+                ShapePreference.BALANCED,
+                MotionPreference.SYSTEM,
+            ),
+            draft = AppearanceSelection(
+                AppIconVariant.MIDNIGHT,
+                ShapePreference.ROUNDED,
+                MotionPreference.EXPRESSIVE,
+            ),
         )
 
         composeRule.onNodeWithTag(AppearancePreferencesTestTags.CANCEL)
@@ -57,13 +85,20 @@ class AppearancePreferencesScreenTest {
         composeRule.onNodeWithTag(
             AppearancePreferencesTestTags.shapeOption(ShapePreference.BALANCED),
         ).performScrollTo().assertIsSelected()
+        composeRule.onNodeWithTag(
+            AppearancePreferencesTestTags.motionOption(MotionPreference.SYSTEM),
+        ).performScrollTo().assertIsSelected()
         composeRule.onNodeWithTag(AppearancePreferencesTestTags.APPLY)
             .performScrollTo().assertIsNotEnabled()
     }
 
     @Test
     fun resetUsesDefaultsAsPendingDraft() {
-        val selection = AppearanceSelection(AppIconVariant.MIDNIGHT, ShapePreference.ROUNDED)
+        val selection = AppearanceSelection(
+            AppIconVariant.MIDNIGHT,
+            ShapePreference.ROUNDED,
+            MotionPreference.EXPRESSIVE,
+        )
         setScreen(committed = selection, draft = selection)
 
         composeRule.onNodeWithTag(AppearancePreferencesTestTags.RESET)
@@ -74,6 +109,9 @@ class AppearancePreferencesScreenTest {
         ).performScrollTo().assertIsSelected()
         composeRule.onNodeWithTag(
             AppearancePreferencesTestTags.shapeOption(ShapePreference.BALANCED),
+        ).performScrollTo().assertIsSelected()
+        composeRule.onNodeWithTag(
+            AppearancePreferencesTestTags.motionOption(MotionPreference.SYSTEM),
         ).performScrollTo().assertIsSelected()
         composeRule.onNodeWithTag(AppearancePreferencesTestTags.APPLY)
             .performScrollTo().assertIsEnabled()
@@ -180,6 +218,9 @@ private fun ScreenHost(
             },
             onShapeSelect = { profile ->
                 state = state.copy(draft = state.draft.copy(shapeProfile = profile))
+            },
+            onMotionSelect = { profile ->
+                state = state.copy(draft = state.draft.copy(motionProfile = profile))
             },
             onReset = { state = state.copy(draft = AppearanceSelection.Default) },
             onCancel = { state = state.copy(draft = state.committed) },
