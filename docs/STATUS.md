@@ -1,14 +1,14 @@
 # Project Status
 
-- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 has started with P5.1 secure API key vault, P5.2 provider adapter contract, P5.3 dynamic model catalog discovery and P5.4 multiple keys per provider complete. Next original roadmap task is P5.5 global AI defaults and task overrides; UI/UX audit and redesign specification UI.0 is complete and UI.1 is the recommended first redesign implementation task.
+- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 is underway through P5.6. P5.7 usage guardrails and request preview is next; UI/UX audit and redesign specification UI.0 is complete and UI.1 is the recommended first redesign implementation task.
 - [x] P4.1 PDF export implementation: Compose-free PDF exporter converting Document IR to PDF with honest loss reporting, typed outcomes, and export limits
 - [x] P4.2 DOCX export implementation: native OOXML package writer for paragraphs, styles, tables, hyperlinks and bounded PNG images with typed outcomes and loss reporting
 - [x] P4.3 PPTX export implementation: native PresentationML package writer for slides, text, shapes, images, tables and supported charts with typed outcomes, limits and loss reporting
 - [x] P4.4 HTML/Markdown export implementation: native semantic HTML and Markdown writers with escaping, safe hyperlinks, tables, lists, embedded PNG data URIs, validators, limits and honest loss reporting
 - [x] P4.5 Fidelity and unsupported-element report: Compose-free cross-format `ExportFidelityReport`/reporter/formatter classifying converted, approximated, preserved-only and lost elements with notice/count summaries and strict lossless state
 
-- Current phase: Phase 5 - Optional AI started (P5.1-P5.4 complete; next P5.5 global AI defaults and task overrides); UI/UX redesign workstream (ADR-0044)
-- Current task: P5.5 global AI defaults and task overrides complete
+- Current phase: Phase 5 - Optional AI started (P5.1-P5.6 complete; next P5.7 usage guardrails and request preview); UI/UX redesign workstream (ADR-0044)
+- Current task: P5.6 API health/status diagnostics complete
 - Last updated: 2026-12-18
 
 ## Completed
@@ -74,6 +74,11 @@
 - [x] P5.3 Dynamic model catalog discovery: Compose-free `domain.ai` catalog model/snapshot/state/query models, discovery source boundary and typed results, exact-provider `AiModelCatalogService` with timestamped cache refresh and bounded favorites/recent/user-entered metadata, and app-private atomic fail-closed `data.ai.FileAiModelCatalogStore` with host-JVM tests (ADR-0051)
 - [x] P5.4 Multiple keys per provider: `selectedAsDefault` credential metadata with at most one default per provider, atomic typed `selectDefault`/`clearDefault`, `rename` without re-sealing the secret, no silent promotion, and version 2 vault index with version 1 read compatibility and host-JVM tests (ADR-0052)
 - [x] P5.5 Global AI defaults and task overrides: Compose-free routing configuration contract, app-private atomic `data.ai.FileAiRoutingStore` with versioned JSON, provider and credential validation against the registry and vault, task-override-first resolution with no silent fallbacks, and focused host-JVM tests (ADR-0053)
+- [x] P5.6 API health/status diagnostics: vault credential metadata now supports explicit `UNKNOWN`/`VALID`/`INVALID`/`RATE_LIMITED`/`UNAVAILABLE` health and nullable last-tested timestamps; version 3 index remains compatible with v1/v2, health updates are atomic typed operations, and invalid timestamp/status combinations fail closed
+
+## P5.6 verification
+- Focused host-JVM vault tests passed. `ApiKeyVaultModelsTest`, `ApiKeyVaultCodecTest`, `FileApiKeyVaultTest` and `AiRoutingServiceTest` compiled and passed; P5.6 added explicit health/status and timestamp storage without network I/O or provider probes.
+- No network client, concrete provider health request, usage guardrail, request preview, retry policy, UI or dependency change; no Room or IR schema change. A real health result must be supplied explicitly and must carry a valid timestamp, otherwise it is rejected or fail-closed.
 
 ## P5.5 verification
 - `AiRoutingModelsTest`: 3/3 passed; `AiRoutingServiceTest`: 10/10 passed (13/27 host-JVM); `AiRoutingCodecTest`: 5/5 passed; `FileAiRoutingStoreTest`: 4/4 passed (22/27 host-JVM): 3 task-kind enumeration tests, 13 routing and override resolution tests, 5 codec round-trip/fail-closed/unknown-field tolerance tests, 4 file-store round-trip/restart/write-failure tests; no health status, no network, no usage guardrail, no UI, no dependency, no IR/Room schema change; corrupt/unreadable/oversized files read as `null` and write failures return `false` without overwriting stored data; focused unit tests passed, debug build, androidTest compile and lint all passed (0 errors, no findings in new routing files; 11 pre-existing dependency/version/icon/TableEditor findings remain).

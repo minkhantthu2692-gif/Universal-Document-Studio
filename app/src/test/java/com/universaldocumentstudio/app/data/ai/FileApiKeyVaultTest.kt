@@ -5,6 +5,8 @@ import com.universaldocumentstudio.app.domain.ai.ApiKeyCredential
 import com.universaldocumentstudio.app.domain.ai.ApiKeyCredentialId
 import com.universaldocumentstudio.app.domain.ai.ApiKeyDefaultResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeyDeleteResult
+import com.universaldocumentstudio.app.domain.ai.ApiKeyHealthStatus
+import com.universaldocumentstudio.app.domain.ai.ApiKeyHealthUpdateResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeyRenameResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeyRevealResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeySaveRejectionReason
@@ -24,6 +26,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -172,6 +175,73 @@ class FileApiKeyVaultTest {
         assertEquals(listOf(saved), reloaded.credentials.first())
         val revealed = reloaded.reveal(saved.credentialId) as ApiKeyRevealResult.Revealed
         assertEquals(TEST_KEY, revealed.secret.plainText())
+    }
+
+    @Test
+    fun `health updates persist across restart and replace previous status`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val cipher = TestSecretCipher()
+        val vault = newVault(root, cipher)
+        val saved = save(vault, id = "cred-1")
+
+        val valid = vault.updateHealth(saved.credentialId, ApiKeyHealthStatus.VALID, 2_500L)
+        assertEquals(
+            ApiKeyHealthUpdateResult.Updated(
+                saved.copy(
+                    healthStatus = ApiKeyHealthStatus.VALID,
+                    lastTestedAtEpochMillis = 2_500L,
+                ),
+            ),
+            valid,
+        )
+        val limited = vault.updateHealth(saved.credentialId, ApiKeyHealthStatus.RATE_LIMITED, 3_000L)
+        assertEquals(ApiKeyHealthStatus.RATE_LIMITED, (limited as ApiKeyHealthUpdateResult.Updated).credential.healthStatus)
+        assertEquals(3_000L, (limited as ApiKeyHealthUpdateResult.Updated).credential.lastTestedAtEpochMillis)
+
+        val reloaded = newVault(root, cipher)
+        assertEquals(
+            saved.copy(
+                healthStatus = ApiKeyHealthStatus.RATE_LIMITED,
+                lastTestedAtEpochMillis = 3_000L,
+            ),
+            reloaded.credentials.first().single(),
+        )
+    }
+
+    @Test
+    fun `health unknown clearing and invalid requests do not corrupt state`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val vault = newVault(root, TestSecretCipher())
+        val saved = save(vault, id = "cred-1")
+        vault.updateHealth(saved.credentialId, ApiKeyHealthStatus.INVALID, 2_000L)
+
+        val unknown = vault.updateHealth(saved.credentialId, ApiKeyHealthStatus.UNKNOWN, null)
+        assertEquals(ApiKeyHealthStatus.UNKNOWN, (unknown as ApiKeyHealthUpdateResult.Updated).credential.healthStatus)
+
+        val invalidTimestamp = vault.updateHealth(saved.credentialId, ApiKeyHealthStatus.VALID, null)
+        assertTrue(invalidTimestamp is ApiKeyHealthUpdateResult.InvalidRequest)
+        val invalidUnknown = vault.updateHealth(saved.credentialId, ApiKeyHealthStatus.UNKNOWN, 1_000L)
+        assertTrue(invalidUnknown is ApiKeyHealthUpdateResult.InvalidRequest)
+        val missing = vault.updateHealth(ApiKeyCredentialId("missing"), ApiKeyHealthStatus.VALID, 1_000L)
+        assertTrue(missing is ApiKeyHealthUpdateResult.NotFound)
+        assertEquals(ApiKeyHealthStatus.UNKNOWN, vault.credentials.first().single().healthStatus)
+        assertNull(vault.credentials.first().single().lastTestedAtEpochMillis)
+    }
+
+    @Test
+    fun `saving a credential resets stale health and keeps health separate from rename`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val vault = newVault(root, TestSecretCipher())
+        val saved = save(vault, id = "cred-1")
+        vault.updateHealth(saved.credentialId, ApiKeyHealthStatus.VALID, 2_000L)
+
+        val renamed = vault.rename(saved.credentialId, "Primary")
+        assertEquals(ApiKeyHealthStatus.VALID, (renamed as ApiKeyRenameResult.Renamed).credential.healthStatus)
+
+        val updated = save(vault, label = "Primary", secret = ALT_KEY, id = "cred-1")
+        assertEquals(ApiKeyHealthStatus.UNKNOWN, updated.healthStatus)
+        assertNull(updated.lastTestedAtEpochMillis)
+        assertEquals(ApiKeyHealthStatus.UNKNOWN, vault.credentials.first().single().healthStatus)
     }
 
     @Test

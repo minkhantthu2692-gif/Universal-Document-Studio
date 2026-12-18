@@ -70,4 +70,17 @@ interface ApiKeyVault {
      * to the current label is a successful no-op.
      */
     suspend fun rename(credentialId: ApiKeyCredentialId, userLabel: String): ApiKeyRenameResult
+
+    /**
+     * Records the result of an explicitly requested health test for [credentialId].
+     *
+     * UNKNOWN requires a null timestamp and clears previous test state. Every real status
+     * requires a non-negative test timestamp. This operation never performs network I/O or proves
+     * provider health itself.
+     */
+    suspend fun updateHealth(
+        credentialId: ApiKeyCredentialId,
+        healthStatus: ApiKeyHealthStatus,
+        lastTestedAtEpochMillis: Long?,
+    ): ApiKeyHealthUpdateResult
 }

@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.data.ai
 
+import com.universaldocumentstudio.app.domain.ai.ApiKeyHealthStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -15,6 +16,8 @@ class ApiKeyVaultCodecTest {
         createdAt: Long = 1_000L,
         updatedAt: Long = 2_000L,
         selectedAsDefault: Boolean = false,
+        healthStatus: ApiKeyHealthStatus = ApiKeyHealthStatus.UNKNOWN,
+        lastTestedAt: Long? = null,
     ) = StoredApiKeyCredential(
         credentialId = id,
         providerId = providerId,
@@ -23,6 +26,8 @@ class ApiKeyVaultCodecTest {
         createdAtEpochMillis = createdAt,
         updatedAtEpochMillis = updatedAt,
         selectedAsDefault = selectedAsDefault,
+        healthStatus = healthStatus,
+        lastTestedAtEpochMillis = lastTestedAt,
     )
 
     @Test
@@ -38,6 +43,7 @@ class ApiKeyVaultCodecTest {
         assertEquals(false, raw.contains("secret\""))
         assertEquals(true, raw.contains("\"version\":${ApiKeyVaultCodec.CURRENT_VERSION}"))
         assertEquals(true, raw.contains("\"selectedAsDefault\":true"))
+        assertEquals(true, raw.contains("\"healthStatus\":\"UNKNOWN\""))
     }
 
     @Test
@@ -64,9 +70,6 @@ class ApiKeyVaultCodecTest {
         )
         assertNull(
             ApiKeyVaultCodec.decode("""{"version":0,"credentials":[]}"""),
-        )
-        assertNull(
-            ApiKeyVaultCodec.decode("""{"version":3,"credentials":[]}"""),
         )
         assertNull(
             ApiKeyVaultCodec.decode("""{"credentials":[]}"""),
@@ -126,5 +129,52 @@ class ApiKeyVaultCodecTest {
         val decoded = ApiKeyVaultCodec.decode(raw)
         assertEquals(listOf("cred-1"), decoded?.map { it.credentialId })
         assertFalse(decoded == null)
+    }
+
+    @Test
+    fun `version 1 and 2 indexes decode with unknown health`() {
+        val version1 = """{"version":1,"credentials":[{"credentialId":"cred-1","providerId":"openai","userLabel":"Work","secretFileName":"550e8400-e29b-41d4-a716-446655440000.enc","createdAtEpochMillis":1000,"updatedAtEpochMillis":2000}]}"""
+        val version2 = """{"version":2,"credentials":[{"credentialId":"cred-1","providerId":"openai","userLabel":"Work","secretFileName":"550e8400-e29b-41d4-a716-446655440000.enc","createdAtEpochMillis":1000,"updatedAtEpochMillis":2000,"selectedAsDefault":true}]}"""
+
+        val decoded1 = ApiKeyVaultCodec.decode(version1)
+        val decoded2 = ApiKeyVaultCodec.decode(version2)
+
+        assertEquals(ApiKeyHealthStatus.UNKNOWN, decoded1?.single()?.healthStatus)
+        assertNull(decoded1?.single()?.lastTestedAtEpochMillis)
+        assertEquals(ApiKeyHealthStatus.UNKNOWN, decoded2?.single()?.healthStatus)
+        assertEquals(true, decoded2?.single()?.selectedAsDefault)
+    }
+
+    @Test
+    fun `health status and timestamp combinations fail closed`() {
+        assertNull(
+            ApiKeyVaultCodec.decode(
+                ApiKeyVaultCodec.encode(
+                    listOf(record(healthStatus = ApiKeyHealthStatus.VALID, lastTestedAt = null)),
+                ),
+            ),
+        )
+        assertNull(
+            ApiKeyVaultCodec.decode(
+                ApiKeyVaultCodec.encode(
+                    listOf(record(healthStatus = ApiKeyHealthStatus.UNKNOWN, lastTestedAt = 1_000L)),
+                ),
+            ),
+        )
+        assertNull(
+            ApiKeyVaultCodec.decode(
+                ApiKeyVaultCodec.encode(
+                    listOf(record(healthStatus = ApiKeyHealthStatus.RATE_LIMITED, lastTestedAt = -1L)),
+                ),
+            ),
+        )
+        assertEquals(
+            ApiKeyHealthStatus.RATE_LIMITED,
+            ApiKeyVaultCodec.decode(
+                ApiKeyVaultCodec.encode(
+                    listOf(record(healthStatus = ApiKeyHealthStatus.RATE_LIMITED, lastTestedAt = 1_000L)),
+                ),
+            )?.single()?.healthStatus,
+        )
     }
 }

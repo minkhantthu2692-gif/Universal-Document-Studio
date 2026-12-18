@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-18 - P5.6 API health/status diagnostics
+- Extended the Compose-free `domain.ai` vault contract and metadata with `ApiKeyHealthStatus` (`UNKNOWN`, `VALID`, `INVALID`, `RATE_LIMITED`, `UNAVAILABLE`) and nullable `lastTestedAtEpochMillis`.
+- Added typed `updateHealth(credentialId, healthStatus, lastTestedAtEpochMillis)` storage behavior. Real statuses require a timestamp, `UNKNOWN` requires no timestamp, repeated values are no-ops, corrupt indexes fail closed, and write failures preserve the previous state.
+- Secret replacement resets stale health to `UNKNOWN`; rename preserves health; all updates remain metadata-only and perform no network request or provider health inference.
+- Bumped `ApiKeyVaultCodec` to index version 3. It reads v1/v2 indexes with unknown health and selected-default compatibility, writes v3 deterministically, tolerates unknown fields, and rejects invalid health/timestamp combinations.
+- Focused vault and routing tests passed. No network client, concrete provider probe, usage guardrails, UI, dependency, Room or IR change.
+
 ## 2026-12-18 - P5.4 Multiple keys per provider
 - Extended the Compose-free `domain.ai` vault contract: `ApiKeyCredential.selectedAsDefault` (at most one selected credential per provider, no automatic selection), typed `ApiKeyDefaultResult`/`ApiKeyRenameResult`, and `ApiKeyVault.selectDefault(credentialId)`, `clearDefault(providerId)` and `rename(credentialId, userLabel)`.
 - Updated `data.ai.FileApiKeyVault`: selecting a default clears the provider's previous default in one atomic index write without touching secrets or timestamps; clearing, selecting an existing default and renaming to the current label are no-ops without writes; rename validates/trims the label and advances `updatedAtEpochMillis` without re-sealing the blob; deleting a default promotes nothing; updating a credential keeps its default only for the same provider; corrupt indexes and write failures return typed failures and keep previous state.

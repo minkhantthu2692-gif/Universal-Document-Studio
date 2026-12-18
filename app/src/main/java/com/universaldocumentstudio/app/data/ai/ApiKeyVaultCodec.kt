@@ -3,6 +3,7 @@ package com.universaldocumentstudio.app.data.ai
 import com.universaldocumentstudio.app.domain.ai.AiProviderId
 import com.universaldocumentstudio.app.domain.ai.ApiKeyCredential
 import com.universaldocumentstudio.app.domain.ai.ApiKeyCredentialId
+import com.universaldocumentstudio.app.domain.ai.ApiKeyHealthStatus
 import com.universaldocumentstudio.app.domain.ai.ApiKeyValidation
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
@@ -28,6 +29,8 @@ internal data class StoredApiKeyCredential(
     val createdAtEpochMillis: Long,
     val updatedAtEpochMillis: Long,
     val selectedAsDefault: Boolean = false,
+    val healthStatus: ApiKeyHealthStatus = ApiKeyHealthStatus.UNKNOWN,
+    val lastTestedAtEpochMillis: Long? = null,
 ) {
     /** Converts to domain metadata; throws if any stored field violates domain invariants. */
     fun toDomain(): ApiKeyCredential = ApiKeyCredential(
@@ -37,6 +40,8 @@ internal data class StoredApiKeyCredential(
         createdAtEpochMillis = createdAtEpochMillis,
         updatedAtEpochMillis = updatedAtEpochMillis,
         selectedAsDefault = selectedAsDefault,
+        healthStatus = healthStatus,
+        lastTestedAtEpochMillis = lastTestedAtEpochMillis,
     )
 
     fun isValid(): Boolean {
@@ -57,15 +62,16 @@ internal data class StoredApiKeyCredential(
 /**
  * Versioned JSON envelope for the non-secret credential index.
  *
- * Writing always emits the current version (2). Reading accepts version 1 (P5.1, no default
- * selection) and version 2 so an existing index keeps working. Decoding returns `null` for blank,
+ * Writing always emits the current version (3). Reading accepts versions 1, 2 and 3 so existing
+ * indexes keep working. Legacy records decode with no default and unknown health. Decoding returns `null` for blank,
  * malformed, unsupported-version, duplicate-id, duplicate-default-per-provider or structurally
  * invalid data so the vault can fail closed instead of discarding or overwriting stored records.
  * Unknown JSON fields are ignored for forward compatibility.
  */
 internal object ApiKeyVaultCodec {
-    const val CURRENT_VERSION: Int = 2
+    const val CURRENT_VERSION: Int = 3
     private const val LEGACY_VERSION: Int = 1
+    private const val DEFAULT_SELECTION_VERSION: Int = 2
 
     private val json = Json {
         encodeDefaults = true
@@ -87,7 +93,11 @@ internal object ApiKeyVaultCodec {
         } catch (error: IllegalArgumentException) {
             return null
         }
-        if (envelope.version != CURRENT_VERSION && envelope.version != LEGACY_VERSION) return null
+        if (
+            envelope.version != CURRENT_VERSION &&
+            envelope.version != DEFAULT_SELECTION_VERSION &&
+            envelope.version != LEGACY_VERSION
+        ) return null
         if (envelope.credentials.any { !it.isValid() }) return null
         if (envelope.credentials.map { it.credentialId }.toSet().size != envelope.credentials.size) {
             return null

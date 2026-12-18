@@ -79,8 +79,9 @@ data class ApiKeySaveRequest(
  *
  * This record never contains the secret or any part of it. [selectedAsDefault] marks the
  * provider's explicitly chosen default credential; at most one credential per provider can be
- * selected, and no credential is selected automatically. Health status and last-tested time are
- * not stored yet; P5.6 adds them when real test state exists.
+ * selected, and no credential is selected automatically. [healthStatus] and
+ * [lastTestedAtEpochMillis] describe the latest explicitly recorded lightweight test outcome.
+ * They are not inferred from storage or decryption success.
  */
 @Serializable
 data class ApiKeyCredential(
@@ -90,6 +91,8 @@ data class ApiKeyCredential(
     val createdAtEpochMillis: Long,
     val updatedAtEpochMillis: Long,
     val selectedAsDefault: Boolean = false,
+    val healthStatus: ApiKeyHealthStatus = ApiKeyHealthStatus.UNKNOWN,
+    val lastTestedAtEpochMillis: Long? = null,
 ) {
     init {
         require(userLabel.isNotBlank()) { "userLabel must not be blank" }
@@ -97,7 +100,24 @@ data class ApiKeyCredential(
         require(updatedAtEpochMillis >= createdAtEpochMillis) {
             "updatedAtEpochMillis must not precede createdAtEpochMillis"
         }
+        require(lastTestedAtEpochMillis == null || lastTestedAtEpochMillis >= 0) {
+            "lastTestedAtEpochMillis must not be negative"
+        }
+        require(
+            (healthStatus == ApiKeyHealthStatus.UNKNOWN && lastTestedAtEpochMillis == null) ||
+                (healthStatus != ApiKeyHealthStatus.UNKNOWN && lastTestedAtEpochMillis != null),
+        ) { "real health statuses require a test timestamp; unknown health requires no timestamp" }
     }
+}
+
+/** Result of an explicitly requested credential health update. No network check is performed here. */
+@Serializable
+enum class ApiKeyHealthStatus {
+    UNKNOWN,
+    VALID,
+    INVALID,
+    RATE_LIMITED,
+    UNAVAILABLE,
 }
 
 /** Typed reasons a save is rejected; messages never include secret material. */
@@ -186,6 +206,20 @@ sealed interface ApiKeyRenameResult {
         val reason: ApiKeyVaultFailureReason,
         val message: String,
     ) : ApiKeyRenameResult
+}
+
+/** Result of recording an explicit credential health-test outcome. */
+sealed interface ApiKeyHealthUpdateResult {
+    data class Updated(val credential: ApiKeyCredential) : ApiKeyHealthUpdateResult
+
+    data class InvalidRequest(val message: String) : ApiKeyHealthUpdateResult
+
+    data class NotFound(val credentialId: ApiKeyCredentialId) : ApiKeyHealthUpdateResult
+
+    data class Failed(
+        val reason: ApiKeyVaultFailureReason,
+        val message: String,
+    ) : ApiKeyHealthUpdateResult
 }
 
 private const val MASK_MIN_LENGTH = 12

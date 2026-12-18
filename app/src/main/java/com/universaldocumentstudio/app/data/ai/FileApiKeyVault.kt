@@ -6,6 +6,8 @@ import com.universaldocumentstudio.app.domain.ai.ApiKeyCredential
 import com.universaldocumentstudio.app.domain.ai.ApiKeyCredentialId
 import com.universaldocumentstudio.app.domain.ai.ApiKeyDefaultResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeyDeleteResult
+import com.universaldocumentstudio.app.domain.ai.ApiKeyHealthStatus
+import com.universaldocumentstudio.app.domain.ai.ApiKeyHealthUpdateResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeyRejection
 import com.universaldocumentstudio.app.domain.ai.ApiKeyRenameResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeyRevealResult
@@ -209,6 +211,44 @@ class FileApiKeyVault(
         }
     }
 
+    override suspend fun updateHealth(
+            credentialId: ApiKeyCredentialId,
+            healthStatus: ApiKeyHealthStatus,
+            lastTestedAtEpochMillis: Long?,
+        ): ApiKeyHealthUpdateResult = mutex.withLock {
+            val invalid = when {
+                healthStatus == ApiKeyHealthStatus.UNKNOWN && lastTestedAtEpochMillis != null ->
+                    "UNKNOWN health requires no test timestamp"
+                healthStatus != ApiKeyHealthStatus.UNKNOWN && lastTestedAtEpochMillis == null ->
+                    "Real health statuses require a test timestamp"
+                healthStatus != ApiKeyHealthStatus.UNKNOWN &&
+                    (lastTestedAtEpochMillis ?: 0L) < 0L ->
+                    "Test timestamp must not be negative"
+                else -> null
+            }
+            if (invalid != null) {
+                return@withLock ApiKeyHealthUpdateResult.InvalidRequest(invalid)
+            }
+            loadLocked()
+            if (indexCorrupt) {
+                return@withLock ApiKeyHealthUpdateResult.Failed(
+                    ApiKeyVaultFailureReason.STORAGE_FAILURE,
+                    "Credential index is unreadable",
+                )
+            }
+            val record = records.firstOrNull { it.credentialId == credentialId.value }
+                ?: return@withLock ApiKeyHealthUpdateResult.NotFound(credentialId)
+            if (
+                record.healthStatus == healthStatus &&
+                record.lastTestedAtEpochMillis == lastTestedAtEpochMillis
+            ) {
+                return@withLock ApiKeyHealthUpdateResult.Updated(record.toDomain())
+            }
+            withContext(ioDispatcher) {
+                updateHealthLocked(record, healthStatus, lastTestedAtEpochMillis)
+            }
+        }
+
     private fun saveLocked(
         request: ApiKeySaveRequest,
         label: String,
@@ -252,6 +292,8 @@ class FileApiKeyVault(
                 updatedAtEpochMillis = maxOf(now, existing?.updatedAtEpochMillis ?: now),
                 selectedAsDefault = existing?.selectedAsDefault == true &&
                     existing.providerId == request.providerId.value,
+                healthStatus = ApiKeyHealthStatus.UNKNOWN,
+                lastTestedAtEpochMillis = null,
             )
             val next = (records.filterNot { it.credentialId == credentialId.value } + record)
                 .sortedBy { it.credentialId }
@@ -417,6 +459,30 @@ class FileApiKeyVault(
             ApiKeyRenameResult.Failed(
                 ApiKeyVaultFailureReason.STORAGE_FAILURE,
                 "Could not rename credential",
+            )
+        }
+    }
+
+    private fun updateHealthLocked(
+        record: StoredApiKeyCredential,
+        healthStatus: ApiKeyHealthStatus,
+        lastTestedAtEpochMillis: Long?,
+    ): ApiKeyHealthUpdateResult {
+        val updated = record.copy(
+            healthStatus = healthStatus,
+            lastTestedAtEpochMillis = lastTestedAtEpochMillis,
+        )
+        val next = records.map { candidate ->
+            if (candidate.credentialId == record.credentialId) updated else candidate
+        }
+        return try {
+            writeIndex(next)
+            commitRecords(next)
+            ApiKeyHealthUpdateResult.Updated(updated.toDomain())
+        } catch (error: IOException) {
+            ApiKeyHealthUpdateResult.Failed(
+                ApiKeyVaultFailureReason.STORAGE_FAILURE,
+                "Could not update credential health",
             )
         }
     }

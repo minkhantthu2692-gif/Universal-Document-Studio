@@ -408,6 +408,12 @@ class AiRoutingServiceTest {
             credentialId: ApiKeyCredentialId,
             userLabel: String,
         ): ApiKeyRenameResult = error("not used")
+
+        override suspend fun updateHealth(
+            credentialId: ApiKeyCredentialId,
+            healthStatus: ApiKeyHealthStatus,
+            lastTestedAtEpochMillis: Long?,
+        ) = error("not used")
     }
 
     private class FakeAdapter(

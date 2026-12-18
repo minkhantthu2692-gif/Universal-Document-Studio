@@ -2,7 +2,7 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-18):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16, P3.1-P3.9, P4.1-P4.5, P5.1, P5.2, P5.3, P5.4 and UI.0 (UI/UX audit and redesign documentation) are complete. Phase 4 is complete and Phase 5 has started; next roadmap task in the original sequence is P5.5 (global AI defaults and task overrides); recommended first UI redesign implementation task is UI.1 (theme and shared component foundation). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-18):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16, P3.1-P3.9, P4.1-P4.5, P5.1-P5.6 and UI.0 (UI/UX audit and redesign documentation) are complete. Phase 4 is complete and Phase 5 has started; next roadmap task in the original sequence is P5.7 (usage guardrails and request preview); recommended first UI redesign implementation task is UI.1 (theme and shared component foundation). Completed prompts stay below for reference; do not rerun them.
 
 ## P5.4 - Multiple keys per provider (complete)
 Implement only per-provider multiple-key management in the existing Compose-free `domain.ai` vault contract and `data.ai` file vault/codec: `selectedAsDefault` credential metadata with at most one default per provider, atomic typed `selectDefault`/`clearDefault` operations, `rename` without touching the secret, no silent promotion on delete or provider change, version 2 index with version 1 read compatibility and fail-closed duplicate-default rejection. Add focused host-JVM tests; no health status/last-tested time (P5.6), global defaults/task overrides (P5.5), network, usage guardrail, UI, dependency, Room or IR change. ADR-0052 records the decision.

@@ -103,6 +103,8 @@ class ApiKeyVaultModelsTest {
         )
         assertEquals(20L, valid.updatedAtEpochMillis)
         assertFalse(valid.selectedAsDefault)
+        assertEquals(ApiKeyHealthStatus.UNKNOWN, valid.healthStatus)
+        assertNull(valid.lastTestedAtEpochMillis)
         assertTrue(valid.copy(selectedAsDefault = true).selectedAsDefault)
 
         assertTrue(
@@ -118,6 +120,37 @@ class ApiKeyVaultModelsTest {
         assertTrue(
             runCatching {
                 valid.copy(updatedAtEpochMillis = 5L)
+            }.exceptionOrNull() is IllegalArgumentException,
+        )
+    }
+
+    @Test
+    fun `credential health requires a matching test timestamp`() {
+        val valid = ApiKeyCredential(
+            credentialId = ApiKeyCredentialId("cred-1"),
+            providerId = AiProviderId("openai"),
+            userLabel = "Work",
+            createdAtEpochMillis = 10L,
+            updatedAtEpochMillis = 20L,
+            healthStatus = ApiKeyHealthStatus.VALID,
+            lastTestedAtEpochMillis = 30L,
+        )
+        assertEquals(ApiKeyHealthStatus.VALID, valid.healthStatus)
+        assertEquals(30L, valid.lastTestedAtEpochMillis)
+
+        assertTrue(
+            runCatching {
+                valid.copy(healthStatus = ApiKeyHealthStatus.UNKNOWN, lastTestedAtEpochMillis = null)
+            }.isSuccess,
+        )
+        assertTrue(
+            runCatching {
+                valid.copy(lastTestedAtEpochMillis = null)
+            }.exceptionOrNull() is IllegalArgumentException,
+        )
+        assertTrue(
+            runCatching {
+                valid.copy(lastTestedAtEpochMillis = -1L)
             }.exceptionOrNull() is IllegalArgumentException,
         )
     }
