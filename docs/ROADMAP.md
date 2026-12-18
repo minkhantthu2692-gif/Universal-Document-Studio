@@ -19,7 +19,7 @@ Each task is a separate coding-agent session. Do not combine adjacent tasks.
 - [x] P0.14 Confidence/uncertainty and human-correction UX prototype
 - [x] P0.15 Extraction benchmark corpus and harness design
 
-Phase 0, Phase 1, Phase 2, Phase 3 and Phase 4 are complete (P4.1-P4.5). Phase 5 is next. The UI/UX redesign workstream (UI.0 complete as a documentation audit/specification; UI.1-UI.12 pending) is defined below and may be scheduled alongside or between Phase 5 tasks; prompts are added per task.
+Phase 0, Phase 1, Phase 2, Phase 3 and Phase 4 are complete (P4.1-P4.5). Phase 5 has started with P5.1 complete; P5.2 is next. The UI/UX redesign workstream (UI.0 complete as a documentation audit/specification; UI.1-UI.12 pending) is defined below and may be scheduled alongside or between Phase 5 tasks; prompts are added per task.
 
 ## Phase 1 — App foundation
 - [x] P1.1 Navigation shell and dashboard
@@ -67,7 +67,7 @@ Phase 2 is complete (P2.1-P2.16). Phase 3 is also complete (P3.1-P3.9).
 - [x] P4.5 Fidelity and unsupported-element report
 
 ## Phase 5 — Optional AI
-- [ ] P5.1 Secure API key vault
+- [x] P5.1 Secure API key vault
 - [ ] P5.2 Provider adapter contract
 - [ ] P5.3 Dynamic model catalog discovery
 - [ ] P5.4 Multiple keys per provider
@@ -104,4 +104,4 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17. 
 - [ ] UI.11 Settings reorganization (incremental categories backed by real settings)
 - [ ] UI.12 Localization and accessibility review
 
-Recommended first redesign implementation task: UI.1. Phase 4 is complete; next original roadmap task is P5.1 (secure API key vault).
+Recommended first redesign implementation task: UI.1. Phase 4 is complete; P5.1 (secure API key vault) is complete (ADR-0049); next original roadmap task is P5.2 (provider adapter contract).

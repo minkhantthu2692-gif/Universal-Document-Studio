@@ -44,6 +44,8 @@ Do not treat this as a pre-approved fixed version list. Verify current stable re
 
 **UI.0 added no dependency.** The 2026-12-17 UI/UX redesign audit/specification (ADR-0044) changed documentation only. The runtime baseline remains **144 modules** and **24 `.so` files** as last measured; no navigation, image-loading, chart, AI or UI library was added. **Navigation Compose is an evaluated candidate, not adopted:** ADR-0018 defers it until nested routes/arguments/back stacks are actually implemented (UI.2/UI.5). Before adopting any navigation library, verify its current stable version, license, minSdk, transitive dependency/size impact and record an ADR; do not add it speculatively. Shared component work (UI.1) must use existing Compose/Material 3 and platform APIs.
 
+**P5.1 added the encrypted API key vault with no dependency change.** `domain.ai` and `data.ai` use platform `android.security.keystore`/`javax.crypto` AES-256-GCM APIs, `java.io`/`java.nio.file`, and the existing kotlinx.serialization/coroutines stacks only. No crypto library, network client, Room schema, Document IR schema or version change was added; release size and module counts were not re-measured in this task (ADR-0049).
+
 ## 1. Adopted runtime dependencies (shipped)
 
 All rows resolve into the release APK. Licenses for AndroidX/Compose are Apache-2.0 and were confirmed from POM metadata or the `META-INF/.../LICENSE.txt` entries packaged in the APK.

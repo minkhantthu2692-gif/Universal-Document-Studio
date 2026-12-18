@@ -59,5 +59,5 @@ Show exactly what is sent: selected text, selected image, page, excerpt or full 
 ## Backup
 Credentials are excluded from normal app backup. Optional encrypted credential export requires explicit opt-in, passphrase and restore verification. Do not store passphrases.
 
-## Implementation status (P0.9)
-No AI client, provider adapter, model catalog, key vault or usage guardrail exists yet; AI is entirely unimplemented and optional. Phase 5 owns this specification.
+## Implementation status (P5.1)
+The encrypted key vault is implemented as a Compose-free domain contract (`domain.ai.ApiKeyVault`) and an app-private file store (`data.ai.FileApiKeyVault`) whose secrets are sealed with Android Keystore-backed AES-256-GCM (`data.ai.AndroidKeystoreSecretCipher`). Credential metadata contains only id, provider id, user label and timestamps; health status, last-tested time and default selection are not stored until P5.4/P5.6, and multiple credential records per provider are structurally supported. Secrets are validated as printable ASCII without spaces, never logged, exported or included in backup. Host-JVM tests passed 30/30; the real Keystore instrumented test compiled but has not run on a device. No AI client, provider adapter, model catalog, health check, usage guardrail, backup/restore or AI settings UI exists yet; AI is entirely optional and unimplemented in the working app (ADR-0049).

@@ -1,14 +1,14 @@
 # Project Status
 
-- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report). Next original roadmap task is P5.1 secure API key vault; UI/UX audit and redesign specification UI.0 is complete and UI.1 is the recommended first redesign implementation task.
+- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 has started with P5.1 secure API key vault complete. Next original roadmap task is P5.2 provider adapter contract; UI/UX audit and redesign specification UI.0 is complete and UI.1 is the recommended first redesign implementation task.
 - [x] P4.1 PDF export implementation: Compose-free PDF exporter converting Document IR to PDF with honest loss reporting, typed outcomes, and export limits
 - [x] P4.2 DOCX export implementation: native OOXML package writer for paragraphs, styles, tables, hyperlinks and bounded PNG images with typed outcomes and loss reporting
 - [x] P4.3 PPTX export implementation: native PresentationML package writer for slides, text, shapes, images, tables and supported charts with typed outcomes, limits and loss reporting
 - [x] P4.4 HTML/Markdown export implementation: native semantic HTML and Markdown writers with escaping, safe hyperlinks, tables, lists, embedded PNG data URIs, validators, limits and honest loss reporting
 - [x] P4.5 Fidelity and unsupported-element report: Compose-free cross-format `ExportFidelityReport`/reporter/formatter classifying converted, approximated, preserved-only and lost elements with notice/count summaries and strict lossless state
 
-- Current phase: Phase 4 - Export complete (P4.1-P4.5); next original roadmap task P5.1; UI/UX redesign workstream (ADR-0044)
-- Current task: P4.5 fidelity and unsupported-element report complete
+- Current phase: Phase 5 - Optional AI started (P5.1 complete; next P5.2 provider adapter contract); UI/UX redesign workstream (ADR-0044)
+- Current task: P5.1 secure API key vault complete
 - Last updated: 2026-12-18
 
 ## Completed
@@ -69,6 +69,13 @@
 - [x] P4.3 PPTX export native PresentationML package writer, shared PNG encoder, structural validator, typed outcomes and focused tests implemented
 - [x] P4.4 HTML/Markdown export native semantic writers, safe hyperlink filtering, PNG data URIs, output validators, typed outcomes and focused tests implemented
 - [x] P4.5 fidelity and unsupported-element report: cross-format domain reporter, status/notice summaries, deterministic text formatter and focused tests implemented
+- [x] P5.1 Secure API key vault: Compose-free `domain.ai` vault contract/models with redacted secrets and typed outcomes, Android Keystore-backed AES-256-GCM `SecretCipher`, atomic app-private file storage with fail-closed metadata index, and host-JVM plus instrumented tests (ADR-0049)
+
+## P5.1 verification
+- `ApiKeyVaultModelsTest`: 7/7 passed; `ApiKeyVaultCodecTest`: 5/5 passed; `FileApiKeyVaultTest`: 18/18 passed (30/30 host-JVM): provider/credential id and label/secret validation, secret redaction and masking, encrypted index codec, round trip/restart persistence, update replacement with preserved creation time, multiple keys per provider, delete, invalid-input rejection without writes, cipher failure, tampered/missing blobs, unavailable cipher, corrupt/unsupported index fail-closed behavior without modifying stored files, orphan/temp cleanup, credential limit and negative clock.
+- `:app:assembleDebug`: passed. `:app:assembleDebugAndroidTest`: passed. `:app:lintDebug`: passed with 0 errors, 9 existing warnings and 2 existing hints (no findings in new vault files).
+- `AndroidKeystoreSecretCipherInstrumentedTest` compiled in `:app:assembleDebugAndroidTest` but was not executed: `adb devices -l` reported no attached device/emulator. Real Android Keystore key generation, IV handling, authentication failure and on-device vault wiring remain device-unverified.
+- Full `:app:testDebugUnitTest`: not run; known pre-existing P4.1 PDF test failures and `TableEditorTest` failures remain. The vault is domain/data only: no UI, provider adapter, model catalog, health status, default selection, network code, encrypted credential export, Room/IR schema or dependency change. A corrupt index emits an empty metadata list to Flow collectors while save/reveal/delete fail closed with `STORAGE_FAILURE`; status/last-tested/default fields are deferred to P5.4/P5.6, and no secret is logged, exported or included in backup.
 
 ## P4.5 verification
 - `ExportFidelityReportTest`: 3/3 passed (actual HTML converted/approximated/preserved-only/lost report with document notice, clean lossless report and verification gates, synthetic mixed-notice/type-count/unlinked-notice report and formatter privacy).

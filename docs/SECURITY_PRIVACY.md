@@ -13,7 +13,7 @@
 - Clear temporary files safely after jobs finish or are cancelled.
 - Document provider data handling differences to users.
 
-## Implementation status (P0.9)
-- Implemented: least-privilege SAF intake, MIME/signature checks, app-private immutable originals with SHA-256, and ZIP/XML safety limits with typed errors in the DOCX/PPTX spikes.
-- Not implemented: AI provider clients, the Keystore-backed key vault, encrypted credential backup, request preview and redaction, cache cleanup jobs and analytics policy. No API key or network code exists yet, so none of the remaining rules are exercised.
+## Implementation status (P5.1)
+- Implemented: least-privilege SAF intake, MIME/signature checks, app-private immutable originals with SHA-256, ZIP/XML safety limits with typed errors in the DOCX/PPTX spikes, and the Keystore-backed API key vault (`domain.ai`, `data.ai`): AES-256-GCM keys never leave Android Keystore, secrets are never persisted or logged in plaintext, validation rejects whitespace/control/non-ASCII keys, corrupt metadata indexes fail closed, and vault files are excluded from backup by the existing manifest/rules.
+- Not implemented: AI provider clients/adapters, model catalog and AI UI, encrypted credential backup/export, request preview and redaction, cache cleanup jobs and analytics policy. No network code exists yet, so none of the transfer/retention rules are exercised. Real Keystore behavior is device-unverified because no device was attached for the instrumented test.
 - The rich text and OCR spikes store no documents, keys or personal data and add no network access.

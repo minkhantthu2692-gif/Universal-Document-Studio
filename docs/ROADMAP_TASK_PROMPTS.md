@@ -2,7 +2,10 @@
 
 Use one prompt per session. Never chain all tasks in one instruction.
 
-**Status (2026-12-18):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16, P3.1-P3.9, P4.1-P4.5 and UI.0 (UI/UX audit and redesign documentation) are complete. Phase 4 is complete; next roadmap task in the original sequence is P5.1 (secure API key vault); recommended first UI redesign implementation task is UI.1 (theme and shared component foundation). Completed prompts stay below for reference; do not rerun them.
+**Status (2026-12-18):** P0.1-P0.15, P1.1-P1.5, P2.1-P2.16, P3.1-P3.9, P4.1-P4.5, P5.1 and UI.0 (UI/UX audit and redesign documentation) are complete. Phase 4 is complete and Phase 5 has started; next roadmap task in the original sequence is P5.2 (provider adapter contract); recommended first UI redesign implementation task is UI.1 (theme and shared component foundation). Completed prompts stay below for reference; do not rerun them.
+
+## P5.1 - Secure API key vault (complete)
+Implement only the Compose-free `domain.ai` vault contract/models and Android Keystore-backed encrypted storage in `data.ai`: redacted secret wrapper, printable-ASCII secret/label validation, typed save/reveal/delete outcomes, AES-256-GCM randomized-IV sealing, atomic app-private metadata index plus encrypted blobs, fail-closed corrupt/unsupported index, focused host-JVM tests and a compiled-but-unexecuted instrumented Keystore test. No UI, provider adapter, model catalog, health status, default selection, network code, credential export/backup, dependency or schema change. ADR-0049 records the decision.
 
 ## UI.0 - UI/UX audit and redesign specification (complete, documentation only)
 Audit the actual implementation against docs, define the target mobile navigation (Home, Documents, Projects, Settings with nested document workspace), unified editor workspace, contextual toolbar, sheet/dialog usage, shared component guidelines and future feature integration map, update project Markdown docs and ADR-0044, and split implementation into UI.1-UI.12. Do not change application code, dependencies, tests or resources. Record current/partial/planned honestly and preserve existing functionality and design tokens. See `docs/specs/UI_REDESIGN_PLAN.md`.
