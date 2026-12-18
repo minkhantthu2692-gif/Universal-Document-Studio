@@ -7,6 +7,19 @@
 - Added `SettingsThemeMappingTest` motion mapping and `MotionTest` (3 tests), expanded `AppearancePreferencesViewModelTest` motion coverage and `AppearancePreferencesScreenTest` (now 7 compiled Compose tests including motion selection and preview toggling). Regenerated the light/dark appearance screenshot references for the motion section and localized copy (42 previews total). ADR-0060 records the decision.
 - Verification: focused host-JVM settings/theme suites passed 31/31; `:app:testDebugScreenshotTestDefaultTestSuite` passed with 42 previews; `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed (0 errors; 11 pre-existing dependency/version/icon/TableEditor findings, none in new P6.2 files). Full `:app:testDebugUnitTest` was not run because known pre-existing P4.1 PDF and `TableEditorTest` failures remain. No device/emulator is attached, so runtime transitions, system animator-scale observation and reduced-motion accessibility checks remain device-unverified. No dependency, settings schema, palette, sound/haptic/notification behavior, navigation destination, Room/IR schema or editor change. Recommended next original task: P6.3; next UI task: UI.2.
 
+## 2026-12-18 - UI.2 Main navigation redesign
+- Reduced primary destinations to four: Home, Documents, Projects and Settings (ADR-0044).
+- Moved project management from Home to Projects destination; project CRUD functionality preserved.
+- Documents destination now owns the library and nested sample editors with explicit `DocumentsRoute` (`LIBRARY` or `SAMPLE_EDITOR`). Sample editors use in-memory content and are honestly labelled "not saved."
+- Per-destination state preservation (filter, scroll, selected editor) and predictable Back behaviour via `StudioNavigationStateSaver`.
+- `StudioBottomBar` and `StudioNavigationRail` adapt to width (<600 dp = `NavigationBar`, >=600 dp = `NavigationRail`).
+- Updated string resources for new destinations (English and Myanmar).
+- Added new navigation icons (`ic_nav_projects`, `ic_nav_settings`).
+- Updated all navigation tests, JVM unit tests and screenshot references.
+- Regenerated screenshot references: 6 new PNGs for Projects, Settings and sample editors; 2 references removed (old Editor/Table/Image compact previews).
+- Focused host-JVM and screenshot test suites pass; `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` all pass (0 errors; 11 pre-existing dependency/version/icon/TableEditor findings, none in new UI.2 files).
+- Next original roadmap task: P6.3 backup and restore; next UI task: UI.3 Home screen cleanup.
+
 ## 2026-12-18 - UI.1 Theme and shared component foundation
 - Added the shared `ui.components` layer: pure `StudioContentState`/`resolveStudioContentState` (loading, error, empty, content precedence), `StudioSectionHeader`, labeled `StudioLoadingState`, `StudioEmptyState`, `StudioErrorState` with optional retry action and `StudioListCard` (tonal `surfaceContainerHigh`, tokenized padding/spacing, optional click and supporting text). Components consume existing `MaterialTheme` color/typography/shape roles and `StudioSpacing`.
 - Adopted the shared components in production content screens without changing navigation, editor behavior, persistence or visual identity: `ProjectsSection`, `FileIntakeScreen`, `ReviewScreen` and `AppearancePreferencesScreen`. Project management, intake outcome/details, review item/field/history/dialog behavior and appearance draft/Apply/Cancel/Reset remain intact; existing test tags are preserved.

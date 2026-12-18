@@ -131,7 +131,7 @@ fun sampleEditableFigure(): EditableImage = mapSample(
     ),
 )
 
-private class ImageEditorState(initial: EditableImage) {
+internal class ImageEditorState(initial: EditableImage) {
     var image by mutableStateOf(initial)
         private set
     var error by mutableStateOf<ImageEditFailure?>(null)
@@ -184,8 +184,10 @@ private class ImageEditorState(initial: EditableImage) {
 }
 
 @Composable
-fun ImageEditorRoute(modifier: Modifier = Modifier) {
-    val state = remember { ImageEditorState(sampleEditableImage()) }
+internal fun ImageEditorRoute(
+    modifier: Modifier = Modifier,
+    state: ImageEditorState = remember { ImageEditorState(sampleEditableImage()) },
+) {
     ImageEditorScreen(
         image = state.image,
         assets = SAMPLE_IMAGE_ASSETS,

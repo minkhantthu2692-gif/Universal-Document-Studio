@@ -54,7 +54,7 @@ const val MYANMAR_EDITOR_SAMPLE =
 
 private const val TYPING_COALESCE_KEY = "rich-text:typing"
 
-private class RichTextEditorState(initialText: String) {
+internal class RichTextEditorState(initialText: String) {
     var value by mutableStateOf(TextFieldValue(AnnotatedString(initialText), TextRange(initialText.length)))
         private set
     var document by mutableStateOf(RichTextDocument.of(initialText))
@@ -113,8 +113,10 @@ private class RichTextEditorState(initialText: String) {
 }
 
 @Composable
-fun RichTextEditorRoute(modifier: Modifier = Modifier) {
-    val state = remember { RichTextEditorState(MYANMAR_EDITOR_SAMPLE) }
+internal fun RichTextEditorRoute(
+    modifier: Modifier = Modifier,
+    state: RichTextEditorState = remember { RichTextEditorState(MYANMAR_EDITOR_SAMPLE) },
+) {
     RichTextEditorScreen(
         value = state.value,
         document = state.document,

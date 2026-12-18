@@ -50,6 +50,8 @@ import com.universaldocumentstudio.app.ui.components.StudioErrorState
 import com.universaldocumentstudio.app.ui.components.StudioListCard
 import com.universaldocumentstudio.app.ui.components.StudioLoadingState
 import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
+import com.universaldocumentstudio.app.ui.documents.SampleEditorsSection
+import com.universaldocumentstudio.app.ui.navigation.SampleEditorKind
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 import java.text.DateFormat
 import java.util.Date
@@ -78,6 +80,7 @@ private val IntakeMimeTypes = arrayOf(
 @Composable
 fun FileIntakeRoute(
     modifier: Modifier = Modifier,
+    onOpenSampleEditor: (SampleEditorKind) -> Unit = {},
     viewModel: FileIntakeViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -88,6 +91,7 @@ fun FileIntakeRoute(
         state = state,
         onChooseFile = { picker.launch(IntakeMimeTypes) },
         onRefresh = viewModel::refresh,
+        onOpenSampleEditor = onOpenSampleEditor,
         modifier = modifier,
     )
 }
@@ -98,6 +102,7 @@ fun FileIntakeScreen(
     state: FileIntakeUiState,
     onChooseFile: () -> Unit,
     onRefresh: () -> Unit,
+    onOpenSampleEditor: (SampleEditorKind) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -206,6 +211,8 @@ fun FileIntakeScreen(
                     }
                 }
             }
+            HorizontalDivider()
+            SampleEditorsSection(onOpenSampleEditor = onOpenSampleEditor)
         }
     }
     detailsSource?.let { source ->

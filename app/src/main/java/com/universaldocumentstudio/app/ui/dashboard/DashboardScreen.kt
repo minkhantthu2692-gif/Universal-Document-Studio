@@ -19,9 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.universaldocumentstudio.app.R
-import com.universaldocumentstudio.app.ui.projects.ProjectsActions
-import com.universaldocumentstudio.app.ui.projects.ProjectsSection
-import com.universaldocumentstudio.app.ui.projects.ProjectsUiState
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 
 object DashboardTestTags {
@@ -31,17 +28,15 @@ object DashboardTestTags {
 }
 
 /**
- * Landing dashboard for the navigation shell.
+ * Landing dashboard for the Home destination.
  *
- * It only describes capabilities that exist in this build: importing a file into
- * private local storage. It deliberately shows no fabricated statistics and no
- * affordances for features that are not implemented yet.
+ * It only describes capabilities that exist in this build: importing a file into private local
+ * storage. Project management lives in the Projects destination (UI.2), and Home screen cleanup
+ * is scheduled for UI.3.
  */
 @Composable
 fun DashboardScreen(
     onImportDocument: () -> Unit,
-    projectsState: ProjectsUiState,
-    projectsActions: ProjectsActions,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -92,7 +87,6 @@ fun DashboardScreen(
                 }
             }
         }
-        ProjectsSection(state = projectsState, actions = projectsActions)
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(

@@ -7,7 +7,7 @@
 
 The app sells itself as a native, local-first document studio, but the UI has
 grown faster than its information architecture. The current shell exposes five
-equal top-level destinations (`HOME`, `DOCUMENTS`, `EDITOR`, `TABLE`, `IMAGE`),
+equal top-level destinations (`HOME`, `DOCUMENTS`, `EDITOR`, `TABLE`, `IMAGE`) [superseded by UI.2: four destinations `HOME`, `DOCUMENTS`, `PROJECTS`, `SETTINGS`],
 which mixes primary application areas with content types that belong inside a
 document. Project management lives inside the Home dashboard, the P2.15 review
 surface exists in code but is not reachable from navigation, and P3.3-P3.5

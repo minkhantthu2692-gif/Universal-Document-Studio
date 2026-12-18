@@ -120,7 +120,7 @@ fun sampleEditableTable(): EditableTable {
     }
 }
 
-private class TableEditorState(initial: EditableTable) {
+internal class TableEditorState(initial: EditableTable) {
     var table by mutableStateOf(initial)
         private set
     var selectedRow by mutableStateOf(0)
@@ -199,8 +199,10 @@ private class TableEditorState(initial: EditableTable) {
 }
 
 @Composable
-fun TableEditorRoute(modifier: Modifier = Modifier) {
-    val state = remember { TableEditorState(sampleEditableTable()) }
+internal fun TableEditorRoute(
+    modifier: Modifier = Modifier,
+    state: TableEditorState = remember { TableEditorState(sampleEditableTable()) },
+) {
     TableEditorScreen(
         table = state.table,
         selectedRow = state.selectedRow,

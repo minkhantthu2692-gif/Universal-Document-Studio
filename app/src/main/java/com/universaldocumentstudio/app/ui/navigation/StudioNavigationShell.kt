@@ -24,11 +24,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.annotation.StringRes
 
 object StudioNavigationTestTags {
     const val BOTTOM_BAR = "nav-bottom-bar"
@@ -56,11 +58,12 @@ fun StudioNavigationShell(
     content: @Composable (StudioDestination) -> Unit,
 ) {
     val motionScheme = MaterialTheme.motionScheme
+    val stateHolder = rememberSaveableStateHolder()
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val useRail = maxWidth >= NavigationRailBreakpoint
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            topBar = { StudioTopBar(state.current) },
+            topBar = { StudioTopBar(state.titleRes()) },
             bottomBar = {
                 if (!useRail) {
                     StudioBottomBar(
@@ -101,7 +104,9 @@ fun StudioNavigationShell(
                     },
                     label = "studio-destination",
                 ) { destination ->
-                    content(destination)
+                    stateHolder.SaveableStateProvider(state.contentKey()) {
+                        content(destination)
+                    }
                 }
             }
         }
@@ -110,8 +115,8 @@ fun StudioNavigationShell(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun StudioTopBar(destination: StudioDestination) {
-    TopAppBar(title = { Text(stringResource(destination.titleRes)) })
+private fun StudioTopBar(@StringRes titleRes: Int) {
+    TopAppBar(title = { Text(stringResource(titleRes)) })
 }
 
 @Composable

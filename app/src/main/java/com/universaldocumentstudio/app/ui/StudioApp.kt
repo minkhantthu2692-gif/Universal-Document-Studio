@@ -14,13 +14,23 @@ import com.universaldocumentstudio.app.data.settings.DataStoreSettingsRepository
 import com.universaldocumentstudio.app.domain.settings.AppSettings
 import com.universaldocumentstudio.app.ui.dashboard.DashboardRoute
 import com.universaldocumentstudio.app.ui.editor.ImageEditorRoute
+import com.universaldocumentstudio.app.ui.editor.ImageEditorState
 import com.universaldocumentstudio.app.ui.editor.RichTextEditorRoute
+import com.universaldocumentstudio.app.ui.editor.RichTextEditorState
 import com.universaldocumentstudio.app.ui.editor.TableEditorRoute
+import com.universaldocumentstudio.app.ui.editor.TableEditorState
+import com.universaldocumentstudio.app.ui.editor.MYANMAR_EDITOR_SAMPLE
+import com.universaldocumentstudio.app.ui.editor.sampleEditableImage
+import com.universaldocumentstudio.app.ui.editor.sampleEditableTable
 import com.universaldocumentstudio.app.ui.intake.FileIntakeRoute
+import com.universaldocumentstudio.app.ui.navigation.DocumentsRoute
+import com.universaldocumentstudio.app.ui.navigation.SampleEditorKind
 import com.universaldocumentstudio.app.ui.navigation.StudioDestination
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationShell
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationState
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationStateSaver
+import com.universaldocumentstudio.app.ui.projects.ProjectsRoute
+import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesRoute
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
 import com.universaldocumentstudio.app.ui.theme.toMotionProfile
 import com.universaldocumentstudio.app.ui.theme.toShapeProfile
@@ -48,6 +58,11 @@ fun StudioApp(modifier: Modifier = Modifier) {
         BackHandler(enabled = navigation.canNavigateBack) {
             navigation = navigation.navigateBack()
         }
+        // Sample editors stay in memory only. Hoisting their state keeps edits while the user
+        // switches destinations; the samples are not saved across process death.
+        val richTextState = remember { RichTextEditorState(MYANMAR_EDITOR_SAMPLE) }
+        val tableState = remember { TableEditorState(sampleEditableTable()) }
+        val imageState = remember { ImageEditorState(sampleEditableImage()) }
         StudioNavigationShell(
             state = navigation,
             onSelectDestination = { navigation = navigation.select(it) },
@@ -60,10 +75,22 @@ fun StudioApp(modifier: Modifier = Modifier) {
                     },
                 )
 
-                StudioDestination.DOCUMENTS -> FileIntakeRoute()
-                StudioDestination.EDITOR -> RichTextEditorRoute()
-                StudioDestination.TABLE -> TableEditorRoute()
-                StudioDestination.IMAGE -> ImageEditorRoute()
+                StudioDestination.DOCUMENTS -> when (val route = navigation.documentsRoute) {
+                    DocumentsRoute.Library -> FileIntakeRoute(
+                        onOpenSampleEditor = { kind ->
+                            navigation = navigation.openSampleEditor(kind)
+                        },
+                    )
+
+                    is DocumentsRoute.SampleEditor -> when (route.kind) {
+                        SampleEditorKind.TEXT -> RichTextEditorRoute(state = richTextState)
+                        SampleEditorKind.TABLE -> TableEditorRoute(state = tableState)
+                        SampleEditorKind.IMAGE -> ImageEditorRoute(state = imageState)
+                    }
+                }
+
+                StudioDestination.PROJECTS -> ProjectsRoute()
+                StudioDestination.SETTINGS -> AppearancePreferencesRoute()
             }
         }
     }

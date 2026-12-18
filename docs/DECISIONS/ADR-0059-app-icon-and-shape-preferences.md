@@ -59,7 +59,7 @@ at the app root, and an unwired content-only appearance screen with isolated dra
   `MaterialTheme(shapes = studioShapes(...))`, plus Reset/Cancel/Apply. English and
   Myanmar strings cover all labels, descriptions, loading/errors and actions.
 - The screen and route are intentionally **not wired** into primary navigation yet. The
-  current shell keeps its five destinations until UI.2/UI.11, and no dead Settings tab or
+  current shell now has four destinations (UI.2 complete); AppearancePreferencesScreen still unwired until UI.11, and no dead Settings tab or
   placeholder category is added.
 
 ### App-root theme application

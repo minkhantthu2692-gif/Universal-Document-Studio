@@ -4,14 +4,18 @@
 
 - **Target architecture designed; not implemented.** This document describes
   the approved destination and nesting rules from ADR-0044.
-- **As implemented (2026-12-17, commit `5ee1506`):** a single `Scaffold` in
-  `ui.navigation.StudioNavigationShell` with five equal destinations:
-  `HOME`, `DOCUMENTS`, `EDITOR`, `TABLE`, `IMAGE` (`StudioDestination`).
+- **As implemented (2026-12-18, commit `3689195`):** a single `Scaffold` in
+  `ui.navigation.StudioNavigationShell` with four primary destinations:
+  `HOME`, `DOCUMENTS`, `PROJECTS`, `SETTINGS` (`StudioDestination`).
   Compact widths use a `NavigationBar`; widths >= 600 dp use a `NavigationRail`.
-  `StudioNavigationState` stores only the current destination, persists it
-  with `rememberSaveable`, and treats Back on any non-Home destination as a
-  return to Home. There is no nested route stack, no document workspace, no
-  Settings destination and no navigation deep link.
+  `StudioNavigationState` stores the current destination plus the `DocumentsRoute`
+  (library or sample editor), persists both with `rememberSaveable` via
+  `StudioNavigationStateSaver`, and supports predictable Back from nested
+  sample editors to the Documents library and then to Home. Project management
+  moved from Home to the dedicated Projects destination. Sample editors
+  (rich text, table, image) live under Documents and are explicitly labelled
+  in-memory only. There is no document workspace, no Settings category forms
+  (UI.11) and no navigation deep link.
 - **Post-audit status (P3.6):** an in-memory equation editor model and an
   unwired reusable `EquationEditorRoute/Screen` exist. They do not change the
   five current destinations; UI.5/UI.6 host the route under the document
@@ -104,7 +108,7 @@ tab just to reach four labels.
 | `IMAGE` sample | Document workspace > Editor (figure/image content) | UI.2/UI.5; not a top-level tab after migration |
 | `ui.editor.EquationEditorRoute` (unwired) | Document workspace > Editor (equation content) | P3.6 route exists; UI.5/UI.6 host it; not a top-level destination (ADR-0044, ADR-0045) |
 | `ui.review.ReviewRoute` (not wired) | Document workspace > Review | UI.9; keep standalone tests; wire only with source preview/workspace |
-| No settings screen | Settings destination | UI.11; start with categories backed by real settings only |
+| No settings screen | Settings destination | UI.11; start with categories backed by real settings only (UI.2 added the Settings destination shell with the unwired AppearancePreferencesRoute already reachable) |
 | Debug preview/spike screens | Not production navigation | Remain debug/host-preview surfaces only |
 
 ## State, Back and process death

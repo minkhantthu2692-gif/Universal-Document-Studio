@@ -7,8 +7,9 @@ import com.universaldocumentstudio.app.R
 /**
  * Top-level destinations of the production navigation shell.
  *
- * Only destinations that exist today are listed. Do not add screens for later
- * roadmap phases until the matching task implements them.
+ * Primary navigation is limited to Home, Documents, Projects and Settings (ADR-0044). Content
+ * types such as text, table and image editors live inside the Documents workspace, not as
+ * top-level destinations.
  */
 enum class StudioDestination(
     @get:StringRes val labelRes: Int,
@@ -25,19 +26,35 @@ enum class StudioDestination(
         titleRes = R.string.intake_title,
         iconRes = R.drawable.ic_nav_documents,
     ),
-    EDITOR(
-        labelRes = R.string.nav_editor,
-        titleRes = R.string.editor_title,
-        iconRes = R.drawable.ic_nav_editor,
+    PROJECTS(
+        labelRes = R.string.nav_projects,
+        titleRes = R.string.projects_title,
+        iconRes = R.drawable.ic_nav_projects,
     ),
-    TABLE(
-        labelRes = R.string.nav_table,
-        titleRes = R.string.table_editor_title,
-        iconRes = R.drawable.ic_nav_table,
+    SETTINGS(
+        labelRes = R.string.nav_settings,
+        titleRes = R.string.settings_title,
+        iconRes = R.drawable.ic_nav_settings,
     ),
-    IMAGE(
-        labelRes = R.string.nav_image,
-        titleRes = R.string.image_editor_title,
-        iconRes = R.drawable.ic_nav_image,
-    ),
+}
+
+/**
+ * In-memory sample editors that remain reachable from the Documents destination until the
+ * unified document workspace exists (UI.5). They are explicitly labelled as samples.
+ */
+enum class SampleEditorKind(
+    @get:StringRes val titleRes: Int,
+) {
+    TEXT(R.string.editor_title),
+    TABLE(R.string.table_editor_title),
+    IMAGE(R.string.image_editor_title),
+}
+
+/** Nested route inside the Documents destination. */
+sealed interface DocumentsRoute {
+    /** Documents library and import entry. */
+    data object Library : DocumentsRoute
+
+    /** Explicitly labelled in-memory sample editor. */
+    data class SampleEditor(val kind: SampleEditorKind) : DocumentsRoute
 }
