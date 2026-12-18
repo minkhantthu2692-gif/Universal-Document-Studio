@@ -102,6 +102,8 @@ class ApiKeyVaultModelsTest {
             updatedAtEpochMillis = 20L,
         )
         assertEquals(20L, valid.updatedAtEpochMillis)
+        assertFalse(valid.selectedAsDefault)
+        assertTrue(valid.copy(selectedAsDefault = true).selectedAsDefault)
 
         assertTrue(
             runCatching {

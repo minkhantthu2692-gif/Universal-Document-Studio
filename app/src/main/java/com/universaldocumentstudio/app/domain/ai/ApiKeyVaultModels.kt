@@ -77,8 +77,10 @@ data class ApiKeySaveRequest(
 /**
  * Non-secret metadata for a stored API key.
  *
- * This record never contains the secret or any part of it. Health status, last-tested time and
- * default selection are not stored yet; later Phase 5 tasks add them when real state exists.
+ * This record never contains the secret or any part of it. [selectedAsDefault] marks the
+ * provider's explicitly chosen default credential; at most one credential per provider can be
+ * selected, and no credential is selected automatically. Health status and last-tested time are
+ * not stored yet; P5.6 adds them when real test state exists.
  */
 @Serializable
 data class ApiKeyCredential(
@@ -87,6 +89,7 @@ data class ApiKeyCredential(
     val userLabel: String,
     val createdAtEpochMillis: Long,
     val updatedAtEpochMillis: Long,
+    val selectedAsDefault: Boolean = false,
 ) {
     init {
         require(userLabel.isNotBlank()) { "userLabel must not be blank" }
@@ -150,6 +153,39 @@ sealed interface ApiKeyDeleteResult {
         val reason: ApiKeyVaultFailureReason,
         val message: String,
     ) : ApiKeyDeleteResult
+}
+
+/** Result of selecting or clearing a provider's default credential. */
+sealed interface ApiKeyDefaultResult {
+    /**
+     * The provider's default is now [defaultCredential], or `null` after clearing. Selecting the
+     * current default or clearing an absent default returns the current state without writing.
+     */
+    data class Updated(
+        val providerId: AiProviderId,
+        val defaultCredential: ApiKeyCredential?,
+    ) : ApiKeyDefaultResult
+
+    data class NotFound(val credentialId: ApiKeyCredentialId) : ApiKeyDefaultResult
+
+    data class Failed(
+        val reason: ApiKeyVaultFailureReason,
+        val message: String,
+    ) : ApiKeyDefaultResult
+}
+
+/** Result of renaming a credential label without reading or replacing its secret. */
+sealed interface ApiKeyRenameResult {
+    data class Renamed(val credential: ApiKeyCredential) : ApiKeyRenameResult
+
+    data class InvalidLabel(val message: String) : ApiKeyRenameResult
+
+    data class NotFound(val credentialId: ApiKeyCredentialId) : ApiKeyRenameResult
+
+    data class Failed(
+        val reason: ApiKeyVaultFailureReason,
+        val message: String,
+    ) : ApiKeyRenameResult
 }
 
 private const val MASK_MIN_LENGTH = 12

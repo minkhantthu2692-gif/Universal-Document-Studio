@@ -10,13 +10,14 @@ import kotlinx.serialization.json.Json
 
 @Serializable
 internal data class ApiKeyVaultIndexEnvelope(
-    val version: Int = ApiKeyVaultCodec.CURRENT_VERSION,
+    val version: Int,
     val credentials: List<StoredApiKeyCredential> = emptyList(),
 )
 
 /**
  * Persisted credential metadata. It references an encrypted blob by file name and never contains
- * the secret or any part of it.
+ * the secret or any part of it. Version 1 indexes from P5.1 have no `selectedAsDefault` field and
+ * decode it as `false`.
  */
 @Serializable
 internal data class StoredApiKeyCredential(
@@ -26,6 +27,7 @@ internal data class StoredApiKeyCredential(
     val secretFileName: String,
     val createdAtEpochMillis: Long,
     val updatedAtEpochMillis: Long,
+    val selectedAsDefault: Boolean = false,
 ) {
     /** Converts to domain metadata; throws if any stored field violates domain invariants. */
     fun toDomain(): ApiKeyCredential = ApiKeyCredential(
@@ -34,6 +36,7 @@ internal data class StoredApiKeyCredential(
         userLabel = userLabel,
         createdAtEpochMillis = createdAtEpochMillis,
         updatedAtEpochMillis = updatedAtEpochMillis,
+        selectedAsDefault = selectedAsDefault,
     )
 
     fun isValid(): Boolean {
@@ -54,12 +57,15 @@ internal data class StoredApiKeyCredential(
 /**
  * Versioned JSON envelope for the non-secret credential index.
  *
- * Decoding returns `null` for blank, malformed, unsupported-version, duplicate-id or structurally
+ * Writing always emits the current version (2). Reading accepts version 1 (P5.1, no default
+ * selection) and version 2 so an existing index keeps working. Decoding returns `null` for blank,
+ * malformed, unsupported-version, duplicate-id, duplicate-default-per-provider or structurally
  * invalid data so the vault can fail closed instead of discarding or overwriting stored records.
  * Unknown JSON fields are ignored for forward compatibility.
  */
 internal object ApiKeyVaultCodec {
-    const val CURRENT_VERSION: Int = 1
+    const val CURRENT_VERSION: Int = 2
+    private const val LEGACY_VERSION: Int = 1
 
     private val json = Json {
         encodeDefaults = true
@@ -69,7 +75,7 @@ internal object ApiKeyVaultCodec {
     fun encode(records: List<StoredApiKeyCredential>): String =
         json.encodeToString(
             ApiKeyVaultIndexEnvelope.serializer(),
-            ApiKeyVaultIndexEnvelope(credentials = records),
+            ApiKeyVaultIndexEnvelope(version = CURRENT_VERSION, credentials = records),
         )
 
     fun decode(raw: String): List<StoredApiKeyCredential>? {
@@ -81,11 +87,15 @@ internal object ApiKeyVaultCodec {
         } catch (error: IllegalArgumentException) {
             return null
         }
-        if (envelope.version != CURRENT_VERSION) return null
+        if (envelope.version != CURRENT_VERSION && envelope.version != LEGACY_VERSION) return null
         if (envelope.credentials.any { !it.isValid() }) return null
         if (envelope.credentials.map { it.credentialId }.toSet().size != envelope.credentials.size) {
             return null
         }
+        val selectedProviders = envelope.credentials
+            .filter { it.selectedAsDefault }
+            .map { it.providerId }
+        if (selectedProviders.toSet().size != selectedProviders.size) return null
         return envelope.credentials
     }
 }

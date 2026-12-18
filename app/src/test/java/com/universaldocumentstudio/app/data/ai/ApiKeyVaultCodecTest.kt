@@ -1,6 +1,7 @@
 package com.universaldocumentstudio.app.data.ai
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -13,6 +14,7 @@ class ApiKeyVaultCodecTest {
         fileName: String = "550e8400-e29b-41d4-a716-446655440000.enc",
         createdAt: Long = 1_000L,
         updatedAt: Long = 2_000L,
+        selectedAsDefault: Boolean = false,
     ) = StoredApiKeyCredential(
         credentialId = id,
         providerId = providerId,
@@ -20,20 +22,40 @@ class ApiKeyVaultCodecTest {
         secretFileName = fileName,
         createdAtEpochMillis = createdAt,
         updatedAtEpochMillis = updatedAt,
+        selectedAsDefault = selectedAsDefault,
     )
 
     @Test
     fun `round trip preserves every stored record without secret fields`() {
-        val records = listOf(record(id = "cred-1"), record(id = "cred-2", providerId = "anthropic"))
+        val records = listOf(
+            record(id = "cred-1", selectedAsDefault = true),
+            record(id = "cred-2", providerId = "anthropic"),
+        )
 
         val raw = ApiKeyVaultCodec.encode(records)
 
         assertEquals(records, ApiKeyVaultCodec.decode(raw))
         assertEquals(false, raw.contains("secret\""))
+        assertEquals(true, raw.contains("\"version\":${ApiKeyVaultCodec.CURRENT_VERSION}"))
+        assertEquals(true, raw.contains("\"selectedAsDefault\":true"))
     }
 
     @Test
-    fun `blank malformed and unsupported versions decode to null`() {
+    fun `version 1 indexes decode with no selected default`() {
+        val raw = """
+            {"version":1,"credentials":[{"credentialId":"cred-1","providerId":"openai",
+            "userLabel":"Work","secretFileName":"550e8400-e29b-41d4-a716-446655440000.enc",
+            "createdAtEpochMillis":1000,"updatedAtEpochMillis":2000}]}
+        """.trimIndent()
+
+        val decoded = ApiKeyVaultCodec.decode(raw)
+
+        assertEquals(listOf("cred-1"), decoded?.map { it.credentialId })
+        assertEquals(false, decoded?.single()?.selectedAsDefault)
+    }
+
+    @Test
+    fun `blank malformed missing and unsupported versions decode to null`() {
         assertNull(ApiKeyVaultCodec.decode(""))
         assertNull(ApiKeyVaultCodec.decode("   "))
         assertNull(ApiKeyVaultCodec.decode("{not json"))
@@ -41,8 +63,17 @@ class ApiKeyVaultCodecTest {
             ApiKeyVaultCodec.decode("""{"version":99,"credentials":[]}"""),
         )
         assertNull(
+            ApiKeyVaultCodec.decode("""{"version":0,"credentials":[]}"""),
+        )
+        assertNull(
+            ApiKeyVaultCodec.decode("""{"version":3,"credentials":[]}"""),
+        )
+        assertNull(
+            ApiKeyVaultCodec.decode("""{"credentials":[]}"""),
+        )
+        assertNull(
             ApiKeyVaultCodec.decode(
-                """{"version":1,"credentials":"not-an-array"}""",
+                """{"version":2,"credentials":"not-an-array"}""",
             ),
         )
     }
@@ -52,6 +83,21 @@ class ApiKeyVaultCodecTest {
         val raw = ApiKeyVaultCodec.encode(listOf(record(id = "cred-1"), record(id = "cred-1")))
 
         assertNull(ApiKeyVaultCodec.decode(raw))
+    }
+
+    @Test
+    fun `more than one default per provider fails closed while different providers may each have one`() {
+        val duplicateDefaults = listOf(
+            record(id = "cred-1", selectedAsDefault = true),
+            record(id = "cred-2", selectedAsDefault = true),
+        )
+        val distinctProviders = listOf(
+            record(id = "cred-1", providerId = "openai", selectedAsDefault = true),
+            record(id = "cred-2", providerId = "anthropic", selectedAsDefault = true),
+        )
+
+        assertNull(ApiKeyVaultCodec.decode(ApiKeyVaultCodec.encode(duplicateDefaults)))
+        assertEquals(distinctProviders, ApiKeyVaultCodec.decode(ApiKeyVaultCodec.encode(distinctProviders)))
     }
 
     @Test
@@ -77,6 +123,8 @@ class ApiKeyVaultCodecTest {
         val raw = ApiKeyVaultCodec.encode(listOf(record(id = "cred-1")))
             .replaceFirst("{", """{"futureField":true,""")
 
-        assertEquals(listOf("cred-1"), ApiKeyVaultCodec.decode(raw)?.map { it.credentialId })
+        val decoded = ApiKeyVaultCodec.decode(raw)
+        assertEquals(listOf("cred-1"), decoded?.map { it.credentialId })
+        assertFalse(decoded == null)
     }
 }

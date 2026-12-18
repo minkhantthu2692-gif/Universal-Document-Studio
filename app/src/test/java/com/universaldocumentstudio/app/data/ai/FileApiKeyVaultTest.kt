@@ -3,7 +3,9 @@ package com.universaldocumentstudio.app.data.ai
 import com.universaldocumentstudio.app.domain.ai.AiProviderId
 import com.universaldocumentstudio.app.domain.ai.ApiKeyCredential
 import com.universaldocumentstudio.app.domain.ai.ApiKeyCredentialId
+import com.universaldocumentstudio.app.domain.ai.ApiKeyDefaultResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeyDeleteResult
+import com.universaldocumentstudio.app.domain.ai.ApiKeyRenameResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeyRevealResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeySaveRejectionReason
 import com.universaldocumentstudio.app.domain.ai.ApiKeySaveRequest
@@ -387,6 +389,292 @@ class FileApiKeyVaultTest {
         assertEquals(
             ApiKeySaveRejectionReason.STORAGE_FAILURE,
             (result as ApiKeySaveResult.Rejected).rejection.reason,
+        )
+    }
+
+    @Test
+    fun `selecting a default sets one default per provider and clears the previous one`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val cipher = TestSecretCipher()
+        val vault = newVault(root, cipher)
+        val openaiWork = save(vault, label = "Work", secret = TEST_KEY, id = "cred-1")
+        val openaiPersonal = save(vault, label = "Personal", secret = ALT_KEY, id = "cred-2")
+        val anthropic = save(vault, provider = "anthropic", label = "Claude", secret = TEST_KEY, id = "cred-3")
+
+        val firstSelection = vault.selectDefault(anthropic.credentialId)
+        assertEquals(
+            ApiKeyDefaultResult.Updated(AiProviderId("anthropic"), anthropic.copy(selectedAsDefault = true)),
+            firstSelection,
+        )
+        val secondSelection = vault.selectDefault(openaiWork.credentialId)
+        assertEquals(
+            ApiKeyDefaultResult.Updated(AiProviderId("openai"), openaiWork.copy(selectedAsDefault = true)),
+            secondSelection,
+        )
+        val switched = vault.selectDefault(openaiPersonal.credentialId)
+        assertEquals(
+            ApiKeyDefaultResult.Updated(AiProviderId("openai"), openaiPersonal.copy(selectedAsDefault = true)),
+            switched,
+        )
+
+        val credentials = vault.credentials.first()
+        assertEquals(
+            listOf(
+                openaiWork,
+                openaiPersonal.copy(selectedAsDefault = true),
+                anthropic.copy(selectedAsDefault = true),
+            ),
+            credentials,
+        )
+        assertEquals(3, cipher.sealCount)
+        assertEquals(3, File(root, "secrets").listFiles()!!.size)
+        val reloaded = newVault(root, cipher)
+        assertEquals(credentials, reloaded.credentials.first())
+        assertEquals(
+            ALT_KEY,
+            (reloaded.reveal(openaiPersonal.credentialId) as ApiKeyRevealResult.Revealed).secret.plainText(),
+        )
+    }
+
+    @Test
+    fun `selecting the current default or clearing an absent default is a no-op`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val vault = newVault(root, TestSecretCipher())
+        val openai = save(vault, id = "cred-1")
+        val index = File(root, "credentials.json")
+
+        val selected = vault.selectDefault(openai.credentialId)
+        assertEquals(
+            ApiKeyDefaultResult.Updated(AiProviderId("openai"), openai.copy(selectedAsDefault = true)),
+            selected,
+        )
+        val selectedIndex = index.readText()
+        assertEquals(selected, vault.selectDefault(openai.credentialId))
+        assertEquals(selectedIndex, index.readText())
+
+        assertEquals(
+            ApiKeyDefaultResult.Updated(AiProviderId("openai"), null),
+            vault.clearDefault(AiProviderId("openai")),
+        )
+        val clearedIndex = index.readText()
+        assertFalse(clearedIndex.contains("\"selectedAsDefault\":true"))
+        assertEquals(
+            ApiKeyDefaultResult.Updated(AiProviderId("openai"), null),
+            vault.clearDefault(AiProviderId("openai")),
+        )
+        assertEquals(clearedIndex, index.readText())
+        assertEquals(
+            ApiKeyDefaultResult.Updated(AiProviderId("anthropic"), null),
+            vault.clearDefault(AiProviderId("anthropic")),
+        )
+        assertEquals(clearedIndex, index.readText())
+        assertEquals(
+            ApiKeyDefaultResult.NotFound(ApiKeyCredentialId("missing")),
+            vault.selectDefault(ApiKeyCredentialId("missing")),
+        )
+        assertEquals(listOf(openai), vault.credentials.first())
+    }
+
+    @Test
+    fun `clearing a provider default keeps credentials and other providers defaults`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val vault = newVault(root, TestSecretCipher())
+        val openai = save(vault, id = "cred-1")
+        val anthropic = save(vault, provider = "anthropic", id = "cred-2")
+        vault.selectDefault(openai.credentialId)
+        vault.selectDefault(anthropic.credentialId)
+
+        val result = vault.clearDefault(AiProviderId("openai"))
+
+        assertEquals(ApiKeyDefaultResult.Updated(AiProviderId("openai"), null), result)
+        assertEquals(
+            listOf(openai, anthropic.copy(selectedAsDefault = true)),
+            vault.credentials.first(),
+        )
+    }
+
+    @Test
+    fun `renaming updates the label and timestamp without touching the secret or default flag`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val cipher = TestSecretCipher()
+        var now = 1_000L
+        val vault = newVault(root, cipher) { now }
+        val saved = save(vault, label = "Work", secret = TEST_KEY, id = "cred-1")
+        vault.selectDefault(saved.credentialId)
+        val blob = File(root, "secrets").listFiles()!!.single()
+        val blobBytes = blob.readBytes()
+
+        now = 2_500L
+        val renamed = vault.rename(saved.credentialId, "  Primary  ")
+        val expected = saved.copy(
+            userLabel = "Primary",
+            updatedAtEpochMillis = 2_500L,
+            selectedAsDefault = true,
+        )
+        assertEquals(ApiKeyRenameResult.Renamed(expected), renamed)
+        assertEquals(listOf(expected), vault.credentials.first())
+        assertEquals(1, cipher.sealCount)
+        assertTrue(blob.readBytes().contentEquals(blobBytes))
+        assertEquals(
+            TEST_KEY,
+            (vault.reveal(saved.credentialId) as ApiKeyRevealResult.Revealed).secret.plainText(),
+        )
+
+        now = 2_000L
+        val backwards = vault.rename(saved.credentialId, "Backup")
+        assertEquals(ApiKeyRenameResult.Renamed(expected.copy(userLabel = "Backup")), backwards)
+        val noOp = vault.rename(saved.credentialId, " Backup ")
+        assertEquals(ApiKeyRenameResult.Renamed(expected.copy(userLabel = "Backup")), noOp)
+        assertEquals(
+            listOf("Backup"),
+            newVault(root, cipher) { now }.credentials.first().map { it.userLabel },
+        )
+    }
+
+    @Test
+    fun `rename rejects invalid labels and reports unknown ids without writing`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val vault = newVault(root, TestSecretCipher())
+        val saved = save(vault, id = "cred-1")
+        val index = File(root, "credentials.json")
+        val originalIndex = index.readText()
+
+        listOf("", "   ", "a".repeat(81), "bad\nlabel").forEach { label ->
+            val result = vault.rename(saved.credentialId, label)
+            assertTrue("Expected invalid label for '$label'", result is ApiKeyRenameResult.InvalidLabel)
+        }
+        assertEquals(
+            ApiKeyRenameResult.NotFound(ApiKeyCredentialId("missing")),
+            vault.rename(ApiKeyCredentialId("missing"), "Other"),
+        )
+        assertEquals(originalIndex, index.readText())
+        assertEquals(listOf(saved), vault.credentials.first())
+    }
+
+    @Test
+    fun `rename with a negative clock fails without changing the label`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        var now = 1_000L
+        val vault = newVault(root, TestSecretCipher()) { now }
+        val saved = save(vault, id = "cred-1")
+
+        now = -1L
+        val result = vault.rename(saved.credentialId, "Other")
+
+        assertTrue(result is ApiKeyRenameResult.Failed)
+        assertEquals(ApiKeyVaultFailureReason.STORAGE_FAILURE, (result as ApiKeyRenameResult.Failed).reason)
+        assertEquals(listOf(saved), vault.credentials.first())
+    }
+
+    @Test
+    fun `updating a credential keeps its default flag only while it stays with the same provider`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val vault = newVault(root, TestSecretCipher())
+        val work = save(vault, label = "Work", secret = TEST_KEY, id = "cred-1")
+        save(vault, label = "Personal", secret = ALT_KEY, id = "cred-2")
+        vault.selectDefault(work.credentialId)
+
+        val updated = save(vault, label = "Updated", secret = ALT_KEY, id = "cred-1")
+        assertTrue(updated.selectedAsDefault)
+        assertEquals(work.createdAtEpochMillis, updated.createdAtEpochMillis)
+
+        val moved = save(vault, provider = "anthropic", label = "Moved", secret = TEST_KEY, id = "cred-1")
+        assertFalse(moved.selectedAsDefault)
+        assertEquals(AiProviderId("anthropic"), moved.providerId)
+        val fresh = save(vault, provider = "openai", label = "Fresh", secret = TEST_KEY, id = "cred-3")
+        assertFalse(fresh.selectedAsDefault)
+        assertTrue(vault.credentials.first().none { it.selectedAsDefault })
+
+        vault.selectDefault(fresh.credentialId)
+        assertEquals(1, vault.credentials.first().count { it.selectedAsDefault })
+    }
+
+    @Test
+    fun `deleting the default credential leaves no default and promotes nothing`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val vault = newVault(root, TestSecretCipher())
+        val first = save(vault, label = "Work", id = "cred-1")
+        val second = save(vault, label = "Personal", id = "cred-2")
+        vault.selectDefault(first.credentialId)
+
+        val result = vault.delete(first.credentialId)
+
+        assertEquals(ApiKeyDeleteResult.Deleted(first.copy(selectedAsDefault = true)), result)
+        assertEquals(listOf(second), vault.credentials.first())
+        assertTrue(vault.credentials.first().none { it.selectedAsDefault })
+    }
+
+    @Test
+    fun `a corrupt index fails closed for default selection and rename`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val cipher = TestSecretCipher()
+        val vault = newVault(root, cipher)
+        val saved = save(vault, id = "cred-1")
+        val secretFile = File(root, "secrets").listFiles()!!.single()
+        val index = File(root, "credentials.json").apply { writeText("{broken") }
+        val reloaded = newVault(root, cipher)
+
+        val select = reloaded.selectDefault(saved.credentialId)
+        assertTrue(select is ApiKeyDefaultResult.Failed)
+        assertEquals(ApiKeyVaultFailureReason.STORAGE_FAILURE, (select as ApiKeyDefaultResult.Failed).reason)
+        val clear = reloaded.clearDefault(AiProviderId("openai"))
+        assertTrue(clear is ApiKeyDefaultResult.Failed)
+        val rename = reloaded.rename(saved.credentialId, "Other")
+        assertTrue(rename is ApiKeyRenameResult.Failed)
+        assertEquals(ApiKeyVaultFailureReason.STORAGE_FAILURE, (rename as ApiKeyRenameResult.Failed).reason)
+
+        assertEquals("{broken", index.readText())
+        assertTrue(secretFile.isFile)
+    }
+
+    @Test
+    fun `default selection and rename write failures keep the previous state`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val vault = newVault(root, TestSecretCipher())
+        val first = save(vault, label = "Work", id = "cred-1")
+        save(vault, label = "Personal", id = "cred-2")
+        root.deleteRecursively()
+        root.writeText("blocked")
+        assertTrue(root.isFile)
+
+        val select = vault.selectDefault(first.credentialId)
+        assertTrue(select is ApiKeyDefaultResult.Failed)
+        assertEquals(ApiKeyVaultFailureReason.STORAGE_FAILURE, (select as ApiKeyDefaultResult.Failed).reason)
+        val rename = vault.rename(first.credentialId, "Other")
+        assertTrue(rename is ApiKeyRenameResult.Failed)
+        assertEquals(ApiKeyVaultFailureReason.STORAGE_FAILURE, (rename as ApiKeyRenameResult.Failed).reason)
+
+        assertEquals(listOf("Work", "Personal"), vault.credentials.first().map { it.userLabel })
+        assertTrue(vault.credentials.first().none { it.selectedAsDefault })
+        assertEquals("blocked", root.readText())
+    }
+
+    @Test
+    fun `a version 1 index loads without defaults and is written as version 2 on the next change`() = runTest {
+        val root = temporaryFolder.newFolder("vault")
+        val index = File(root, "credentials.json").apply {
+            writeText(
+                """{"version":1,"credentials":[{"credentialId":"cred-1","providerId":"openai","userLabel":"Work","secretFileName":"550e8400-e29b-41d4-a716-446655440000.enc","createdAtEpochMillis":1000,"updatedAtEpochMillis":1000}]}""",
+            )
+        }
+        val cipher = TestSecretCipher()
+        val vault = newVault(root, cipher)
+
+        val loaded = vault.credentials.first().single()
+        assertFalse(loaded.selectedAsDefault)
+
+        val selected = vault.selectDefault(loaded.credentialId)
+
+        assertEquals(
+            ApiKeyDefaultResult.Updated(AiProviderId("openai"), loaded.copy(selectedAsDefault = true)),
+            selected,
+        )
+        val upgraded = index.readText()
+        assertTrue(upgraded.contains("\"version\":${ApiKeyVaultCodec.CURRENT_VERSION}"))
+        assertTrue(upgraded.contains("\"selectedAsDefault\":true"))
+        assertEquals(
+            listOf(loaded.copy(selectedAsDefault = true)),
+            newVault(root, cipher).credentials.first(),
         )
     }
 

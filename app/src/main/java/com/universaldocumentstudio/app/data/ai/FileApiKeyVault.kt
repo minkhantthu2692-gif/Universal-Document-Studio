@@ -1,10 +1,13 @@
 package com.universaldocumentstudio.app.data.ai
 
 import android.content.Context
+import com.universaldocumentstudio.app.domain.ai.AiProviderId
 import com.universaldocumentstudio.app.domain.ai.ApiKeyCredential
 import com.universaldocumentstudio.app.domain.ai.ApiKeyCredentialId
+import com.universaldocumentstudio.app.domain.ai.ApiKeyDefaultResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeyDeleteResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeyRejection
+import com.universaldocumentstudio.app.domain.ai.ApiKeyRenameResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeyRevealResult
 import com.universaldocumentstudio.app.domain.ai.ApiKeySaveRejectionReason
 import com.universaldocumentstudio.app.domain.ai.ApiKeySaveRequest
@@ -43,6 +46,14 @@ import kotlinx.coroutines.withContext
  * commit point, so a crash or I/O failure leaves either the previous credential or the new one,
  * never a half-written record. Unreferenced blobs and stale temporary files are cleaned on the next
  * successful load.
+ *
+ * Each provider may hold multiple credentials. Selecting or clearing the provider's default
+ * rewrites the index atomically without touching secrets or credential timestamps; updating a
+ * credential keeps its default selection only while it stays with the same provider, and deleting
+ * the default leaves the provider without a default (no silent promotion). Renaming validates and
+ * normalizes the label, updates `updatedAtEpochMillis` without going backwards, and leaves the
+ * encrypted blob untouched. An index written by the P5.1 vault (version 1) loads with no selected
+ * defaults and is written as version 2 on the next change.
  *
  * An unreadable, oversized, unsupported-version or invalid index fails closed: reads emit an empty
  * metadata list, and save/reveal/delete return typed storage failures without modifying or deleting
@@ -133,6 +144,71 @@ class FileApiKeyVault(
         }
     }
 
+    override suspend fun selectDefault(credentialId: ApiKeyCredentialId): ApiKeyDefaultResult =
+        mutex.withLock {
+            loadLocked()
+            if (indexCorrupt) {
+                return@withLock defaultFailed(
+                    ApiKeyVaultFailureReason.STORAGE_FAILURE,
+                    "Credential index is unreadable",
+                )
+            }
+            val record = records.firstOrNull { it.credentialId == credentialId.value }
+                ?: return@withLock ApiKeyDefaultResult.NotFound(credentialId)
+            if (record.selectedAsDefault) {
+                return@withLock ApiKeyDefaultResult.Updated(
+                    AiProviderId(record.providerId),
+                    record.toDomain(),
+                )
+            }
+            withContext(ioDispatcher) {
+                selectDefaultLocked(record)
+            }
+        }
+
+    override suspend fun clearDefault(providerId: AiProviderId): ApiKeyDefaultResult = mutex.withLock {
+        loadLocked()
+        if (indexCorrupt) {
+            return@withLock defaultFailed(
+                ApiKeyVaultFailureReason.STORAGE_FAILURE,
+                "Credential index is unreadable",
+            )
+        }
+        if (records.none { it.providerId == providerId.value && it.selectedAsDefault }) {
+            return@withLock ApiKeyDefaultResult.Updated(providerId, null)
+        }
+        withContext(ioDispatcher) {
+            clearDefaultLocked(providerId)
+        }
+    }
+
+    override suspend fun rename(
+        credentialId: ApiKeyCredentialId,
+        userLabel: String,
+    ): ApiKeyRenameResult {
+        val label = ApiKeyValidation.normalizeLabel(userLabel)
+            ?: return ApiKeyRenameResult.InvalidLabel(
+                "Label must be 1-${ApiKeyValidation.MAX_LABEL_LENGTH} printable characters",
+            )
+        return mutex.withLock {
+            loadLocked()
+            if (indexCorrupt) {
+                return@withLock ApiKeyRenameResult.Failed(
+                    ApiKeyVaultFailureReason.STORAGE_FAILURE,
+                    "Credential index is unreadable",
+                )
+            }
+            val record = records.firstOrNull { it.credentialId == credentialId.value }
+                ?: return@withLock ApiKeyRenameResult.NotFound(credentialId)
+            if (record.userLabel == label) {
+                return@withLock ApiKeyRenameResult.Renamed(record.toDomain())
+            }
+            withContext(ioDispatcher) {
+                renameLocked(record, label)
+            }
+        }
+    }
+
     private fun saveLocked(
         request: ApiKeySaveRequest,
         label: String,
@@ -174,6 +250,8 @@ class FileApiKeyVault(
                 secretFileName = fileName,
                 createdAtEpochMillis = existing?.createdAtEpochMillis ?: now,
                 updatedAtEpochMillis = maxOf(now, existing?.updatedAtEpochMillis ?: now),
+                selectedAsDefault = existing?.selectedAsDefault == true &&
+                    existing.providerId == request.providerId.value,
             )
             val next = (records.filterNot { it.credentialId == credentialId.value } + record)
                 .sortedBy { it.credentialId }
@@ -267,6 +345,85 @@ class FileApiKeyVault(
         state.value = next.map { it.toDomain() }
         resolveSecretFile(record.secretFileName)?.delete()
         return ApiKeyDeleteResult.Deleted(record.toDomain())
+    }
+
+    private fun selectDefaultLocked(record: StoredApiKeyCredential): ApiKeyDefaultResult {
+        val next = records.map { candidate ->
+            when {
+                candidate.credentialId == record.credentialId ->
+                    candidate.copy(selectedAsDefault = true)
+
+                candidate.providerId == record.providerId ->
+                    candidate.copy(selectedAsDefault = false)
+
+                else -> candidate
+            }
+        }
+        return try {
+            writeIndex(next)
+            commitRecords(next)
+            ApiKeyDefaultResult.Updated(
+                AiProviderId(record.providerId),
+                next.first { it.credentialId == record.credentialId }.toDomain(),
+            )
+        } catch (error: IOException) {
+            defaultFailed(
+                ApiKeyVaultFailureReason.STORAGE_FAILURE,
+                "Could not update default credential",
+            )
+        }
+    }
+
+    private fun clearDefaultLocked(providerId: AiProviderId): ApiKeyDefaultResult {
+        val next = records.map { candidate ->
+            if (candidate.providerId == providerId.value && candidate.selectedAsDefault) {
+                candidate.copy(selectedAsDefault = false)
+            } else {
+                candidate
+            }
+        }
+        return try {
+            writeIndex(next)
+            commitRecords(next)
+            ApiKeyDefaultResult.Updated(providerId, null)
+        } catch (error: IOException) {
+            defaultFailed(
+                ApiKeyVaultFailureReason.STORAGE_FAILURE,
+                "Could not update default credential",
+            )
+        }
+    }
+
+    private fun renameLocked(record: StoredApiKeyCredential, label: String): ApiKeyRenameResult {
+        val now = clock()
+        if (now < 0L) {
+            return ApiKeyRenameResult.Failed(
+                ApiKeyVaultFailureReason.STORAGE_FAILURE,
+                "Clock is invalid",
+            )
+        }
+        val updated = record.copy(
+            userLabel = label,
+            updatedAtEpochMillis = maxOf(now, record.updatedAtEpochMillis),
+        )
+        val next = records.map { candidate ->
+            if (candidate.credentialId == record.credentialId) updated else candidate
+        }
+        return try {
+            writeIndex(next)
+            commitRecords(next)
+            ApiKeyRenameResult.Renamed(updated.toDomain())
+        } catch (error: IOException) {
+            ApiKeyRenameResult.Failed(
+                ApiKeyVaultFailureReason.STORAGE_FAILURE,
+                "Could not rename credential",
+            )
+        }
+    }
+
+    private fun commitRecords(next: List<StoredApiKeyCredential>) {
+        records = next
+        state.value = next.map { it.toDomain() }
     }
 
     private suspend fun ensureLoaded() = mutex.withLock { loadLocked() }
@@ -373,6 +530,9 @@ class FileApiKeyVault(
 
     private fun rejected(reason: ApiKeySaveRejectionReason, message: String): ApiKeySaveResult =
         ApiKeySaveResult.Rejected(ApiKeyRejection(reason, message))
+
+    private fun defaultFailed(reason: ApiKeyVaultFailureReason, message: String): ApiKeyDefaultResult =
+        ApiKeyDefaultResult.Failed(reason, message)
 
     private fun rejectionMessage(reason: ApiKeySaveRejectionReason): String = when (reason) {
         ApiKeySaveRejectionReason.EMPTY_SECRET -> "API key must not be empty"
