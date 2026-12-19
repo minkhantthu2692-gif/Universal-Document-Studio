@@ -5,8 +5,9 @@
 - **Foundation implemented:** Material 3 Expressive theme/tokens in
   `ui.theme` (`Color.kt`, `Type.kt`, `Shape.kt`, `Spacing.kt`, `Theme.kt`),
   the navigation shell (`ui.navigation`), real-data Home overview (UI.3),
-  Projects, SAF intake, P2.15 review surface, persisted appearance preferences
-  and P3.3-P3.8 editor screens (the equation/shape/chart routes are unwired).
+  Documents library (UI.4), Projects, SAF intake, P2.15 review surface,
+  persisted appearance preferences and P3.3-P3.8 editor screens (the
+  equation/shape/chart routes are unwired).
 - **Shared component layer implemented in UI.1:** `ui.components` contains
   `StudioContentState`/`resolveStudioContentState`, `StudioSectionHeader`,
   `StudioLoadingState`, `StudioEmptyState`, `StudioErrorState` and
@@ -72,13 +73,13 @@ later task touches them.
 | Area | Convention | Current state / next action |
 |---|---|---|
 | App bars | One `TopAppBar` per visible hierarchy level, from the hosting shell/workspace. Title, navigation icon, concise primary actions, overflow `DropdownMenu` for rare actions | Shell owns one top bar; nested workspace bar planned for UI.5 |
-| Bottom navigation / rail | Material 3 `NavigationBar`/`NavigationRail`; only primary destinations; selected state not icon-only | Present for current 5 destinations; change to 4 planned in UI.2 |
+| Bottom navigation / rail | Material 3 `NavigationBar`/`NavigationRail`; only primary destinations; selected state not icon-only | Implemented for the four destinations (Home, Documents, Projects, Settings) in UI.2 |
 | Navigation drawer | Not used for four destinations; do not add without IA need | Not implemented; not planned |
 | Buttons | `Button`/`FilledTonalButton`/`OutlinedButton`/`TextButton` by emphasis; one primary action per surface; loading state on the confirm button; no icon-only action without semantics | Emphasis varies with context; shared states own only the optional primary retry action. Continue auditing in UI.6/UI.7 |
 | Icon buttons | Material `IconButton` with `contentDescription`, 48 dp target; do not use icons without accessible labels for meaningful actions | Audited in UI.1; device accessibility verification remains UI.12 |
-| Cards | Use a card only when grouping a distinct item is useful; avoid wrapping every section and avoid oversized rounded cards. Prefer list rows plus dividers/surface containers for dense mobile lists | `StudioListCard` standardizes project/source/Home list rows with optional leading content; Home cleanup completed UI.3; review/dialog cleanup remains UI.7 |
-| Lists | Vertical list rows with clear title/supporting text, trailing metadata/action; appropriate density for portrait; selection mode with checkboxes/selected tonal state | Shared list-card primitive exists; Documents list/search/selection planned UI.4 |
-| Search fields | Material 3 search bar/text field with leading search icon, clear action, visible result count and empty state; no auto-search claims without data | Planned UI.4 |
+| Cards | Use a card only when grouping a distinct item is useful; avoid wrapping every section and avoid oversized rounded cards. Prefer list rows plus dividers/surface containers for dense mobile lists | `StudioListCard` standardizes project/source/Home/Documents list rows with optional leading content; Home cleanup UI.3 and Documents library rows UI.4; review/dialog cleanup remains UI.7 |
+| Lists | Vertical list rows with clear title/supporting text, trailing metadata/action; appropriate density for portrait; selection mode with checkboxes/selected tonal state | Shared `StudioListCard` used by Documents library rows (UI.4) with format badges and size/imported metadata; Documents selection mode deferred until repository actions exist |
+| Search fields | Material 3 search bar/text field with leading search icon, clear action, visible result count and empty state; no auto-search claims without data | `FileIntakeScreen` uses `OutlinedTextField` search plus result count, sort menu, filter chips and filtered-empty state (UI.4) |
 | Text fields | `OutlinedTextField` with label, supporting/error text, validation and keyboard/IME type; preserve cursor/composition in editor fields | Existing projects/editors/review fields; no premature shared validation wrapper was added in UI.1 |
 | Chips | `FilterChip`/`AssistChip` only for short toggles or filters with clear selected semantics; not for primary navigation | Used in intake/review/editors; align in UI.6 |
 | Dialogs | `AlertDialog` for short confirmations and single-value prompts; title, concise body, explicit confirm/dismiss; block dismissal only while a real mutation is in progress | Projects/review/editor dialogs remain feature-specific; audit in UI.7 |
@@ -86,10 +87,10 @@ later task touches them.
 | Menus | `DropdownMenu` for compact overflow/secondary commands; group labels where needed; avoid duplicate actions present both on screen and in overflow | Planned toolbar/overflow usage in UI.6 |
 | Toolbars | One selection-aware contextual toolbar per editor workspace with overflow and optional expandable panel | See `CONTEXTUAL_TOOLBARS.md`; UI.6 |
 | Selection controls | `Checkbox`/`Switch`/`RadioButton`/chips with label and semantic role; never color-only selection | Existing project/review/appearance controls use Material selection semantics; no shared wrapper added in UI.1 |
-| Progress indicators | `LinearProgressIndicator` for determinate/indeterminate jobs, `CircularProgressIndicator` for short waits; always paired with an honest label/state | `StudioLoadingState` provides labeled circular loading for short waits; `LinearProgressIndicator` remains for intake refresh |
-| Section headers | Existing Material typography with heading semantics, optional trailing action, no decorative styling | `StudioSectionHeader` used in projects, intake library, review history and appearance sections |
-| Empty states | Concise title, one helpful sentence and the single next action when meaningful; no promotional copy | `StudioEmptyState` used by projects, intake library and review empty states; caller supplies any next action |
-| Error states | Plain-language summary, retry affordance when safe, technical detail only in expandable/secondary position; never hide failed writes | `StudioErrorState` supports an optional primary retry action and is used for load/retry errors; inline save/action errors remain local |
+| Progress indicators | `LinearProgressIndicator` for determinate/indeterminate jobs, `CircularProgressIndicator` for short waits; always paired with an honest label/state | `StudioLoadingState` provides labeled circular loading for short waits in Documents (initial load/import) and other screens; `LinearProgressIndicator` remains for refresh with existing rows (UI.4) |
+| Section headers | Existing Material typography with heading semantics, optional trailing action, no decorative styling | `StudioSectionHeader` used in projects, Documents library (with refresh action, UI.4), review history and appearance sections |
+| Empty states | Concise title, one helpful sentence and the single next action when meaningful; no promotional copy | `StudioEmptyState` used by projects, Documents library (empty and filtered-empty with clear filters, UI.4) and review empty states; caller supplies any next action |
+| Error states | Plain-language summary, retry affordance when safe, technical detail only in expandable/secondary position; never hide failed writes | `StudioErrorState` supports an optional primary retry action and is used for load/retry errors in Documents library (UI.4) and other screens; inline save/action errors remain local |
 | Loading states | Skeleton/progress with accessible semantics; avoid flashing empty state before first load | `StudioLoadingState` handles labeled short waits; no decorative skeleton added |
 | Snackbars | `SnackbarHost` for transient, non-blocking feedback with optional undo only when an undo command actually exists | No global host yet; no current feature needs transient snackbar feedback, decide when undo/transient feedback is implemented |
 

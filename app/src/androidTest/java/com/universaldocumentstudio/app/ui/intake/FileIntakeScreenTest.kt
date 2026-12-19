@@ -10,6 +10,8 @@ import com.universaldocumentstudio.app.domain.intake.SourceFormat
 import com.universaldocumentstudio.app.domain.intake.SourceRegistration
 import com.universaldocumentstudio.app.ui.theme.ThemeMode
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,7 +41,65 @@ class FileIntakeScreenTest {
         composeRule.onNodeWithTag(FileIntakeTestTags.LIBRARY_PROGRESS).assertIsDisplayed()
     }
 
-    private fun setScreen(state: FileIntakeUiState) {
+    @Test
+    fun clearSearchActionClearsTheQuery() {
+        var query: String? = null
+        setScreen(
+            state = FileIntakeUiState(
+                registrations = listOf(sampleSource),
+                query = "report",
+            ),
+            onQueryChange = { query = it },
+        )
+
+        composeRule.onNodeWithTag(FileIntakeTestTags.SEARCH_CLEAR).performClick()
+
+        assertEquals("", query)
+    }
+
+    @Test
+    fun filterChipAndSortOptionReportTheirSelections() {
+        var formatFilter: DocumentFormatFilter? = null
+        var sort: DocumentSort? = null
+        setScreen(
+            state = FileIntakeUiState(registrations = listOf(sampleSource)),
+            onSortChange = { sort = it },
+            onFormatFilterChange = { formatFilter = it },
+        )
+
+        composeRule.onNodeWithTag(FileIntakeTestTags.filter(DocumentFormatFilter.IMAGE)).performClick()
+        composeRule.onNodeWithTag(FileIntakeTestTags.SORT).performClick()
+        composeRule.onNodeWithTag(FileIntakeTestTags.sortOption(DocumentSort.NAME)).performClick()
+
+        assertEquals(DocumentFormatFilter.IMAGE, formatFilter)
+        assertEquals(DocumentSort.NAME, sort)
+    }
+
+    @Test
+    fun filteredEmptyStateShowsClearFiltersAction() {
+        var cleared = false
+        setScreen(
+            state = FileIntakeUiState(
+                registrations = listOf(sampleSource),
+                query = "invoice",
+                formatFilter = DocumentFormatFilter.PDF,
+            ),
+            onClearFilters = { cleared = true },
+        )
+
+        composeRule.onNodeWithTag(FileIntakeTestTags.FILTER_EMPTY).assertIsDisplayed()
+        composeRule.onNodeWithTag(FileIntakeTestTags.CLEAR_FILTERS).performClick()
+
+        assertTrue(cleared)
+    }
+
+    private fun setScreen(
+        state: FileIntakeUiState,
+        onQueryChange: (String) -> Unit = {},
+        onSortChange: (DocumentSort) -> Unit = {},
+        onFormatFilterChange: (DocumentFormatFilter) -> Unit = {},
+        onClearFilters: () -> Unit = {},
+    ) {
         composeRule.setContent {
             UniversalDocumentStudioTheme(
                 themeMode = ThemeMode.LIGHT,
@@ -49,6 +109,10 @@ class FileIntakeScreenTest {
                     state = state,
                     onChooseFile = {},
                     onRefresh = {},
+                    onQueryChange = onQueryChange,
+                    onSortChange = onSortChange,
+                    onFormatFilterChange = onFormatFilterChange,
+                    onClearFilters = onClearFilters,
                 )
             }
         }

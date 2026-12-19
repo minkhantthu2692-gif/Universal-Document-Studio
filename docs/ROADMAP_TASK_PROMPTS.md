@@ -46,8 +46,8 @@ Reduce primary destinations to Home, Documents, Projects and Settings with compa
 ## UI.3 - Home screen cleanup (complete)
 Redesign Home as a concise mobile overview containing only real data-backed content (recent documents, continue editing, quick import, recent projects, processing status) with clear empty/loading/error states. Remove stale/promotional copy and excessive cards; do not fabricate recents, counts or save state. Depends on UI.2 and real document data for each item shown; add tests/previews and stop.
 
-## UI.4 - Documents screen redesign (pending)
-Implement the Documents library entry with search, sort/filter, list density, file-type indicators, selection mode and document actions only where repository/domain support exists; keep SAF import entry. Use shared components from UI.1 and navigation from UI.2; never present unimplemented actions. Requires document-linking/repository prerequisites; test state/actions and previews, docs, stop.
+## UI.4 - Documents screen redesign (complete)
+Redesigned the Documents library with real imported-source search (display name), sort (newest/name/size), format filter chips, result counts, file-type badges, mobile list density, SAF import entry, preserved details sheet/sample editors and honest loading/empty/filtered-empty/error states. Selection mode and per-document delete/rename/open actions were deferred until the repository exposes those operations; tests/previews/docs updated and stop.
 
 ## UI.5 - Unified document editor workspace shell (pending)
 Build the nested document workspace route under Documents with one workspace top bar, portrait canvas host, explicit selection model and honest sample mode, and host existing P3.3-P3.6 editors as content types instead of top-level tabs (including the P3.6 equation text-only screen). Wire the P3.2 virtualized page viewer seam where supported; keep real save state honest and do not claim persistence before the P3.9 autosave session is actually hosted. Preserve existing editor functionality/tests; add selection/state tests, previews and docs; stop.

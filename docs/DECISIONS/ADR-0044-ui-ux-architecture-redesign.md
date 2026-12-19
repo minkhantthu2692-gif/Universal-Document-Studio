@@ -126,3 +126,13 @@ feature work can extend without redesigning navigation for every new feature.
   navigation/settings decision remain unchanged; the appearance route stays
   unwired until UI.2/UI.11. UI.2 is the next redesign implementation task and
   P6.3 is the next original roadmap task.
+- Post-decision status (2026-12-19, UI.4): UI.2 implemented the four primary
+  destinations (Home, Documents, Projects, Settings) with per-destination state
+  and nested Documents sample-editor routes; UI.3 rebuilt Home from real data;
+  UI.4 rebuilt the Documents library from real imported-source metadata with
+  search, sort, format filters, honest states and preserved import/details
+  sheet/sample entries. Selection mode and per-document actions remain omitted
+  because the source repository exposes only list/find/add. The unified editor
+  workspace shell, contextual toolbar and later workspace routes remain
+  unimplemented; UI.5 is the next redesign task and P6.3 the next original
+  roadmap task. No ADR change was required.

@@ -398,7 +398,7 @@ existing functionality and tests.
 | UI.1 (complete) | Theme and component foundation audit: consolidate shared screen/state primitives (empty/loading/error/section header/row patterns), screen content conventions, theme token usage; keep current palette and behavior | UI.0 | Shared components + previews/screenshot coverage; no visual identity change; no navigation change |
 | UI.2 (complete) | Main navigation redesign: Home/Documents/Projects/Settings destinations; move project management to Projects; nest/label sample editors under Documents; preserve per-destination state and Back; intentional test/screenshot updates | UI.1; Settings tab only after a real section exists (UI.11) | Four primary destinations (Settings appears with its first backed section; no dead tab), reachable preserved functionality, honest sample labels, nav state/back tests, EN/MY strings |
 | UI.3 (complete) | Home screen cleanup: recent documents/projects/quick import only from real data; remove stale copy; concise Material 3 expressive layout | UI.2 + real document data available for each shown item | No fabricated recents/status; honest empty/loading/error states; 8 focused VM tests, 4 Home previews, updated nav Home references |
-| UI.4 | Documents screen redesign: library list, search/sort/filter/selection/details/actions based on real repository support; import entry | UI.2; document repository/linking | Only real actions exposed; mobile list density; tests/previews |
+| UI.4 (complete) | Documents screen redesign: real-data library rows with format badges, display-name search, newest/name/size sort, format filter chips, result counts, honest loading/empty/filtered-empty/error states, preserved details sheet and SAF import entry; selection mode and document delete/rename/open omitted because the repository exposes only list/find/add | UI.2; document repository/linking | Only real actions exposed; mobile list density; 9 focused JVM tests; 9 intake previews (51 total) |
 | UI.5 | Unified document editor workspace shell: nested workspace route, virtualized canvas/source viewer seam, selection model, honest sample mode; host existing P3.3-P3.6 editors | UI.2; P3.9 autosave session (host wiring still required); P3.2 viewer consumer | One editor workspace; no top-level content tabs; sample/real state labels honest |
 | UI.6 | Contextual editing toolbar: selection-driven primary toolbar + overflow + expandable panel; integrate existing text/table/image/equation controls | UI.5; content models | Only implemented actions shown (no formula rendering/symbol controls yet); selection derivation JVM-tested; a11y labels |
 | UI.7 | BottomSheet/dialog cleanup across production screens: classify/remediate current intake sheet, span/asset dialogs and future flows; remove stale copy | UI.2-UI.6 | Sheet/dialog audit complete; no complex workflow in sheet/dialog; tests updated |
@@ -420,11 +420,12 @@ Notes:
 
 ## 6. Recommended next implementation task
 
-**UI.4 - Documents screen redesign.** UI.2 completed the four-destination
-navigation and UI.3 completed the real-data Home overview. The next UI task is
-UI.4: build the Documents library list with search, sort/filter, mobile list
-density, file-type indicators, selection mode and document actions only where
-repository/domain support exists, while keeping the SAF import entry. Reuse the
-UI.1 shared components and UI.2 navigation; never expose unimplemented actions
-or fabricate document metadata. The next task in the original roadmap sequence
-remains P6.3.
+**UI.5 - Unified document editor workspace shell.** UI.4 completed the
+Documents library using real imported-source metadata (search, sort, format
+filters, rows, honest states, preserved details sheet/import entry). The next
+UI task is UI.5: build the nested document workspace route under Documents with
+one workspace top bar, portrait canvas host, explicit selection model and
+honest sample mode, and host existing P3.3-P3.6 editors as content types
+instead of top-level tabs. Reuse UI.1 shared components and UI.2 navigation;
+never expose unimplemented actions or imply unsaved sample content is
+persisted. The next task in the original roadmap sequence remains P6.3.

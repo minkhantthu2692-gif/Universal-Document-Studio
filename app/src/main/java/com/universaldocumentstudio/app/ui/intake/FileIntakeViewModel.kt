@@ -23,7 +23,21 @@ data class FileIntakeUiState(
     val isRefreshing: Boolean = false,
     val outcome: IntakeOutcome? = null,
     val showLoadError: Boolean = false,
-)
+    val query: String = "",
+    val sort: DocumentSort = DocumentSort.NEWEST,
+    val formatFilter: DocumentFormatFilter = DocumentFormatFilter.ALL,
+) {
+    val visibleDocuments: List<SourceRegistration>
+        get() = filterAndSortDocuments(
+            documents = registrations,
+            query = query,
+            formatFilter = formatFilter,
+            sort = sort,
+        )
+
+    val hasActiveFilters: Boolean
+        get() = query.isNotBlank() || formatFilter != DocumentFormatFilter.ALL
+}
 
 sealed interface IntakeOutcome {
     data class Registered(val source: SourceRegistration) : IntakeOutcome
@@ -64,6 +78,22 @@ class FileIntakeViewModel(application: Application) : AndroidViewModel(applicati
                     _state.update { it.copy(showLoadError = true, isRefreshing = false) }
                 }
         }
+    }
+
+    fun onQueryChange(query: String) {
+        _state.update { it.copy(query = query) }
+    }
+
+    fun onSortChange(sort: DocumentSort) {
+        _state.update { it.copy(sort = sort) }
+    }
+
+    fun onFormatFilterChange(filter: DocumentFormatFilter) {
+        _state.update { it.copy(formatFilter = filter) }
+    }
+
+    fun onClearFilters() {
+        _state.update { it.copy(query = "", formatFilter = DocumentFormatFilter.ALL) }
     }
 
     fun onFileSelected(uri: Uri?) {

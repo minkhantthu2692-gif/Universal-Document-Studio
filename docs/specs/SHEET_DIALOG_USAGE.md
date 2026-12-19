@@ -6,10 +6,11 @@
 - Audit of production Compose sources (2026-12-17, commit `5ee1506`, excluding
   debug-only spike/preview screens):
   - `ui.intake.FileIntakeScreen` uses one `ModalBottomSheet` to show imported
-    document metadata. It still contains a stale "viewing and editing is not
-    implemented in this build" note that must be rewritten when the workspace
-    exists, and the sheet is currently the only detailed view for an imported
-    document.
+    document metadata, opened from UI.4 library rows. It still contains an
+    honest "viewing and editing is not available in this build yet" note that
+    must be rewritten when the workspace exists, and the sheet is currently the
+    only detailed view for an imported document. UI.4 also uses `DropdownMenu`
+    for compact sort choices and `FilterChip` for format filters.
   - `ui.projects.ProjectsSection` uses `AlertDialog`s for create, rename and
     delete confirmation with loading/validation state.
   - `ui.editor.TableEditorScreen` uses an `AlertDialog` for the span edit/split
@@ -17,8 +18,9 @@
   - `ui.editor.ImageEditorScreen` uses an `AlertDialog` for asset selection.
   - `ui.review.ReviewScreen` uses inline fields/groups, not sheets/dialogs, for
     corrections; the review route is not yet wired.
-  - No `DropdownMenu` is used yet in production. Debug-only preview and spike
-    screens use their own scaffolds but are not production surfaces.
+  - `ui.intake.FileIntakeScreen` uses a `DropdownMenu` for the compact sort
+    picker (UI.4). Debug-only preview and spike screens use their own scaffolds
+    but are not production surfaces.
 - Cleanup task: UI.7; feature screens created later must follow this document
   from the start.
 
@@ -83,7 +85,7 @@ silently discard committed edits or interrupt a running write.
 | Project create | `AlertDialog` with text field + validation | Keep as short dialog; may move to Projects destination in UI.2 |
 | Project rename | `AlertDialog` with prefilled field | Keep as short dialog |
 | Project delete | `AlertDialog` confirmation with saving state | Keep confirmation; add honest consequence wording if missing |
-| Imported document details | `ModalBottomSheet` with metadata + stale note | Keep short metadata summary or replace with workspace Source/details; fix stale copy in UI.7/UI.8 |
+| Imported document details | `ModalBottomSheet` with metadata + honest unavailable note, opened from UI.4 library rows | Keep short metadata summary until workspace Source/details (UI.5); rewrite note then |
 | Table span input | `AlertDialog` | Keep if single short numeric choice; if span/merge workflows grow, move to expandable table properties panel (UI.6) |
 | Image asset chooser | `AlertDialog` | Keep for short list; if asset browsing/upload/preview grows, use a dedicated picker screen/sheet with previews and validation |
 | Review corrections | Inline/screen sections | Keep inline/dedicated route; only use dialog for discard/confirm when needed |

@@ -112,8 +112,6 @@
     <string name="appearance_icon_switch_retry">အိုင်ကွန် ပြန်လည်ပြောင်းရန် ထပ်မံကြိုးစားပါ</string>
 
     <string name="intake_title">စာတမ်းများ</string>
-    <string name="intake_headline">စာတမ်း တင်သွင်းရန်</string>
-    <string name="intake_description">PDF၊ Word၊ PowerPoint၊ ပုံ သို့မဟုတ် စာသားဖိုင် ရွေးချယ်ပါ။ အက်ပ်သည် ဖိုင်ကို ကိုယ်ပိုင်သိုလှောင်ခန်းသို့ ကူးယူပြီး မူရင်းဖိုင်ကို မပြောင်းလဲပါ။</string>
     <string name="intake_limit_note">အများဆုံး ဖိုင်အရွယ်အစား − %1$s</string>
     <string name="intake_choose_file">စာတမ်း ရွေးချယ်ရန်</string>
     <string name="intake_importing">တင်သွင်းနေသည်…</string>
@@ -127,7 +125,6 @@
     <string name="intake_rejected_too_large">ရွေးချယ်ထားသော ဖိုင်သည် သတ်မှတ်အရွယ်အစားထက် ကြီးနေသည်။</string>
     <string name="intake_rejected_unsupported_format">ဤဖိုင်အမျိုးအစားကို လောလောဆယ် မပံ့ပိုးသေးပါ။</string>
     <string name="intake_rejected_signature_mismatch">ဖိုင်အကြောင်းအရာသည် ဖော်ပြထားသော ဖိုင်အမျိုးအစားနှင့် မကိုက်ညီပါ။</string>
-    <string name="intake_library_title">တင်သွင်းထားသော စာတမ်းများ</string>
     <string name="intake_library_empty">တင်သွင်းထားသော စာတမ်း မရှိသေးပါ။</string>
     <string name="intake_load_error">တင်သွင်းထားသော စာတမ်းများကို ဖွင့်၍ မရပါ။</string>
     <string name="intake_refresh">ပြန်လည်စစ်ဆေးရန်</string>
@@ -140,6 +137,35 @@
     <string name="intake_details_mime">အကြောင်းအရာ အမျိုးအစား</string>
     <string name="intake_details_imported">တင်သွင်းချိန်</string>
     <string name="intake_details_note">ဤ build တွင် စာတမ်းများကို ကြည့်ရှုခြင်းနှင့် တည်းဖြတ်ခြင်း မရနိုင်သေးပါ။ မူရင်းဖိုင်ကို ဒေသတွင်း သိမ်းဆည်းထားပြီး မပြောင်းလဲပါ။</string>
+    <string name="intake_library_headline">စာတမ်းစာကြည့်တိုက်</string>
+    <string name="intake_library_description">တင်သွင်းထားသော ဖိုင်များကို ကိုယ်ပိုင်အက်ပ်သိုလှောင်ခန်းသို့ ကူးယူထားသည်။ မူရင်းဖိုင်ကို ဘယ်တော့မှ မပြောင်းလဲပါ။</string>
+    <string name="intake_library_empty_body">PDF၊ Word၊ PowerPoint၊ ပုံ သို့မဟုတ် စာသားဖိုင် တင်သွင်းရန် စာတမ်းရွေးရန် ကို အသုံးပြုပါ။</string>
+    <string name="intake_loading">စာတမ်းများကို ဖွင့်နေသည်…</string>
+    <string name="intake_error_retry">ထပ်စမ်းကြည့်ရန်</string>
+    <string name="intake_search_label">စာတမ်းများ ရှာဖွေရန်</string>
+    <string name="intake_search_clear">ရှာဖွေမှု ရှင်းလင်းရန်</string>
+    <string name="intake_sort_button">စီစဉ်ရန် - %1$s</string>
+    <string name="intake_sort_newest">အသစ်ဆုံး ဦးစွာ</string>
+    <string name="intake_sort_name">အမည် (A–Z)</string>
+    <string name="intake_sort_size">အကြီးဆုံး ဦးစွာ</string>
+    <string name="intake_filter_all">အားလုံး</string>
+    <string name="intake_filter_pdf">PDF</string>
+    <string name="intake_filter_docx">Word</string>
+    <string name="intake_filter_pptx">PowerPoint</string>
+    <string name="intake_filter_image">ပုံများ</string>
+    <string name="intake_filter_text">စာသား</string>
+    <string name="intake_filter_empty_title">ကိုက်ညီသော စာတမ်း မရှိပါ</string>
+    <string name="intake_filter_empty_body">အခြား ရှာဖွေမှု သို့မဟုတ် ဖိုင်အမျိုးအစားကို စမ်းကြည့်ပါ။</string>
+    <string name="intake_clear_filters">ရှာဖွေမှုနှင့် စစ်ထုတ်မှုများ ရှင်းလင်းရန်</string>
+    <plurals name="intake_result_count_filtered">
+        <item quantity="other">စာတမ်း %2$d ခုအနက် %1$d ခု ပြသနေသည်</item>
+    </plurals>
+    <string name="intake_document_row_meta">%1$s • တင်သွင်းချိန် %2$s</string>
+    <string name="intake_open_details_description">%1$s အတွက် အသေးစိတ် ကြည့်ရန်</string>
+    <string name="intake_format_unknown">FILE</string>
+    <plurals name="intake_result_count">
+        <item quantity="other">%1$d စာတမ်း</item>
+    </plurals>
 
     <string name="rich_text_spike_title">ကြွယ်ဝစာသား အစမ်း</string>
     <string name="rich_text_spike_note">ရှေ့ပြေးပုံစံသာ ဖြစ်သည်။ စာသား၊ ပုံစံနှင့် မှတ်တမ်းများကို မသိမ်းဆည်းပါ။ Debug build တွင်သာ ရနိုင်သည်။</string>

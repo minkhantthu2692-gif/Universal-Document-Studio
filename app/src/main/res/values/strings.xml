@@ -112,8 +112,6 @@
     <string name="appearance_icon_switch_retry">Retry icon update</string>
 
     <string name="intake_title">Documents</string>
-    <string name="intake_headline">Import a document</string>
-    <string name="intake_description">Choose a PDF, Word, PowerPoint, image or text file. The app copies it into private storage and keeps the original unchanged.</string>
     <string name="intake_limit_note">Maximum file size: %1$s</string>
     <string name="intake_choose_file">Choose document</string>
     <string name="intake_importing">Importing…</string>
@@ -127,7 +125,6 @@
     <string name="intake_rejected_too_large">The selected file is larger than the allowed limit.</string>
     <string name="intake_rejected_unsupported_format">This file type is not supported yet.</string>
     <string name="intake_rejected_signature_mismatch">The file contents do not match the declared file type.</string>
-    <string name="intake_library_title">Imported documents</string>
     <string name="intake_library_empty">No documents imported yet.</string>
     <string name="intake_load_error">Imported documents could not be loaded.</string>
     <string name="intake_refresh">Refresh</string>
@@ -140,6 +137,37 @@
     <string name="intake_details_mime">Content type</string>
     <string name="intake_details_imported">Imported</string>
     <string name="intake_details_note">Viewing and editing documents is not available in this build yet. The original file is stored locally and unchanged.</string>
+    <string name="intake_library_headline">Document library</string>
+    <string name="intake_library_description">Imported files are copied into private app storage. The original file is never changed.</string>
+    <string name="intake_library_empty_body">Use Choose document to import a PDF, Word, PowerPoint, image or text file.</string>
+    <string name="intake_loading">Loading documents…</string>
+    <string name="intake_error_retry">Try again</string>
+    <string name="intake_search_label">Search documents</string>
+    <string name="intake_search_clear">Clear search</string>
+    <string name="intake_sort_button">Sort: %1$s</string>
+    <string name="intake_sort_newest">Newest first</string>
+    <string name="intake_sort_name">Name (A–Z)</string>
+    <string name="intake_sort_size">Largest first</string>
+    <string name="intake_filter_all">All</string>
+    <string name="intake_filter_pdf">PDF</string>
+    <string name="intake_filter_docx">Word</string>
+    <string name="intake_filter_pptx">PowerPoint</string>
+    <string name="intake_filter_image">Images</string>
+    <string name="intake_filter_text">Text</string>
+    <string name="intake_filter_empty_title">No matching documents</string>
+    <string name="intake_filter_empty_body">Try a different search or file type.</string>
+    <string name="intake_clear_filters">Clear search and filters</string>
+    <plurals name="intake_result_count_filtered">
+        <item quantity="one">Showing %1$d of %2$d document</item>
+        <item quantity="other">Showing %1$d of %2$d documents</item>
+    </plurals>
+    <string name="intake_document_row_meta">%1$s • Imported %2$s</string>
+    <string name="intake_open_details_description">View details for %1$s</string>
+    <string name="intake_format_unknown">FILE</string>
+    <plurals name="intake_result_count">
+        <item quantity="one">%d document</item>
+        <item quantity="other">%d documents</item>
+    </plurals>
 
     <string name="rich_text_spike_title">Rich text spike</string>
     <string name="rich_text_spike_note">Prototype only. Text, formatting and history live in memory and are not saved. Debug builds only.</string>

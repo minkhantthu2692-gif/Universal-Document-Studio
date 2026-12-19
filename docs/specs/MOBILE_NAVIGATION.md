@@ -21,6 +21,15 @@
   loading/empty/error states and Material 3 expressive presentation. Continue
   editing and processing status remain omitted until document loading and job
   UI exist; Home rows route to the existing Documents/Projects destinations.
+- **Documents library (UI.4, 2026-12-19):** Documents now lists imported
+  sources from `SourceStore` with display-name search, newest/name/size sort,
+  format filter chips, result counts, file-type badges, honest
+  loading/empty/filtered-empty/error/retry states and the SAF import entry.
+  Rows open the existing short metadata `ModalBottomSheet`. Selection mode and
+  per-document delete/rename/open actions are not implemented because the
+  source repository exposes only list/find/add; the nested document workspace
+  remains UI.5. Sample editors remain explicitly in-memory entries below the
+  library.
 - **Post-audit status (P3.6):** an in-memory equation editor model and an
   unwired reusable `EquationEditorRoute/Screen` exist. They do not change the
   five current destinations; UI.5/UI.6 host the route under the document
@@ -107,7 +116,7 @@ tab just to reach four labels.
 | Current code surface | Target location | Migration status |
 |---|---|---|
 | `HOME` (dashboard + projects section) | Home for recent/quick actions; Projects section moves to Projects destination | UI.2/UI.3; projects functionality preserved during move |
-| `DOCUMENTS` (`FileIntakeScreen`) | Documents library/import plus workspace | UI.2/UI.4/UI.8; existing intake and metadata sheet remain functional until replaced |
+| `DOCUMENTS` (`FileIntakeScreen`) | Documents library/import plus workspace | UI.2/UI.4 complete: real-data library with search/sort/format filters and metadata sheet; selection/actions and workspace UI.5/UI.8; SAF import preserved |
 | `EDITOR` sample | Document workspace > Editor (sample entry until document loading exists) | UI.2/UI.5; not deleted during navigation change |
 | `TABLE` sample | Document workspace > Editor (table content) | UI.2/UI.5; not a top-level tab after migration |
 | `IMAGE` sample | Document workspace > Editor (figure/image content) | UI.2/UI.5; not a top-level tab after migration |
@@ -120,8 +129,11 @@ tab just to reach four labels.
 
 - Per-destination state (list filter/sort/scroll, workspace selection) should be
   held in a ViewModel or saved state holder rather than non-saveable composition
-  state. `StudioNavigationStateSaver` currently persists only the current
-  destination; extending saved state belongs to UI.2.
+  state. `StudioNavigationStateSaver` persists only the current destination and
+  nested Documents route; the Documents query/sort/filter state lives in the
+  activity-scoped `FileIntakeViewModel` (survives destination switches and
+  configuration, not process death) while list scroll uses saveable
+  `LazyListState` under the shell's `SaveableStateProvider`.
 - Nested workspaces keep an explicit selection (document id, selected content
   item, current workspace section). Returning to the library preserves the
   library's previous filter and scroll position.
