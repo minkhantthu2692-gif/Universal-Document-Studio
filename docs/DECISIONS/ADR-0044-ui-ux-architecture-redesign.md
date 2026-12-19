@@ -181,5 +181,10 @@ feature work can extend without redesigning navigation for every new feature.
   with existing atomic autosave, added P3.2 source preview for PDF originals and
   honest notes for unavailable/non-PDF and absent processed-variant previews.
   No new dependency, schema, processed-variant store or document-to-editor
-  loading was added. UI.10 is the next redesign task and P6.3 the next original
-  roadmap task.
+  loading was added. UI.10 added a minimal Settings overview listing only
+  backed sections (Appearance and AI & Providers) with nested `SettingsRoute`
+  state and Back, plus the optional AI & Providers screen over the P5 vault,
+  catalog, routing and guardrail services (multiple keys, dynamic discovery
+  with manual fallback, defaults/overrides, stored health metadata, request
+  limits, honest no-provider state because no provider adapter is registered).
+  UI.11 is the next redesign task and P6.3 the next original roadmap task.

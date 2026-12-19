@@ -51,8 +51,10 @@
   contextual toolbar; no formula parser or renderer exists.
 - Implementation tasks: UI.2 (primary navigation), UI.5 (editor workspace,
   complete), UI.6 (contextual toolbar, complete), UI.7 (dialog/sheet cleanup,
-  complete), UI.8 (import and extraction UI, next), UI.9 (review wiring). See
-  `docs/specs/UI_REDESIGN_PLAN.md`.
+  complete), UI.8 (import and extraction UI, complete), UI.9 (review wiring,
+  complete), UI.10 (AI and provider settings section with a minimal Settings
+  overview, complete). UI.11 (full Settings category reorganization) is next.
+  See `docs/specs/UI_REDESIGN_PLAN.md`.
 
 ## Principles
 
@@ -121,7 +123,7 @@ tab just to reach four labels.
 | Shapes/diagrams, charts | Document workspace > Editor | Content objects planned in the same workspace; P3.7/P3.8 reusable screens remain unwired and are not hosted by UI.5 |
 | Page layout, headers/footers | Document workspace > Editor | Page selection or page-navigator entry; complex page setup uses an expandable panel or dedicated screen |
 | Projects | Projects destination; create/rename/delete dialogs | List/detail pattern; project filters stay in Projects |
-| AI assistant and providers | Settings > AI & Providers for configuration; contextual entry from a document/selection when a real AI task exists | Optional; no AI tab, no AI setup required for core work |
+| AI assistant and providers | Settings > AI & Providers for configuration; contextual entry from a document/selection when a real AI task exists | Optional; UI.10 adds the AI & Providers screen over vault/catalog/routing/guardrail contracts; no provider adapter is registered in this build, so it shows an honest empty-provider state plus request limits; no AI tab, no AI setup required for core work |
 | Export | Document workspace action/Documents item action | Dedicated export screen (or bounded configuration step) with progress and fidelity report |
 | Backup/restore | Settings > Backup & Restore | Dedicated screens for export/import/validation and explicit encrypted key backup |
 | Fonts, cache, storage, privacy, performance, about | Settings categories | Category list -> dedicated section screens |
@@ -140,7 +142,7 @@ tab just to reach four labels.
 | `ui.editor.EquationEditorRoute` | Document workspace > Editor sample block | UI.5: hosted inline in `DocumentWorkspaceScreen`; not a top-level destination (ADR-0044, ADR-0045) |
 | `ui.editor.ShapeEditorRoute` / `ChartEditorRoute` | Document workspace > Editor (future content blocks) | P3.7/P3.8 routes exist; not hosted by UI.5 and not top-level destinations |
 | `ui.review.ReviewRoute` (wired) | Documents > Review | UI.9 nested route from extraction result summaries; host/compiled tests; device behavior unverified |
-| No settings screen | Settings destination | UI.11; start with categories backed by real settings only (UI.2 added the Settings destination shell with the unwired AppearancePreferencesRoute already reachable) |
+| Settings destination | Settings overview -> nested Appearance / AI & Providers screens | UI.10 added a minimal overview with only backed sections and nested `SettingsRoute` (Back to overview, saved state); UI.11 still owns the full category organization and further backed sections |
 | Debug preview/spike screens | Not production navigation | Remain debug/host-preview surfaces only |
 
 ## State, Back and process death

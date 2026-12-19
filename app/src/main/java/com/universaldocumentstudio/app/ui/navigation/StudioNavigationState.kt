@@ -5,17 +5,22 @@ import androidx.compose.runtime.saveable.Saver
 import com.universaldocumentstudio.app.R
 
 /**
- * Immutable state of the top-level navigation shell and its nested Documents route.
+ * Immutable state of the top-level navigation shell, its nested Documents route and its nested
+ * Settings route.
  *
- * Home is the root destination. Back pops the innermost nested route first (document workspace ->
- * Documents library) and then returns to Home from any other primary destination.
+ * Home is the root destination. Back pops the innermost nested route first (Settings section ->
+ * Settings overview, document workspace or other Documents flow -> Documents library) and then
+ * returns to Home from any other primary destination.
  */
 data class StudioNavigationState(
     val current: StudioDestination = StudioDestination.HOME,
     val documentsRoute: DocumentsRoute = DocumentsRoute.Library,
+    val settingsRoute: SettingsRoute = SettingsRoute.Overview,
 ) {
     val canNavigateBack: Boolean
-        get() = current != StudioDestination.HOME || documentsRoute != DocumentsRoute.Library
+        get() = current != StudioDestination.HOME ||
+            documentsRoute != DocumentsRoute.Library ||
+            settingsRoute != SettingsRoute.Overview
 
     val isDocumentWorkspace: Boolean
         get() = current == StudioDestination.DOCUMENTS &&
@@ -26,55 +31,108 @@ data class StudioNavigationState(
         get() = current == StudioDestination.DOCUMENTS &&
             documentsRoute != DocumentsRoute.Library
 
+    /** True for a dedicated Settings section screen hosted under the Settings destination. */
+    val isNestedSettingsRoute: Boolean
+        get() = current == StudioDestination.SETTINGS &&
+            settingsRoute != SettingsRoute.Overview
+
+    /** True when the shell top bar should show a Back arrow for a nested route. */
+    val showsBackArrow: Boolean
+        get() = isNestedDocumentsRoute || isNestedSettingsRoute
+
     fun select(destination: StudioDestination): StudioNavigationState =
-        if (destination == current && documentsRoute == DocumentsRoute.Library) {
+        if (
+            destination == current &&
+            documentsRoute == DocumentsRoute.Library &&
+            settingsRoute == SettingsRoute.Overview
+        ) {
             this
         } else {
-            copy(current = destination, documentsRoute = DocumentsRoute.Library)
+            copy(
+                current = destination,
+                documentsRoute = DocumentsRoute.Library,
+                settingsRoute = SettingsRoute.Overview,
+            )
         }
 
     fun openWorkspace(): StudioNavigationState =
         copy(
             current = StudioDestination.DOCUMENTS,
             documentsRoute = DocumentsRoute.Workspace,
+            settingsRoute = SettingsRoute.Overview,
         )
 
     fun openExtraction(): StudioNavigationState =
         copy(
             current = StudioDestination.DOCUMENTS,
             documentsRoute = DocumentsRoute.Extraction,
+            settingsRoute = SettingsRoute.Overview,
         )
 
     fun openReview(documentId: String): StudioNavigationState =
         copy(
             current = StudioDestination.DOCUMENTS,
             documentsRoute = DocumentsRoute.Review(documentId),
+            settingsRoute = SettingsRoute.Overview,
+        )
+
+    fun openAppearanceSettings(): StudioNavigationState =
+        copy(
+            current = StudioDestination.SETTINGS,
+            documentsRoute = DocumentsRoute.Library,
+            settingsRoute = SettingsRoute.Appearance,
+        )
+
+    fun openAiProviderSettings(): StudioNavigationState =
+        copy(
+            current = StudioDestination.SETTINGS,
+            documentsRoute = DocumentsRoute.Library,
+            settingsRoute = SettingsRoute.AiProviders,
         )
 
     fun navigateBack(): StudioNavigationState = when {
         current == StudioDestination.DOCUMENTS && documentsRoute != DocumentsRoute.Library ->
             copy(documentsRoute = DocumentsRoute.Library)
 
+        current == StudioDestination.SETTINGS && settingsRoute != SettingsRoute.Overview ->
+            copy(settingsRoute = SettingsRoute.Overview)
+
         current != StudioDestination.HOME ->
-            copy(current = StudioDestination.HOME, documentsRoute = DocumentsRoute.Library)
+            copy(
+                current = StudioDestination.HOME,
+                documentsRoute = DocumentsRoute.Library,
+                settingsRoute = SettingsRoute.Overview,
+            )
 
         else -> this
     }
 
     /** Stable key used to preserve saveable state per destination and nested route. */
-    fun contentKey(): String = when (val route = documentsRoute) {
-        DocumentsRoute.Library -> current.name
-        DocumentsRoute.Workspace -> "${current.name}:WORKSPACE"
-        DocumentsRoute.Extraction -> "${current.name}:EXTRACTION"
-        is DocumentsRoute.Review -> "${current.name}:REVIEW:${route.documentId}"
+    fun contentKey(): String = when {
+        current == StudioDestination.SETTINGS && settingsRoute != SettingsRoute.Overview ->
+            when (settingsRoute) {
+                SettingsRoute.Appearance -> "${current.name}:Appearance"
+                SettingsRoute.AiProviders -> "${current.name}:AiProviders"
+                SettingsRoute.Overview -> current.name
+            }
+
+        else -> when (val route = documentsRoute) {
+            DocumentsRoute.Library -> current.name
+            DocumentsRoute.Workspace -> "${current.name}:WORKSPACE"
+            DocumentsRoute.Extraction -> "${current.name}:EXTRACTION"
+            is DocumentsRoute.Review -> "${current.name}:REVIEW:${route.documentId}"
+        }
     }
 
     @StringRes
-    fun titleRes(): Int = when (documentsRoute) {
-        DocumentsRoute.Library -> current.titleRes
-        DocumentsRoute.Workspace -> R.string.workspace_title
-        DocumentsRoute.Extraction -> R.string.extraction_title
-        is DocumentsRoute.Review -> R.string.review_title
+    fun titleRes(): Int = when {
+        current == StudioDestination.SETTINGS -> R.string.settings_title
+        else -> when (documentsRoute) {
+            DocumentsRoute.Library -> current.titleRes
+            DocumentsRoute.Workspace -> R.string.workspace_title
+            DocumentsRoute.Extraction -> R.string.extraction_title
+            is DocumentsRoute.Review -> R.string.review_title
+        }
     }
 }
 
@@ -83,8 +141,18 @@ private const val ROUTE_LIBRARY = "LIBRARY"
 private const val ROUTE_WORKSPACE = "WORKSPACE"
 private const val ROUTE_EXTRACTION = "EXTRACTION"
 private const val ROUTE_REVIEW_PREFIX = "REVIEW:"
+private const val SETTINGS_ROUTE_APPEARANCE = "SETTINGS_APPEARANCE"
+private const val SETTINGS_ROUTE_AI_PROVIDERS = "SETTINGS_AI_PROVIDERS"
 
 internal fun StudioNavigationState.encode(): String {
+    if (current == StudioDestination.SETTINGS && settingsRoute != SettingsRoute.Overview) {
+        val settingsSegment = when (settingsRoute) {
+            SettingsRoute.Overview -> error("not reachable")
+            SettingsRoute.Appearance -> SETTINGS_ROUTE_APPEARANCE
+            SettingsRoute.AiProviders -> SETTINGS_ROUTE_AI_PROVIDERS
+        }
+        return "${current.name}$ROUTE_SEPARATOR$settingsSegment"
+    }
     val route = when (val documentsRoute = documentsRoute) {
         DocumentsRoute.Library -> ROUTE_LIBRARY
         DocumentsRoute.Workspace -> ROUTE_WORKSPACE
@@ -100,6 +168,19 @@ internal fun decodeStudioNavigationState(encoded: String): StudioNavigationState
     val destination = StudioDestination.entries
         .firstOrNull { it.name == parts[0] }
         ?: return null
+    if (parts[1] == SETTINGS_ROUTE_APPEARANCE || parts[1] == SETTINGS_ROUTE_AI_PROVIDERS) {
+        if (destination != StudioDestination.SETTINGS) return null
+        val settingsRoute = if (parts[1] == SETTINGS_ROUTE_APPEARANCE) {
+            SettingsRoute.Appearance
+        } else {
+            SettingsRoute.AiProviders
+        }
+        return StudioNavigationState(
+            current = StudioDestination.SETTINGS,
+            documentsRoute = DocumentsRoute.Library,
+            settingsRoute = settingsRoute,
+        )
+    }
     val route = when {
         parts[1] == ROUTE_LIBRARY -> DocumentsRoute.Library
         parts[1] == ROUTE_WORKSPACE -> DocumentsRoute.Workspace
@@ -113,7 +194,11 @@ internal fun decodeStudioNavigationState(encoded: String): StudioNavigationState
         else -> return null
     }
     if (destination != StudioDestination.DOCUMENTS && route != DocumentsRoute.Library) return null
-    return StudioNavigationState(current = destination, documentsRoute = route)
+    return StudioNavigationState(
+        current = destination,
+        documentsRoute = route,
+        settingsRoute = SettingsRoute.Overview,
+    )
 }
 
 internal val StudioNavigationStateSaver: Saver<StudioNavigationState, String> = Saver(

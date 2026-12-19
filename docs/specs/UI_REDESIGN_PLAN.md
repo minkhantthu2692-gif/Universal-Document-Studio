@@ -6,8 +6,8 @@ This is the Stage 1-4 deliverable of the UI/UX architecture redesign described
 in the repository's redesign task (ADR-0044). It is an **audit and
 specification plus incremental implementation plan**: UI.0 changed no
 production UI, logic, dependencies, resources, tests or schemas. Implementation
-is split into small tasks (UI.1-UI.12) in `docs/ROADMAP.md`; UI.1-UI.9 are
-complete and UI.10 is the next recommended redesign implementation task.
+is split into small tasks (UI.1-UI.12) in `docs/ROADMAP.md`; UI.1-UI.10 are
+complete and UI.11 is the next recommended redesign implementation task.
 
 Audit baseline: commit `5ee1506` (2026-12-17), Phase 3 P3.1-P3.5 complete,
 P3.6 next in the original roadmap. The audit compared source code and tests
@@ -92,8 +92,16 @@ state remain unimplemented. UI.9 wires the P2.15 review route into the nested
 Documents routes from extraction result summaries, bootstraps review sessions
 from stored Document IR with atomic autosave, exposes source preview through the
 P3.2 viewer for PDF originals and keeps honest notes for unavailable/non-PDF and
-unimplemented processed-variant previews. UI.10 is the next redesign task; P6.3
-remains the next original roadmap task.
+unimplemented processed-variant previews. UI.10 adds a Settings overview with
+only backed sections (Appearance, AI & Providers) and nested Settings routes,
+plus the optional AI & Providers screen over the P5 vault/catalog/routing/
+guardrail contracts: multiple keys per provider, dynamic discovery with manual
+fallback, global defaults and task overrides, stored health metadata and
+persisted request limits. With no provider adapter registered in production the
+provider controls show an honest empty state; no health/usage status is faked,
+secrets never enter UI state, and UI.11 still owns full Settings category
+reorganization. UI.11 is the next redesign task; P6.3 remains the next original
+roadmap task.
 
 Related specifications:
 
@@ -473,7 +481,7 @@ existing functionality and tests.
 | UI.7 (complete) | BottomSheet/dialog/menu cleanup across production screens: classify/remediate project/span dialogs, asset chooser, intake details sheet and compact menus; remove stale copy | UI.2-UI.6 | Audit complete; project validation/progress/failure retention; span domain failures retained inline; asset chooser bounded `ModalBottomSheet`; intake details bound to current source with honest copy; JVM + compiled Compose tests; 63 screenshot previews |
 | UI.8 (complete) | Import and extraction UI: separate source selection from extraction configuration; progress/error/status; OCR language choices and quality/preprocessing options that exist | UI.2/UI.4; extraction-to-project pipeline; P4 job handlers | Honest states only; no fake recognition/download claims; device checks reported |
 | UI.9 (complete) | Extraction review UI wiring: connect P2.15 review into workspace; source/processed comparison and field/reading-order flows | UI.5; source viewer consumer | Review reachable; confidence labelled uncalibrated; autosave/recovery verified |
-| UI.10 | AI and provider settings UI: provider/key management, dynamic models, defaults/overrides, health/usage states | Phase 5 vault/provider/catalog contracts; UI.11 settings shell | Optional setup; no fake health/usage; keys never logged/plaintext |
+| UI.10 (complete) | AI and provider settings UI: provider/key management, dynamic models, defaults/overrides, health/usage states | Phase 5 vault/provider/catalog contracts; minimal Settings overview added for hosting; full UI.11 shell still pending | Optional setup; no fake health/usage; keys never logged/plaintext; honest no-provider state; 12 host-JVM ViewModel tests, compiled Compose tests, 75 previews |
 | UI.11 | Settings reorganization: categorized settings destination; implement sections backed by real settings first (Appearance theme/shape/motion with Apply/Cancel/preview, then Language, Editor, Storage, OCR, Backup, Cache, Privacy, About as available) | UI.1/UI.2; persisted settings wiring | One category at a time; live preview isolated from committed settings; no placeholder categories |
 | UI.12 | Localization and accessibility review: copy cleanup, EN/MY parity, TalkBack/focus/touch/large text/reduced motion passes | All preceding UI tasks | Device/emulator verification or explicit limitation; screenshots updated; no color-only state |
 
@@ -490,13 +498,15 @@ Notes:
 
 ## 6. Recommended next implementation task
 
-**UI.10 - AI and provider settings UI.** UI.9 wired the P2.15 review route
-into nested Documents routes from extraction result summaries, bootstrapped
-review sessions from stored Document IR with existing atomic autosave, added
-P3.2 viewer source preview for PDF originals with honest unavailable/non-PDF
-and processed-variant notes, and kept uncalibrated confidence labels and
-low-confidence-first ordering. The next UI task is UI.10: build optional
-AI/provider configuration under Settings once Phase 5 contracts exist (keys,
-dynamic catalog, defaults/overrides, preview and honest health/usage states),
-without blocking core features or fabricating status. The next task in the
-original roadmap sequence remains P6.3.
+**UI.11 - Settings reorganization.** UI.10 added a minimal Settings overview
+listing only backed sections (Appearance and AI & Providers), nested
+`SettingsRoute` navigation with saved state and Back, and the optional AI &
+Providers screen over the P5 vault/catalog/routing/guardrail contracts. It
+supports multiple keys per provider, dynamic discovery with labelled manual
+fallback, global defaults and task overrides, stored health metadata and
+persisted request limits, with an honest empty-provider state because no
+provider adapter is registered in this build. The next UI task is UI.11:
+organize Settings into dedicated category screens and add only backed sections,
+starting with Appearance's persisted settings/preview/Apply flow and extending
+from the minimal overview UI.10 introduced. The next task in the original
+roadmap sequence remains P6.3.

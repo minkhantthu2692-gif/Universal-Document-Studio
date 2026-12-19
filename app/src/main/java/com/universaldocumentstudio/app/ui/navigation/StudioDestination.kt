@@ -66,6 +66,18 @@ sealed interface DocumentsRoute {
     }
 }
 
+/** Nested route inside the Settings destination. */
+sealed interface SettingsRoute {
+    /** Implemented settings categories only. */
+    data object Overview : SettingsRoute
+
+    /** Appearance category hosted by the existing P6.1/P6.2 screen. */
+    data object Appearance : SettingsRoute
+
+    /** Optional AI provider, key, model, routing and request-limit settings. */
+    data object AiProviders : SettingsRoute
+}
+
 internal const val MAX_REVIEW_DOCUMENT_ID_LENGTH: Int = 100
 private val REVIEW_DOCUMENT_ID = Regex("[A-Za-z0-9._-]+")
 

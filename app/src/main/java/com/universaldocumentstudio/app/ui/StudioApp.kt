@@ -16,6 +16,7 @@ import com.universaldocumentstudio.app.ui.dashboard.DashboardRoute
 import com.universaldocumentstudio.app.ui.extraction.ExtractionRoute
 import com.universaldocumentstudio.app.ui.intake.FileIntakeRoute
 import com.universaldocumentstudio.app.ui.navigation.DocumentsRoute
+import com.universaldocumentstudio.app.ui.navigation.SettingsRoute
 import com.universaldocumentstudio.app.ui.navigation.StudioDestination
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationShell
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationState
@@ -23,6 +24,9 @@ import com.universaldocumentstudio.app.ui.navigation.StudioNavigationStateSaver
 import com.universaldocumentstudio.app.ui.projects.ProjectsRoute
 import com.universaldocumentstudio.app.ui.review.ReviewRoute
 import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesRoute
+import com.universaldocumentstudio.app.ui.settings.SettingsOverviewActions
+import com.universaldocumentstudio.app.ui.settings.SettingsOverviewScreen
+import com.universaldocumentstudio.app.ui.settings.ai.AiProvidersSettingsRoute
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
 import com.universaldocumentstudio.app.ui.theme.toMotionProfile
 import com.universaldocumentstudio.app.ui.theme.toShapeProfile
@@ -104,7 +108,21 @@ fun StudioApp(modifier: Modifier = Modifier) {
                 }
 
                 StudioDestination.PROJECTS -> ProjectsRoute()
-                StudioDestination.SETTINGS -> AppearancePreferencesRoute()
+                StudioDestination.SETTINGS -> when (destinationState.settingsRoute) {
+                    SettingsRoute.Overview -> SettingsOverviewScreen(
+                        actions = SettingsOverviewActions(
+                            onOpenAppearance = {
+                                navigation = navigation.openAppearanceSettings()
+                            },
+                            onOpenAiProviders = {
+                                navigation = navigation.openAiProviderSettings()
+                            },
+                        ),
+                    )
+
+                    SettingsRoute.Appearance -> AppearancePreferencesRoute()
+                    SettingsRoute.AiProviders -> AiProvidersSettingsRoute()
+                }
             }
         }
     }

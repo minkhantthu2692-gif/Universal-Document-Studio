@@ -138,7 +138,7 @@ private fun StudioTopBar(
     onNavigateBack: () -> Unit,
 ) {
     val inWorkspace = state.isDocumentWorkspace
-    val showBack = state.isNestedDocumentsRoute
+    val showBack = state.showsBackArrow
     TopAppBar(
         title = { Text(stringResource(state.titleRes())) },
         navigationIcon = {

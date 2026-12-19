@@ -22,6 +22,13 @@ import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesActions
 import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesScreen
 import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesUiState
 import com.universaldocumentstudio.app.ui.settings.AppearanceSelection
+import com.universaldocumentstudio.app.ui.settings.SettingsOverviewActions
+import com.universaldocumentstudio.app.ui.settings.SettingsOverviewScreen
+import com.universaldocumentstudio.app.ui.settings.ai.AiGuardrailsUiState
+import com.universaldocumentstudio.app.ui.settings.ai.AiProvidersSettingsActions
+import com.universaldocumentstudio.app.ui.settings.ai.AiProvidersSettingsScreen
+import com.universaldocumentstudio.app.ui.settings.ai.AiProvidersSettingsUiState
+import com.universaldocumentstudio.app.ui.settings.ai.AiRoutingUiState
 import com.universaldocumentstudio.app.ui.theme.ThemeMode
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
 import com.universaldocumentstudio.app.ui.workspace.DocumentWorkspaceScreen
@@ -53,6 +60,20 @@ fun NavigationProjectsCompactPreview() {
 @Composable
 fun NavigationSettingsCompactPreview() {
     ShellPreview(StudioNavigationState(current = StudioDestination.SETTINGS))
+}
+
+@PreviewTest
+@Preview(name = "settings appearance compact", showBackground = true, widthDp = 412, heightDp = 915)
+@Composable
+fun NavigationSettingsAppearanceCompactPreview() {
+    ShellPreview(StudioNavigationState().openAppearanceSettings())
+}
+
+@PreviewTest
+@Preview(name = "settings ai compact", showBackground = true, widthDp = 412, heightDp = 915)
+@Composable
+fun NavigationSettingsAiCompactPreview() {
+    ShellPreview(StudioNavigationState().openAiProviderSettings())
 }
 
 @PreviewTest
@@ -125,23 +146,37 @@ private fun ShellPreview(state: StudioNavigationState) {
                     actions = ProjectsActions(),
                 )
 
-                StudioDestination.SETTINGS -> AppearancePreferencesScreen(
-                    state = AppearancePreferencesUiState(
-                        isLoading = false,
-                        committed = AppearanceSelection.Default,
-                        draft = AppearanceSelection.Default,
-                    ),
-                    actions = AppearancePreferencesActions(
-                        onIconSelect = {},
-                        onShapeSelect = {},
-                        onMotionSelect = {},
-                        onReset = {},
-                        onCancel = {},
-                        onApply = {},
-                        onRetryIconSwitch = {},
-                        onRetryLoad = {},
-                    ),
-                )
+                StudioDestination.SETTINGS -> when (destinationState.settingsRoute) {
+                    SettingsRoute.Overview -> SettingsOverviewScreen(
+                        actions = SettingsOverviewActions(),
+                    )
+
+                    SettingsRoute.Appearance -> AppearancePreferencesScreen(
+                        state = AppearancePreferencesUiState(
+                            isLoading = false,
+                            committed = AppearanceSelection.Default,
+                            draft = AppearanceSelection.Default,
+                        ),
+                        actions = AppearancePreferencesActions(
+                            onIconSelect = {},
+                            onShapeSelect = {},
+                            onMotionSelect = {},
+                            onReset = {},
+                            onCancel = {},
+                            onApply = {},
+                            onRetryIconSwitch = {},
+                            onRetryLoad = {},
+                        ),
+                    )
+
+                    SettingsRoute.AiProviders -> AiProvidersSettingsScreen(
+                        state = AiProvidersSettingsUiState(
+                            routing = AiRoutingUiState(isLoading = false),
+                            guardrails = AiGuardrailsUiState(isLoading = false),
+                        ),
+                        actions = AiProvidersSettingsActions(),
+                    )
+                }
             }
         }
     }

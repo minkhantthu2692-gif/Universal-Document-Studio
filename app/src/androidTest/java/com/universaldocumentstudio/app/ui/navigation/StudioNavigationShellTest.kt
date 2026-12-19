@@ -157,6 +157,31 @@ class StudioNavigationShellTest {
             .assertCountEquals(0)
     }
 
+    @Test
+    fun settingsSectionShowsBackArrowAndReturnsToOverview() {
+        setShell()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.SETTINGS))
+            .performClick()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.SETTINGS)).assertIsDisplayed()
+
+        composeRule.runOnUiThread {
+            state = state.openAiProviderSettings()
+        }
+        composeRule
+            .onNodeWithTag(contentTag(StudioDestination.SETTINGS, AI_SUFFIX))
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag(StudioNavigationTestTags.BOTTOM_BAR).assertIsDisplayed()
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_BACK).assertIsDisplayed()
+
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_BACK).performClick()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.SETTINGS)).assertIsDisplayed()
+        composeRule
+            .onAllNodesWithTag(contentTag(StudioDestination.SETTINGS, AI_SUFFIX))
+            .assertCountEquals(0)
+    }
+
     private var state by mutableStateOf(StudioNavigationState())
 
     private fun setShell() {
@@ -172,11 +197,27 @@ class StudioNavigationShellTest {
                     onNavigateBack = { state = state.navigateBack() },
                 ) { destinationState ->
                     val destination = destinationState.current
-                    val tag = when (destinationState.documentsRoute) {
-                        DocumentsRoute.Library -> contentTag(destination)
-                        DocumentsRoute.Workspace -> contentTag(destination, WORKSPACE_SUFFIX)
-                        DocumentsRoute.Extraction -> contentTag(destination, EXTRACTION_SUFFIX)
-                        is DocumentsRoute.Review -> contentTag(destination, REVIEW_SUFFIX)
+                    val tag = when {
+                        destinationState.current == StudioDestination.SETTINGS &&
+                            destinationState.settingsRoute != SettingsRoute.Overview ->
+                            when (destinationState.settingsRoute) {
+                                SettingsRoute.Appearance ->
+                                    contentTag(destination, APPEARANCE_SUFFIX)
+
+                                SettingsRoute.AiProviders -> contentTag(destination, AI_SUFFIX)
+                                SettingsRoute.Overview -> contentTag(destination)
+                            }
+
+                        else -> when (destinationState.documentsRoute) {
+                            DocumentsRoute.Library -> contentTag(destination)
+                            DocumentsRoute.Workspace ->
+                                contentTag(destination, WORKSPACE_SUFFIX)
+
+                            DocumentsRoute.Extraction ->
+                                contentTag(destination, EXTRACTION_SUFFIX)
+
+                            is DocumentsRoute.Review -> contentTag(destination, REVIEW_SUFFIX)
+                        }
                     }
                     Text(
                         text = destinationState.contentKey(),
@@ -198,5 +239,7 @@ class StudioNavigationShellTest {
         const val WORKSPACE_SUFFIX = "workspace"
         const val EXTRACTION_SUFFIX = "extraction"
         const val REVIEW_SUFFIX = "review"
+        const val APPEARANCE_SUFFIX = "appearance"
+        const val AI_SUFFIX = "ai-providers"
     }
 }

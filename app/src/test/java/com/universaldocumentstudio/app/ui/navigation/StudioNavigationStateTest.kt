@@ -211,7 +211,78 @@ class StudioNavigationStateTest {
         assertNull(decodeStudioNavigationState("DOCUMENTS|REVIEW:bad/id"))
         assertNull(decodeStudioNavigationState("DOCUMENTS"))
         assertNull(decodeStudioNavigationState(""))
+        assertNull(decodeStudioNavigationState("HOME|SETTINGS_APPEARANCE"))
+        assertNull(decodeStudioNavigationState("DOCUMENTS|SETTINGS_AI_PROVIDERS"))
         assertNotNull(decodeStudioNavigationState("DOCUMENTS|WORKSPACE"))
         assertNotNull(decodeStudioNavigationState("DOCUMENTS|EXTRACTION"))
+        assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_APPEARANCE"))
+    }
+
+    @Test
+    fun settingsOverviewIsDefaultAndSectionsAreNestedSettingsRoutes() {
+        val settings = StudioNavigationState().select(StudioDestination.SETTINGS)
+
+        assertEquals(SettingsRoute.Overview, settings.settingsRoute)
+        assertFalse(settings.isNestedSettingsRoute)
+        assertFalse(settings.showsBackArrow)
+        assertEquals("SETTINGS", settings.contentKey())
+        assertEquals(R.string.settings_title, settings.titleRes())
+
+        val appearance = settings.openAppearanceSettings()
+        assertEquals(StudioDestination.SETTINGS, appearance.current)
+        assertEquals(SettingsRoute.Appearance, appearance.settingsRoute)
+        assertTrue(appearance.isNestedSettingsRoute)
+        assertTrue(appearance.showsBackArrow)
+        assertTrue(appearance.canNavigateBack)
+        assertEquals("SETTINGS:Appearance", appearance.contentKey())
+        assertEquals(R.string.settings_title, appearance.titleRes())
+
+        val ai = settings.openAiProviderSettings()
+        assertEquals(SettingsRoute.AiProviders, ai.settingsRoute)
+        assertTrue(ai.isNestedSettingsRoute)
+        assertEquals("SETTINGS:AiProviders", ai.contentKey())
+    }
+
+    @Test
+    fun backFromSettingsSectionReturnsToSettingsOverview() {
+        val state = StudioNavigationState().openAiProviderSettings().navigateBack()
+
+        assertEquals(StudioDestination.SETTINGS, state.current)
+        assertEquals(SettingsRoute.Overview, state.settingsRoute)
+        assertFalse(state.isNestedSettingsRoute)
+        assertTrue(state.canNavigateBack)
+    }
+
+    @Test
+    fun selectingAnotherDestinationResetsSettingsRoute() {
+        val nested = StudioNavigationState().openAiProviderSettings()
+        val home = nested.select(StudioDestination.HOME)
+
+        assertEquals(SettingsRoute.Overview, home.settingsRoute)
+        assertEquals(StudioDestination.HOME, home.current)
+
+        val settings = nested.select(StudioDestination.SETTINGS)
+        assertEquals(SettingsRoute.Overview, settings.settingsRoute)
+    }
+
+    @Test
+    fun saverRoundTripsNestedSettingsRoutes() {
+        val appearance = StudioNavigationState().openAppearanceSettings()
+        val ai = StudioNavigationState().openAiProviderSettings()
+
+        assertEquals(appearance, decodeStudioNavigationState(appearance.encode()))
+        assertEquals(ai, decodeStudioNavigationState(ai.encode()))
+        assertEquals(
+            SettingsRoute.Appearance,
+            decodeStudioNavigationState("SETTINGS|SETTINGS_APPEARANCE")?.settingsRoute,
+        )
+        assertEquals(
+            SettingsRoute.AiProviders,
+            decodeStudioNavigationState("SETTINGS|SETTINGS_AI_PROVIDERS")?.settingsRoute,
+        )
+        assertEquals(
+            SettingsRoute.Overview,
+            decodeStudioNavigationState("SETTINGS|LIBRARY")?.settingsRoute,
+        )
     }
 }

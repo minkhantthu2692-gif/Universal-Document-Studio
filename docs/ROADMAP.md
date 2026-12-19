@@ -100,8 +100,8 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17, 
 - [x] UI.7 BottomSheet and dialog cleanup across production screens
 - [x] UI.8 Import and extraction UI (source selection, configuration, progress/status)
 - [x] UI.9 Extraction review UI wiring into the document workspace
-- [ ] UI.10 AI and provider settings UI (after Phase 5 foundations)
+- [x] UI.10 AI and provider settings UI (multiple keys, dynamic discovery with manual fallback, defaults/overrides, persisted request limits; honest no-provider state in this build)
 - [ ] UI.11 Settings reorganization (incremental categories backed by real settings)
 - [ ] UI.12 Localization and accessibility review
 
-Phase 5 is complete through P5.10 (ADR-0049 through ADR-0058), P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060) and UI.1 theme/shared component foundation, UI.2 main navigation redesign, UI.3 Home screen cleanup, UI.4 Documents screen redesign, UI.5 unified document editor workspace shell, UI.6 contextual editing toolbar, UI.7 BottomSheet and dialog cleanup, UI.8 Import and extraction UI and UI.9 Extraction review UI wiring are complete. Recommended next redesign implementation task: UI.10 (AI and provider settings UI); next original roadmap task: P6.3 (backup and restore).
+Phase 5 is complete through P5.10 (ADR-0049 through ADR-0058), P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060) and UI.1 theme/shared component foundation, UI.2 main navigation redesign, UI.3 Home screen cleanup, UI.4 Documents screen redesign, UI.5 unified document editor workspace shell, UI.6 contextual editing toolbar, UI.7 BottomSheet and dialog cleanup, UI.8 Import and extraction UI, UI.9 Extraction review UI wiring and UI.10 AI and provider settings UI are complete. Recommended next redesign implementation task: UI.11 (Settings reorganization); next original roadmap task: P6.3 (backup and restore).
