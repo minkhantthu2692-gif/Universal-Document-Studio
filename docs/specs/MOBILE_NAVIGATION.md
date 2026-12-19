@@ -27,15 +27,24 @@
   loading/empty/filtered-empty/error/retry states and the SAF import entry.
   Rows open the existing short metadata `ModalBottomSheet`. Selection mode and
   per-document delete/rename/open actions are not implemented because the
-  source repository exposes only list/find/add; the nested document workspace
-  remains UI.5. Sample editors remain explicitly in-memory entries below the
-  library.
-- **Post-audit status (P3.6):** an in-memory equation editor model and an
-  unwired reusable `EquationEditorRoute/Screen` exist. They do not change the
-  five current destinations; UI.5/UI.6 host the route under the document
-  workspace and contextual toolbar in line with ADR-0044 (ADR-0045).
-- Implementation tasks: UI.2 (primary navigation), UI.5 (editor workspace),
-  UI.9 (review wiring). See `docs/specs/UI_REDESIGN_PLAN.md`.
+  source repository exposes only list/find/add. Sample-workspace entry remains
+  below the library.
+- **Unified sample workspace (UI.5, 2026-12-19):** `DocumentsRoute` now has
+  `LIBRARY` and `WORKSPACE`. Opening the unified sample entry pushes the
+  nested workspace under Documents; primary navigation is hidden while there,
+  the shell top bar shows Back/`Sample document`/`Unsaved sample`, and the
+  portrait canvas hosts the existing in-memory text, table, image and equation
+  editors as inline content blocks instead of top-level tabs. One explicit
+  `WorkspaceSelection` expands one block; Back clears selection first and then
+  exits the workspace to the library. State is process-local and resets when
+  the process ends; no real document loading or P3.9 autosave hosting exists.
+- **Post-audit status (P3.6):** an in-memory equation editor model and a
+  reusable `EquationEditorRoute/Screen` exist; UI.5 hosts it as a sample
+  content block and it is not a primary destination (ADR-0045). UI.6 will add
+  the contextual toolbar.
+- Implementation tasks: UI.2 (primary navigation), UI.5 (editor workspace,
+  complete), UI.6 (contextual toolbar), UI.9 (review wiring). See
+  `docs/specs/UI_REDESIGN_PLAN.md`.
 
 ## Principles
 
@@ -100,8 +109,8 @@ tab just to reach four labels.
 | Text editor | Document workspace > Editor | Inline canvas with selection-aware contextual toolbar |
 | Table editor | Document workspace > Editor | In-canvas table selection with contextual toolbar and expandable properties; complex table structure corrections may use a panel/screen |
 | Figure/image editor | Document workspace > Editor | In-canvas object selection with contextual toolbar; crop/fit/rotation controls expand as needed |
-| Equation editor | Document workspace > Editor | Content object inside the document; P3.6 provides the in-memory model and unwired text-only screen; UI.5/UI.6 host it |
-| Shapes/diagrams, charts | Document workspace > Editor | Content objects in the same workspace (P3.7/P3.8) |
+| Equation editor | Document workspace > Editor | Content object inside the document; P3.6 in-memory text-only editor is hosted as a workspace sample block (UI.5); contextual toolbar in UI.6 |
+| Shapes/diagrams, charts | Document workspace > Editor | Content objects planned in the same workspace; P3.7/P3.8 reusable screens remain unwired and are not hosted by UI.5 |
 | Page layout, headers/footers | Document workspace > Editor | Page selection or page-navigator entry; complex page setup uses an expandable panel or dedicated screen |
 | Projects | Projects destination; create/rename/delete dialogs | List/detail pattern; project filters stay in Projects |
 | AI assistant and providers | Settings > AI & Providers for configuration; contextual entry from a document/selection when a real AI task exists | Optional; no AI tab, no AI setup required for core work |
@@ -116,11 +125,12 @@ tab just to reach four labels.
 | Current code surface | Target location | Migration status |
 |---|---|---|
 | `HOME` (dashboard + projects section) | Home for recent/quick actions; Projects section moves to Projects destination | UI.2/UI.3; projects functionality preserved during move |
-| `DOCUMENTS` (`FileIntakeScreen`) | Documents library/import plus workspace | UI.2/UI.4 complete: real-data library with search/sort/format filters and metadata sheet; selection/actions and workspace UI.5/UI.8; SAF import preserved |
-| `EDITOR` sample | Document workspace > Editor (sample entry until document loading exists) | UI.2/UI.5; not deleted during navigation change |
-| `TABLE` sample | Document workspace > Editor (table content) | UI.2/UI.5; not a top-level tab after migration |
-| `IMAGE` sample | Document workspace > Editor (figure/image content) | UI.2/UI.5; not a top-level tab after migration |
-| `ui.editor.EquationEditorRoute` (unwired) | Document workspace > Editor (equation content) | P3.6 route exists; UI.5/UI.6 host it; not a top-level destination (ADR-0044, ADR-0045) |
+| `DOCUMENTS` (`FileIntakeScreen`) | Documents library/import plus workspace | UI.2/UI.4 library complete; UI.5 adds nested sample workspace and reusable page-viewer seam; selection/actions, real document loading and extraction (UI.8) pending; SAF import preserved |
+| `EDITOR` sample | Document workspace > Editor sample block | UI.5: hosted inline in `DocumentWorkspaceScreen`; not a top-level tab; in-memory only |
+| `TABLE` sample | Document workspace > Editor sample block | UI.5: hosted inline in `DocumentWorkspaceScreen`; not a top-level tab; in-memory only |
+| `IMAGE` sample | Document workspace > Editor sample block | UI.5: hosted inline in `DocumentWorkspaceScreen`; not a top-level tab; in-memory only |
+| `ui.editor.EquationEditorRoute` | Document workspace > Editor sample block | UI.5: hosted inline in `DocumentWorkspaceScreen`; not a top-level destination (ADR-0044, ADR-0045) |
+| `ui.editor.ShapeEditorRoute` / `ChartEditorRoute` | Document workspace > Editor (future content blocks) | P3.7/P3.8 routes exist; not hosted by UI.5 and not top-level destinations |
 | `ui.review.ReviewRoute` (not wired) | Document workspace > Review | UI.9; keep standalone tests; wire only with source preview/workspace |
 | No settings screen | Settings destination | UI.11; start with categories backed by real settings only (UI.2 added the Settings destination shell with the unwired AppearancePreferencesRoute already reachable) |
 | Debug preview/spike screens | Not production navigation | Remain debug/host-preview surfaces only |
@@ -134,17 +144,22 @@ tab just to reach four labels.
   activity-scoped `FileIntakeViewModel` (survives destination switches and
   configuration, not process death) while list scroll uses saveable
   `LazyListState` under the shell's `SaveableStateProvider`.
-- Nested workspaces keep an explicit selection (document id, selected content
-  item, current workspace section). Returning to the library preserves the
-  library's previous filter and scroll position.
+- UI.5 keeps a `DocumentWorkspaceState` remembered in `StudioApp` for the
+  current process: edits and the explicit selection survive destination
+  switches, but are not saveable and reset after process death. The persistable
+  route can reopen the workspace on a fresh unsaved sample; it never implies
+  saved edits. Returning to the library preserves the library's previous filter
+  and scroll position.
 - Back order: transient overlay/selection -> sheet/dialog -> nested editor
-  selection -> workspace section -> library -> Home. The final Back at Home
-  follows normal Android activity behaviour.
+  selection -> workspace/library -> Home. In UI.5, Back inside the workspace
+  with an active selection clears that selection and stays; otherwise it
+  returns to the Documents library. The final Back at Home follows normal
+  Android activity behaviour.
 - Editor and review persistence is owned by their repositories/state holders
-  (P3.9 `EditorAutosaveSession` and the existing review autosave; editor
-  screens are not wired to the session yet). Navigation must not imply work
-  was saved when it only lives in memory; sample editors must display that
-  state honestly.
+  (P3.9 `EditorAutosaveSession` and the existing review autosave; the UI.5
+  workspace is not wired to the session yet). Navigation must not imply work
+  was saved when it only lives in memory; sample workspaces display that
+  state honestly as `Unsaved sample`.
 - Deep links (for a document/workspace section) are not required by this
   iteration. If added later, they resolve to the parent stack (Documents ->
   workspace -> section) instead of replacing the primary shell.

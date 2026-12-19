@@ -87,29 +87,32 @@ class StudioNavigationStateTest {
     }
 
     @Test
-    fun openingSampleEditorSelectsDocumentsAndNestedRoute() {
-        val state = StudioNavigationState().openSampleEditor(SampleEditorKind.TABLE)
+    fun openingWorkspaceSelectsDocumentsAndNestedRoute() {
+        val state = StudioNavigationState().openWorkspace()
 
         assertEquals(StudioDestination.DOCUMENTS, state.current)
-        assertEquals(DocumentsRoute.SampleEditor(SampleEditorKind.TABLE), state.documentsRoute)
+        assertEquals(DocumentsRoute.Workspace, state.documentsRoute)
+        assertTrue(state.isDocumentWorkspace)
         assertTrue(state.canNavigateBack)
-        assertEquals(R.string.table_editor_title, state.titleRes())
+        assertEquals("DOCUMENTS:WORKSPACE", state.contentKey())
+        assertEquals(R.string.workspace_title, state.titleRes())
     }
 
     @Test
-    fun backFromSampleEditorReturnsToDocumentsLibrary() {
+    fun backFromWorkspaceReturnsToDocumentsLibrary() {
         val state = StudioNavigationState()
-            .openSampleEditor(SampleEditorKind.TEXT)
+            .openWorkspace()
             .navigateBack()
 
         assertEquals(StudioDestination.DOCUMENTS, state.current)
         assertEquals(DocumentsRoute.Library, state.documentsRoute)
+        assertFalse(state.isDocumentWorkspace)
         assertTrue(state.canNavigateBack)
     }
 
     @Test
     fun selectingAnotherDestinationResetsDocumentsRoute() {
-        val nested = StudioNavigationState().openSampleEditor(SampleEditorKind.IMAGE)
+        val nested = StudioNavigationState().openWorkspace()
         val home = nested.select(StudioDestination.HOME)
 
         assertEquals(DocumentsRoute.Library, home.documentsRoute)
@@ -120,8 +123,8 @@ class StudioNavigationStateTest {
     }
 
     @Test
-    fun saverRoundTripsPrimaryAndNestedRoutes() {
-        val nested = StudioNavigationState().openSampleEditor(SampleEditorKind.IMAGE)
+    fun saverRoundTripsPrimaryAndWorkspaceRoutes() {
+        val nested = StudioNavigationState().openWorkspace()
 
         val restored = decodeStudioNavigationState(nested.encode())
 
@@ -132,10 +135,10 @@ class StudioNavigationStateTest {
     @Test
     fun saverRejectsUnknownOrInconsistentValues() {
         assertNull(decodeStudioNavigationState("UNKNOWN|LIBRARY"))
-        assertNull(decodeStudioNavigationState("HOME|SAMPLE_TEXT"))
+        assertNull(decodeStudioNavigationState("HOME|WORKSPACE"))
         assertNull(decodeStudioNavigationState("DOCUMENTS|SAMPLE_UNKNOWN"))
         assertNull(decodeStudioNavigationState("DOCUMENTS"))
         assertNull(decodeStudioNavigationState(""))
-        assertNotNull(decodeStudioNavigationState("DOCUMENTS|SAMPLE_TEXT"))
+        assertNotNull(decodeStudioNavigationState("DOCUMENTS|WORKSPACE"))
     }
 }

@@ -38,23 +38,14 @@ enum class StudioDestination(
     ),
 }
 
-/**
- * In-memory sample editors that remain reachable from the Documents destination until the
- * unified document workspace exists (UI.5). They are explicitly labelled as samples.
- */
-enum class SampleEditorKind(
-    @get:StringRes val titleRes: Int,
-) {
-    TEXT(R.string.editor_title),
-    TABLE(R.string.table_editor_title),
-    IMAGE(R.string.image_editor_title),
-}
-
 /** Nested route inside the Documents destination. */
 sealed interface DocumentsRoute {
     /** Documents library and import entry. */
     data object Library : DocumentsRoute
 
-    /** Explicitly labelled in-memory sample editor. */
-    data class SampleEditor(val kind: SampleEditorKind) : DocumentsRoute
+    /**
+     * Unified document workspace. UI.5 hosts the in-memory sample content types here; a real
+     * document id/route argument is added only when document loading exists.
+     */
+    data object Workspace : DocumentsRoute
 }

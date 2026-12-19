@@ -102,8 +102,9 @@ calibration remain future work (P2.14/P2.15).
 Review is a nested route inside the document workspace under Documents (UI.9), not a primary
 destination and not a bottom-sheet workflow. The workspace hosts source/processed preview and
 review as sibling steps of the same document lifecycle; review keeps the existing inline field
-corrections, filters, history and uncalibrated-confidence language. Wiring depends on the
-workspace shell (UI.5) and a Compose consumer for the P3.2 source renderer. Until then
-`ui.review.ReviewRoute` remains an unwired production screen with host tests/previews only; it
-must not be described as reachable in the app. See `docs/specs/MOBILE_NAVIGATION.md`,
-`docs/specs/DOCUMENT_EDITOR_UX.md` and `docs/specs/UI_REDESIGN_PLAN.md` (ADR-0044).
+corrections, filters, history and uncalibrated-confidence language. UI.5 now supplies the nested
+sample workspace shell and a reusable Compose page-viewer seam, but no real document source, loading
+layer or review wiring exists; those remain UI.9 prerequisites. Until then `ui.review.ReviewRoute`
+remains an unwired production screen with host tests/previews only; it must not be described as
+reachable in the app. See `docs/specs/MOBILE_NAVIGATION.md`, `docs/specs/DOCUMENT_EDITOR_UX.md` and
+`docs/specs/UI_REDESIGN_PLAN.md` (ADR-0044).

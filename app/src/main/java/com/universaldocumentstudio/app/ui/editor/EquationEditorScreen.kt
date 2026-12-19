@@ -65,7 +65,7 @@ fun sampleEditableEquation(): EditableEquation = when (
     is EquationMappingOutcome.Failure -> error("Sample equation must map: ${outcome.reason}")
 }
 
-private class EquationEditorState(initial: EditableEquation) {
+internal class EquationEditorState(initial: EditableEquation) {
     var equation by mutableStateOf(initial)
         private set
     private val history = EquationEditorHistory(initial)
@@ -104,8 +104,10 @@ private class EquationEditorState(initial: EditableEquation) {
 }
 
 @Composable
-fun EquationEditorRoute(modifier: Modifier = Modifier) {
-    val state = remember { EquationEditorState(sampleEditableEquation()) }
+internal fun EquationEditorRoute(
+    modifier: Modifier = Modifier,
+    state: EquationEditorState = remember { EquationEditorState(sampleEditableEquation()) },
+) {
     EquationEditorScreen(
         equation = state.equation,
         canUndo = state.canUndo,
@@ -121,7 +123,6 @@ fun EquationEditorRoute(modifier: Modifier = Modifier) {
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EquationEditorScreen(
     equation: EditableEquation,
@@ -140,7 +141,41 @@ fun EquationEditorScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = StudioSpacing.content, vertical = StudioSpacing.large)
+            .padding(horizontal = StudioSpacing.content, vertical = StudioSpacing.large),
+    ) {
+        EquationEditorContent(
+            equation = equation,
+            canUndo = canUndo,
+            canRedo = canRedo,
+            onLatexChange = onLatexChange,
+            onMathMlChange = onMathMlChange,
+            onPlainTextChange = onPlainTextChange,
+            onUndo = onUndo,
+            onRedo = onRedo,
+            onLoadSample = onLoadSample,
+            onClear = onClear,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun EquationEditorContent(
+    equation: EditableEquation,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    onLatexChange: (String) -> Unit,
+    onMathMlChange: (String) -> Unit,
+    onPlainTextChange: (String) -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onLoadSample: () -> Unit,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
             .testTag(EquationEditorTestTags.SURFACE),
         verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
     ) {

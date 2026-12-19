@@ -20,9 +20,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -32,11 +34,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.annotation.StringRes
+import com.universaldocumentstudio.app.R
+import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 
 object StudioNavigationTestTags {
     const val BOTTOM_BAR = "nav-bottom-bar"
     const val RAIL = "nav-rail"
+    const val WORKSPACE_BACK = "nav-workspace-back"
+    const val WORKSPACE_STATUS = "nav-workspace-status"
 
     fun item(destination: StudioDestination): String =
         "nav-item-${destination.name.lowercase()}"
@@ -57,17 +62,24 @@ fun StudioNavigationShell(
     state: StudioNavigationState,
     onSelectDestination: (StudioDestination) -> Unit,
     modifier: Modifier = Modifier,
+    onNavigateBack: () -> Unit = {},
     content: @Composable (StudioNavigationState) -> Unit,
 ) {
     val motionScheme = MaterialTheme.motionScheme
     val stateHolder = rememberSaveableStateHolder()
+    val inWorkspace = state.isDocumentWorkspace
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val useRail = maxWidth >= NavigationRailBreakpoint
+        val useRail = maxWidth >= NavigationRailBreakpoint && !inWorkspace
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            topBar = { StudioTopBar(state.titleRes()) },
+            topBar = {
+                StudioTopBar(
+                    state = state,
+                    onNavigateBack = onNavigateBack,
+                )
+            },
             bottomBar = {
-                if (!useRail) {
+                if (!useRail && !inWorkspace) {
                     StudioBottomBar(
                         current = state.current,
                         onSelectDestination = onSelectDestination,
@@ -121,8 +133,48 @@ fun StudioNavigationShell(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun StudioTopBar(@StringRes titleRes: Int) {
-    TopAppBar(title = { Text(stringResource(titleRes)) })
+private fun StudioTopBar(
+    state: StudioNavigationState,
+    onNavigateBack: () -> Unit,
+) {
+    val inWorkspace = state.isDocumentWorkspace
+    TopAppBar(
+        title = { Text(stringResource(state.titleRes())) },
+        navigationIcon = {
+            if (inWorkspace) {
+                IconButton(
+                    onClick = onNavigateBack,
+                    modifier = Modifier.testTag(StudioNavigationTestTags.WORKSPACE_BACK),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = stringResource(R.string.navigate_back),
+                    )
+                }
+            }
+        },
+        actions = {
+            if (inWorkspace) {
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier
+                        .padding(end = StudioSpacing.large)
+                        .testTag(StudioNavigationTestTags.WORKSPACE_STATUS),
+                ) {
+                    Text(
+                        text = stringResource(R.string.workspace_status_unsaved_sample),
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(
+                            horizontal = StudioSpacing.small,
+                            vertical = StudioSpacing.extraSmall,
+                        ),
+                    )
+                }
+            }
+        },
+    )
 }
 
 @Composable

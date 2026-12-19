@@ -136,3 +136,15 @@ feature work can extend without redesigning navigation for every new feature.
   workspace shell, contextual toolbar and later workspace routes remain
   unimplemented; UI.5 is the next redesign task and P6.3 the next original
   roadmap task. No ADR change was required.
+- Post-decision status (2026-12-19, UI.5): Documents now owns a nested
+  `DocumentsRoute.Workspace` sample workspace with one shell-owned top bar,
+  portrait canvas, explicit `WorkspaceSelection`, honest `Unsaved sample` state
+  and inline hosting of the existing P3.3-P3.6 text/table/image/equation sample
+  editors; Back clears selection first then returns to the library. The
+  workspace keeps process-local in-memory state only, with no document
+  loading, persistence, P3.9 autosave hosting or project linkage; P3.7/P3.8
+  routes remain unwired. A reusable P3.2 `VirtualizedPageViewer` Compose seam
+  consumes the rendering layer but is not mounted to a real document source.
+  Contextual toolbar (UI.6), source/extraction/review/export routes and real
+  save state remain unimplemented; UI.6 is the next redesign task and P6.3 the
+  next original roadmap task. No ADR change was required.

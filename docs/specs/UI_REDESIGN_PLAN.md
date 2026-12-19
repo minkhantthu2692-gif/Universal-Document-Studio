@@ -4,10 +4,10 @@
 
 This is the Stage 1-4 deliverable of the UI/UX architecture redesign described
 in the repository's redesign task (ADR-0044). It is an **audit and
-specification only**: no production UI, logic, dependencies, resources, tests
-or schemas were changed by UI.0. Implementation is split into small tasks
-(UI.1-UI.12) in `docs/ROADMAP.md`; UI.1 is complete and UI.2 is the next
-recommended redesign implementation task.
+specification plus incremental implementation plan**: UI.0 changed no
+production UI, logic, dependencies, resources, tests or schemas. Implementation
+is split into small tasks (UI.1-UI.12) in `docs/ROADMAP.md`; UI.1-UI.5 are
+complete and UI.6 is the next recommended redesign implementation task.
 
 Audit baseline: commit `5ee1506` (2026-12-17), Phase 3 P3.1-P3.5 complete,
 P3.6 next in the original roadmap. The audit compared source code and tests
@@ -63,6 +63,19 @@ launcher refresh stays icon-only. Navigation destinations, palette, schema and
 dependencies are unchanged (ADR-0060). Next original roadmap task is P6.3
 (backup and restore); UI.2 remains the next redesign implementation task.
 
+Post-audit update (UI.2-UI.5, 2026-12-19): UI.2 reduced primary navigation to
+Home, Documents, Projects and Settings with per-destination state and nested
+sample routes; UI.3 rebuilt Home from real imported documents and projects;
+UI.4 rebuilt the Documents library from real source metadata with search,
+sort, format filters and honest states; UI.5 added the nested document
+workspace shell under Documents, hosting the existing in-memory P3.3-P3.6
+text/table/image/equation editors as expandable content blocks with an explicit
+selection model and honest sample mode, plus a reusable P3.2
+`VirtualizedPageViewer` seam. Document loading, persistence/P3.9 autosave
+hosting, P3.7/P3.8 hosting, extraction/review/export routes and contextual
+toolbars remain unimplemented. UI.6 is the next redesign task; P6.3 remains the
+next original roadmap task.
+
 Related specifications:
 
 - `docs/specs/MOBILE_NAVIGATION.md`
@@ -88,6 +101,12 @@ Related specifications:
   documents and recent projects with honest loading/empty/error states, format
   badges and Material 3 expressive presentation (UI.3). Continue editing and
   processing status remain omitted until document loading and job UI exist.
+- Unified editor workspace sample (`ui.workspace`): nested
+  `DocumentsRoute.Workspace` under Documents with one shell top bar, explicit
+  `WorkspaceSelection`, portrait canvas and inline hosting of the existing
+  in-memory text/table/image/equation editors. State is process-local and
+  honestly labelled as unsaved; there is no document loading or persistence
+  (UI.5).
 - Local project repository: Room 2.8.5, exported schema, repository interface,
   no destructive fallback; project names validated; host-JVM and device tests
   recorded for earlier phases.
@@ -127,38 +146,41 @@ Related specifications:
 
 - **Rich text editor (P3.3):** model and Compose screen exist with bold/italic,
   Myanmar cluster snapping, outside-span remapping, bounded undo/redo and
-  sample/clear; in-memory only, top-level `EDITOR` tab, no document loading or
-  formatting beyond bold/italic.
+  sample/clear; hosted as an inline in-memory content block in the UI.5
+  workspace, with no document loading or formatting beyond bold/italic.
 - **Table editor (P3.4):** cell text, header, adjacent span toggle/split,
-  row/column insert/delete, undo/redo, IR payload mapping; in-memory
-  top-level `TABLE` tab. Three `TableEditorTest` cases fail in the committed
-  tree and remain unresolved.
+  row/column insert/delete, undo/redo, IR payload mapping; hosted as an inline
+  in-memory content block in UI.5. Three `TableEditorTest` cases fail in the
+  committed tree and remain unresolved.
 - **Figure/image editor (P3.5):** alt/title/caption, fit, normalized rotation,
-  validated asset choice, undo/redo, typed failures, IR mapping; in-memory
-  top-level `IMAGE` tab. Preview is an explicit placeholder and does not decode
-  the asset.
+  validated asset choice, undo/redo, typed failures, IR mapping; hosted as an
+  inline in-memory content block in UI.5. Preview is an explicit placeholder
+  and does not decode the asset.
 - **Equation editor (P3.6):** in-memory LaTeX/MathML/plain-text model, source
   metadata retention, IR mapping, bounded undo/redo and a labelled text-only
-  preview; reusable Material 3 route/screen is unwired (not a destination) and
-  has no formula parser or renderer.
+  preview; hosted as an inline sample content block in the UI.5 workspace and
+  still has no formula parser or renderer.
 - **Shape / diagram editor (P3.7):** in-memory shape/connector/group model,
   bounds/fill/stroke/rotation/layer edits, validated endpoints and group
   children, bounded undo/redo, Document IR mapping and a model-drawn Canvas
-  preview; reusable Material 3 route/screen is unwired (not a destination); no
-  gestures, insertion, multi-select or path-data rendering.
+  preview; reusable Material 3 route/screen remains unwired and is not hosted
+  by UI.5; no gestures, insertion, multi-select or path-data rendering.
 - **Chart editor (P3.8):** in-memory chart kind/title/categories/series model,
   validated value/category/series edits, add/remove category and series,
   bounded undo/redo, Document IR mapping and model-drawn bar/line/pie/scatter/
-  area preview; reusable Material 3 route/screen unwired (not a destination),
-  with a dedicated data-editing section; no legend, colour, data-label,
-  formatting or spreadsheet/CSV import support.
+  area preview; reusable Material 3 route/screen remains unwired and is not
+  hosted by UI.5, with a dedicated data-editing section; no legend, colour,
+  data-label, formatting or spreadsheet/CSV import support.
 - **Human correction UI (P2.15):** production review model, `ReviewViewModel`,
   `ReviewScreen` and host previews exist; the route is **not wired** into
   navigation, has no source-page/processed preview or real engine
   re-recognition, and is verified only on host JVM/screenshots.
 - **Page rendering (P3.2):** Compose-free renderer, virtualization, bounded
-  cache and coordinator exist with a platform PDF renderer; **no Compose
-  viewer consumes them**; non-PDF renderer returns typed unsupported.
+  cache and coordinator exist with a platform PDF renderer; UI.5 adds a
+  reusable `VirtualizedPageViewer` Compose seam (portrait scroll, sizing,
+  lifecycle-safe raster release, honest states and retry) but it is not mounted
+  to a real document source or loading layer yet; non-PDF renderer returns
+  typed unsupported.
 - **Settings (P1.5, P6.1, P6.2):** values persist; P6.1/P6.2 now apply persisted
   theme mode, dynamic color, shape and motion at the app root and provide an
   unwired content-only appearance screen for icon/shape/motion draft previews,
@@ -203,9 +225,11 @@ Related specifications:
   deterministic confidence calibration.
 - Document loading/persistence in the editor, project-document linking,
   search/sort/filter/selection mode, export flow, settings screens, AI UI.
-- All target UI architecture in the new specifications (four primary
-  destinations, document workspace, unified editor, contextual toolbar, shared
-  components).
+- Target UI architecture from the new specifications: four primary destinations
+  are implemented (UI.2); a nested Documents sample workspace and reusable
+  page-viewer seam now exist (UI.5); document loading, contextual toolbar
+  (UI.6), extraction/review/export routes and remaining shell surfaces are still
+  planned.
 
 ### D. Existing UI problems identified
 
@@ -292,10 +316,11 @@ Related specifications:
   separate draft autosave session/repository that no screen hosts yet); there
   is no document-loading layer, no repository for editable document
   workspaces, no workspace save feedback and no project-to-document link.
-- P3.2 rendering has no Compose consumer, and only PDF has a platform page
-  renderer; other formats return typed unsupported. Page viewer integration
-  must respect bounded caches/virtualization and cannot assume raster previews
-  for every format.
+- P3.2 rendering had no Compose consumer at audit time; UI.5 adds a reusable
+  `VirtualizedPageViewer` seam but not real document wiring, and only PDF has a
+  platform page renderer; other formats return typed unsupported. Page viewer
+  integration must respect bounded caches/virtualization and cannot assume
+  raster previews for every format.
 - P2.15 review is disconnected from extraction and editors; no extraction
   pipeline assembles normalized results into a project document; most engine
   results are Compose-free and not wired into UI workflows.
@@ -377,9 +402,9 @@ first; no empty placeholder destinations.
 | Advanced OCR / handwriting | Extract config, Review, Settings > OCR & Languages | Offline pack management; per-region review; plain-language unsupported/low-confidence states | Real engines + calibration evidence; pack downloader; pipeline wiring |
 | Image enhancement/preprocessing | Extract/Review | Quality summary with recommended adaptive steps; original/processed comparison | Pipeline persistence, variant storage/UI consumer |
 | Layout/table/figure reconstruction | Review / Editor | Low-confidence-first review; table structure editing; source overlay | Normalized IR merge/assembly, review UI wiring |
-| Equation editor | Editor workspace | Selection-aware equation object editor and preview | P3.6 model/screen exists (unwired); unified workspace host, future renderer and symbol/structure controls |
-| Shapes/diagrams | Editor workspace | Object insertion/selection/formatting; expandable properties | P3.7 model, IR mapping, model-drawn preview and unwired sample screen exist; unified workspace host, insertion/multi-select/gestures and path rendering planned |
-| Chart creation/editing | Editor workspace | In-canvas chart object; dedicated data-editing panel/screen | P3.8 model, IR mapping, model-drawn preview and unwired sample data-editing screen exist; unified workspace host, legend/formatting, data labels and spreadsheet/CSV import planned |
+| Equation editor | Editor workspace | Selection-aware equation object editor and preview | P3.6 model/screen exists and is hosted as an inline sample content block in UI.5; contextual toolbar (UI.6), future renderer and symbol/structure controls pending |
+| Shapes/diagrams | Editor workspace | Object insertion/selection/formatting; expandable properties | P3.7 model, IR mapping, model-drawn preview and unwired sample screen exist; UI.5 hosts only text/table/image/equation; workspace host for shapes, insertion/multi-select/gestures and path rendering planned |
+| Chart creation/editing | Editor workspace | In-canvas chart object; dedicated data-editing panel/screen | P3.8 model, IR mapping, model-drawn preview and unwired sample data-editing screen exist; UI.5 hosts only text/table/image/equation; workspace host for charts, legend/formatting, data labels and spreadsheet/CSV import planned |
 | Chart/figure/table AI assistance | Contextual document action | Scope preview, task config overrides, accept/reject flow; no auto-upload | P5.x vault/providers/usage guardrails |
 | DOCX/PPTX support/export | Import + Export | Source selection/extract config; workspace export with fidelity report | Export adapters P4.x + pipeline |
 | Backup/restore | Settings > Backup & Restore | Dedicated screens, validation/preview, explicit encrypted key backup | P6.3 storage/encryption design |
@@ -399,7 +424,7 @@ existing functionality and tests.
 | UI.2 (complete) | Main navigation redesign: Home/Documents/Projects/Settings destinations; move project management to Projects; nest/label sample editors under Documents; preserve per-destination state and Back; intentional test/screenshot updates | UI.1; Settings tab only after a real section exists (UI.11) | Four primary destinations (Settings appears with its first backed section; no dead tab), reachable preserved functionality, honest sample labels, nav state/back tests, EN/MY strings |
 | UI.3 (complete) | Home screen cleanup: recent documents/projects/quick import only from real data; remove stale copy; concise Material 3 expressive layout | UI.2 + real document data available for each shown item | No fabricated recents/status; honest empty/loading/error states; 8 focused VM tests, 4 Home previews, updated nav Home references |
 | UI.4 (complete) | Documents screen redesign: real-data library rows with format badges, display-name search, newest/name/size sort, format filter chips, result counts, honest loading/empty/filtered-empty/error states, preserved details sheet and SAF import entry; selection mode and document delete/rename/open omitted because the repository exposes only list/find/add | UI.2; document repository/linking | Only real actions exposed; mobile list density; 9 focused JVM tests; 9 intake previews (51 total) |
-| UI.5 | Unified document editor workspace shell: nested workspace route, virtualized canvas/source viewer seam, selection model, honest sample mode; host existing P3.3-P3.6 editors | UI.2; P3.9 autosave session (host wiring still required); P3.2 viewer consumer | One editor workspace; no top-level content tabs; sample/real state labels honest |
+| UI.5 (complete) | Unified document editor workspace shell: nested workspace route, virtualized canvas/source viewer seam, explicit selection model, honest sample mode; host existing P3.3-P3.6 editors | UI.2; P3.9 autosave session (host wiring still not done); P3.2 viewer seam | Nested workspace with shell-owned top bar and portrait canvas; P3.3-P3.6 hosted inline with no top-level tabs; honest unsaved-sample state; reusable viewer seam; 28 focused JVM tests, 57 screenshot previews, compiled instrumentation |
 | UI.6 | Contextual editing toolbar: selection-driven primary toolbar + overflow + expandable panel; integrate existing text/table/image/equation controls | UI.5; content models | Only implemented actions shown (no formula rendering/symbol controls yet); selection derivation JVM-tested; a11y labels |
 | UI.7 | BottomSheet/dialog cleanup across production screens: classify/remediate current intake sheet, span/asset dialogs and future flows; remove stale copy | UI.2-UI.6 | Sheet/dialog audit complete; no complex workflow in sheet/dialog; tests updated |
 | UI.8 | Import and extraction UI: separate source selection from extraction configuration; progress/error/status; OCR language choices and quality/preprocessing options that exist | UI.2/UI.4; extraction-to-project pipeline; P4 job handlers | Honest states only; no fake recognition/download claims; device checks reported |
@@ -410,8 +435,9 @@ existing functionality and tests.
 
 Notes:
 - P3.7-P3.9 are complete Phase 3 items and are not replaced by UI.1-UI.12.
-  UI.5 must host the existing P3.9 autosave session before making persistence,
-  autosave or recovery claims; do not claim them from the sample screens.
+  UI.5 completed the workspace shell without hosting the P3.9 autosave session;
+  a later task must host it before making persistence, autosave or recovery
+  claims, and sample-mode labels must stay until then.
 - UI.3/UI.4/UI.8/UI.9/UI.10 must not create placeholder data or fake controls to
   satisfy their layouts; if a prerequisite is missing, implement only the
   honest subset and document what remains.
@@ -420,12 +446,13 @@ Notes:
 
 ## 6. Recommended next implementation task
 
-**UI.5 - Unified document editor workspace shell.** UI.4 completed the
-Documents library using real imported-source metadata (search, sort, format
-filters, rows, honest states, preserved details sheet/import entry). The next
-UI task is UI.5: build the nested document workspace route under Documents with
-one workspace top bar, portrait canvas host, explicit selection model and
-honest sample mode, and host existing P3.3-P3.6 editors as content types
-instead of top-level tabs. Reuse UI.1 shared components and UI.2 navigation;
-never expose unimplemented actions or imply unsaved sample content is
-persisted. The next task in the original roadmap sequence remains P6.3.
+**UI.6 - Contextual editing toolbar.** UI.5 completed the nested Documents
+workspace shell with one top bar, portrait canvas, process-local sample state,
+explicit selection (`None`/`Text`/`TableCell`/`Image`/`Equation`) and inline
+hosting of the existing four editors, plus a reusable P3.2 page-viewer seam.
+The next UI task is UI.6: implement one selection-driven contextual toolbar per
+workspace with compact primary actions, overflow and an expandable secondary
+panel for existing text/table/image/equation operations only. Derive
+availability from pure, JVM-testable selection/content-capability functions;
+never render unimplemented format/symbol controls or claim persistence. The
+next task in the original roadmap sequence remains P6.3.

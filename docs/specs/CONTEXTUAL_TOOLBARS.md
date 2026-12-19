@@ -3,18 +3,19 @@
 ## Status
 
 - **Target interaction model designed; not implemented as a shared toolbar.**
-- As implemented, the P3.3-P3.5 sample editors render their own inline rows of
-  `FilterChip`/`TextButton` controls inside each screen. The P3.6 equation
-  screen is an unwired reusable route whose fields and inline undo/redo,
-  sample/clear actions follow the same honest pattern; it has no formula
-  renderer. There is no selection model shared across content types, no
-  contextual toolbar surface and no expandable properties panel. The P2.15
-  review screen uses its own filters and field editors. The P3.7
-  shape/diagram screen and the P3.8 chart screen are also unwired reusable
-  routes with their own inline object and data controls; no shared selection
-  model or contextual toolbar exists yet.
-- Implementation task: UI.6 (after UI.5 workspace shell); future content types
-  (equation, shapes, charts, page) plug in as their routes/models are hosted.
+- **As implemented through UI.5 (2026-12-19):** the nested Documents sample
+  workspace now has one explicit `WorkspaceSelection` (`None`, `Text`,
+  `TableCell`, `Image`, `Equation`) and expands exactly one content block, but
+  each P3.3-P3.6 editor still renders its own inline rows of
+  `FilterChip`/`TextButton` controls inside that block. There is no shared
+  contextual toolbar surface, overflow or expandable properties panel yet. The
+  P3.7 shape/diagram and P3.8 chart screens remain unwired reusable routes with
+  inline controls and are not hosted in the sample workspace. The P2.15 review
+  screen uses its own filters and field editors.
+- Implementation task: UI.6 (next; workspace shell UI.5 complete). Future
+  content types (shapes, charts, page) plug in as their routes/models are
+  hosted. The P3.6 equation screen is hosted as a sample block but has no
+  formula renderer or parser.
 
 ## Goals
 
@@ -73,20 +74,20 @@ controls before their model exists.
 | Text range / cursor | Bold, italic, undo/redo, sample load/clear (P3.3) | Bold, italic, overflow | Bounded undo/redo; expand for future formatting | Underline, font family/size, color, alignment, paragraph spacing, lists, indentation, text styles, clear formatting |
 | Table cell/row/column/table | Text edit, header toggle, adjacent span toggle/split, row/column insert/delete (P3.4) | Header, span/split, add row/column | Insert/delete row/column, undo/redo; expand for table properties | Cell formatting, borders, alignment, table properties, complex split/merge |
 | Image / figure | Alt text/title/caption editing, fit, rotation, asset assignment (P3.5) | Fit, rotate/reset, overflow | Alt/title/caption, asset chooser, undo/redo; expand for properties | Crop, resize, position, text wrapping, replace with real preview |
-| Equation | LaTeX/MathML/plain-text editing, undo/redo, load sample/clear (P3.6) | None yet (unwired screen has inline actions) | None yet | Formula rendering, symbol palette, structural editing, syntax validation, contextual toolbar integration (UI.6, future parser/renderer) |
+| Equation | LaTeX/MathML/plain-text editing, undo/redo, load sample/clear (P3.6); hosted as a UI.5 workspace sample block | None yet (inline actions remain inside the expanded block) | None yet | Formula rendering, symbol palette, structural editing, syntax validation, contextual toolbar integration (UI.6, future parser/renderer) |
 | Shape / diagram | Shape/connector/group model with bounds, fill/stroke/stroke width, rotation, layer order, validated endpoints and group children, undo/redo (P3.7) | None yet (unwired screen has inline property controls) | None yet (inline controls cover implemented edits) | Contextual toolbar derivation, object insert/delete, gestures, multi-select and group-editing UI; path-data rendering |
 | Chart | Chart kind, title, categories, series names/units/values, add/remove category and series, undo/redo (P3.8) | None yet (unwired screen has inline data controls) | None yet (inline controls cover implemented edits) | Contextual toolbar derivation, selection/workspace integration, legends, colours, data labels, formatting and spreadsheet/CSV import |
 | Page / no selection | Document-level sample actions only | Document actions (undo/redo/etc.) when real | Page navigator | Page size, margins, orientation, background, headers/footers |
 
 Note: Undo/redo belongs to the document/workspace context, not duplicated
-inside every content toolbar once the unified workspace hosts the shared
-command history. P3.9 provides the shared `CommandHistory` engine, but the
-current screens still hold separate in-memory histories; that is a known
-limitation to remove in UI.5/UI.6.
+inside every content toolbar once UI.6 hosts the shared toolbar. P3.9 provides
+the shared `CommandHistory` engine, but the UI.5 workspace still hosts separate
+in-memory histories inside each inline block; moving/removing those duplicates
+is UI.6 work, and autosave is still not wired.
 
 ## Placement of existing sample controls
 
-When UI.6 moves existing editors into the workspace:
+When UI.6 migrates the existing inline controls into the shared toolbar:
 
 - Keep the current capabilities and their test coverage; do not drop row/column
   operations, span toggling, rotation, fit or asset chooser.

@@ -2,11 +2,12 @@ package com.universaldocumentstudio.app.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.saveable.Saver
+import com.universaldocumentstudio.app.R
 
 /**
  * Immutable state of the top-level navigation shell and its nested Documents route.
  *
- * Home is the root destination. Back pops the innermost nested route first (sample editor ->
+ * Home is the root destination. Back pops the innermost nested route first (document workspace ->
  * Documents library) and then returns to Home from any other primary destination.
  */
 data class StudioNavigationState(
@@ -16,6 +17,10 @@ data class StudioNavigationState(
     val canNavigateBack: Boolean
         get() = current != StudioDestination.HOME || documentsRoute != DocumentsRoute.Library
 
+    val isDocumentWorkspace: Boolean
+        get() = current == StudioDestination.DOCUMENTS &&
+            documentsRoute == DocumentsRoute.Workspace
+
     fun select(destination: StudioDestination): StudioNavigationState =
         if (destination == current && documentsRoute == DocumentsRoute.Library) {
             this
@@ -23,10 +28,10 @@ data class StudioNavigationState(
             copy(current = destination, documentsRoute = DocumentsRoute.Library)
         }
 
-    fun openSampleEditor(kind: SampleEditorKind): StudioNavigationState =
+    fun openWorkspace(): StudioNavigationState =
         copy(
             current = StudioDestination.DOCUMENTS,
-            documentsRoute = DocumentsRoute.SampleEditor(kind),
+            documentsRoute = DocumentsRoute.Workspace,
         )
 
     fun navigateBack(): StudioNavigationState = when {
@@ -40,26 +45,26 @@ data class StudioNavigationState(
     }
 
     /** Stable key used to preserve saveable state per destination and nested route. */
-    fun contentKey(): String = when (val route = documentsRoute) {
+    fun contentKey(): String = when (documentsRoute) {
         DocumentsRoute.Library -> current.name
-        is DocumentsRoute.SampleEditor -> "${current.name}:${route.kind.name}"
+        DocumentsRoute.Workspace -> "${current.name}:WORKSPACE"
     }
 
     @StringRes
-    fun titleRes(): Int = when (val route = documentsRoute) {
+    fun titleRes(): Int = when (documentsRoute) {
         DocumentsRoute.Library -> current.titleRes
-        is DocumentsRoute.SampleEditor -> route.kind.titleRes
+        DocumentsRoute.Workspace -> R.string.workspace_title
     }
 }
 
 private const val ROUTE_SEPARATOR = "|"
 private const val ROUTE_LIBRARY = "LIBRARY"
-private const val ROUTE_SAMPLE_PREFIX = "SAMPLE_"
+private const val ROUTE_WORKSPACE = "WORKSPACE"
 
 internal fun StudioNavigationState.encode(): String {
-    val route = when (val currentRoute = documentsRoute) {
+    val route = when (documentsRoute) {
         DocumentsRoute.Library -> ROUTE_LIBRARY
-        is DocumentsRoute.SampleEditor -> "$ROUTE_SAMPLE_PREFIX${currentRoute.kind.name}"
+        DocumentsRoute.Workspace -> ROUTE_WORKSPACE
     }
     return "${current.name}$ROUTE_SEPARATOR$route"
 }
@@ -70,14 +75,9 @@ internal fun decodeStudioNavigationState(encoded: String): StudioNavigationState
     val destination = StudioDestination.entries
         .firstOrNull { it.name == parts[0] }
         ?: return null
-    val route = when {
-        parts[1] == ROUTE_LIBRARY -> DocumentsRoute.Library
-        parts[1].startsWith(ROUTE_SAMPLE_PREFIX) -> {
-            val kindName = parts[1].removePrefix(ROUTE_SAMPLE_PREFIX)
-            val kind = SampleEditorKind.entries.firstOrNull { it.name == kindName } ?: return null
-            DocumentsRoute.SampleEditor(kind)
-        }
-
+    val route = when (parts[1]) {
+        ROUTE_LIBRARY -> DocumentsRoute.Library
+        ROUTE_WORKSPACE -> DocumentsRoute.Workspace
         else -> return null
     }
     if (destination != StudioDestination.DOCUMENTS && route != DocumentsRoute.Library) return null

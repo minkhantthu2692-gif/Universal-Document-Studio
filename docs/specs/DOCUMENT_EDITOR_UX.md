@@ -2,50 +2,48 @@
 
 ## Status
 
-- **Target architecture designed; not implemented as a unified workspace.**
-- **As implemented (2026-12-17, commit `5ee1506`):**
-  - P3.3 rich text editor (`ui.editor.RichTextEditorRoute/Screen`): in-memory
-    sample content, bold/italic, cluster-aware selection snapping, bounded
-    undo/redo, load-sample/clear actions; no document loading or persistence.
-  - P3.4 table editor: in-memory table sample, cell text, header toggle,
-    adjacent axis-aligned span toggle/split, row/column insert/delete, bounded
-    undo/redo; three `TableEditorTest` cases fail pre-existing.
-  - P3.5 figure/image editor: in-memory model with alt text, title/caption,
-    fit, normalized rotation, validated asset assignment, undo/redo; the
-    preview is an explicitly labelled placeholder and does not decode bytes.
-  - P3.6 equation editor: in-memory LaTeX/MathML/plain-text model, source
-    metadata preservation, undo/redo and a labelled text-only preview with no
-    formula renderer or parser; the reusable `EquationEditorRoute/Screen` is
-    intentionally unwired pending UI.5/UI.6 and has its own inline actions.
-  - P3.7 shapes/diagrams: in-memory shape/connector/group model, model-drawn
-    preview, bounds/fill/stroke/rotation/layer edits, validated connector
-    endpoints and group children, bounded undo/redo and Document IR mapping;
-    reusable `ShapeEditorRoute/Screen` is intentionally unwired (not a
-    destination). No gesture drag/resize, insertion, multi-select or path-data
-    rendering yet.
-  - P3.8 charts: in-memory chart model with kind, title, categories and series
-    data, validated value/category/series edits, bounded undo/redo and Document
-    IR mapping; model-drawn bar/line/pie/scatter/area preview; reusable
-    `ChartEditorRoute/Screen` with a dedicated data editor is intentionally
-    unwired (not a destination). Legends, colours, data labels, formatting and
-    spreadsheet/CSV import are not implemented.
-  - P3.9 command history and autosave: shared `CommandHistory` engine used by
-    all six editor history wrappers with typing coalescing in the rich text
-    screen; `EditorAutosaveSession`, `EditorDraftRepository`,
-    `FileEditorDraftRepository` and `EditorDraftCodec` provide debounced
-    transactional autosave, typed load/save failures and process-death
-    recovery on the host JVM. The sample screens are not wired to autosave and
-    continue to label sample mode honestly.
-  - P3.3-P3.5 are exposed as three equal top-level destinations (`EDITOR`,
-    `TABLE`, `IMAGE`) with no surrounding document workspace. P3.6-P3.8
-    are not destinations, preserving ADR-0044.
-  - P3.2 provides a Compose-free page renderer/virtualization layer with no
-    Compose consumer yet. P2.15 provides a review screen that is not wired into
-    navigation.
-- The editor workspace, content host, selection model and contextual toolbar
-  are defined here and in `CONTEXTUAL_TOOLBARS.md`; they are implemented by
-  UI.5/UI.6; P3.9 provides the shared history and autosave infrastructure they
-  will host.
+- **Target architecture designed; UI.5 now implements the nested sample
+  workspace shell, while document loading, persistence and the contextual
+  toolbar remain pending.**
+- **As implemented (2026-12-19, UI.5):**
+  - `ui.workspace.DocumentWorkspaceScreen` is reachable through the nested
+    `DocumentsRoute.Workspace` under Documents. The shell still owns the single
+    top bar; inside the workspace it shows Back, `Sample document`, an honest
+    `Unsaved sample` status and hides primary navigation. Back clears an active
+    selection and stays in the workspace; otherwise it returns to the library.
+  - The portrait `LazyColumn` canvas hosts P3.3 rich text, P3.4 table, P3.5
+    figure/image and P3.6 equation as inline content blocks. Each block has a
+    collapsed preview and an expanded editor; exactly one block expands for
+    the current `WorkspaceSelection` (`None`, `Text`, `TableCell`, `Image`,
+    `Equation`). `WorkspaceContentType` is not a top-level destination.
+  - The existing editor screens were refactored into embeddable content
+    wrappers with hoistable state while preserving field editing, bold/italic,
+    table cell/header/span/row-column operations, image metadata/asset
+    assignment, equation fields, load-sample/clear and bounded undo/redo.
+    `DocumentWorkspaceState` is remembered in `StudioApp`; edits and selection
+    survive destination switches in the process but reset when the process
+    ends. The UI states that nothing is saved.
+  - P3.7 shapes/diagrams and P3.8 charts keep their in-memory models,
+    Document IR mapping, model-drawn previews and unwired reusable screens;
+    UI.5 does not host them yet. P3.6 still has no formula parser or renderer
+    and keeps its labelled text-only preview.
+  - P3.9 command history, typing coalescing and `EditorAutosaveSession` remain
+    available but are **not wired** to the workspace: there is no document
+    loading, draft recovery hosting, repository persistence, project linkage
+    or real saved/saving/failed state.
+  - P3.2 renderer/virtualization/cache/coordinator now have a reusable Compose
+    seam in `ui.render.VirtualizedPageViewer`: portrait scroll, visible plus
+    prefetch windows, page-sizing ratios, bounded cache, loading/empty/no-source/
+    unavailable-size/render-limit/unsupported/failure/retry states and
+    lifecycle-safe raster release. No real source file is mounted by the
+    sample workspace; only PDF has a platform renderer and device raster
+    behavior is unverified. Focused JVM tests cover viewer layout, selection
+    state and navigation Back behavior; Compose instrumentation is compiled
+    but not device-run.
+  - P2.15 review remains a standalone unwired route.
+- The contextual toolbar (UI.6), source extraction/review/export routes and
+  real document loading remain future work; each expanded workspace block still
+  shows its own inline controls until UI.6 derives one selection-aware toolbar.
 
 ## Core decision
 
@@ -84,12 +82,12 @@ Document workspace (nested under Documents)
 
 | Content type | Current implementation | Target in unified workspace | Planned task / notes |
 |---|---|---|---|
-| Text | In-memory model, bold/italic, undo/redo | Inline text editing inside the workspace; selection-aware formatting; Myanmar cluster-safe spans and IME-safe selection | P3.3 exists; document loading and richness gaps remain. Underline, font family/size, color, alignment, spacing, lists, indentation and styles are **not** implemented yet; do not display fake controls |
-| Table | In-memory model, cell text, header, spans, row/column operations | Table as an in-canvas object; selection of table/cell/row/column drives contextual actions and properties panel | P3.4 exists; cell formatting, borders, alignment, table properties and complex split/merge editing are not implemented yet |
-| Image / figure | In-memory model, metadata, fit, rotation, asset chooser, placeholder preview | In-canvas image/figure object with real asset preview and selection handles | P3.5 exists; crop, resize, positioning, wrapping, replacement preview and bounds editing are not implemented yet |
-| Equation | In-memory LaTeX/MathML/plain-text editor, bounded undo/redo, text-only preview, source metadata retention; reusable screen unwired | Equation content object with editor for symbols/structure and preview | P3.6 model/screen exists; no parser, formula renderer, symbol palette, structural editing or workspace host yet; no fake formula control |
-| Shapes / diagrams | In-memory shape/connector/group model, bounds/fill/stroke/stroke width/rotation/layer edits, validated endpoints and group children, bounded undo/redo, model-drawn Canvas preview, unwired reusable screen | In-canvas vector object insertion/selection/formatting/grouping | P3.7 model/screen exists (unwired); unified workspace host, gestures, insertion/deletion, multi-select, group-editing UI and path rendering remain planned |
-| Charts | In-memory chart model (kind, title, categories, series names/units/values), bounded undo/redo, model-drawn bar/line/pie/scatter/area preview, unwired reusable data-editing screen | Data-driven chart object with embedded chart data editing | P3.8 model/screen exists (unwired); unified workspace host, legend/formatting, data labels, spreadsheet/CSV import and on-device rendering remain planned |
+| Text | In-memory model, bold/italic, undo/redo; inline workspace sample block (UI.5) | Inline text editing inside the workspace; selection-aware formatting; Myanmar cluster-safe spans and IME-safe selection | P3.3 exists and is hosted as a sample; document loading and richness gaps remain. Underline, font family/size, color, alignment, spacing, lists, indentation and styles are **not** implemented yet; do not display fake controls |
+| Table | In-memory model, cell text, header, spans, row/column operations; inline workspace sample block (UI.5) | Table as an in-canvas object; selection of table/cell/row/column drives contextual actions and properties panel | P3.4 exists and is hosted as a sample; cell formatting, borders, alignment, table properties and complex split/merge editing are not implemented yet |
+| Image / figure | In-memory model, metadata, fit, rotation, asset chooser, placeholder preview; inline workspace sample block (UI.5) | In-canvas image/figure object with real asset preview and selection handles | P3.5 exists and is hosted as a sample; crop, resize, positioning, wrapping, replacement preview and bounds editing are not implemented yet |
+| Equation | In-memory LaTeX/MathML/plain-text editor, bounded undo/redo, text-only preview, source metadata retention; inline workspace sample block (UI.5) | Equation content object with editor for symbols/structure and preview | P3.6 model/screen is hosted as a sample; no parser, formula renderer, symbol palette, structural editing or contextual toolbar yet; no fake formula control |
+| Shapes / diagrams | In-memory shape/connector/group model, bounds/fill/stroke/stroke width/rotation/layer edits, validated endpoints and group children, bounded undo/redo, model-drawn Canvas preview, unwired reusable screen | In-canvas vector object insertion/selection/formatting/grouping | P3.7 model/screen exists (not hosted by UI.5); unified workspace host, gestures, insertion/deletion, multi-select, group-editing UI and path rendering remain planned |
+| Charts | In-memory chart model (kind, title, categories, series names/units/values), bounded undo/redo, model-drawn bar/line/pie/scatter/area preview, unwired reusable data-editing screen | Data-driven chart object with embedded chart data editing | P3.8 model/screen exists (not hosted by UI.5); unified workspace host, legend/formatting, data labels, spreadsheet/CSV import and on-device rendering remain planned |
 | Page layout | None | Page size, margins, orientation, background, headers/footers | Future task; complex setup uses a dedicated screen/expandable panel |
 | Document structure | Document IR only | Section/page ordering, outline and reading order | Follows IR/editor model support |
 
@@ -97,7 +95,8 @@ Document workspace (nested under Documents)
 
 - Keep one explicit selection state per workspace: no selection, text
   range/cursor, table/cell range, or a single object (image, equation, shape,
-  chart) or page.
+  chart) or page. UI.5 implements `WorkspaceSelection` (`None`, `Text`,
+  `TableCell`, `Image`, `Equation`) and expands the matching inline block.
 - The selection drives one contextual toolbar at a time. Do not show text,
   table, image and page controls simultaneously.
 - The selected content has visible, non-color-only feedback (selection frame,
@@ -158,12 +157,15 @@ Document workspace (nested under Documents)
   behind domain repositories.
 - P3.9 provides `CommandHistory`, typing coalescing (`RichTextEditorScreen`
   currently uses it), `EditorAutosaveSession` and the atomic file draft store
-  with typed failures and recovery. The sample screens still use in-memory
-  history only and must not show "Saved" until UI.5/UI.6 host the session and
-  document loading exists; in-memory history stays bounded.
-- Save state shown in the top bar must come from real state: for example
-  `Unsaved sample` for in-memory editors, or real saving/saved/failed state
-  from `EditorAutosaveSession` once a screen hosts it. Never display a
+  with typed failures and recovery. The UI.5 workspace and its four hosted
+  sample blocks still use process-local/in-memory state only and must not show
+  "Saved" until a later task hosts the session and document loading exists;
+  in-memory history stays bounded. The route itself is saveable, so after
+  process death the workspace opens with fresh sample content rather than
+  recovered edits.
+- Save state shown in the top bar must come from real state: UI.5 displays
+  `Unsaved sample` for in-memory editors; real saving/saved/failed state from
+  `EditorAutosaveSession` is not yet displayed anywhere. Never display a
   fabricated saved timestamp or progress.
 - Loading a document from the repository, linking documents to projects and
   wiring draft recovery into the workspace are prerequisite work for removing
@@ -202,15 +204,17 @@ Document workspace (nested under Documents)
 - Virtualize content and previews, bound bitmap caches, cancel async work when
   leaving the workspace, and never block the main thread.
 
-## Acceptance criteria for UI.5/UI.6
+## Acceptance criteria (UI.5 complete; UI.6 pending)
 
 - The shell exposes one document workspace nested under Documents; existing
-  sample editors are reachable there with honest labels and are not top-level
-  tabs.
+  sample editors for text/table/image/equation are reachable there with
+  honest labels and are not top-level tabs (UI.5 complete).
 - One contextual toolbar derives from selection; only implemented actions are
-  shown; text/table/image contexts match the current models.
+  shown; text/table/image contexts match the current models (UI.6 pending;
+  inline editor controls remain in UI.5).
 - Back, state restoration, English/Myanmar resources, TalkBack labels,
   screenshot previews and focused JVM state/toolbar-selection tests cover the
-  new behavior.
+  new behavior (UI.5 state/Back/viewer and previews complete; toolbar
+  coverage belongs to UI.6; device accessibility remains unverified).
 - No persistence, crop/decoding or unimplemented formatting is claimed until
   its own task provides it.

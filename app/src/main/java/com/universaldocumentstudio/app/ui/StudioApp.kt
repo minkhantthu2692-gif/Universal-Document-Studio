@@ -13,18 +13,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.universaldocumentstudio.app.data.settings.DataStoreSettingsRepository
 import com.universaldocumentstudio.app.domain.settings.AppSettings
 import com.universaldocumentstudio.app.ui.dashboard.DashboardRoute
-import com.universaldocumentstudio.app.ui.editor.ImageEditorRoute
-import com.universaldocumentstudio.app.ui.editor.ImageEditorState
-import com.universaldocumentstudio.app.ui.editor.RichTextEditorRoute
-import com.universaldocumentstudio.app.ui.editor.RichTextEditorState
-import com.universaldocumentstudio.app.ui.editor.TableEditorRoute
-import com.universaldocumentstudio.app.ui.editor.TableEditorState
-import com.universaldocumentstudio.app.ui.editor.MYANMAR_EDITOR_SAMPLE
-import com.universaldocumentstudio.app.ui.editor.sampleEditableImage
-import com.universaldocumentstudio.app.ui.editor.sampleEditableTable
 import com.universaldocumentstudio.app.ui.intake.FileIntakeRoute
 import com.universaldocumentstudio.app.ui.navigation.DocumentsRoute
-import com.universaldocumentstudio.app.ui.navigation.SampleEditorKind
 import com.universaldocumentstudio.app.ui.navigation.StudioDestination
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationShell
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationState
@@ -35,6 +25,8 @@ import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
 import com.universaldocumentstudio.app.ui.theme.toMotionProfile
 import com.universaldocumentstudio.app.ui.theme.toShapeProfile
 import com.universaldocumentstudio.app.ui.theme.toThemeMode
+import com.universaldocumentstudio.app.ui.workspace.DocumentWorkspaceScreen
+import com.universaldocumentstudio.app.ui.workspace.DocumentWorkspaceState
 
 @Composable
 fun StudioApp(modifier: Modifier = Modifier) {
@@ -55,17 +47,20 @@ fun StudioApp(modifier: Modifier = Modifier) {
         var navigation by rememberSaveable(stateSaver = StudioNavigationStateSaver) {
             mutableStateOf(StudioNavigationState())
         }
-        BackHandler(enabled = navigation.canNavigateBack) {
-            navigation = navigation.navigateBack()
+        // The unified sample workspace stays in memory only. Hoisting it in composition preserves
+        // edits and selection across destinations while the process is alive; it is not saved
+        // across process death.
+        val workspaceState = remember { DocumentWorkspaceState() }
+        val handleNavigateBack: () -> Unit = {
+            navigation = handleStudioBack(navigation, workspaceState)
         }
-        // Sample editors stay in memory only. Hoisting their state keeps edits while the user
-        // switches destinations; the samples are not saved across process death.
-        val richTextState = remember { RichTextEditorState(MYANMAR_EDITOR_SAMPLE) }
-        val tableState = remember { TableEditorState(sampleEditableTable()) }
-        val imageState = remember { ImageEditorState(sampleEditableImage()) }
+        BackHandler(enabled = navigation.canNavigateBack) {
+            handleNavigateBack()
+        }
         StudioNavigationShell(
             state = navigation,
             onSelectDestination = { navigation = navigation.select(it) },
+            onNavigateBack = handleNavigateBack,
             modifier = modifier,
         ) { destinationState ->
             when (destinationState.current) {
@@ -81,18 +76,16 @@ fun StudioApp(modifier: Modifier = Modifier) {
                     },
                 )
 
-                StudioDestination.DOCUMENTS -> when (val route = destinationState.documentsRoute) {
+                StudioDestination.DOCUMENTS -> when (destinationState.documentsRoute) {
                     DocumentsRoute.Library -> FileIntakeRoute(
-                        onOpenSampleEditor = { kind ->
-                            navigation = navigation.openSampleEditor(kind)
+                        onOpenSampleWorkspace = {
+                            navigation = navigation.openWorkspace()
                         },
                     )
 
-                    is DocumentsRoute.SampleEditor -> when (route.kind) {
-                        SampleEditorKind.TEXT -> RichTextEditorRoute(state = richTextState)
-                        SampleEditorKind.TABLE -> TableEditorRoute(state = tableState)
-                        SampleEditorKind.IMAGE -> ImageEditorRoute(state = imageState)
-                    }
+                    DocumentsRoute.Workspace -> DocumentWorkspaceScreen(
+                        state = workspaceState,
+                    )
                 }
 
                 StudioDestination.PROJECTS -> ProjectsRoute()
@@ -100,4 +93,14 @@ fun StudioApp(modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+internal fun handleStudioBack(
+    navigation: StudioNavigationState,
+    workspaceState: DocumentWorkspaceState,
+): StudioNavigationState {
+    if (navigation.isDocumentWorkspace && workspaceState.clearSelectionIfPresent()) {
+        return navigation
+    }
+    return navigation.navigateBack()
 }

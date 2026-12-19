@@ -12,26 +12,22 @@ import androidx.compose.ui.res.stringResource
 import com.universaldocumentstudio.app.R
 import com.universaldocumentstudio.app.ui.components.StudioListCard
 import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
-import com.universaldocumentstudio.app.ui.navigation.SampleEditorKind
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 
 object SampleEditorsTestTags {
     const val SECTION = "documents-samples"
-
-    fun entry(kind: SampleEditorKind): String =
-        "documents-sample-${kind.name.lowercase()}"
+    const val WORKSPACE = "documents-sample-workspace"
 }
 
 /**
- * Explicitly labelled entries for the existing in-memory sample editors.
+ * Entry point for the unified in-memory sample document workspace.
  *
- * These editors were top-level destinations before UI.2. They stay reachable under Documents
- * until the unified document workspace (UI.5) hosts them, and they are labelled honestly as
- * in-memory samples that are not saved.
+ * The workspace hosts text, table, figure/image and equation blocks in one document surface.
+ * The entry is labelled honestly as an in-memory sample that is not saved.
  */
 @Composable
 fun SampleEditorsSection(
-    onOpenSampleEditor: (SampleEditorKind) -> Unit,
+    onOpenSampleWorkspace: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -49,13 +45,11 @@ fun SampleEditorsSection(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        SampleEditorKind.entries.forEach { kind ->
-            StudioListCard(
-                title = stringResource(kind.titleRes),
-                supportingText = stringResource(R.string.documents_samples_note),
-                onClick = { onOpenSampleEditor(kind) },
-                modifier = Modifier.testTag(SampleEditorsTestTags.entry(kind)),
-            )
-        }
+        StudioListCard(
+            title = stringResource(R.string.documents_sample_workspace_title),
+            supportingText = stringResource(R.string.documents_samples_note),
+            onClick = onOpenSampleWorkspace,
+            modifier = Modifier.testTag(SampleEditorsTestTags.WORKSPACE),
+        )
     }
 }

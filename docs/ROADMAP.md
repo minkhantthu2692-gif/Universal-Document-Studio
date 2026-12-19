@@ -19,7 +19,7 @@ Each task is a separate coding-agent session. Do not combine adjacent tasks.
 - [x] P0.14 Confidence/uncertainty and human-correction UX prototype
 - [x] P0.15 Extraction benchmark corpus and harness design
 
-Phase 0, Phase 1, Phase 2, Phase 3, Phase 4 and Phase 5 are complete (P4.1-P4.5, P5.1-P5.10). Phase 6 is in progress (P6.1-P6.2 complete; P6.3-P6.8 pending). The UI/UX redesign workstream (UI.0 documentation audit/specification and UI.1 theme/shared component foundation complete; UI.2-UI.12 pending) is defined below and may be scheduled alongside or between Phase 6 tasks; prompts are added per task.
+Phase 0, Phase 1, Phase 2, Phase 3, Phase 4, Phase 5 and the UI/UX redesign workstream through UI.5 are complete (P4.1-P4.5, P5.1-P5.10, UI.0-UI.5). Phase 6 is in progress (P6.1-P6.2 complete; P6.3-P6.8 pending). The UI/UX redesign workstream is defined below and may be scheduled alongside or between Phase 6 tasks; prompts are added per task.
 
 ## Phase 1 — App foundation
 - [x] P1.1 Navigation shell and dashboard
@@ -95,7 +95,7 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17, 
 - [x] UI.2 Main navigation redesign (Home, Documents, Projects, Settings; nested sample editors under Documents)
 - [x] UI.3 Home screen cleanup (real-data recent documents/projects, quick import, honest states, Material 3 expressive presentation)
 - [x] UI.4 Documents screen redesign (real-data library/search/sort/filter; selection and per-document actions deferred until repository support exists)
-- [ ] UI.5 Unified document editor workspace shell (nested route, canvas, selection model, honest sample mode)
+- [x] UI.5 Unified document editor workspace shell (nested route, portrait canvas, explicit selection model, P3.3-P3.6 editors hosted in honest sample mode, reusable P3.2 viewer seam)
 - [ ] UI.6 Contextual editing toolbar (selection-driven primary toolbar, overflow, expandable panel)
 - [ ] UI.7 BottomSheet and dialog cleanup across production screens
 - [ ] UI.8 Import and extraction UI (source selection, configuration, progress/status)
@@ -104,4 +104,4 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17, 
 - [ ] UI.11 Settings reorganization (incremental categories backed by real settings)
 - [ ] UI.12 Localization and accessibility review
 
-Phase 5 is complete through P5.10 (ADR-0049 through ADR-0058), P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060) and UI.1 theme/shared component foundation, UI.2 main navigation redesign, UI.3 Home screen cleanup and UI.4 Documents screen redesign are complete. Recommended next redesign implementation task: UI.5 (unified document editor workspace shell); next original roadmap task is P6.3 (backup and restore).
+Phase 5 is complete through P5.10 (ADR-0049 through ADR-0058), P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060) and UI.1 theme/shared component foundation, UI.2 main navigation redesign, UI.3 Home screen cleanup, UI.4 Documents screen redesign and UI.5 unified document editor workspace shell are complete. Recommended next redesign implementation task: UI.6 (contextual editing toolbar); next original roadmap task: P6.3 (backup and restore).

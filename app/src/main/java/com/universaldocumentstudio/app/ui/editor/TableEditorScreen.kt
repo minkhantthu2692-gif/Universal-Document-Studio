@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -263,6 +264,61 @@ fun TableEditorScreen(
     onLoadSample: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = StudioSpacing.content, vertical = StudioSpacing.large),
+    ) {
+        TableEditorContent(
+            table = table,
+            selectedRow = selectedRow,
+            selectedColumn = selectedColumn,
+            canUndo = canUndo,
+            canRedo = canRedo,
+            error = error,
+            onSelect = onSelect,
+            onCellTextChange = onCellTextChange,
+            onToggleHeader = onToggleHeader,
+            onSetSpan = onSetSpan,
+            onSplit = onSplit,
+            onInsertRowAbove = onInsertRowAbove,
+            onInsertRowBelow = onInsertRowBelow,
+            onDeleteRow = onDeleteRow,
+            onInsertColumnLeft = onInsertColumnLeft,
+            onInsertColumnRight = onInsertColumnRight,
+            onDeleteColumn = onDeleteColumn,
+            onUndo = onUndo,
+            onRedo = onRedo,
+            onLoadSample = onLoadSample,
+        )
+    }
+}
+
+@Composable
+internal fun TableEditorContent(
+    table: EditableTable,
+    selectedRow: Int,
+    selectedColumn: Int,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    error: TableEditFailure?,
+    onSelect: (Int, Int) -> Unit,
+    onCellTextChange: (Int, Int, String) -> Unit,
+    onToggleHeader: (Boolean) -> Unit,
+    onSetSpan: (Int, Int) -> Unit,
+    onSplit: () -> Unit,
+    onInsertRowAbove: () -> Unit,
+    onInsertRowBelow: () -> Unit,
+    onDeleteRow: () -> Unit,
+    onInsertColumnLeft: () -> Unit,
+    onInsertColumnRight: () -> Unit,
+    onDeleteColumn: () -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onLoadSample: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val selectedCell = table.anchorAt(selectedRow, selectedColumn)
     val hasSelection = selectedCell != null
     val selectedIsHeader = table.rows.getOrNull(selectedRow)?.isHeader == true
@@ -270,9 +326,7 @@ fun TableEditorScreen(
 
     Column(
         modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = StudioSpacing.content, vertical = StudioSpacing.large)
+            .fillMaxWidth()
             .testTag(TableEditorTestTags.SURFACE),
         verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
     ) {

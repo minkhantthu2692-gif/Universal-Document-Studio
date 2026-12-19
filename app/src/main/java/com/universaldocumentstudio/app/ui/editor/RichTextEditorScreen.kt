@@ -146,13 +146,45 @@ fun RichTextEditorScreen(
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val display = remember(document) { document.toAnnotatedString() }
-    val styleAtCaret = document.styleAt(value.selection.start)
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = StudioSpacing.content, vertical = StudioSpacing.large),
+    ) {
+        RichTextEditorContent(
+            value = value,
+            document = document,
+            canUndo = canUndo,
+            canRedo = canRedo,
+            onValueChange = onValueChange,
+            onToggle = onToggle,
+            onUndo = onUndo,
+            onRedo = onRedo,
+            onLoadSample = onLoadSample,
+            onClear = onClear,
+        )
+    }
+}
+
+@Composable
+internal fun RichTextEditorContent(
+    value: TextFieldValue,
+    document: RichTextDocument,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    onValueChange: (TextFieldValue) -> Unit,
+    onToggle: (StyleProperty) -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onLoadSample: () -> Unit,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val display = remember(document) { document.toAnnotatedString() }
+    val styleAtCaret = document.styleAt(value.selection.start)
+    Column(
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
     ) {
         Text(

@@ -211,9 +211,60 @@ internal fun ImageEditorRoute(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ImageEditorScreen(
+    image: EditableImage,
+    assets: List<ImageAssetOption>,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    error: ImageEditFailure?,
+    onAltTextChange: (String) -> Unit,
+    onTitleChange: (String) -> Unit,
+    onCaptionChange: (String) -> Unit,
+    onFitChange: (ImageFit) -> Unit,
+    onRotationChange: (Double) -> Unit,
+    onRotateLeft: () -> Unit,
+    onRotateRight: () -> Unit,
+    onResetRotation: () -> Unit,
+    onSelectAsset: (String) -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onLoadImageSample: () -> Unit,
+    onLoadFigureSample: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = StudioSpacing.content, vertical = StudioSpacing.large),
+    ) {
+        ImageEditorContent(
+            image = image,
+            assets = assets,
+            canUndo = canUndo,
+            canRedo = canRedo,
+            error = error,
+            onAltTextChange = onAltTextChange,
+            onTitleChange = onTitleChange,
+            onCaptionChange = onCaptionChange,
+            onFitChange = onFitChange,
+            onRotationChange = onRotationChange,
+            onRotateLeft = onRotateLeft,
+            onRotateRight = onRotateRight,
+            onResetRotation = onResetRotation,
+            onSelectAsset = onSelectAsset,
+            onUndo = onUndo,
+            onRedo = onRedo,
+            onLoadImageSample = onLoadImageSample,
+            onLoadFigureSample = onLoadFigureSample,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ImageEditorContent(
     image: EditableImage,
     assets: List<ImageAssetOption>,
     canUndo: Boolean,
@@ -240,9 +291,7 @@ fun ImageEditorScreen(
 
     Column(
         modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = StudioSpacing.content, vertical = StudioSpacing.large)
+            .fillMaxWidth()
             .testTag(ImageEditorTestTags.SURFACE),
         verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
     ) {

@@ -6,8 +6,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -66,16 +68,41 @@ class StudioNavigationShellTest {
         composeRule.onNodeWithTag(contentTag(StudioDestination.DOCUMENTS)).assertIsDisplayed()
 
         composeRule.runOnUiThread {
-            state = state.openSampleEditor(SampleEditorKind.TEXT)
+            state = state.openWorkspace()
         }
         composeRule
-            .onNodeWithTag(contentTag(StudioDestination.DOCUMENTS, SampleEditorKind.TEXT))
+            .onNodeWithTag(contentTag(StudioDestination.DOCUMENTS, WORKSPACE_SUFFIX))
             .assertIsDisplayed()
+
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_BACK).performClick()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.DOCUMENTS)).assertIsDisplayed()
 
         composeRule
             .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.PROJECTS))
             .performClick()
         composeRule.onNodeWithTag(contentTag(StudioDestination.PROJECTS)).assertIsDisplayed()
+    }
+
+    @Test
+    fun workspaceHidesPrimaryNavigationAndTopBarBackReturnsToLibrary() {
+        setShell()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.DOCUMENTS))
+            .performClick()
+        composeRule.onNodeWithTag(StudioNavigationTestTags.BOTTOM_BAR).assertIsDisplayed()
+
+        composeRule.runOnUiThread {
+            state = state.openWorkspace()
+        }
+        composeRule.onAllNodesWithTag(StudioNavigationTestTags.BOTTOM_BAR).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(StudioNavigationTestTags.RAIL).assertCountEquals(0)
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_STATUS).assertIsDisplayed()
+
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_BACK).performClick()
+
+        composeRule.onNodeWithTag(StudioNavigationTestTags.BOTTOM_BAR).assertIsDisplayed()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.DOCUMENTS)).assertIsDisplayed()
     }
 
     private var state by mutableStateOf(StudioNavigationState())
@@ -90,11 +117,12 @@ class StudioNavigationShellTest {
                 StudioNavigationShell(
                     state = state,
                     onSelectDestination = { state = state.select(it) },
+                    onNavigateBack = { state = state.navigateBack() },
                 ) { destinationState ->
                     val destination = destinationState.current
-                    val tag = when (val route = destinationState.documentsRoute) {
+                    val tag = when (destinationState.documentsRoute) {
                         DocumentsRoute.Library -> contentTag(destination)
-                        is DocumentsRoute.SampleEditor -> contentTag(destination, route.kind)
+                        DocumentsRoute.Workspace -> contentTag(destination, WORKSPACE_SUFFIX)
                     }
                     Text(
                         text = destinationState.contentKey(),
@@ -105,10 +133,14 @@ class StudioNavigationShellTest {
         }
     }
 
-    private fun contentTag(destination: StudioDestination, kind: SampleEditorKind? = null): String =
-        if (kind == null) {
+    private fun contentTag(destination: StudioDestination, suffix: String? = null): String =
+        if (suffix == null) {
             "content-${destination.name.lowercase()}"
         } else {
-            "content-${destination.name.lowercase()}-${kind.name.lowercase()}"
+            "content-${destination.name.lowercase()}-$suffix"
         }
+
+    private companion object {
+        const val WORKSPACE_SUFFIX = "workspace"
+    }
 }

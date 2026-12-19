@@ -72,7 +72,7 @@ later task touches them.
 
 | Area | Convention | Current state / next action |
 |---|---|---|
-| App bars | One `TopAppBar` per visible hierarchy level, from the hosting shell/workspace. Title, navigation icon, concise primary actions, overflow `DropdownMenu` for rare actions | Shell owns one top bar; nested workspace bar planned for UI.5 |
+| App bars | One `TopAppBar` per visible hierarchy level, from the hosting shell/workspace. Title, navigation icon, concise primary actions, overflow `DropdownMenu` for rare actions | Shell owns one top bar; UI.5 workspace uses that single bar (Back, sample title/status); contextual actions remain UI.6 |
 | Bottom navigation / rail | Material 3 `NavigationBar`/`NavigationRail`; only primary destinations; selected state not icon-only | Implemented for the four destinations (Home, Documents, Projects, Settings) in UI.2 |
 | Navigation drawer | Not used for four destinations; do not add without IA need | Not implemented; not planned |
 | Buttons | `Button`/`FilledTonalButton`/`OutlinedButton`/`TextButton` by emphasis; one primary action per surface; loading state on the confirm button; no icon-only action without semantics | Emphasis varies with context; shared states own only the optional primary retry action. Continue auditing in UI.6/UI.7 |

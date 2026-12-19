@@ -14,5 +14,5 @@
 - Avoid excessive wake locks and foreground services.
 - Expose diagnostics for memory, job failures and cache sizes without collecting document content.
 
-## Implementation status (P3.2)
-PDF, DOCX, PPTX and OCR engines provide bounded, IO-dispatched work with cooperative cancellation. P3.2 adds visible-plus-prefetch page virtualization, IR page-size to pixel conversion, a byte/entry-bounded LRU raster cache with a runtime-derived budget, and an IO-dispatched render coordinator; the platform PDF renderer caps target pixels, opens one page at a time and closes pages/renderers/descriptors defensively. No Compose viewer consumes the render layer yet, thumbnails and disk caches are not implemented, and on-device latency/PSS results are not claimed.
+## Implementation status (P3.2, refreshed UI.5)
+PDF, DOCX, PPTX and OCR engines provide bounded, IO-dispatched work with cooperative cancellation. P3.2 adds visible-plus-prefetch page virtualization, IR page-size to pixel conversion, a byte/entry-bounded LRU raster cache with a runtime-derived budget, and an IO-dispatched render coordinator; the platform PDF renderer caps target pixels, opens one page at a time and closes pages/renderers/descriptors defensively. UI.5 adds a reusable `ui.render.VirtualizedPageViewer` Compose seam with bounded prefetch, scroll-state-derived windowing and lifecycle-safe raster release, but it is not mounted to a real document source; thumbnails and disk caches are not implemented, and on-device latency/PSS results are not claimed.

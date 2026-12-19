@@ -74,7 +74,6 @@ import com.universaldocumentstudio.app.ui.components.StudioListCard
 import com.universaldocumentstudio.app.ui.components.StudioLoadingState
 import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
 import com.universaldocumentstudio.app.ui.documents.SampleEditorsSection
-import com.universaldocumentstudio.app.ui.navigation.SampleEditorKind
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 import java.text.DateFormat
 import java.util.Date
@@ -118,7 +117,7 @@ private val IntakeMimeTypes = arrayOf(
 @Composable
 fun FileIntakeRoute(
     modifier: Modifier = Modifier,
-    onOpenSampleEditor: (SampleEditorKind) -> Unit = {},
+    onOpenSampleWorkspace: () -> Unit = {},
     viewModel: FileIntakeViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -129,7 +128,7 @@ fun FileIntakeRoute(
         state = state,
         onChooseFile = { picker.launch(IntakeMimeTypes) },
         onRefresh = viewModel::refresh,
-        onOpenSampleEditor = onOpenSampleEditor,
+        onOpenSampleWorkspace = onOpenSampleWorkspace,
         onQueryChange = viewModel::onQueryChange,
         onSortChange = viewModel::onSortChange,
         onFormatFilterChange = viewModel::onFormatFilterChange,
@@ -145,7 +144,7 @@ fun FileIntakeScreen(
     onChooseFile: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenSampleEditor: (SampleEditorKind) -> Unit = {},
+    onOpenSampleWorkspace: () -> Unit = {},
     onQueryChange: (String) -> Unit = {},
     onSortChange: (DocumentSort) -> Unit = {},
     onFormatFilterChange: (DocumentFormatFilter) -> Unit = {},
@@ -290,7 +289,7 @@ fun FileIntakeScreen(
             }
             item(key = "samples-divider") { HorizontalDivider() }
             item(key = "samples") {
-                SampleEditorsSection(onOpenSampleEditor = onOpenSampleEditor)
+                SampleEditorsSection(onOpenSampleWorkspace = onOpenSampleWorkspace)
             }
         }
     }
