@@ -13,6 +13,9 @@ import com.universaldocumentstudio.app.ui.extraction.ExtractionUiState
 import com.universaldocumentstudio.app.ui.intake.FileIntakeScreen
 import com.universaldocumentstudio.app.ui.intake.FileIntakeUiState
 import com.universaldocumentstudio.app.ui.projects.ProjectsActions
+import com.universaldocumentstudio.app.ui.review.ReviewActions
+import com.universaldocumentstudio.app.ui.review.ReviewScreen
+import com.universaldocumentstudio.app.ui.review.ReviewUiState
 import com.universaldocumentstudio.app.ui.projects.ProjectsScreen
 import com.universaldocumentstudio.app.ui.projects.ProjectsUiState
 import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesActions
@@ -109,6 +112,11 @@ private fun ShellPreview(state: StudioNavigationState) {
                             isLoadingPacks = false,
                         ),
                         actions = ExtractionActions(),
+                    )
+
+                    is DocumentsRoute.Review -> ReviewScreen(
+                        state = ReviewUiState(isLoading = false),
+                        actions = ReviewActions(),
                     )
                 }
 

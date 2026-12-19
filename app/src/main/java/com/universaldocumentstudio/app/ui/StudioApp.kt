@@ -21,6 +21,7 @@ import com.universaldocumentstudio.app.ui.navigation.StudioNavigationShell
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationState
 import com.universaldocumentstudio.app.ui.navigation.StudioNavigationStateSaver
 import com.universaldocumentstudio.app.ui.projects.ProjectsRoute
+import com.universaldocumentstudio.app.ui.review.ReviewRoute
 import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesRoute
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
 import com.universaldocumentstudio.app.ui.theme.toMotionProfile
@@ -91,7 +92,15 @@ fun StudioApp(modifier: Modifier = Modifier) {
                         state = workspaceState,
                     )
 
-                    DocumentsRoute.Extraction -> ExtractionRoute()
+                    DocumentsRoute.Extraction -> ExtractionRoute(
+                        onReviewResult = { documentId ->
+                            navigation = navigation.openReview(documentId)
+                        },
+                    )
+
+                    is DocumentsRoute.Review -> ReviewRoute(
+                        sessionId = destinationState.documentsRoute.documentId,
+                    )
                 }
 
                 StudioDestination.PROJECTS -> ProjectsRoute()

@@ -134,6 +134,29 @@ class StudioNavigationShellTest {
             .assertCountEquals(0)
     }
 
+    @Test
+    fun reviewRouteHidesPrimaryNavigationAndTopBarBackReturnsToLibrary() {
+        setShell()
+
+        composeRule.runOnUiThread {
+            state = state.openReview("doc-review-1")
+        }
+        composeRule
+            .onNodeWithTag(contentTag(StudioDestination.DOCUMENTS, REVIEW_SUFFIX))
+            .assertIsDisplayed()
+        composeRule.onAllNodesWithTag(StudioNavigationTestTags.BOTTOM_BAR).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(StudioNavigationTestTags.RAIL).assertCountEquals(0)
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_BACK).assertIsDisplayed()
+
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_BACK).performClick()
+
+        composeRule.onNodeWithTag(StudioNavigationTestTags.BOTTOM_BAR).assertIsDisplayed()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.DOCUMENTS)).assertIsDisplayed()
+        composeRule
+            .onAllNodesWithTag(contentTag(StudioDestination.DOCUMENTS, REVIEW_SUFFIX))
+            .assertCountEquals(0)
+    }
+
     private var state by mutableStateOf(StudioNavigationState())
 
     private fun setShell() {
@@ -153,6 +176,7 @@ class StudioNavigationShellTest {
                         DocumentsRoute.Library -> contentTag(destination)
                         DocumentsRoute.Workspace -> contentTag(destination, WORKSPACE_SUFFIX)
                         DocumentsRoute.Extraction -> contentTag(destination, EXTRACTION_SUFFIX)
+                        is DocumentsRoute.Review -> contentTag(destination, REVIEW_SUFFIX)
                     }
                     Text(
                         text = destinationState.contentKey(),
@@ -173,5 +197,6 @@ class StudioNavigationShellTest {
     private companion object {
         const val WORKSPACE_SUFFIX = "workspace"
         const val EXTRACTION_SUFFIX = "extraction"
+        const val REVIEW_SUFFIX = "review"
     }
 }

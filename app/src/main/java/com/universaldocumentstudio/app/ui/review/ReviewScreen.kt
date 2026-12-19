@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -37,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.universaldocumentstudio.app.R
@@ -45,6 +47,7 @@ import com.universaldocumentstudio.app.domain.ir.ConfidencePolicy
 import com.universaldocumentstudio.app.domain.ir.ConfidenceScale
 import com.universaldocumentstudio.app.domain.ir.ElementType
 import com.universaldocumentstudio.app.domain.ir.ProvenanceState
+import com.universaldocumentstudio.app.domain.ir.SourceType
 import com.universaldocumentstudio.app.domain.review.CorrectionEvent
 import com.universaldocumentstudio.app.domain.review.CorrectionType
 import com.universaldocumentstudio.app.domain.review.ReviewElementTypes
@@ -52,6 +55,7 @@ import com.universaldocumentstudio.app.domain.review.ReviewField
 import com.universaldocumentstudio.app.domain.review.ReviewFilter
 import com.universaldocumentstudio.app.domain.review.ReviewItem
 import com.universaldocumentstudio.app.domain.review.ReviewSession
+import com.universaldocumentstudio.app.domain.review.ReviewSourcePreview
 import com.universaldocumentstudio.app.domain.review.ReviewStatus
 import com.universaldocumentstudio.app.domain.review.ReviewSummary
 import com.universaldocumentstudio.app.ui.components.StudioContentState
@@ -60,6 +64,7 @@ import com.universaldocumentstudio.app.ui.components.StudioErrorState
 import com.universaldocumentstudio.app.ui.components.StudioLoadingState
 import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
 import com.universaldocumentstudio.app.ui.components.resolveStudioContentState
+import com.universaldocumentstudio.app.ui.render.VirtualizedPageViewer
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 import java.text.DateFormat
 import java.util.Date
@@ -73,6 +78,12 @@ object ReviewTestTags {
     const val EMPTY = "review-empty"
     const val LOAD_ERROR = "review-load-error"
     const val HISTORY = "review-history"
+    const val ORDER_NOTE = "review-order-note"
+    const val PREVIEW_SECTION = "review-preview-section"
+    const val PREVIEW_ORIGINAL = "review-preview-original"
+    const val PREVIEW_PROCESSED = "review-preview-processed"
+    const val PREVIEW_VIEWER = "review-preview-viewer"
+    const val PREVIEW_MESSAGE = "review-preview-message"
 
     fun item(id: String): String = "review-item-$id"
     fun field(itemId: String, fieldId: String): String = "review-field-$itemId-$fieldId"
@@ -208,6 +219,9 @@ private fun ReviewContent(
         }
         item(key = "summary") {
             SummaryCard(summary)
+        }
+        item(key = "preview") {
+            ReviewPreviewSection(sourcePreview = state.sourcePreview)
         }
         item(key = "undo") {
             UndoRow(session = session, actions = actions)
@@ -384,7 +398,116 @@ private fun FilterRow(selected: ReviewFilter, onSelect: (ReviewFilter) -> Unit) 
                 )
             }
         }
+        Text(
+            text = stringResource(R.string.review_order_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag(ReviewTestTags.ORDER_NOTE),
+        )
     }
+}
+
+private enum class ReviewPreviewMode {
+    ORIGINAL,
+    PROCESSED,
+}
+
+@Composable
+private fun ReviewPreviewSection(sourcePreview: ReviewSourcePreview?) {
+    var mode by remember { mutableStateOf(ReviewPreviewMode.ORIGINAL) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(ReviewTestTags.PREVIEW_SECTION),
+        verticalArrangement = Arrangement.spacedBy(StudioSpacing.small),
+    ) {
+        StudioSectionHeader(
+            title = stringResource(R.string.review_preview_title),
+            titleStyle = MaterialTheme.typography.titleMedium,
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small),
+        ) {
+            FilterChip(
+                selected = mode == ReviewPreviewMode.ORIGINAL,
+                onClick = { mode = ReviewPreviewMode.ORIGINAL },
+                label = { Text(stringResource(R.string.review_preview_original)) },
+                modifier = Modifier.testTag(ReviewTestTags.PREVIEW_ORIGINAL),
+            )
+            FilterChip(
+                selected = mode == ReviewPreviewMode.PROCESSED,
+                onClick = { mode = ReviewPreviewMode.PROCESSED },
+                label = { Text(stringResource(R.string.review_preview_processed)) },
+                modifier = Modifier.testTag(ReviewTestTags.PREVIEW_PROCESSED),
+            )
+        }
+        when (mode) {
+            ReviewPreviewMode.ORIGINAL -> OriginalSourcePreview(sourcePreview)
+            ReviewPreviewMode.PROCESSED -> ProcessedPreview(sourcePreview)
+        }
+    }
+}
+
+@Composable
+private fun OriginalSourcePreview(sourcePreview: ReviewSourcePreview?) {
+    val sourceFile = sourcePreview?.sourceFile
+    when {
+        sourcePreview == null -> PreviewMessage(stringResource(R.string.review_preview_unavailable))
+        sourceFile == null -> PreviewMessage(stringResource(R.string.review_preview_source_missing))
+        sourcePreview.sourceType != SourceType.PDF || sourcePreview.pageSizes.isEmpty() ->
+            PreviewMessage(stringResource(R.string.review_preview_only_pdf))
+
+        else -> {
+            VirtualizedPageViewer(
+                sourceFile = sourceFile,
+                sourceType = sourcePreview.sourceType,
+                pageSizes = sourcePreview.pageSizes,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(REVIEW_PREVIEW_HEIGHT)
+                    .testTag(ReviewTestTags.PREVIEW_VIEWER),
+            )
+            Text(
+                text = stringResource(R.string.review_preview_original_caption),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProcessedPreview(sourcePreview: ReviewSourcePreview?) {
+    if (sourcePreview != null &&
+        !sourcePreview.processedVariantAvailable &&
+        sourcePreview.pageSizes.isNotEmpty()
+    ) {
+        VirtualizedPageViewer(
+            sourceFile = null,
+            sourceType = sourcePreview.sourceType,
+            pageSizes = sourcePreview.pageSizes,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(REVIEW_PROCESSED_PREVIEW_HEIGHT)
+                .testTag(ReviewTestTags.PREVIEW_VIEWER),
+        )
+    }
+    PreviewMessage(stringResource(R.string.review_preview_processed_note))
+}
+
+@Composable
+private fun PreviewMessage(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(ReviewTestTags.PREVIEW_MESSAGE),
+    )
 }
 
 @Composable
@@ -879,3 +1002,5 @@ private fun fieldLabel(fieldId: String): String {
 private val CELL_FIELD = Regex("^cell-(\\d+)-(\\d+)$")
 
 private const val MAX_HISTORY_ROWS = 50
+private val REVIEW_PREVIEW_HEIGHT = 280.dp
+private val REVIEW_PROCESSED_PREVIEW_HEIGHT = 160.dp

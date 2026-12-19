@@ -173,3 +173,13 @@ feature work can extend without redesigning navigation for every new feature.
   extraction/review/export routes and real save state remain unimplemented;
   UI.8 is the next redesign task and P6.3 the next original roadmap task. No
   ADR change was required.
+- Post-decision status (2026-12-19, UI.8-UI.9): UI.8 added the nested
+  extraction route with source/configuration/status steps, a local
+  PDF/DOCX/PPTX/OCR pipeline, registered WorkManager handler and atomic result
+  store. UI.9 wired the P2.15 review route as nested `DocumentsRoute.Review`
+  from extraction results, bootstrapped review sessions from stored Document IR
+  with existing atomic autosave, added P3.2 source preview for PDF originals and
+  honest notes for unavailable/non-PDF and absent processed-variant previews.
+  No new dependency, schema, processed-variant store or document-to-editor
+  loading was added. UI.10 is the next redesign task and P6.3 the next original
+  roadmap task.

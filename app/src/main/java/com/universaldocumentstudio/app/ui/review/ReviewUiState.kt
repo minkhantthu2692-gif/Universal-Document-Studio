@@ -3,6 +3,7 @@ package com.universaldocumentstudio.app.ui.review
 import com.universaldocumentstudio.app.domain.ir.ElementType
 import com.universaldocumentstudio.app.domain.review.ReviewFilter
 import com.universaldocumentstudio.app.domain.review.ReviewSession
+import com.universaldocumentstudio.app.domain.review.ReviewSourcePreview
 
 enum class ReviewSaveStatus {
     IDLE,
@@ -24,6 +25,7 @@ data class ReviewUiState(
     val isLoading: Boolean = true,
     val loadFailed: Boolean = false,
     val saveStatus: ReviewSaveStatus = ReviewSaveStatus.IDLE,
+    val sourcePreview: ReviewSourcePreview? = null,
 )
 
 /** Grouped callbacks for the review surface. */

@@ -91,6 +91,7 @@ object ExtractionTestTags {
     const val RESULT_LOADING = "extraction-result-loading"
     const val RESULT_ERROR = "extraction-result-error"
     const val RESULT_RETRY = "extraction-result-retry"
+    const val REVIEW_RESULT = "extraction-review-result"
 
     fun source(id: String): String = "extraction-source-$id"
 
@@ -115,6 +116,7 @@ data class ExtractionActions(
     val onReturnToConfigure: () -> Unit = {},
     val onChooseAnotherSource: () -> Unit = {},
     val onRetryLoadResult: () -> Unit = {},
+    val onReviewResult: (String) -> Unit = {},
 )
 
 /**
@@ -726,6 +728,14 @@ private fun SucceededStatus(
                 heading = stringResource(R.string.extraction_result_heading_complete),
                 modifier = Modifier.testTag(ExtractionTestTags.RESULT_SUMMARY),
             )
+            Button(
+                onClick = { actions.onReviewResult(state.latestSummary.documentId) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(ExtractionTestTags.REVIEW_RESULT),
+            ) {
+                Text(stringResource(R.string.extraction_review_result))
+            }
         }
 
         else -> {
@@ -760,6 +770,14 @@ private fun SavedResultStatus(
         heading = stringResource(R.string.extraction_result_heading_saved),
         modifier = Modifier.testTag(ExtractionTestTags.RESULT_SUMMARY),
     )
+    Button(
+        onClick = { actions.onReviewResult(summary.documentId) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(ExtractionTestTags.REVIEW_RESULT),
+    ) {
+        Text(stringResource(R.string.extraction_review_result))
+    }
     TextButton(
         onClick = actions.onReturnToConfigure,
         modifier = Modifier.testTag(ExtractionTestTags.STATUS_BACK_TO_CONFIGURE),

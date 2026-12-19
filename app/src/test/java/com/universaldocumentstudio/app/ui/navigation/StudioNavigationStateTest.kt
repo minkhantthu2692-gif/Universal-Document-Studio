@@ -159,14 +159,43 @@ class StudioNavigationStateTest {
     }
 
     @Test
-    fun saverRoundTripsPrimaryWorkspaceAndExtractionRoutes() {
+    fun openingReviewSelectsDocumentsAndDistinctNestedRoute() {
+        val state = StudioNavigationState().openReview("doc-1")
+
+        assertEquals(StudioDestination.DOCUMENTS, state.current)
+        assertEquals(DocumentsRoute.Review("doc-1"), state.documentsRoute)
+        assertFalse(state.isDocumentWorkspace)
+        assertTrue(state.isNestedDocumentsRoute)
+        assertTrue(state.canNavigateBack)
+        assertEquals("DOCUMENTS:REVIEW:doc-1", state.contentKey())
+        assertEquals(R.string.review_title, state.titleRes())
+    }
+
+    @Test
+    fun backFromReviewReturnsToDocumentsLibrary() {
+        val state = StudioNavigationState().openReview("doc-1").navigateBack()
+
+        assertEquals(StudioDestination.DOCUMENTS, state.current)
+        assertEquals(DocumentsRoute.Library, state.documentsRoute)
+        assertFalse(state.isNestedDocumentsRoute)
+        assertTrue(state.canNavigateBack)
+    }
+
+    @Test
+    fun saverRoundTripsPrimaryWorkspaceExtractionAndReviewRoutes() {
         val nested = StudioNavigationState().openWorkspace()
         val extraction = StudioNavigationState().openExtraction()
+        val review = StudioNavigationState().openReview("doc-1")
 
         assertEquals(nested, decodeStudioNavigationState(nested.encode()))
         assertEquals(extraction, decodeStudioNavigationState(extraction.encode()))
+        assertEquals(review, decodeStudioNavigationState(review.encode()))
         assertEquals(StudioDestination.PROJECTS, decodeStudioNavigationState("PROJECTS|LIBRARY")?.current)
         assertEquals(DocumentsRoute.Extraction, decodeStudioNavigationState("DOCUMENTS|EXTRACTION")?.documentsRoute)
+        assertEquals(
+            DocumentsRoute.Review("doc-1"),
+            decodeStudioNavigationState("DOCUMENTS|REVIEW:doc-1")?.documentsRoute,
+        )
     }
 
     @Test
@@ -176,6 +205,10 @@ class StudioNavigationStateTest {
         assertNull(decodeStudioNavigationState("HOME|EXTRACTION"))
         assertNull(decodeStudioNavigationState("PROJECTS|EXTRACTION"))
         assertNull(decodeStudioNavigationState("DOCUMENTS|SAMPLE_UNKNOWN"))
+        assertNull(decodeStudioNavigationState("HOME|REVIEW:doc-1"))
+        assertNull(decodeStudioNavigationState("DOCUMENTS|REVIEW:"))
+        assertNull(decodeStudioNavigationState("DOCUMENTS|REVIEW:../bad"))
+        assertNull(decodeStudioNavigationState("DOCUMENTS|REVIEW:bad/id"))
         assertNull(decodeStudioNavigationState("DOCUMENTS"))
         assertNull(decodeStudioNavigationState(""))
         assertNotNull(decodeStudioNavigationState("DOCUMENTS|WORKSPACE"))

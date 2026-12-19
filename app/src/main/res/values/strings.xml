@@ -677,4 +677,14 @@
     <string name="extraction_error_ocr_engine_unavailable">The OCR engine is not available on this device.</string>
     <string name="extraction_error_ocr_language_not_supported">The OCR engine does not support a selected language pack.</string>
     <string name="extraction_error_no_handler">No extraction engine is available for this request.</string>
+    <string name="extraction_review_result">Review extracted content</string>
+    <string name="review_order_note">Low-confidence, missing and uncertain items are shown first.</string>
+    <string name="review_preview_title">Source preview</string>
+    <string name="review_preview_original">Original source</string>
+    <string name="review_preview_processed">Processed</string>
+    <string name="review_preview_original_caption">Original source, read-only. The file is never changed.</string>
+    <string name="review_preview_unavailable">Source preview is not available for this review.</string>
+    <string name="review_preview_source_missing">The original source file is not available in app storage.</string>
+    <string name="review_preview_only_pdf">Page rendering is available for PDF sources only. The original file is not changed.</string>
+    <string name="review_preview_processed_note">No processed image variant is stored for this extraction. Review the extracted fields below; the original source is never changed.</string>
 </resources>

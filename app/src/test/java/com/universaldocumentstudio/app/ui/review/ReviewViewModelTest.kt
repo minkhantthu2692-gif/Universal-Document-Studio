@@ -6,9 +6,14 @@ import com.universaldocumentstudio.app.domain.ir.ElementType
 import com.universaldocumentstudio.app.domain.ir.ProvenanceState
 import com.universaldocumentstudio.app.domain.review.ReviewField
 import com.universaldocumentstudio.app.domain.review.ReviewFilter
+import com.universaldocumentstudio.app.domain.ir.PageSize
+import com.universaldocumentstudio.app.domain.ir.SourceType
 import com.universaldocumentstudio.app.domain.review.ReviewItem
 import com.universaldocumentstudio.app.domain.review.ReviewSession
 import com.universaldocumentstudio.app.domain.review.ReviewSessionRepository
+import com.universaldocumentstudio.app.domain.review.ReviewSessionSeed
+import com.universaldocumentstudio.app.domain.review.ReviewSessionSource
+import com.universaldocumentstudio.app.domain.review.ReviewSourcePreview
 import com.universaldocumentstudio.app.domain.review.ReviewStatus
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -144,11 +149,80 @@ class ReviewViewModelTest {
         assertEquals(ReviewSaveStatus.SAVED, viewModel.state.value.saveStatus)
     }
 
-    private fun viewModel(): ReviewViewModel = ReviewViewModel(
+    @Test
+    fun `bootstraps a review session from stored extraction when no session is saved`() {
+        val preview = preview()
+        val source = FakeReviewSessionSource(
+            seed = ReviewSessionSeed(session = session().copy(sessionId = "session-1"), sourcePreview = preview),
+        )
+
+        val viewModel = viewModel(source = source)
+
+        val state = viewModel.state.value
+        assertFalse(state.isLoading)
+        assertFalse(state.loadFailed)
+        assertEquals("session-1", state.session!!.sessionId)
+        assertEquals(preview, state.sourcePreview)
+        assertEquals(ReviewSaveStatus.IDLE, state.saveStatus)
+        assertEquals(0, repository.saveCount)
+    }
+
+    @Test
+    fun `saved session wins over the stored seed but preview is still exposed`() {
+        val saved = session().copy(sessionId = "session-1", documentTitle = "Saved review")
+        repository.stored = saved
+        val preview = preview()
+        val source = FakeReviewSessionSource(
+            seed = ReviewSessionSeed(
+                session = session().copy(sessionId = "session-1", documentTitle = "Fresh seed"),
+                sourcePreview = preview,
+            ),
+        )
+
+        val viewModel = viewModel(source = source)
+
+        assertEquals("Saved review", viewModel.state.value.session!!.documentTitle)
+        assertEquals(preview, viewModel.state.value.sourcePreview)
+    }
+
+    @Test
+    fun `seed failure reports load failure when no session is saved but keeps a saved session`() {
+        val source = FakeReviewSessionSource(fail = true)
+        val failing = viewModel(source = source)
+        assertTrue(failing.state.value.loadFailed)
+        assertFalse(failing.state.value.isLoading)
+        assertNull(failing.state.value.session)
+
+        repository.stored = session().copy(sessionId = "session-1")
+        val recovered = viewModel(source = source)
+        assertFalse(recovered.state.value.loadFailed)
+        assertEquals("session-1", recovered.state.value.session!!.sessionId)
+        assertNull(recovered.state.value.sourcePreview)
+    }
+
+    private fun preview(): ReviewSourcePreview = ReviewSourcePreview(
+        sourceFile = null,
+        sourceType = SourceType.PDF,
+        pageSizes = listOf(PageSize(612.0, 792.0)),
+        processedVariantAvailable = false,
+    )
+
+    private fun viewModel(source: ReviewSessionSource? = null): ReviewViewModel = ReviewViewModel(
         sessionId = "session-1",
         repository = repository,
         clock = { 1_000L },
+        sessionSource = source,
     )
+
+    private class FakeReviewSessionSource(
+        private val seed: ReviewSessionSeed? = null,
+        private val fail: Boolean = false,
+    ) : ReviewSessionSource {
+        override suspend fun loadSeed(sessionId: String): ReviewSessionSeed? {
+            if (fail) throw IOException("seed failed")
+            return seed
+        }
+    }
 
     private fun session(): ReviewSession = ReviewSession(
         sessionId = "session-1",

@@ -98,13 +98,19 @@ mapping. P0.13 does not qualify text for display as recognized content, and its 
 not appear as a suggested correction. Human review, correction persistence and confidence
 calibration remain future work (P2.14/P2.15).
 
-## UI placement (target, designed 2026-12-17)
-Review is a nested route inside the document workspace under Documents (UI.9), not a primary
-destination and not a bottom-sheet workflow. The workspace hosts source/processed preview and
-review as sibling steps of the same document lifecycle; review keeps the existing inline field
-corrections, filters, history and uncalibrated-confidence language. UI.5 now supplies the nested
-sample workspace shell and a reusable Compose page-viewer seam, but no real document source, loading
-layer or review wiring exists; those remain UI.9 prerequisites. Until then `ui.review.ReviewRoute`
-remains an unwired production screen with host tests/previews only; it must not be described as
-reachable in the app. See `docs/specs/MOBILE_NAVIGATION.md`, `docs/specs/DOCUMENT_EDITOR_UX.md` and
-`docs/specs/UI_REDESIGN_PLAN.md` (ADR-0044).
+## UI placement and UI.9 status
+Review is a nested route under Documents (`DocumentsRoute.Review(documentId)`), not a primary
+destination and not a bottom-sheet workflow. UI.9 wires `ui.review.ReviewRoute` from the extraction
+result summary: `ExtractionReviewSessionSource` creates a review session from the stored Document
+IR when no saved session exists and resolves the immutable original intake file; `ReviewViewModel`
+keeps saved-session priority, source preview state and existing cancellation-safe atomic autosave.
+`ReviewScreen` shows a Source/Processed preview section (P3.2 `VirtualizedPageViewer` for PDF
+originals; honest unavailable/non-PDF/no-processed-variant notes otherwise), a visible
+low-confidence-first ordering note, and keeps inline field corrections, reading-order moves,
+filters, history and plain-language uncalibrated confidence wording.
+
+Not yet implemented or verified: review decisions are not applied back to stored Document IR or
+export, no processed image variant is stored by the extraction pipeline, the extracted document is
+not loaded into the sample editor workspace, and on-device rendering/TalkBack/IME/process-death
+behavior is unverified. See `docs/specs/MOBILE_NAVIGATION.md`,
+`docs/specs/DOCUMENT_EDITOR_UX.md` and `docs/specs/UI_REDESIGN_PLAN.md` (ADR-0044).

@@ -187,6 +187,27 @@ class ReviewSessionTest {
     }
 
     @Test
+    fun `filtered orders missing inferred and low-confidence items before confident content`() {
+        val lowConfidence = item("low", order = 1).let { item ->
+            item.copy(
+                elementConfidence = reported(0.3),
+                fields = item.fields.map { it.copy(confidence = reported(0.3)) },
+            )
+        }
+        val session = session(
+            item("detected", order = 0, provenance = ProvenanceState.DETECTED),
+            lowConfidence,
+            item("inferred", order = 2, provenance = ProvenanceState.INFERRED),
+            item("missing", order = 3, provenance = ProvenanceState.MISSING),
+        )
+
+        assertEquals(
+            listOf("missing", "inferred", "low", "detected"),
+            session.filtered(ReviewFilter.ALL).map { it.id },
+        )
+    }
+
+    @Test
     fun `session rejects duplicate reading orders inside one container`() {
         assertThrows(IllegalArgumentException::class.java) {
             session(item("a", order = 0), item("b", order = 0))

@@ -637,4 +637,14 @@
     <string name="extraction_error_ocr_engine_unavailable">ဤစက်ပစ္စည်းတွင် OCR အင်ဂျင် မရနိုင်ပါ။</string>
     <string name="extraction_error_ocr_language_not_supported">ရွေးထားသော ဘာသာစကားအစုံကို OCR အင်ဂျင်က မပံ့ပိုးပါ။</string>
     <string name="extraction_error_no_handler">ဤတောင်းဆိုချက်အတွက် ထုတ်ယူမှုအင်ဂျင် မရနိုင်ပါ။</string>
+    <string name="extraction_review_result">ထုတ်ယူထားသော အကြောင်းအရာကို ပြန်လည်စစ်ဆေးပါ</string>
+    <string name="review_order_note">ယုံကြည်မှုနည်း၊ ပျောက်ဆုံးနှင့် မသေချာသော အရာများကို အရင်ပြသထားသည်။</string>
+    <string name="review_preview_title">ရင်းမြစ် အစမ်းကြည့်ရန်</string>
+    <string name="review_preview_original">မူရင်းရင်းမြစ်</string>
+    <string name="review_preview_processed">စီမံပြီးပုံစံ</string>
+    <string name="review_preview_original_caption">မူရင်းရင်းမြစ်၊ ဖတ်ရန်သာ။ ဖိုင်ကို ဘယ်တော့မှ မပြောင်းလဲပါ။</string>
+    <string name="review_preview_unavailable">ဤပြန်လည်စစ်ဆေးမှုအတွက် ရင်းမြစ် အစမ်းကြည့်ရန် မရနိုင်ပါ။</string>
+    <string name="review_preview_source_missing">မူရင်းရင်းမြစ်ဖိုင်ကို အက်ပ်သိုလှောင်ရာတွင် မတွေ့ရှိပါ။</string>
+    <string name="review_preview_only_pdf">စာမျက်နှာ ဖော်ပြခြင်းသည် PDF ရင်းမြစ်များအတွက်သာ ရနိုင်ပါသည်။ မူရင်းဖိုင်ကို မပြောင်းလဲပါ။</string>
+    <string name="review_preview_processed_note">ဤထုတ်ယူမှုအတွက် စီမံပြီးပုံ မျိုးကွဲကို မသိမ်းထားပါ။ အောက်ရှိ ထုတ်ယူထားသော အချက်အလက်များကို ပြန်လည်စစ်ဆေးပါ။ မူရင်းရင်းမြစ်ကို ဘယ်တော့မှ မပြောင်းလဲပါ။</string>
 </resources>

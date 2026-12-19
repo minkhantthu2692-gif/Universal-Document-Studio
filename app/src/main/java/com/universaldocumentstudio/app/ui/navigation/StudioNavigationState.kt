@@ -45,6 +45,12 @@ data class StudioNavigationState(
             documentsRoute = DocumentsRoute.Extraction,
         )
 
+    fun openReview(documentId: String): StudioNavigationState =
+        copy(
+            current = StudioDestination.DOCUMENTS,
+            documentsRoute = DocumentsRoute.Review(documentId),
+        )
+
     fun navigateBack(): StudioNavigationState = when {
         current == StudioDestination.DOCUMENTS && documentsRoute != DocumentsRoute.Library ->
             copy(documentsRoute = DocumentsRoute.Library)
@@ -56,10 +62,11 @@ data class StudioNavigationState(
     }
 
     /** Stable key used to preserve saveable state per destination and nested route. */
-    fun contentKey(): String = when (documentsRoute) {
+    fun contentKey(): String = when (val route = documentsRoute) {
         DocumentsRoute.Library -> current.name
         DocumentsRoute.Workspace -> "${current.name}:WORKSPACE"
         DocumentsRoute.Extraction -> "${current.name}:EXTRACTION"
+        is DocumentsRoute.Review -> "${current.name}:REVIEW:${route.documentId}"
     }
 
     @StringRes
@@ -67,6 +74,7 @@ data class StudioNavigationState(
         DocumentsRoute.Library -> current.titleRes
         DocumentsRoute.Workspace -> R.string.workspace_title
         DocumentsRoute.Extraction -> R.string.extraction_title
+        is DocumentsRoute.Review -> R.string.review_title
     }
 }
 
@@ -74,12 +82,14 @@ private const val ROUTE_SEPARATOR = "|"
 private const val ROUTE_LIBRARY = "LIBRARY"
 private const val ROUTE_WORKSPACE = "WORKSPACE"
 private const val ROUTE_EXTRACTION = "EXTRACTION"
+private const val ROUTE_REVIEW_PREFIX = "REVIEW:"
 
 internal fun StudioNavigationState.encode(): String {
-    val route = when (documentsRoute) {
+    val route = when (val documentsRoute = documentsRoute) {
         DocumentsRoute.Library -> ROUTE_LIBRARY
         DocumentsRoute.Workspace -> ROUTE_WORKSPACE
         DocumentsRoute.Extraction -> ROUTE_EXTRACTION
+        is DocumentsRoute.Review -> "$ROUTE_REVIEW_PREFIX${documentsRoute.documentId}"
     }
     return "${current.name}$ROUTE_SEPARATOR$route"
 }
@@ -90,10 +100,16 @@ internal fun decodeStudioNavigationState(encoded: String): StudioNavigationState
     val destination = StudioDestination.entries
         .firstOrNull { it.name == parts[0] }
         ?: return null
-    val route = when (parts[1]) {
-        ROUTE_LIBRARY -> DocumentsRoute.Library
-        ROUTE_WORKSPACE -> DocumentsRoute.Workspace
-        ROUTE_EXTRACTION -> DocumentsRoute.Extraction
+    val route = when {
+        parts[1] == ROUTE_LIBRARY -> DocumentsRoute.Library
+        parts[1] == ROUTE_WORKSPACE -> DocumentsRoute.Workspace
+        parts[1] == ROUTE_EXTRACTION -> DocumentsRoute.Extraction
+        parts[1].startsWith(ROUTE_REVIEW_PREFIX) -> {
+            val documentId = parts[1].removePrefix(ROUTE_REVIEW_PREFIX)
+            if (!isValidReviewDocumentId(documentId)) return null
+            DocumentsRoute.Review(documentId)
+        }
+
         else -> return null
     }
     if (destination != StudioDestination.DOCUMENTS && route != DocumentsRoute.Library) return null

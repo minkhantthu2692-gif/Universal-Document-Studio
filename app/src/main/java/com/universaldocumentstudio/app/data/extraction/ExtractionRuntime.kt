@@ -11,6 +11,7 @@ import com.universaldocumentstudio.app.data.ocr.LocalOcrLanguagePackRepository
 import com.universaldocumentstudio.app.data.ocr.tesseract.TesseractPrintedOcrEngine
 import com.universaldocumentstudio.app.data.pdf.PlatformPdfTextExtractor
 import com.universaldocumentstudio.app.data.pptx.NativePptxImportEngine
+import com.universaldocumentstudio.app.data.review.ExtractionReviewSessionSource
 import com.universaldocumentstudio.app.domain.extraction.DocumentExtractionPipeline
 import com.universaldocumentstudio.app.domain.extraction.ExtractionJobType
 import com.universaldocumentstudio.app.domain.extraction.ExtractionResultStore
@@ -18,6 +19,7 @@ import com.universaldocumentstudio.app.domain.intake.SourceStore
 import com.universaldocumentstudio.app.domain.job.JobRepository
 import com.universaldocumentstudio.app.domain.ocr.LocalPrintedOcrRecognizer
 import com.universaldocumentstudio.app.domain.ocr.OcrLanguagePackRepository
+import com.universaldocumentstudio.app.domain.review.ReviewSessionSource
 import java.io.File
 
 /**
@@ -32,6 +34,7 @@ class ExtractionRuntime private constructor(
     val resultStore: ExtractionResultStore,
     val pipeline: DocumentExtractionPipeline,
     val jobRepository: JobRepository,
+    val reviewSessionSource: ReviewSessionSource,
     val clock: () -> Long,
 ) {
     companion object {
@@ -86,6 +89,12 @@ class ExtractionRuntime private constructor(
                 resultStore = resultStore,
                 pipeline = pipeline,
                 jobRepository = WorkManagerJobRepository.create(application),
+                reviewSessionSource = ExtractionReviewSessionSource(
+                    extractedRoot = extractedRoot,
+                    sourcesRoot = sourcesRoot,
+                    sourceStore = sourceStore,
+                    clock = clock,
+                ),
                 clock = clock,
             )
         }

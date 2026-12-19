@@ -60,15 +60,24 @@
     editors still expose no duplicate inline actions. Intake details sheet copy
     was corrected to state that the sample workspace uses in-memory content,
     does not open the imported file, and leaves the original locally unchanged.
-  - P2.15 review remains a standalone unwired route.
   - UI.8 adds a nested `DocumentsRoute.Extraction` flow reachable from the
     Documents library when imported sources exist: separate source selection,
     configuration (native info or installed OCR pack choice) and persisted job
     status/result summary steps. Extraction results are stored as Document IR
-    JSON plus a summary; no document loading into the editor or review exists.
+    JSON plus a summary; no document loading into the editor exists.
+  - UI.9 wires `ui.review.ReviewRoute` as `DocumentsRoute.Review(documentId)`,
+    opened from the extraction result summary. The P2.15 review session is
+    bootstrapped from the stored Document IR when no saved session exists and
+    keeps its atomic autosave. The review screen adds a Source/Processed preview
+    section: the original PDF file mounts the P3.2 `VirtualizedPageViewer`,
+    while non-PDF, missing preview data and the absent processed image variant
+    show honest notes. Low-confidence/missing-first order, filters, field
+    corrections, reading-order moves, history and uncalibrated confidence copy
+    are preserved. Extracted content is not loaded into the sample editor and
+    review decisions are not applied back to stored IR or export yet.
 - Source extraction/review/export routes and real document loading/persistence
-  remain future work; extraction UI (UI.8) is complete and review wiring is
-  UI.9. Production dialog/sheet cleanup (UI.7) is complete. The workspace
+  remain future work; extraction UI (UI.8) and nested review wiring (UI.9) are
+  complete. Production dialog/sheet cleanup (UI.7) is complete. The workspace
   sample blocks continue to use the shared selection-aware contextual toolbar
   (UI.6) rather than duplicate inline action rows.
 
@@ -236,7 +245,7 @@ Document workspace (nested under Documents)
 - Virtualize content and previews, bound bitmap caches, cancel async work when
   leaving the workspace, and never block the main thread.
 
-## Acceptance criteria (UI.5-UI.7 complete; remaining work pending)
+## Acceptance criteria (UI.5-UI.9 complete; remaining work pending)
 
 - The shell exposes one document workspace nested under Documents; existing
   sample editors for text/table/image/equation are reachable there with

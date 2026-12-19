@@ -17,6 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun ExtractionRoute(
     modifier: Modifier = Modifier,
+    onReviewResult: (String) -> Unit = {},
     viewModel: ExtractionViewModel = viewModel(
         factory = ExtractionViewModel.factory(
             LocalContext.current.applicationContext as Application,
@@ -41,6 +42,7 @@ fun ExtractionRoute(
             onReturnToConfigure = viewModel::returnToConfiguration,
             onChooseAnotherSource = viewModel::chooseAnotherSource,
             onRetryLoadResult = viewModel::retryLoadResult,
+            onReviewResult = onReviewResult,
         ),
         modifier = modifier,
     )

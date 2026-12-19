@@ -54,4 +54,23 @@ sealed interface DocumentsRoute {
      * documents.
      */
     data object Extraction : DocumentsRoute
+
+    /**
+     * Extraction review for one stored Document IR result, keyed by its document id. Review is a
+     * sibling nested route under Documents, not a primary destination or editor content tab.
+     */
+    data class Review(val documentId: String) : DocumentsRoute {
+        init {
+            require(isValidReviewDocumentId(documentId)) { "documentId is not a valid review id" }
+        }
+    }
 }
+
+internal const val MAX_REVIEW_DOCUMENT_ID_LENGTH: Int = 100
+private val REVIEW_DOCUMENT_ID = Regex("[A-Za-z0-9._-]+")
+
+internal fun isValidReviewDocumentId(value: String): Boolean =
+    value.length in 1..MAX_REVIEW_DOCUMENT_ID_LENGTH &&
+        value != "." &&
+        value != ".." &&
+        REVIEW_DOCUMENT_ID.matches(value)

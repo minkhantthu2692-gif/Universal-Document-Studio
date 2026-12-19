@@ -424,6 +424,7 @@ class ExtractionScreenTest {
     fun succeededStatusShowsLoadingResultErrorRetryAndSummary() {
         var retried = 0
         var another = 0
+        var reviewed: String? = null
         val saved = summary("doc-1", pdfSource.id)
         val base = ExtractionUiState(
             step = ExtractionStep.STATUS,
@@ -440,6 +441,7 @@ class ExtractionScreenTest {
             ExtractionActions(
                 onRetryLoadResult = { retried++ },
                 onChooseAnotherSource = { another++ },
+                onReviewResult = { reviewed = it },
             ),
         )
 
@@ -460,6 +462,9 @@ class ExtractionScreenTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(ExtractionTestTags.RESULT_SUMMARY).assertIsDisplayed()
         composeRule.onAllNodesWithTag(ExtractionTestTags.RESULT_ERROR).assertCountEquals(0)
+        scrollTo(ExtractionTestTags.REVIEW_RESULT)
+        composeRule.onNodeWithTag(ExtractionTestTags.REVIEW_RESULT).assertIsDisplayed().performClick()
+        assertEquals("doc-1", reviewed)
         scrollTo(ExtractionTestTags.CHOOSE_ANOTHER)
         composeRule.onNodeWithTag(ExtractionTestTags.CHOOSE_ANOTHER).performClick()
         assertEquals(2, another)
