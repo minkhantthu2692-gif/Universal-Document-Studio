@@ -96,7 +96,7 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17, 
 - [x] UI.3 Home screen cleanup (real-data recent documents/projects, quick import, honest states, Material 3 expressive presentation)
 - [x] UI.4 Documents screen redesign (real-data library/search/sort/filter; selection and per-document actions deferred until repository support exists)
 - [x] UI.5 Unified document editor workspace shell (nested route, portrait canvas, explicit selection model, P3.3-P3.6 editors hosted in honest sample mode, reusable P3.2 viewer seam)
-- [ ] UI.6 Contextual editing toolbar (selection-driven primary toolbar, overflow, expandable panel)
+- [x] UI.6 Contextual editing toolbar (selection-driven primary toolbar, overflow, expandable properties panel; existing text/table/image/equation operations only)
 - [ ] UI.7 BottomSheet and dialog cleanup across production screens
 - [ ] UI.8 Import and extraction UI (source selection, configuration, progress/status)
 - [ ] UI.9 Extraction review UI wiring into the document workspace
@@ -104,4 +104,4 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17, 
 - [ ] UI.11 Settings reorganization (incremental categories backed by real settings)
 - [ ] UI.12 Localization and accessibility review
 
-Phase 5 is complete through P5.10 (ADR-0049 through ADR-0058), P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060) and UI.1 theme/shared component foundation, UI.2 main navigation redesign, UI.3 Home screen cleanup, UI.4 Documents screen redesign and UI.5 unified document editor workspace shell are complete. Recommended next redesign implementation task: UI.6 (contextual editing toolbar); next original roadmap task: P6.3 (backup and restore).
+Phase 5 is complete through P5.10 (ADR-0049 through ADR-0058), P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060) and UI.1 theme/shared component foundation, UI.2 main navigation redesign, UI.3 Home screen cleanup, UI.4 Documents screen redesign, UI.5 unified document editor workspace shell and UI.6 contextual editing toolbar are complete. Recommended next redesign implementation task: UI.7 (BottomSheet and dialog cleanup); next original roadmap task: P6.3 (backup and restore).

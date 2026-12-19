@@ -22,6 +22,17 @@
     <string name="workspace_text_preview_empty">No text content.</string>
     <string name="workspace_table_preview">%1$d rows × %2$d columns</string>
     <string name="workspace_image_preview_empty">No image description.</string>
+    <string name="workspace_toolbar_label_text">Text formatting</string>
+    <string name="workspace_toolbar_label_table">Table actions</string>
+    <string name="workspace_toolbar_label_image">Image and figure actions</string>
+    <string name="workspace_toolbar_label_equation">Equation actions</string>
+    <string name="workspace_toolbar_more">More</string>
+    <string name="workspace_toolbar_show_properties">Properties</string>
+    <string name="workspace_toolbar_hide_properties">Hide properties</string>
+    <string name="workspace_toolbar_group_rows">Rows</string>
+    <string name="workspace_toolbar_group_columns">Columns</string>
+    <string name="workspace_toolbar_select_text_reason">Select text to format</string>
+    <string name="workspace_toolbar_nothing_to_clear">Nothing to clear</string>
     <string name="dashboard_headline">Your local workspace</string>
     <string name="dashboard_description">Import a PDF, Word, PowerPoint, image or text file. Files stay in private app storage and the original is never changed.</string>
     <string name="dashboard_import_action">Import a document</string>

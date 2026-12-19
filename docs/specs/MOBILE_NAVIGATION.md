@@ -38,13 +38,20 @@
   `WorkspaceSelection` expands one block; Back clears selection first and then
   exits the workspace to the library. State is process-local and resets when
   the process ends; no real document loading or P3.9 autosave hosting exists.
+- **Contextual toolbar (UI.6, 2026-12-19):** the nested sample workspace now
+  renders one selection-driven `WorkspaceContextualToolbar` for its text,
+  table, image/figure and equation blocks (primary action row, overflow
+  `DropdownMenu`, expandable properties panel; hidden without selection). No
+  new primary destination or content tab was added; shape/chart/page contexts
+  remain unwired.
 - **Post-audit status (P3.6):** an in-memory equation editor model and a
   reusable `EquationEditorRoute/Screen` exist; UI.5 hosts it as a sample
-  content block and it is not a primary destination (ADR-0045). UI.6 will add
-  the contextual toolbar.
+  content block and it is not a primary destination (ADR-0045). UI.6 exposes
+  its existing undo/redo/load-sample/clear actions through the workspace
+  contextual toolbar; no formula parser or renderer exists.
 - Implementation tasks: UI.2 (primary navigation), UI.5 (editor workspace,
-  complete), UI.6 (contextual toolbar), UI.9 (review wiring). See
-  `docs/specs/UI_REDESIGN_PLAN.md`.
+  complete), UI.6 (contextual toolbar, complete), UI.7 (dialog/sheet cleanup,
+  next), UI.9 (review wiring). See `docs/specs/UI_REDESIGN_PLAN.md`.
 
 ## Principles
 
@@ -109,7 +116,7 @@ tab just to reach four labels.
 | Text editor | Document workspace > Editor | Inline canvas with selection-aware contextual toolbar |
 | Table editor | Document workspace > Editor | In-canvas table selection with contextual toolbar and expandable properties; complex table structure corrections may use a panel/screen |
 | Figure/image editor | Document workspace > Editor | In-canvas object selection with contextual toolbar; crop/fit/rotation controls expand as needed |
-| Equation editor | Document workspace > Editor | Content object inside the document; P3.6 in-memory text-only editor is hosted as a workspace sample block (UI.5); contextual toolbar in UI.6 |
+| Equation editor | Document workspace > Editor | Content object inside the document; P3.6 in-memory text-only editor is hosted as a workspace sample block (UI.5) with undo/redo/load sample/clear in the UI.6 contextual toolbar; no formula renderer or symbol controls yet |
 | Shapes/diagrams, charts | Document workspace > Editor | Content objects planned in the same workspace; P3.7/P3.8 reusable screens remain unwired and are not hosted by UI.5 |
 | Page layout, headers/footers | Document workspace > Editor | Page selection or page-navigator entry; complex page setup uses an expandable panel or dedicated screen |
 | Projects | Projects destination; create/rename/delete dialogs | List/detail pattern; project filters stay in Projects |

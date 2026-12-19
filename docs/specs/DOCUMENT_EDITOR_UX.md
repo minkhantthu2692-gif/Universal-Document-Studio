@@ -2,10 +2,11 @@
 
 ## Status
 
-- **Target architecture designed; UI.5 now implements the nested sample
-  workspace shell, while document loading, persistence and the contextual
-  toolbar remain pending.**
-- **As implemented (2026-12-19, UI.5):**
+- **Target architecture designed; UI.5 implements the nested sample workspace
+  shell and UI.6 implements its selection-driven contextual toolbar, while
+  document loading, persistence and extraction/review/export routes remain
+  pending.**
+- **As implemented (2026-12-19, UI.5-UI.6):**
   - `ui.workspace.DocumentWorkspaceScreen` is reachable through the nested
     `DocumentsRoute.Workspace` under Documents. The shell still owns the single
     top bar; inside the workspace it shows Back, `Sample document`, an honest
@@ -23,6 +24,17 @@
     `DocumentWorkspaceState` is remembered in `StudioApp`; edits and selection
     survive destination switches in the process but reset when the process
     ends. The UI states that nothing is saved.
+  - UI.6 adds one selection-driven `WorkspaceContextualToolbar` docked in
+    `DocumentWorkspaceContent` above the canvas and IME/safe-area padding. It
+    is hidden without selection and derives a compact scrollable primary row, a
+    short overflow `DropdownMenu` and an inline expandable properties panel
+    from pure JVM-tested `WorkspaceToolbarModel`/`WorkspaceToolbarCapabilities`
+    for text, table, image/figure and equation selections only. Workspace
+    content wrappers receive `showInlineActions = false` to remove duplicate
+    inline rows; direct reusable editor screens retain them. Expansion resets
+    on content-type change and disabled controls expose reasons where defined.
+    No planned formatting, formula/symbol, shape/chart/page or persistence
+    controls were added.
   - P3.7 shapes/diagrams and P3.8 charts keep their in-memory models,
     Document IR mapping, model-drawn previews and unwired reusable screens;
     UI.5 does not host them yet. P3.6 still has no formula parser or renderer
@@ -41,9 +53,10 @@
     state and navigation Back behavior; Compose instrumentation is compiled
     but not device-run.
   - P2.15 review remains a standalone unwired route.
-- The contextual toolbar (UI.6), source extraction/review/export routes and
-  real document loading remain future work; each expanded workspace block still
-  shows its own inline controls until UI.6 derives one selection-aware toolbar.
+- Source extraction/review/export routes, real document loading and
+  dialog/sheet cleanup (UI.7) remain future work. The workspace sample blocks
+  now use the shared selection-aware contextual toolbar (UI.6) rather than
+  duplicate inline action rows.
 
 ## Core decision
 
@@ -82,10 +95,10 @@ Document workspace (nested under Documents)
 
 | Content type | Current implementation | Target in unified workspace | Planned task / notes |
 |---|---|---|---|
-| Text | In-memory model, bold/italic, undo/redo; inline workspace sample block (UI.5) | Inline text editing inside the workspace; selection-aware formatting; Myanmar cluster-safe spans and IME-safe selection | P3.3 exists and is hosted as a sample; document loading and richness gaps remain. Underline, font family/size, color, alignment, spacing, lists, indentation and styles are **not** implemented yet; do not display fake controls |
-| Table | In-memory model, cell text, header, spans, row/column operations; inline workspace sample block (UI.5) | Table as an in-canvas object; selection of table/cell/row/column drives contextual actions and properties panel | P3.4 exists and is hosted as a sample; cell formatting, borders, alignment, table properties and complex split/merge editing are not implemented yet |
-| Image / figure | In-memory model, metadata, fit, rotation, asset chooser, placeholder preview; inline workspace sample block (UI.5) | In-canvas image/figure object with real asset preview and selection handles | P3.5 exists and is hosted as a sample; crop, resize, positioning, wrapping, replacement preview and bounds editing are not implemented yet |
-| Equation | In-memory LaTeX/MathML/plain-text editor, bounded undo/redo, text-only preview, source metadata retention; inline workspace sample block (UI.5) | Equation content object with editor for symbols/structure and preview | P3.6 model/screen is hosted as a sample; no parser, formula renderer, symbol palette, structural editing or contextual toolbar yet; no fake formula control |
+| Text | In-memory model, bold/italic, undo/redo; workspace sample block with UI.6 toolbar (Bold/Italic primary; undo/redo/load sample/clear overflow) | Inline text editing inside the workspace; selection-aware formatting; Myanmar cluster-safe spans and IME-safe selection | P3.3 exists and is hosted as a sample; document loading and richness gaps remain. Underline, font family/size, color, alignment, spacing, lists, indentation and styles are **not** implemented yet; do not display fake controls |
+| Table | In-memory model, cell text, header, spans, row/column operations; workspace sample block with UI.6 toolbar (Header/Set span/Split primary; row/column groups in properties panel; undo/redo/load sample overflow) | Table as an in-canvas object; selection of table/cell/row/column drives contextual actions and properties panel | P3.4 exists and is hosted as a sample; cell formatting, borders, alignment, table properties and complex split/merge editing are not implemented yet |
+| Image / figure | In-memory model, metadata, fit, rotation, asset chooser, placeholder preview; workspace sample block with UI.6 toolbar (rotate left/right/reset primary; fit/rotation in properties panel; asset/sample/undo overflow) | In-canvas image/figure object with real asset preview and selection handles | P3.5 exists and is hosted as a sample; crop, resize, positioning, wrapping, replacement preview and bounds editing are not implemented yet |
+| Equation | In-memory LaTeX/MathML/plain-text editor, bounded undo/redo, text-only preview, source metadata retention; workspace sample block with UI.6 toolbar (undo/redo/load sample primary; empty-disabled clear overflow) | Equation content object with editor for symbols/structure and preview | P3.6 model/screen is hosted as a sample; no parser, formula renderer, symbol palette or structural editing yet; no fake formula control |
 | Shapes / diagrams | In-memory shape/connector/group model, bounds/fill/stroke/stroke width/rotation/layer edits, validated endpoints and group children, bounded undo/redo, model-drawn Canvas preview, unwired reusable screen | In-canvas vector object insertion/selection/formatting/grouping | P3.7 model/screen exists (not hosted by UI.5); unified workspace host, gestures, insertion/deletion, multi-select, group-editing UI and path rendering remain planned |
 | Charts | In-memory chart model (kind, title, categories, series names/units/values), bounded undo/redo, model-drawn bar/line/pie/scatter/area preview, unwired reusable data-editing screen | Data-driven chart object with embedded chart data editing | P3.8 model/screen exists (not hosted by UI.5); unified workspace host, legend/formatting, data labels, spreadsheet/CSV import and on-device rendering remain planned |
 | Page layout | None | Page size, margins, orientation, background, headers/footers | Future task; complex setup uses a dedicated screen/expandable panel |
@@ -96,9 +109,12 @@ Document workspace (nested under Documents)
 - Keep one explicit selection state per workspace: no selection, text
   range/cursor, table/cell range, or a single object (image, equation, shape,
   chart) or page. UI.5 implements `WorkspaceSelection` (`None`, `Text`,
-  `TableCell`, `Image`, `Equation`) and expands the matching inline block.
+  `TableCell`, `Image`, `Equation`) and expands the matching inline block;
+  UI.6 derives the single contextual toolbar from that selection and closes
+  expansion state when the selection type changes.
 - The selection drives one contextual toolbar at a time. Do not show text,
-  table, image and page controls simultaneously.
+  table, image and page controls simultaneously. The toolbar is hidden for
+  `WorkspaceSelection.None`.
 - The selected content has visible, non-color-only feedback (selection frame,
   handles, cell highlight, page indicator) and accessible state descriptions.
 - Tapping outside the selection clears it or selects the containing page/block,
@@ -118,11 +134,13 @@ Document workspace (nested under Documents)
 - Keep formatting runs separate from raw text and preserve Document IR
   metadata on write-back. Text roles (paragraph, heading, header, footer,
   footnote) map to IR text payloads where the model supports them.
-- Show only implemented inline controls. Current bold/italic controls must
-  reflect the selection's actual style state; future formatting controls are
-  added only with the corresponding model and tests.
-- Keyboard avoidance uses IME insets; the contextual toolbar stays above the
-  keyboard without obscuring the caret or selection handles.
+- Show only implemented controls. Current bold/italic toolbar toggles must
+  reflect the selection's actual style state and remain disabled with a
+  selection reason without a range; future formatting controls are added only
+  with the corresponding model and tests.
+- Keyboard avoidance uses IME insets; UI.6 applies `imePadding` to the workspace
+  root so the docked toolbar stays above the keyboard without obscuring the
+  caret or selection handles (device IME behavior remains unverified).
 
 ## Table, image, equation, chart, shape and page editing
 
@@ -204,17 +222,20 @@ Document workspace (nested under Documents)
 - Virtualize content and previews, bound bitmap caches, cancel async work when
   leaving the workspace, and never block the main thread.
 
-## Acceptance criteria (UI.5 complete; UI.6 pending)
+## Acceptance criteria (UI.5 and UI.6 complete; remaining work pending)
 
 - The shell exposes one document workspace nested under Documents; existing
   sample editors for text/table/image/equation are reachable there with
   honest labels and are not top-level tabs (UI.5 complete).
 - One contextual toolbar derives from selection; only implemented actions are
-  shown; text/table/image contexts match the current models (UI.6 pending;
-  inline editor controls remain in UI.5).
+  shown; text/table/image/equation contexts match the current models and the
+  toolbar is hidden without selection (UI.6 complete; no shape/chart/page
+  contexts yet).
 - Back, state restoration, English/Myanmar resources, TalkBack labels,
   screenshot previews and focused JVM state/toolbar-selection tests cover the
-  new behavior (UI.5 state/Back/viewer and previews complete; toolbar
-  coverage belongs to UI.6; device accessibility remains unverified).
+  new behavior (UI.5 state/Back/viewer and previews complete; UI.6 adds 19
+  focused toolbar tests, 7 compiled Compose tests and 8 workspace previews;
+  overflow popup is not captured by host layoutlib; device accessibility and
+  IME behavior remain unverified).
 - No persistence, crop/decoding or unimplemented formatting is claimed until
-  its own task provides it.
+  its own task provides it; dialog/sheet cleanup remains UI.7.

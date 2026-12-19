@@ -22,6 +22,17 @@
     <string name="workspace_text_preview_empty">စာသား အကြောင်းအရာ မရှိပါ။</string>
     <string name="workspace_table_preview">အတန်း %1$d × ကော်လံ %2$d</string>
     <string name="workspace_image_preview_empty">ပုံ ဖော်ပြချက် မရှိပါ။</string>
+    <string name="workspace_toolbar_label_text">စာသား ဖော်မတ်ခြင်း</string>
+    <string name="workspace_toolbar_label_table">ဇယား လုပ်ဆောင်ချက်များ</string>
+    <string name="workspace_toolbar_label_image">ပုံနှင့် သရုပ်ဖော် လုပ်ဆောင်ချက်များ</string>
+    <string name="workspace_toolbar_label_equation">ညီမျှခြင်း လုပ်ဆောင်ချက်များ</string>
+    <string name="workspace_toolbar_more">နောက်ထပ်</string>
+    <string name="workspace_toolbar_show_properties">ဂုဏ်သတ္တိများ</string>
+    <string name="workspace_toolbar_hide_properties">ဂုဏ်သတ္တိများ ဖျောက်ရန်</string>
+    <string name="workspace_toolbar_group_rows">အတန်းများ</string>
+    <string name="workspace_toolbar_group_columns">ကော်လံများ</string>
+    <string name="workspace_toolbar_select_text_reason">ဖော်မတ်ရန် စာသားကို ရွေးပါ</string>
+    <string name="workspace_toolbar_nothing_to_clear">ရှင်းလင်းရန် မရှိပါ</string>
     <string name="dashboard_headline">သင့်ဒေသတွင်း အလုပ်ခွင်</string>
     <string name="dashboard_description">PDF၊ Word၊ PowerPoint၊ ပုံ သို့မဟုတ် စာသားဖိုင် တင်သွင်းပါ။ ဖိုင်များကို ကိုယ်ပိုင်အက်ပ်သိုလှောင်ခန်းတွင် ထားရှိပြီး မူရင်းဖိုင်ကို မပြောင်းလဲပါ။</string>
     <string name="dashboard_import_action">စာတမ်း တင်သွင်းရန်</string>

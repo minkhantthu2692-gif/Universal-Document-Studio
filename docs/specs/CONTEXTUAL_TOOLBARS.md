@@ -2,20 +2,31 @@
 
 ## Status
 
-- **Target interaction model designed; not implemented as a shared toolbar.**
-- **As implemented through UI.5 (2026-12-19):** the nested Documents sample
-  workspace now has one explicit `WorkspaceSelection` (`None`, `Text`,
-  `TableCell`, `Image`, `Equation`) and expands exactly one content block, but
-  each P3.3-P3.6 editor still renders its own inline rows of
-  `FilterChip`/`TextButton` controls inside that block. There is no shared
-  contextual toolbar surface, overflow or expandable properties panel yet. The
-  P3.7 shape/diagram and P3.8 chart screens remain unwired reusable routes with
-  inline controls and are not hosted in the sample workspace. The P2.15 review
-  screen uses its own filters and field editors.
-- Implementation task: UI.6 (next; workspace shell UI.5 complete). Future
-  content types (shapes, charts, page) plug in as their routes/models are
-  hosted. The P3.6 equation screen is hosted as a sample block but has no
-  formula renderer or parser.
+- **As implemented through UI.6 (2026-12-19):** the nested Documents sample
+  workspace has one explicit `WorkspaceSelection` (`None`, `Text`, `TableCell`,
+  `Image`, `Equation`) and one selection-driven
+  `ui.workspace.WorkspaceContextualToolbar` docked in the workspace above the
+  canvas/bottom safe area and IME insets. It hides when nothing is selected and
+  renders a compact horizontally scrollable primary row, a short
+  `DropdownMenu` overflow and an inline expandable properties panel for the
+  current selection type only. `deriveWorkspaceToolbar` and
+  `WorkspaceToolbarCapabilities` are pure JVM-tested functions; actions dispatch
+  through `DocumentWorkspaceState` to the existing P3.3-P3.6 models and their
+  bounded histories. Expansion state is keyed by content type and resets when
+  the selected type changes.
+- The workspace-embedded editor content wrappers receive
+  `showInlineActions = false`, so their duplicate inline rows are not composed;
+  direct reusable editor screens without a workspace keep their inline rows.
+  Table span and image asset chooser dialogs are opened from the toolbar as
+  short `AlertDialog`s, not as extra toolbar layers.
+- P3.7 shape/diagram and P3.8 chart screens remain unwired reusable routes with
+  inline controls and are not hosted in the sample workspace; they have no
+  toolbar contexts yet. The P2.15 review screen uses its own filters and field
+  editors. The P3.6 equation block is hosted but still has no formula parser,
+  renderer or symbol/structure controls.
+- Implementation task: UI.6 complete. Next UI task is UI.7 (BottomSheet and
+  dialog cleanup); future content types (shapes, charts, page) plug into the
+  toolbar contract as their routes/models are hosted and expose capabilities.
 
 ## Goals
 
@@ -71,33 +82,40 @@ controls before their model exists.
 
 | Selection | Present in the model now | Primary toolbar (implemented) | Overflow / secondary (implemented) | Planned (not yet implemented) |
 |---|---|---|---|---|
-| Text range / cursor | Bold, italic, undo/redo, sample load/clear (P3.3) | Bold, italic, overflow | Bounded undo/redo; expand for future formatting | Underline, font family/size, color, alignment, paragraph spacing, lists, indentation, text styles, clear formatting |
-| Table cell/row/column/table | Text edit, header toggle, adjacent span toggle/split, row/column insert/delete (P3.4) | Header, span/split, add row/column | Insert/delete row/column, undo/redo; expand for table properties | Cell formatting, borders, alignment, table properties, complex split/merge |
-| Image / figure | Alt text/title/caption editing, fit, rotation, asset assignment (P3.5) | Fit, rotate/reset, overflow | Alt/title/caption, asset chooser, undo/redo; expand for properties | Crop, resize, position, text wrapping, replace with real preview |
-| Equation | LaTeX/MathML/plain-text editing, undo/redo, load sample/clear (P3.6); hosted as a UI.5 workspace sample block | None yet (inline actions remain inside the expanded block) | None yet | Formula rendering, symbol palette, structural editing, syntax validation, contextual toolbar integration (UI.6, future parser/renderer) |
+| Text range / cursor | Bold, italic, undo/redo, sample load/clear (P3.3) | Bold and Italic toggles (disabled with selection-reason semantics without a range), More | Undo/redo, load sample, clear; no expandable panel | Underline, font family/size, color, alignment, paragraph spacing, lists, indentation, text styles, clear formatting |
+| Table cell/row/column/table | Text edit, header toggle, adjacent span toggle/split, row/column insert/delete (P3.4) | Header toggle, Set span, Split, More, Properties | Overflow: undo/redo, load sample. Properties panel groups Rows (row above/below/delete) and Columns (column left/right/delete) | Cell formatting, borders, alignment, table properties, complex split/merge |
+| Image / figure | Alt text/title/caption editing, fit, rotation, asset assignment (P3.5) | Rotate left, Rotate right, Reset rotation, More, Properties | Overflow: undo/redo, choose asset, load image sample, load figure sample. Properties panel: rotation slider; fit chips for `IMAGE` only; unknown-fit note when fit is unknown | Alt/title/caption fields remain in the expanded content block; crop, resize, position, text wrapping, real asset preview |
+| Equation | LaTeX/MathML/plain-text editing, undo/redo, load sample/clear (P3.6); hosted as a UI.5 workspace sample block | Undo, Redo, Load sample | Overflow: Clear (disabled with reason when empty); no expandable panel | Formula rendering, symbol palette, structural editing, syntax validation, future parser/renderer |
 | Shape / diagram | Shape/connector/group model with bounds, fill/stroke/stroke width, rotation, layer order, validated endpoints and group children, undo/redo (P3.7) | None yet (unwired screen has inline property controls) | None yet (inline controls cover implemented edits) | Contextual toolbar derivation, object insert/delete, gestures, multi-select and group-editing UI; path-data rendering |
 | Chart | Chart kind, title, categories, series names/units/values, add/remove category and series, undo/redo (P3.8) | None yet (unwired screen has inline data controls) | None yet (inline controls cover implemented edits) | Contextual toolbar derivation, selection/workspace integration, legends, colours, data labels, formatting and spreadsheet/CSV import |
-| Page / no selection | Document-level sample actions only | Document actions (undo/redo/etc.) when real | Page navigator | Page size, margins, orientation, background, headers/footers |
+| Page / no selection | Document-level sample actions only | No toolbar (hidden for `None`) | None yet | Document actions when real, page navigator, page size, margins, orientation, background, headers/footers |
 
-Note: Undo/redo belongs to the document/workspace context, not duplicated
-inside every content toolbar once UI.6 hosts the shared toolbar. P3.9 provides
-the shared `CommandHistory` engine, but the UI.5 workspace still hosts separate
-in-memory histories inside each inline block; moving/removing those duplicates
-is UI.6 work, and autosave is still not wired.
+Note: P3.9 provides the shared `CommandHistory` engine, but the sample workspace
+still hosts separate in-memory histories inside each content state holder.
+UI.6 routes each contextual action to the matching holder and keeps undo/redo
+out of the primary text/table/image row (text/table/image undo/redo live in
+overflow; equation currently exposes undo/redo as primary actions). Unifying
+these histories into a document-level command stack and wiring autosave remain
+future work.
 
-## Placement of existing sample controls
+## Placement of existing sample controls (UI.6 implementation)
 
-When UI.6 migrates the existing inline controls into the shared toolbar:
-
-- Keep the current capabilities and their test coverage; do not drop row/column
-  operations, span toggling, rotation, fit or asset chooser.
-- Selection state must be explicit so the toolbar can be derived rather than
-  hardcoded per screen. For table/cell operations, the selected cell/row/column
-  level determines available actions.
-- Actions call through model intents/state holders; screens do not mutate domain
-  models directly or compute persistence.
-- In-memory sample indication and bounded history remain visible until the
-  workspace hosts the P3.9 autosave session and document loading exists.
+- Existing capabilities and test coverage were preserved: table row/column
+  operations, span toggling/splitting, image rotation/fit, asset chooser and
+  all sample/clear/undo/redo commands remain reachable from the toolbar,
+  overflow or expandable panel. Text/table/image/equation content blocks no
+  longer render duplicate inline action rows inside the workspace.
+- Selection state is explicit: `DocumentWorkspaceState.toolbarCapabilities()`
+  reads the current selection and model state (text range/style, table anchor
+  and header, image kind/fit/assets, equation emptiness, history availability)
+  and `deriveWorkspaceToolbar` maps it to primary/overflow/panel items.
+- Actions call through `DocumentWorkspaceState.performToolbarAction`, which
+  dispatches only to the current content type and ignores stale cross-type
+  actions; Table Set span and Image Choose asset open the existing short
+  dialogs from `DocumentWorkspaceScreen`. Unknown-image-fit and empty-equation
+  clear are reflected in the model/panel rather than fabricated controls.
+- In-memory sample indication and bounded per-editor history remain visible;
+  no persistence or P3.9 autosave session is hosted yet.
 
 ## Behaviour and edge cases
 
@@ -128,10 +146,22 @@ When UI.6 migrates the existing inline controls into the shared toolbar:
 ## Testing checklist
 
 - JVM tests for pure selection-to-toolbar availability derivation and model
-  commands, including Myanmar cluster selections and table/image contexts.
-- Compose UI/screenshot previews for no selection, text selection, table cell
-  selection, image selection, overflow expanded and secondary panel; light,
-  dark, expressive shape and large-text previews where practical.
+  commands, including Myanmar cluster selections and table/image contexts:
+  `WorkspaceToolbarModelTest` (19 tests) covers all four contexts, disabled
+  reasons, initial selection sync, command mutation/history and stale-action
+  rejection; `WorkspaceStateTest` covers workspace state/selection behavior.
+- Compose UI/screenshot coverage: compiled `DocumentWorkspaceScreenTest` (7
+  tests) covers hidden toolbar/inline suppression, table primary and panel
+  toggles, overflow dispatch/dismiss, image panel/asset dialog and table span
+  dialog; `WorkspaceScreenshotTest` has 8 host previews (no selection, text,
+  table panel, image panel, equation, dark image panel, expressive-shape table
+  panel, 1.3x large-text image panel). The overflow-expanded host preview is
+  omitted because layoutlib does not capture `DropdownMenu` popup content;
+  overflow behavior is covered by the compiled Compose test instead.
 - Instrumented/device verification of IME insets, TalkBack labels, focus order
-  and Back dismissal; report honestly when no device/emulator is available.
+  and Back dismissal: not executed in UI.6 because no device/emulator is
+  attached; compiled tests only. Report honestly when no device/emulator is
+  available.
 - Tests must not assert controls for planned capabilities that are not built.
+  UI.6 does not add shape/chart/page toolbar contexts or formula/symbol
+  controls.

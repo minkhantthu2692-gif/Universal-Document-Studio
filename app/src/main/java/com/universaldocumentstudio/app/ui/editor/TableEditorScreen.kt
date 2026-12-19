@@ -318,6 +318,7 @@ internal fun TableEditorContent(
     onRedo: () -> Unit,
     onLoadSample: () -> Unit,
     modifier: Modifier = Modifier,
+    showInlineActions: Boolean = true,
 ) {
     val selectedCell = table.anchorAt(selectedRow, selectedColumn)
     val hasSelection = selectedCell != null
@@ -350,101 +351,103 @@ internal fun TableEditorContent(
                 modifier = Modifier.testTag(TableEditorTestTags.ERROR),
             )
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
-            FilterChip(
-                selected = selectedIsHeader,
-                onClick = { onToggleHeader(!selectedIsHeader) },
-                enabled = hasSelection,
-                label = { Text(stringResource(R.string.table_editor_header_row)) },
-                modifier = Modifier.testTag(TableEditorTestTags.HEADER),
-            )
-            TextButton(
-                onClick = { showSpanDialog = true },
-                enabled = hasSelection,
-                modifier = Modifier.testTag(TableEditorTestTags.SPAN),
-            ) {
-                Text(stringResource(R.string.table_editor_span))
+        if (showInlineActions) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
+                FilterChip(
+                    selected = selectedIsHeader,
+                    onClick = { onToggleHeader(!selectedIsHeader) },
+                    enabled = hasSelection,
+                    label = { Text(stringResource(R.string.table_editor_header_row)) },
+                    modifier = Modifier.testTag(TableEditorTestTags.HEADER),
+                )
+                TextButton(
+                    onClick = { showSpanDialog = true },
+                    enabled = hasSelection,
+                    modifier = Modifier.testTag(TableEditorTestTags.SPAN),
+                ) {
+                    Text(stringResource(R.string.table_editor_span))
+                }
+                TextButton(
+                    onClick = onSplit,
+                    enabled = hasSelection,
+                    modifier = Modifier.testTag(TableEditorTestTags.SPLIT),
+                ) {
+                    Text(stringResource(R.string.table_editor_split))
+                }
             }
-            TextButton(
-                onClick = onSplit,
-                enabled = hasSelection,
-                modifier = Modifier.testTag(TableEditorTestTags.SPLIT),
-            ) {
-                Text(stringResource(R.string.table_editor_split))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
+                TextButton(
+                    onClick = onInsertRowAbove,
+                    enabled = hasSelection,
+                    modifier = Modifier.testTag(TableEditorTestTags.ROW_ABOVE),
+                ) {
+                    Text(stringResource(R.string.table_editor_row_above))
+                }
+                TextButton(
+                    onClick = onInsertRowBelow,
+                    enabled = hasSelection,
+                    modifier = Modifier.testTag(TableEditorTestTags.ROW_BELOW),
+                ) {
+                    Text(stringResource(R.string.table_editor_row_below))
+                }
+                TextButton(
+                    onClick = onDeleteRow,
+                    enabled = hasSelection,
+                    modifier = Modifier.testTag(TableEditorTestTags.DELETE_ROW),
+                ) {
+                    Text(stringResource(R.string.table_editor_delete_row))
+                }
             }
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
-            TextButton(
-                onClick = onInsertRowAbove,
-                enabled = hasSelection,
-                modifier = Modifier.testTag(TableEditorTestTags.ROW_ABOVE),
-            ) {
-                Text(stringResource(R.string.table_editor_row_above))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
+                TextButton(
+                    onClick = onInsertColumnLeft,
+                    enabled = hasSelection,
+                    modifier = Modifier.testTag(TableEditorTestTags.COLUMN_LEFT),
+                ) {
+                    Text(stringResource(R.string.table_editor_column_left))
+                }
+                TextButton(
+                    onClick = onInsertColumnRight,
+                    enabled = hasSelection,
+                    modifier = Modifier.testTag(TableEditorTestTags.COLUMN_RIGHT),
+                ) {
+                    Text(stringResource(R.string.table_editor_column_right))
+                }
+                TextButton(
+                    onClick = onDeleteColumn,
+                    enabled = hasSelection,
+                    modifier = Modifier.testTag(TableEditorTestTags.DELETE_COLUMN),
+                ) {
+                    Text(stringResource(R.string.table_editor_delete_column))
+                }
             }
-            TextButton(
-                onClick = onInsertRowBelow,
-                enabled = hasSelection,
-                modifier = Modifier.testTag(TableEditorTestTags.ROW_BELOW),
-            ) {
-                Text(stringResource(R.string.table_editor_row_below))
-            }
-            TextButton(
-                onClick = onDeleteRow,
-                enabled = hasSelection,
-                modifier = Modifier.testTag(TableEditorTestTags.DELETE_ROW),
-            ) {
-                Text(stringResource(R.string.table_editor_delete_row))
-            }
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
-            TextButton(
-                onClick = onInsertColumnLeft,
-                enabled = hasSelection,
-                modifier = Modifier.testTag(TableEditorTestTags.COLUMN_LEFT),
-            ) {
-                Text(stringResource(R.string.table_editor_column_left))
-            }
-            TextButton(
-                onClick = onInsertColumnRight,
-                enabled = hasSelection,
-                modifier = Modifier.testTag(TableEditorTestTags.COLUMN_RIGHT),
-            ) {
-                Text(stringResource(R.string.table_editor_column_right))
-            }
-            TextButton(
-                onClick = onDeleteColumn,
-                enabled = hasSelection,
-                modifier = Modifier.testTag(TableEditorTestTags.DELETE_COLUMN),
-            ) {
-                Text(stringResource(R.string.table_editor_delete_column))
-            }
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
-            TextButton(
-                onClick = onUndo,
-                enabled = canUndo,
-                modifier = Modifier.testTag(TableEditorTestTags.UNDO),
-            ) {
-                Text(stringResource(R.string.editor_undo))
-            }
-            TextButton(
-                onClick = onRedo,
-                enabled = canRedo,
-                modifier = Modifier.testTag(TableEditorTestTags.REDO),
-            ) {
-                Text(stringResource(R.string.editor_redo))
-            }
-            TextButton(
-                onClick = onLoadSample,
-                modifier = Modifier.testTag(TableEditorTestTags.LOAD_SAMPLE),
-            ) {
-                Text(stringResource(R.string.editor_load_sample))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
+                TextButton(
+                    onClick = onUndo,
+                    enabled = canUndo,
+                    modifier = Modifier.testTag(TableEditorTestTags.UNDO),
+                ) {
+                    Text(stringResource(R.string.editor_undo))
+                }
+                TextButton(
+                    onClick = onRedo,
+                    enabled = canRedo,
+                    modifier = Modifier.testTag(TableEditorTestTags.REDO),
+                ) {
+                    Text(stringResource(R.string.editor_redo))
+                }
+                TextButton(
+                    onClick = onLoadSample,
+                    modifier = Modifier.testTag(TableEditorTestTags.LOAD_SAMPLE),
+                ) {
+                    Text(stringResource(R.string.editor_load_sample))
+                }
             }
         }
     }
 
     if (showSpanDialog && selectedCell != null) {
-        SpanDialog(
+        TableSpanDialog(
             initialRowSpan = selectedCell.rowSpan,
             initialColumnSpan = selectedCell.columnSpan,
             onDismiss = { showSpanDialog = false },
@@ -540,7 +543,7 @@ private fun TableGrid(
 }
 
 @Composable
-private fun SpanDialog(
+internal fun TableSpanDialog(
     initialRowSpan: Int,
     initialColumnSpan: Int,
     onDismiss: () -> Unit,

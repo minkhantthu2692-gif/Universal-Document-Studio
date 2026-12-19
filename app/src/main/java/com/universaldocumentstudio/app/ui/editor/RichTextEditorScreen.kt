@@ -180,6 +180,7 @@ internal fun RichTextEditorContent(
     onLoadSample: () -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
+    showInlineActions: Boolean = true,
 ) {
     val display = remember(document) { document.toAnnotatedString() }
     val styleAtCaret = document.styleAt(value.selection.start)
@@ -207,32 +208,34 @@ internal fun RichTextEditorContent(
                 keyboardType = KeyboardType.Text,
             ),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
-            FilterChip(
-                selected = styleAtCaret.bold,
-                onClick = { onToggle(StyleProperty.BOLD) },
-                label = { Text(stringResource(R.string.editor_bold), fontWeight = FontWeight.Bold) },
-                modifier = Modifier.testTag(RichTextEditorTestTags.BOLD),
-            )
-            FilterChip(
-                selected = styleAtCaret.italic,
-                onClick = { onToggle(StyleProperty.ITALIC) },
-                label = { Text(stringResource(R.string.editor_italic), fontStyle = FontStyle.Italic) },
-                modifier = Modifier.testTag(RichTextEditorTestTags.ITALIC),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
-            TextButton(onClick = onUndo, enabled = canUndo, modifier = Modifier.testTag(RichTextEditorTestTags.UNDO)) {
-                Text(stringResource(R.string.editor_undo))
+        if (showInlineActions) {
+            Row(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
+                FilterChip(
+                    selected = styleAtCaret.bold,
+                    onClick = { onToggle(StyleProperty.BOLD) },
+                    label = { Text(stringResource(R.string.editor_bold), fontWeight = FontWeight.Bold) },
+                    modifier = Modifier.testTag(RichTextEditorTestTags.BOLD),
+                )
+                FilterChip(
+                    selected = styleAtCaret.italic,
+                    onClick = { onToggle(StyleProperty.ITALIC) },
+                    label = { Text(stringResource(R.string.editor_italic), fontStyle = FontStyle.Italic) },
+                    modifier = Modifier.testTag(RichTextEditorTestTags.ITALIC),
+                )
             }
-            TextButton(onClick = onRedo, enabled = canRedo, modifier = Modifier.testTag(RichTextEditorTestTags.REDO)) {
-                Text(stringResource(R.string.editor_redo))
-            }
-            TextButton(onClick = onLoadSample, modifier = Modifier.testTag(RichTextEditorTestTags.LOAD_SAMPLE)) {
-                Text(stringResource(R.string.editor_load_sample))
-            }
-            TextButton(onClick = onClear, modifier = Modifier.testTag(RichTextEditorTestTags.CLEAR)) {
-                Text(stringResource(R.string.editor_clear))
+            Row(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
+                TextButton(onClick = onUndo, enabled = canUndo, modifier = Modifier.testTag(RichTextEditorTestTags.UNDO)) {
+                    Text(stringResource(R.string.editor_undo))
+                }
+                TextButton(onClick = onRedo, enabled = canRedo, modifier = Modifier.testTag(RichTextEditorTestTags.REDO)) {
+                    Text(stringResource(R.string.editor_redo))
+                }
+                TextButton(onClick = onLoadSample, modifier = Modifier.testTag(RichTextEditorTestTags.LOAD_SAMPLE)) {
+                    Text(stringResource(R.string.editor_load_sample))
+                }
+                TextButton(onClick = onClear, modifier = Modifier.testTag(RichTextEditorTestTags.CLEAR)) {
+                    Text(stringResource(R.string.editor_clear))
+                }
             }
         }
     }

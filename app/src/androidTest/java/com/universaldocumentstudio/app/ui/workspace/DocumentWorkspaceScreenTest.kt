@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -36,6 +38,7 @@ class DocumentWorkspaceScreenTest {
 
         composeRule.onAllNodesWithTag(RichTextEditorTestTags.EDITOR).assertCountEquals(0)
         composeRule.onAllNodesWithTag(WorkspaceTestTags.CLEAR_SELECTION).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(WorkspaceToolbarTestTags.SURFACE).assertCountEquals(0)
 
         composeRule.onNodeWithTag(WorkspaceTestTags.block(WorkspaceContentType.TEXT))
             .assertIsDisplayed()
@@ -43,6 +46,11 @@ class DocumentWorkspaceScreenTest {
 
         composeRule.onNodeWithTag(RichTextEditorTestTags.EDITOR).assertIsDisplayed()
         composeRule.onNodeWithTag(WorkspaceTestTags.CLEAR_SELECTION).assertIsDisplayed()
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.SURFACE).assertIsDisplayed()
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.action(WorkspaceToolbarAction.TEXT_BOLD))
+            .assertIsDisplayed()
+        composeRule.onAllNodesWithTag(RichTextEditorTestTags.BOLD).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(RichTextEditorTestTags.UNDO).assertCountEquals(0)
         composeRule.runOnIdle {
             assertTrue(state.selection is WorkspaceSelection.Text)
         }
@@ -51,9 +59,105 @@ class DocumentWorkspaceScreenTest {
 
         composeRule.onAllNodesWithTag(RichTextEditorTestTags.EDITOR).assertCountEquals(0)
         composeRule.onAllNodesWithTag(WorkspaceTestTags.CLEAR_SELECTION).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(WorkspaceToolbarTestTags.SURFACE).assertCountEquals(0)
         composeRule.runOnIdle {
             assertEquals(WorkspaceSelection.None, state.selection)
         }
+    }
+
+    @Test
+    fun tableToolbarShowsHeaderOverflowAndExpandablePropertiesPanel() {
+        setWorkspace()
+
+        scrollToBlock(WorkspaceContentType.TABLE)
+        composeRule.onNodeWithTag(WorkspaceTestTags.block(WorkspaceContentType.TABLE)).performClick()
+        scrollToTag(TableEditorTestTags.SURFACE)
+
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.SURFACE).assertIsDisplayed()
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.action(WorkspaceToolbarAction.TABLE_HEADER))
+            .assertIsDisplayed()
+            .assertIsOn()
+        composeRule.onAllNodesWithTag(TableEditorTestTags.HEADER).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(TableEditorTestTags.ROW_ABOVE).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(WorkspaceToolbarTestTags.PANEL).assertCountEquals(0)
+
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.action(WorkspaceToolbarAction.TABLE_HEADER))
+            .performClick()
+            .assertIsOff()
+
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.EXPAND).performClick()
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.PANEL).assertIsDisplayed()
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.action(WorkspaceToolbarAction.TABLE_ROW_ABOVE))
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.action(WorkspaceToolbarAction.TABLE_COLUMN_LEFT))
+            .assertIsDisplayed()
+
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.EXPAND).performClick()
+        composeRule.onAllNodesWithTag(WorkspaceToolbarTestTags.PANEL).assertCountEquals(0)
+    }
+
+    @Test
+    fun overflowMenuDispatchesActionAndDismisses() {
+        setWorkspace()
+
+        scrollToBlock(WorkspaceContentType.TABLE)
+        composeRule.onNodeWithTag(WorkspaceTestTags.block(WorkspaceContentType.TABLE)).performClick()
+        scrollToTag(TableEditorTestTags.SURFACE)
+
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.MORE).performClick()
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.OVERFLOW).assertIsDisplayed()
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.action(WorkspaceToolbarAction.LOAD_SAMPLE))
+            .assertIsDisplayed()
+            .performClick()
+
+        composeRule.onAllNodesWithTag(WorkspaceToolbarTestTags.OVERFLOW).assertCountEquals(0)
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.SURFACE).assertIsDisplayed()
+    }
+
+    @Test
+    fun imageToolbarShowsRotationAndOpensAssetChooserDialog() {
+        setWorkspace()
+
+        scrollToBlock(WorkspaceContentType.IMAGE)
+        composeRule.onNodeWithTag(WorkspaceTestTags.block(WorkspaceContentType.IMAGE)).performClick()
+        scrollToTag(ImageEditorTestTags.SURFACE)
+
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.SURFACE).assertIsDisplayed()
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.action(WorkspaceToolbarAction.IMAGE_ROTATE_LEFT))
+            .assertIsDisplayed()
+        composeRule.onAllNodesWithTag(ImageEditorTestTags.ROTATE_LEFT).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(ImageEditorTestTags.CHOOSE_ASSET).assertCountEquals(0)
+
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.EXPAND).performClick()
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.PANEL).assertIsDisplayed()
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.ROTATION).assertIsDisplayed()
+        composeRule.onNodeWithTag(
+            WorkspaceToolbarTestTags.action(WorkspaceToolbarAction.IMAGE_FIT_COVER),
+        ).assertIsDisplayed()
+
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.MORE).performClick()
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.action(WorkspaceToolbarAction.IMAGE_CHOOSE_ASSET))
+            .performClick()
+        composeRule.onNodeWithTag(ImageEditorTestTags.ASSET_DIALOG).assertIsDisplayed()
+        composeRule.onNodeWithTag(ImageEditorTestTags.asset("sample-photo")).performClick()
+        composeRule.onAllNodesWithTag(ImageEditorTestTags.ASSET_DIALOG).assertCountEquals(0)
+        composeRule.runOnIdle {
+            assertEquals("sample-photo", state.imageState.image.assetId)
+        }
+    }
+
+    @Test
+    fun tableSpanDialogOpensFromToolbarInsteadOfInlineEditor() {
+        setWorkspace()
+
+        scrollToBlock(WorkspaceContentType.TABLE)
+        composeRule.onNodeWithTag(WorkspaceTestTags.block(WorkspaceContentType.TABLE)).performClick()
+        scrollToTag(TableEditorTestTags.SURFACE)
+
+        composeRule.onAllNodesWithTag(TableEditorTestTags.SPAN).assertCountEquals(0)
+        composeRule.onNodeWithTag(WorkspaceToolbarTestTags.action(WorkspaceToolbarAction.TABLE_SET_SPAN))
+            .performClick()
+        composeRule.onNodeWithTag(TableEditorTestTags.SPAN_DIALOG).assertIsDisplayed()
     }
 
     @Test

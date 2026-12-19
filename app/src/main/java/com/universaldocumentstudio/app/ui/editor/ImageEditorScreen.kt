@@ -284,6 +284,7 @@ internal fun ImageEditorContent(
     onLoadImageSample: () -> Unit,
     onLoadFigureSample: () -> Unit,
     modifier: Modifier = Modifier,
+    showInlineActions: Boolean = true,
 ) {
     val isImage = image.kind == EditableImageKind.IMAGE
     val currentAsset = assets.firstOrNull { it.id == image.assetId }
@@ -370,11 +371,13 @@ internal fun ImageEditorContent(
                 )
             }
         }
-        OutlinedButton(
-            onClick = { showAssetDialog = true },
-            modifier = Modifier.testTag(ImageEditorTestTags.CHOOSE_ASSET),
-        ) {
-            Text(stringResource(R.string.image_editor_choose_asset))
+        if (showInlineActions) {
+            OutlinedButton(
+                onClick = { showAssetDialog = true },
+                modifier = Modifier.testTag(ImageEditorTestTags.CHOOSE_ASSET),
+            ) {
+                Text(stringResource(R.string.image_editor_choose_asset))
+            }
         }
         OutlinedTextField(
             value = image.altText,
@@ -403,7 +406,7 @@ internal fun ImageEditorContent(
                     .testTag(ImageEditorTestTags.CAPTION),
             )
         }
-        if (isImage) {
+        if (isImage && showInlineActions) {
             Text(
                 text = stringResource(R.string.image_editor_fit),
                 style = MaterialTheme.typography.labelLarge,
@@ -428,39 +431,41 @@ internal fun ImageEditorContent(
                 )
             }
         }
-        Text(
-            text = stringResource(
-                R.string.image_editor_rotation_value,
-                image.rotationDegrees.roundToInt(),
-            ),
-            style = MaterialTheme.typography.labelLarge,
-        )
-        Slider(
-            value = image.rotationDegrees.toFloat(),
-            onValueChange = { onRotationChange(it.roundToInt().toDouble()) },
-            valueRange = 0f..359f,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(ImageEditorTestTags.ROTATION),
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
-            TextButton(
-                onClick = onRotateLeft,
-                modifier = Modifier.testTag(ImageEditorTestTags.ROTATE_LEFT),
-            ) {
-                Text(stringResource(R.string.image_editor_rotate_left))
-            }
-            TextButton(
-                onClick = onRotateRight,
-                modifier = Modifier.testTag(ImageEditorTestTags.ROTATE_RIGHT),
-            ) {
-                Text(stringResource(R.string.image_editor_rotate_right))
-            }
-            TextButton(
-                onClick = onResetRotation,
-                modifier = Modifier.testTag(ImageEditorTestTags.RESET_ROTATION),
-            ) {
-                Text(stringResource(R.string.image_editor_reset_rotation))
+        if (showInlineActions) {
+            Text(
+                text = stringResource(
+                    R.string.image_editor_rotation_value,
+                    image.rotationDegrees.roundToInt(),
+                ),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Slider(
+                value = image.rotationDegrees.toFloat(),
+                onValueChange = { onRotationChange(it.roundToInt().toDouble()) },
+                valueRange = 0f..359f,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(ImageEditorTestTags.ROTATION),
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
+                TextButton(
+                    onClick = onRotateLeft,
+                    modifier = Modifier.testTag(ImageEditorTestTags.ROTATE_LEFT),
+                ) {
+                    Text(stringResource(R.string.image_editor_rotate_left))
+                }
+                TextButton(
+                    onClick = onRotateRight,
+                    modifier = Modifier.testTag(ImageEditorTestTags.ROTATE_RIGHT),
+                ) {
+                    Text(stringResource(R.string.image_editor_rotate_right))
+                }
+                TextButton(
+                    onClick = onResetRotation,
+                    modifier = Modifier.testTag(ImageEditorTestTags.RESET_ROTATION),
+                ) {
+                    Text(stringResource(R.string.image_editor_reset_rotation))
+                }
             }
         }
         error?.let { failure ->
@@ -471,38 +476,40 @@ internal fun ImageEditorContent(
                 modifier = Modifier.testTag(ImageEditorTestTags.ERROR),
             )
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
-            TextButton(
-                onClick = onUndo,
-                enabled = canUndo,
-                modifier = Modifier.testTag(ImageEditorTestTags.UNDO),
-            ) {
-                Text(stringResource(R.string.editor_undo))
-            }
-            TextButton(
-                onClick = onRedo,
-                enabled = canRedo,
-                modifier = Modifier.testTag(ImageEditorTestTags.REDO),
-            ) {
-                Text(stringResource(R.string.editor_redo))
-            }
-            TextButton(
-                onClick = onLoadImageSample,
-                modifier = Modifier.testTag(ImageEditorTestTags.LOAD_IMAGE_SAMPLE),
-            ) {
-                Text(stringResource(R.string.image_editor_load_image_sample))
-            }
-            TextButton(
-                onClick = onLoadFigureSample,
-                modifier = Modifier.testTag(ImageEditorTestTags.LOAD_FIGURE_SAMPLE),
-            ) {
-                Text(stringResource(R.string.image_editor_load_figure_sample))
+        if (showInlineActions) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
+                TextButton(
+                    onClick = onUndo,
+                    enabled = canUndo,
+                    modifier = Modifier.testTag(ImageEditorTestTags.UNDO),
+                ) {
+                    Text(stringResource(R.string.editor_undo))
+                }
+                TextButton(
+                    onClick = onRedo,
+                    enabled = canRedo,
+                    modifier = Modifier.testTag(ImageEditorTestTags.REDO),
+                ) {
+                    Text(stringResource(R.string.editor_redo))
+                }
+                TextButton(
+                    onClick = onLoadImageSample,
+                    modifier = Modifier.testTag(ImageEditorTestTags.LOAD_IMAGE_SAMPLE),
+                ) {
+                    Text(stringResource(R.string.image_editor_load_image_sample))
+                }
+                TextButton(
+                    onClick = onLoadFigureSample,
+                    modifier = Modifier.testTag(ImageEditorTestTags.LOAD_FIGURE_SAMPLE),
+                ) {
+                    Text(stringResource(R.string.image_editor_load_figure_sample))
+                }
             }
         }
     }
 
     if (showAssetDialog) {
-        AssetDialog(
+        ImageAssetDialog(
             assets = assets,
             selectedAssetId = image.assetId,
             onDismiss = { showAssetDialog = false },
@@ -515,7 +522,7 @@ internal fun ImageEditorContent(
 }
 
 @Composable
-private fun AssetDialog(
+internal fun ImageAssetDialog(
     assets: List<ImageAssetOption>,
     selectedAssetId: String,
     onDismiss: () -> Unit,

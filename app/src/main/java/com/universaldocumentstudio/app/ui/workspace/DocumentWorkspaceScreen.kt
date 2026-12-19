@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,6 +19,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -31,10 +35,12 @@ import androidx.compose.ui.unit.dp
 import com.universaldocumentstudio.app.R
 import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
 import com.universaldocumentstudio.app.ui.editor.EquationEditorContent
+import com.universaldocumentstudio.app.ui.editor.ImageAssetDialog
 import com.universaldocumentstudio.app.ui.editor.ImageEditorContent
 import com.universaldocumentstudio.app.ui.editor.RichTextEditorContent
 import com.universaldocumentstudio.app.ui.editor.SAMPLE_IMAGE_ASSETS
 import com.universaldocumentstudio.app.ui.editor.TableEditorContent
+import com.universaldocumentstudio.app.ui.editor.TableSpanDialog
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 
 object WorkspaceTestTags {
@@ -47,85 +53,168 @@ object WorkspaceTestTags {
         "workspace-block-${type.name.lowercase()}"
 }
 
-private val WorkspaceMaxCanvasWidth = 560.dp
+internal val WorkspaceMaxCanvasWidth = 560.dp
 
 /**
  * Portrait-first unified sample workspace.
  *
  * All P3.3-P3.6 editors are content blocks in one lazy canvas instead of top-level tabs. Only the
  * selected block expands into its editor; every block and the top bar label the workspace as an
- * unsaved in-memory sample. This screen is content-only because the shell owns the single top bar
- * and hides primary navigation while the workspace is open.
+ * unsaved in-memory sample. One selection-driven contextual toolbar is docked above the bottom
+ * inset/IME and only renders commands backed by the current content model. This screen is
+ * content-only because the shell owns the single top bar and hides primary navigation while the
+ * workspace is open.
  */
 @Composable
 fun DocumentWorkspaceScreen(
     state: DocumentWorkspaceState,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    DocumentWorkspaceContent(state = state, modifier = modifier)
+}
+
+@Composable
+internal fun DocumentWorkspaceContent(
+    state: DocumentWorkspaceState,
+    modifier: Modifier = Modifier,
+    initialPanelExpanded: Boolean = false,
+) {
+    val selectionType = state.selection.selectedType()
+    var showSpanDialog by remember(selectionType) { mutableStateOf(false) }
+    var showAssetDialog by remember(selectionType) { mutableStateOf(false) }
+    val toolbarModel = state.toolbarModel()
+
+    Column(
         modifier = modifier
             .fillMaxSize()
+            .imePadding()
             .testTag(WorkspaceTestTags.SURFACE),
-        contentAlignment = Alignment.TopCenter,
     ) {
-        LazyColumn(
+        Box(
             modifier = Modifier
-                .fillMaxHeight()
-                .widthIn(max = WorkspaceMaxCanvasWidth)
                 .fillMaxWidth()
-                .testTag(WorkspaceTestTags.CANVAS),
-            contentPadding = PaddingValues(
-                horizontal = StudioSpacing.content,
-                vertical = StudioSpacing.large,
-            ),
-            verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
+                .weight(1f),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            item(key = "sample-notice") {
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(WorkspaceTestTags.NOTICE),
-                ) {
-                    Text(
-                        text = stringResource(R.string.workspace_sample_notice),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(StudioSpacing.medium),
+            LazyColumn(
+                modifier = Modifier
+                    .widthIn(max = WorkspaceMaxCanvasWidth)
+                    .fillMaxSize()
+                    .testTag(WorkspaceTestTags.CANVAS),
+                contentPadding = PaddingValues(
+                    horizontal = StudioSpacing.content,
+                    vertical = StudioSpacing.large,
+                ),
+                verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
+            ) {
+                item(key = "sample-notice") {
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(WorkspaceTestTags.NOTICE),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.workspace_sample_notice),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(StudioSpacing.medium),
+                        )
+                    }
+                }
+                item(key = "content-heading") {
+                    StudioSectionHeader(
+                        title = stringResource(R.string.workspace_content_heading),
+                        titleStyle = MaterialTheme.typography.titleMedium,
+                        action = if (state.selection != WorkspaceSelection.None) {
+                            {
+                                TextButton(
+                                    onClick = state::clearSelection,
+                                    modifier = Modifier.testTag(WorkspaceTestTags.CLEAR_SELECTION),
+                                ) {
+                                    Text(stringResource(R.string.workspace_clear_selection))
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                    )
+                }
+                items(
+                    items = WorkspaceContentType.entries,
+                    key = { type -> type.name },
+                ) { type ->
+                    WorkspaceBlock(
+                        type = type,
+                        state = state,
+                        selected = state.selection.isSelected(type),
+                        onSelect = { state.selectBlock(type) },
                     )
                 }
             }
-            item(key = "content-heading") {
-                StudioSectionHeader(
-                    title = stringResource(R.string.workspace_content_heading),
-                    titleStyle = MaterialTheme.typography.titleMedium,
-                    action = if (state.selection != WorkspaceSelection.None) {
-                        {
-                            TextButton(
-                                onClick = state::clearSelection,
-                                modifier = Modifier.testTag(WorkspaceTestTags.CLEAR_SELECTION),
+        }
+        if (toolbarModel != null) {
+            WorkspaceContextualToolbar(
+                model = toolbarModel,
+                onAction = { action ->
+                    when (action) {
+                        WorkspaceToolbarAction.TABLE_SET_SPAN -> {
+                            if (
+                                state.selection is WorkspaceSelection.TableCell &&
+                                state.tableState.selectedCell != null
                             ) {
-                                Text(stringResource(R.string.workspace_clear_selection))
+                                showSpanDialog = true
                             }
                         }
-                    } else {
-                        null
-                    },
-                )
-            }
-            items(
-                items = WorkspaceContentType.entries,
-                key = { type -> type.name },
-            ) { type ->
-                WorkspaceBlock(
-                    type = type,
-                    state = state,
-                    selected = state.selection.isSelected(type),
-                    onSelect = { state.selectBlock(type) },
-                )
-            }
+
+                        WorkspaceToolbarAction.IMAGE_CHOOSE_ASSET -> {
+                            if (state.selection == WorkspaceSelection.Image) {
+                                showAssetDialog = true
+                            }
+                        }
+
+                        else -> state.performToolbarAction(action)
+                    }
+                },
+                imageRotationDegrees = state.imageState.image.rotationDegrees,
+                onImageRotationChange = { value ->
+                    state.editImage { edit { withRotation(value) } }
+                },
+                initialPanelExpanded = initialPanelExpanded,
+            )
         }
+    }
+
+    if (showSpanDialog && selectionType == WorkspaceContentType.TABLE) {
+        val selectedCell = state.tableState.selectedCell
+        if (selectedCell != null) {
+            TableSpanDialog(
+                initialRowSpan = selectedCell.rowSpan,
+                initialColumnSpan = selectedCell.columnSpan,
+                onDismiss = { showSpanDialog = false },
+                onApply = { rowSpan, columnSpan ->
+                    showSpanDialog = false
+                    state.editTable {
+                        val row = selectedRow
+                        val column = selectedColumn
+                        edit { withCellSpan(row, column, rowSpan, columnSpan) }
+                    }
+                },
+            )
+        }
+    }
+
+    if (showAssetDialog && selectionType == WorkspaceContentType.IMAGE) {
+        ImageAssetDialog(
+            assets = SAMPLE_IMAGE_ASSETS,
+            selectedAssetId = state.imageState.image.assetId,
+            onDismiss = { showAssetDialog = false },
+            onSelect = { assetId ->
+                showAssetDialog = false
+                state.editImage { selectAsset(assetId) }
+            },
+        )
     }
 }
 
@@ -289,6 +378,7 @@ private fun WorkspaceEditor(
             onRedo = state::redoText,
             onLoadSample = state::loadTextSample,
             onClear = state::clearText,
+            showInlineActions = false,
             modifier = modifier,
         )
 
@@ -364,6 +454,7 @@ private fun WorkspaceEditor(
             onUndo = { state.editTable { undo() } },
             onRedo = { state.editTable { redo() } },
             onLoadSample = { state.editTable { loadSample() } },
+            showInlineActions = false,
             modifier = modifier,
         )
 
@@ -404,6 +495,7 @@ private fun WorkspaceEditor(
             onRedo = { state.editImage { redo() } },
             onLoadImageSample = { state.editImage { loadImageSample() } },
             onLoadFigureSample = { state.editImage { loadFigureSample() } },
+            showInlineActions = false,
             modifier = modifier,
         )
 
@@ -424,6 +516,7 @@ private fun WorkspaceEditor(
             onRedo = { state.editEquation { redo() } },
             onLoadSample = { state.editEquation { loadSample() } },
             onClear = { state.editEquation { clear() } },
+            showInlineActions = false,
             modifier = modifier,
         )
     }

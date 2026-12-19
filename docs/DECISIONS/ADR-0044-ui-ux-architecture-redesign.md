@@ -148,3 +148,15 @@ feature work can extend without redesigning navigation for every new feature.
   Contextual toolbar (UI.6), source/extraction/review/export routes and real
   save state remain unimplemented; UI.6 is the next redesign task and P6.3 the
   next original roadmap task. No ADR change was required.
+- Post-decision status (2026-12-19, UI.6): the nested sample workspace now has
+  one selection-driven `WorkspaceContextualToolbar` with compact scrollable
+  primary actions, short `DropdownMenu` overflow and inline expandable
+  properties panel for the existing P3.3-P3.6 text/table/image/equation
+  operations only. Workspace-embedded editors hide duplicate inline rows, while
+  direct reusable editor screens keep them; pure JVM-tested derivation and
+  model-command dispatch prevent stale cross-type actions. No shape/chart/page
+  toolbar contexts, formula parser/renderer, planned formatting, persistence,
+  new destination or dependency was added. Dialog/sheet cleanup (UI.7),
+  source/extraction/review/export routes and real save state remain
+  unimplemented; UI.7 is the next redesign task and P6.3 the next original
+  roadmap task. No ADR change was required.

@@ -86,8 +86,8 @@ silently discard committed edits or interrupt a running write.
 | Project rename | `AlertDialog` with prefilled field | Keep as short dialog |
 | Project delete | `AlertDialog` confirmation with saving state | Keep confirmation; add honest consequence wording if missing |
 | Imported document details | `ModalBottomSheet` with metadata + honest unavailable note, opened from UI.4 library rows | Keep short metadata summary until workspace Source/details (UI.5); rewrite note then |
-| Table span input | `AlertDialog` | Keep if single short numeric choice; if span/merge workflows grow, move to expandable table properties panel (UI.6) |
-| Image asset chooser | `AlertDialog` | Keep for short list; if asset browsing/upload/preview grows, use a dedicated picker screen/sheet with previews and validation |
+| Table span input | `AlertDialog`, opened from the UI.6 contextual toolbar Set span action | Keep if single short numeric choice; if span/merge workflows grow, move to expandable table properties panel (revisit in UI.7) |
+| Image asset chooser | `AlertDialog`, opened from the UI.6 contextual toolbar overflow Choose asset action | Keep for short list; if asset browsing/upload/preview grows, use a dedicated picker screen/sheet with previews and validation |
 | Review corrections | Inline/screen sections | Keep inline/dedicated route; only use dialog for discard/confirm when needed |
 
 ## Planned flows (do not build until the underlying feature exists)

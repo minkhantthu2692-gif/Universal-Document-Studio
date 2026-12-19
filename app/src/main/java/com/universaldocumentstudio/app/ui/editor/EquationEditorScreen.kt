@@ -172,6 +172,7 @@ internal fun EquationEditorContent(
     onLoadSample: () -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
+    showInlineActions: Boolean = true,
 ) {
     Column(
         modifier = modifier
@@ -305,33 +306,35 @@ internal fun EquationEditorContent(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
-            TextButton(
-                onClick = onUndo,
-                enabled = canUndo,
-                modifier = Modifier.testTag(EquationEditorTestTags.UNDO),
-            ) {
-                Text(stringResource(R.string.editor_undo))
-            }
-            TextButton(
-                onClick = onRedo,
-                enabled = canRedo,
-                modifier = Modifier.testTag(EquationEditorTestTags.REDO),
-            ) {
-                Text(stringResource(R.string.editor_redo))
-            }
-            TextButton(
-                onClick = onLoadSample,
-                modifier = Modifier.testTag(EquationEditorTestTags.LOAD_SAMPLE),
-            ) {
-                Text(stringResource(R.string.equation_editor_load_sample))
-            }
-            TextButton(
-                onClick = onClear,
-                enabled = !equation.isEmpty,
-                modifier = Modifier.testTag(EquationEditorTestTags.CLEAR),
-            ) {
-                Text(stringResource(R.string.editor_clear))
+        if (showInlineActions) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
+                TextButton(
+                    onClick = onUndo,
+                    enabled = canUndo,
+                    modifier = Modifier.testTag(EquationEditorTestTags.UNDO),
+                ) {
+                    Text(stringResource(R.string.editor_undo))
+                }
+                TextButton(
+                    onClick = onRedo,
+                    enabled = canRedo,
+                    modifier = Modifier.testTag(EquationEditorTestTags.REDO),
+                ) {
+                    Text(stringResource(R.string.editor_redo))
+                }
+                TextButton(
+                    onClick = onLoadSample,
+                    modifier = Modifier.testTag(EquationEditorTestTags.LOAD_SAMPLE),
+                ) {
+                    Text(stringResource(R.string.equation_editor_load_sample))
+                }
+                TextButton(
+                    onClick = onClear,
+                    enabled = !equation.isEmpty,
+                    modifier = Modifier.testTag(EquationEditorTestTags.CLEAR),
+                ) {
+                    Text(stringResource(R.string.editor_clear))
+                }
             }
         }
     }
