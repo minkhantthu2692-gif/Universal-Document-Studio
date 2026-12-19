@@ -24,9 +24,12 @@
   toolbar contexts yet. The P2.15 review screen uses its own filters and field
   editors. The P3.6 equation block is hosted but still has no formula parser,
   renderer or symbol/structure controls.
-- Implementation task: UI.6 complete. Next UI task is UI.7 (BottomSheet and
-  dialog cleanup); future content types (shapes, charts, page) plug into the
-  toolbar contract as their routes/models are hosted and expose capabilities.
+- Implementation task: UI.6 complete; UI.7 dialog/sheet cleanup is also
+  complete (asset choice is a bounded `ModalBottomSheet`, table span stays a
+  short `AlertDialog` retaining domain errors inline, toolbar overflow remains
+  `DropdownMenu`). Next UI task is UI.8 (import and extraction UI); future
+  content types (shapes, charts, page) plug into the toolbar contract as their
+  routes/models are hosted and expose capabilities.
 
 ## Goals
 

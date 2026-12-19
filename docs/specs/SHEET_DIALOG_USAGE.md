@@ -2,27 +2,43 @@
 
 ## Status
 
-- **Target usage rules designed; cleanup not yet implemented.**
-- Audit of production Compose sources (2026-12-17, commit `5ee1506`, excluding
-  debug-only spike/preview screens):
-  - `ui.intake.FileIntakeScreen` uses one `ModalBottomSheet` to show imported
-    document metadata, opened from UI.4 library rows. It still contains an
-    honest "viewing and editing is not available in this build yet" note that
-    must be rewritten when the workspace exists, and the sheet is currently the
-    only detailed view for an imported document. UI.4 also uses `DropdownMenu`
-    for compact sort choices and `FilterChip` for format filters.
-  - `ui.projects.ProjectsSection` uses `AlertDialog`s for create, rename and
-    delete confirmation with loading/validation state.
-  - `ui.editor.TableEditorScreen` uses an `AlertDialog` for the span edit/split
-    input.
-  - `ui.editor.ImageEditorScreen` uses an `AlertDialog` for asset selection.
-  - `ui.review.ReviewScreen` uses inline fields/groups, not sheets/dialogs, for
-    corrections; the review route is not yet wired.
-  - `ui.intake.FileIntakeScreen` uses a `DropdownMenu` for the compact sort
-    picker (UI.4). Debug-only preview and spike screens use their own scaffolds
-    but are not production surfaces.
-- Cleanup task: UI.7; feature screens created later must follow this document
-  from the start.
+- **Target usage rules designed; production sheet/dialog cleanup implemented in
+  UI.7 (2026-12-19).**
+- UI.7 audit of production Compose sources (excluding debug-only spike/preview
+  screens):
+  - `ui.intake.FileIntakeScreen` keeps its short metadata `ModalBottomSheet`,
+    opened from Documents rows. The sheet now tracks the selected source by ID,
+    closes if that source leaves the current registrations, and uses honest
+    current copy: viewing/editing imported documents is still unavailable, the
+    sample workspace uses in-memory content and does not open the file, and the
+    original is stored locally and unchanged. The compact sort picker remains a
+    `DropdownMenu`.
+  - `ui.projects.ProjectsSection` keeps short `AlertDialog`s for create, rename
+    and delete. Create/rename mirror `ProjectNames` validation live so confirm
+    disables on blank/too-long input, show the error only after the field is
+    touched (or after a write failure) and retain typed input. Write/delete in
+    progress shows a confirm-button progress indicator/label and blocks field,
+    confirm, cancel and dismissal; typed failures keep the dialog open with an
+    error and re-enable actions for retry. Delete remains a short confirmation
+    naming the project.
+  - `ui.editor.TableEditorScreen` keeps the two-field span input as a short
+    `AlertDialog`. Preamble validation disables Apply; domain failures
+    (for example overlap/out-of-bounds) are returned from the table model and
+    shown inline in the open dialog with the entered values retained. The
+    dialog closes only after a successful apply or explicit cancel.
+  - `ui.editor.ImageEditorScreen` moved asset selection from `AlertDialog` to a
+    bounded `ModalBottomSheet` (`ImageAssetPickerSheet`): heading, radio-button
+    list of the short in-memory asset list, scroll within a 360 dp height cap,
+    and caller-owned sheet state. Selecting an asset closes the sheet; no
+    preview/upload or complex workflow was added.
+  - `ui.review.ReviewScreen` keeps inline correction fields; it has no sheet or
+    dialog. `WorkspaceContextualToolbar` keeps its overflow as a `DropdownMenu`
+    for rare actions, with workspace-embedded editors retaining no duplicate
+    inline actions.
+  - No production flow uses a sheet or dialog as app navigation or for a
+    multi-step/complex workflow; those remain planned flows below.
+- Cleanup task: UI.7 (implemented); feature screens created later must follow
+  this document from the start.
 
 ## Selection rules
 
@@ -78,17 +94,19 @@ silently discard committed edits or interrupt a running write.
 - Use sheet state tied to the caller's UI state; recomposition must not reopen a
   dismissed sheet. Prevent duplicate sheet instances during rapid taps.
 
-## Existing flow classification and target
+## Existing flow classification and UI.7 result
 
-| Existing flow | Current control | Target |
+| Existing flow | UI.7 control | Result |
 |---|---|---|
-| Project create | `AlertDialog` with text field + validation | Keep as short dialog; may move to Projects destination in UI.2 |
-| Project rename | `AlertDialog` with prefilled field | Keep as short dialog |
-| Project delete | `AlertDialog` confirmation with saving state | Keep confirmation; add honest consequence wording if missing |
-| Imported document details | `ModalBottomSheet` with metadata + honest unavailable note, opened from UI.4 library rows | Keep short metadata summary until workspace Source/details (UI.5); rewrite note then |
-| Table span input | `AlertDialog`, opened from the UI.6 contextual toolbar Set span action | Keep if single short numeric choice; if span/merge workflows grow, move to expandable table properties panel (revisit in UI.7) |
-| Image asset chooser | `AlertDialog`, opened from the UI.6 contextual toolbar overflow Choose asset action | Keep for short list; if asset browsing/upload/preview grows, use a dedicated picker screen/sheet with previews and validation |
-| Review corrections | Inline/screen sections | Keep inline/dedicated route; only use dialog for discard/confirm when needed |
+| Project create | `AlertDialog` with name field, live validation and write progress | Kept: live validation disables confirm when invalid, touched/write errors shown, typed input and failure retained, dismissal blocked while saving |
+| Project rename | Prefilled `AlertDialog` with the same validation/failure handling | Kept: same short dialog and behavior; distinct per-row actions remain |
+| Project delete | `AlertDialog` confirmation naming the project with saving state | Kept: explicit project name in consequence text, confirm-button progress, actions/dismissal blocked while saving, failure stays open for retry |
+| Imported document details | `ModalBottomSheet` with short metadata summary and honest sample-workspace/local-original note | Kept: bound to the current source ID, stale selection cleared, EN/Myanmar note rewritten to current behavior |
+| Table span input | `AlertDialog` with two numeric fields, opened from the UI.6 toolbar Set span action | Kept: short numeric dialog validates before Apply and displays domain failures inline without closing; revisit only if span/merge workflows grow |
+| Image asset chooser | `ModalBottomSheet` with heading and bounded radio list, opened from the UI.6 toolbar Choose asset action | Moved from `AlertDialog`: short list choice, 360 dp scroll cap, caller-owned state, closes on selection; no previews/upload added |
+| Documents sort | `DropdownMenu` anchored to the compact sort trigger | Kept: short choice menu with current selection semantics |
+| Workspace toolbar overflow | `DropdownMenu` anchored to the toolbar overflow | Kept: rare actions only; no duplicate inline actions in workspace-embedded editors |
+| Review corrections | Inline/screen sections | Kept inline with no sheet/dialog; only a future discard/confirm need would use a short dialog |
 
 ## Planned flows (do not build until the underlying feature exists)
 
@@ -118,5 +136,16 @@ silently discard committed edits or interrupt a running write.
   available, and host screenshots for visual states. Device-only IME/TalkBack/
   predictive-back behavior must be reported as unverified until run on a
   device/emulator.
-- UI.7 must audit every production sheet/dialog after UI.2-UI.6 changes and
-  update `STATUS.md`/`CHANGELOG.md` with what was actually changed.
+- UI.7 audited every production sheet/dialog/menu after UI.2-UI.6 changes;
+  `STATUS.md` and `CHANGELOG.md` record what changed. Verification: focused
+  `ProjectsViewModelTest` passed (12/12, including live validation and delete
+  failure retention); compiled Compose coverage now includes
+  `ProjectsScreenTest` (4 tests: validation gating, saving progress/blocking for
+  name and delete, delete failure/retry), expanded `FileIntakeScreenTest` (6
+  tests, adding stale-source sheet closure) and updated
+  `DocumentWorkspaceScreenTest` (7 tests, including asset picker sheet and
+  domain span-failure retention). Instrumentation compiled but was not executed
+  because no device/emulator is attached. Host screenshot suite passed with 63
+  previews, adding `ImageAssetPickerContent` and `SourceDetailsContent`
+  content previews; host layoutlib does not capture popup/dialog/sheet windows,
+  and device-only IME/TalkBack/predictive-back behavior remains unverified.

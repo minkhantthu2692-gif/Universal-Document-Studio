@@ -45,6 +45,9 @@ object ProjectsTestTags {
     const val DIALOG = "projects-dialog"
     const val NAME_FIELD = "projects-name-field"
     const val CONFIRM = "projects-confirm"
+    const val CANCEL = "projects-cancel"
+    const val ERROR = "projects-error"
+    const val PROGRESS = "projects-progress"
 
     fun project(id: String): String = "projects-project-$id"
 
@@ -228,6 +231,7 @@ private fun ProjectDialogs(
                             text = stringResource(R.string.projects_action_failed),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.testTag(ProjectsTestTags.ERROR),
                         )
                     }
                 }
@@ -238,16 +242,36 @@ private fun ProjectDialogs(
                     enabled = !state.isSaving,
                     modifier = Modifier.testTag(ProjectsTestTags.CONFIRM),
                 ) {
-                    Text(
-                        text = stringResource(R.string.projects_action_delete),
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    if (state.isSaving) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small),
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier
+                                    .size(StudioSpacing.large)
+                                    .testTag(ProjectsTestTags.PROGRESS),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            Text(
+                                text = stringResource(R.string.projects_deleting),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = stringResource(R.string.projects_action_delete),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = actions.onDismissDialog,
                     enabled = !state.isSaving,
+                    modifier = Modifier.testTag(ProjectsTestTags.CANCEL),
                 ) {
                     Text(stringResource(R.string.projects_action_cancel))
                 }
@@ -263,7 +287,9 @@ private fun NameDialog(
     confirmLabel: String,
     actions: ProjectsActions,
 ) {
-    val errorMessage = state.nameError?.let { reason ->
+    val liveRejection = projectNameRejection(state.nameInput)
+    val displayedRejection = state.nameError ?: liveRejection.takeIf { state.nameTouched }
+    val errorMessage = displayedRejection?.let { reason ->
         stringResource(
             when (reason) {
                 ProjectNameRejection.BLANK -> R.string.projects_name_blank
@@ -284,7 +310,14 @@ private fun NameDialog(
                     label = { Text(stringResource(R.string.projects_name_label)) },
                     singleLine = true,
                     isError = errorMessage != null,
-                    supportingText = errorMessage?.let { message -> { Text(message) } },
+                    supportingText = errorMessage?.let { message ->
+                        {
+                            Text(
+                                text = message,
+                                modifier = Modifier.testTag(ProjectsTestTags.ERROR),
+                            )
+                        }
+                    },
                     enabled = !state.isSaving,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -295,6 +328,7 @@ private fun NameDialog(
                         text = stringResource(R.string.projects_action_failed),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag(ProjectsTestTags.ERROR),
                     )
                 }
             }
@@ -302,7 +336,7 @@ private fun NameDialog(
         confirmButton = {
             TextButton(
                 onClick = actions.onConfirmName,
-                enabled = !state.isSaving,
+                enabled = !state.isSaving && liveRejection == null,
                 modifier = Modifier.testTag(ProjectsTestTags.CONFIRM),
             ) {
                 if (state.isSaving) {
@@ -311,7 +345,9 @@ private fun NameDialog(
                         horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small),
                     ) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(StudioSpacing.large),
+                            modifier = Modifier
+                                .size(StudioSpacing.large)
+                                .testTag(ProjectsTestTags.PROGRESS),
                             strokeWidth = 2.dp,
                         )
                         Text(stringResource(R.string.projects_saving))
@@ -325,6 +361,7 @@ private fun NameDialog(
             TextButton(
                 onClick = actions.onDismissDialog,
                 enabled = !state.isSaving,
+                modifier = Modifier.testTag(ProjectsTestTags.CANCEL),
             ) {
                 Text(stringResource(R.string.projects_action_cancel))
             }

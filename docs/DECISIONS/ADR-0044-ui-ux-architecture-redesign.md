@@ -160,3 +160,16 @@ feature work can extend without redesigning navigation for every new feature.
   source/extraction/review/export routes and real save state remain
   unimplemented; UI.7 is the next redesign task and P6.3 the next original
   roadmap task. No ADR change was required.
+- Post-decision status (2026-12-19, UI.7): production sheets/dialogs/menus
+  were audited against `SHEET_DIALOG_USAGE.md`: project create/rename/delete
+  dialogs keep live validation, saving progress/blocking and failure
+  retention; table span stays a short `AlertDialog` with inline domain-failure
+  retention; the image asset chooser moved to a bounded
+  `ImageAssetPickerSheet` `ModalBottomSheet`; intake details remain a short
+  sheet bound to the selected source ID with stale-source cleanup and honest
+  EN/Myanmar copy; intake sort and workspace overflow remain `DropdownMenu` and
+  review corrections stay inline. No complex workflow moved into a sheet or
+  dialog, and no destination, schema or dependency was added. Source/
+  extraction/review/export routes and real save state remain unimplemented;
+  UI.8 is the next redesign task and P6.3 the next original roadmap task. No
+  ADR change was required.

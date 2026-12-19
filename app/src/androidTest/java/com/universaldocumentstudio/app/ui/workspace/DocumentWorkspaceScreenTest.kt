@@ -7,12 +7,14 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.universaldocumentstudio.app.ui.editor.EquationEditorTestTags
 import com.universaldocumentstudio.app.ui.editor.ImageEditorTestTags
@@ -115,7 +117,7 @@ class DocumentWorkspaceScreenTest {
     }
 
     @Test
-    fun imageToolbarShowsRotationAndOpensAssetChooserDialog() {
+    fun imageToolbarShowsRotationAndOpensAssetPickerSheet() {
         setWorkspace()
 
         scrollToBlock(WorkspaceContentType.IMAGE)
@@ -138,16 +140,16 @@ class DocumentWorkspaceScreenTest {
         composeRule.onNodeWithTag(WorkspaceToolbarTestTags.MORE).performClick()
         composeRule.onNodeWithTag(WorkspaceToolbarTestTags.action(WorkspaceToolbarAction.IMAGE_CHOOSE_ASSET))
             .performClick()
-        composeRule.onNodeWithTag(ImageEditorTestTags.ASSET_DIALOG).assertIsDisplayed()
+        composeRule.onNodeWithTag(ImageEditorTestTags.ASSET_PICKER).assertIsDisplayed()
         composeRule.onNodeWithTag(ImageEditorTestTags.asset("sample-photo")).performClick()
-        composeRule.onAllNodesWithTag(ImageEditorTestTags.ASSET_DIALOG).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(ImageEditorTestTags.ASSET_PICKER).assertCountEquals(0)
         composeRule.runOnIdle {
             assertEquals("sample-photo", state.imageState.image.assetId)
         }
     }
 
     @Test
-    fun tableSpanDialogOpensFromToolbarInsteadOfInlineEditor() {
+    fun tableSpanDialogOpensFromToolbarAndRetainsDomainFailure() {
         setWorkspace()
 
         scrollToBlock(WorkspaceContentType.TABLE)
@@ -158,6 +160,17 @@ class DocumentWorkspaceScreenTest {
         composeRule.onNodeWithTag(WorkspaceToolbarTestTags.action(WorkspaceToolbarAction.TABLE_SET_SPAN))
             .performClick()
         composeRule.onNodeWithTag(TableEditorTestTags.SPAN_DIALOG).assertIsDisplayed()
+
+        composeRule.onNodeWithTag(TableEditorTestTags.SPAN_ROWS).performTextReplacement("2")
+        composeRule.onNodeWithTag(TableEditorTestTags.SPAN_COLUMNS).performTextReplacement("3")
+        composeRule.onNodeWithTag(TableEditorTestTags.SPAN_APPLY).performClick()
+
+        composeRule.onNodeWithTag(TableEditorTestTags.SPAN_DIALOG).assertIsDisplayed()
+        composeRule.onNodeWithTag(TableEditorTestTags.SPAN_ERROR).assertIsDisplayed()
+        composeRule.onNodeWithTag(TableEditorTestTags.SPAN_COLUMNS)
+            .assertTextContains("3")
+        composeRule.onNodeWithTag(TableEditorTestTags.SPAN_CANCEL).performClick()
+        composeRule.onAllNodesWithTag(TableEditorTestTags.SPAN_DIALOG).assertCountEquals(0)
     }
 
     @Test

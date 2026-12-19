@@ -40,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -151,7 +152,15 @@ fun FileIntakeScreen(
     onClearFilters: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    var detailsSource by remember { mutableStateOf<SourceRegistration?>(null) }
+    var detailsSourceId by remember { mutableStateOf<String?>(null) }
+    val detailsSource = detailsSourceId?.let { id ->
+        state.registrations.firstOrNull { it.id == id }
+    }
+    LaunchedEffect(detailsSourceId, state.registrations, state.isRefreshing) {
+        if (detailsSourceId != null && detailsSource == null && !state.isRefreshing) {
+            detailsSourceId = null
+        }
+    }
     val listState = rememberLazyListState()
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -281,7 +290,7 @@ fun FileIntakeScreen(
                     items(items = visibleDocuments, key = { it.id }) { source ->
                         SourceCard(
                             source = source,
-                            onClick = { detailsSource = source },
+                            onClick = { detailsSourceId = source.id },
                             modifier = Modifier.testTag(FileIntakeTestTags.source(source.id)),
                         )
                     }
@@ -295,7 +304,7 @@ fun FileIntakeScreen(
     }
     detailsSource?.let { source ->
         ModalBottomSheet(
-            onDismissRequest = { detailsSource = null },
+            onDismissRequest = { detailsSourceId = null },
             sheetState = rememberBottomSheetState(
                 SheetValue.Hidden,
                 setOf(SheetValue.Hidden, SheetValue.Expanded),
@@ -527,7 +536,7 @@ private fun FormatFilterRow(
 }
 
 @Composable
-private fun SourceDetailsContent(
+internal fun SourceDetailsContent(
     source: SourceRegistration,
     modifier: Modifier = Modifier,
 ) {

@@ -1,6 +1,7 @@
 package com.universaldocumentstudio.app.ui.editor
 
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.Surface
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import com.universaldocumentstudio.app.domain.editor.EditableImage
@@ -24,6 +25,24 @@ fun FigureEditorErrorPreview() {
         error = ImageEditFailure.WRONG_KIND,
         canUndo = true,
     )
+}
+
+@PreviewTest
+@Preview(name = "image asset picker", showBackground = true, widthDp = 412, heightDp = 560)
+@Composable
+fun ImageAssetPickerPreview() {
+    UniversalDocumentStudioTheme(
+        themeMode = ThemeMode.LIGHT,
+        dynamicColor = false,
+    ) {
+        Surface {
+            ImageAssetPickerContent(
+                assets = SAMPLE_IMAGE_ASSETS,
+                selectedAssetId = "sample-chart",
+                onSelect = {},
+            )
+        }
+    }
 }
 
 @Composable

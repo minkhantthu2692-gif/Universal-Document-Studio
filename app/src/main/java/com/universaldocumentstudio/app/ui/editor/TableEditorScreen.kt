@@ -66,6 +66,11 @@ object TableEditorTestTags {
     const val LOAD_SAMPLE = "production-table-load-sample"
     const val ERROR = "production-table-error"
     const val SPAN_DIALOG = "production-table-span-dialog"
+    const val SPAN_ERROR = "production-table-span-error"
+    const val SPAN_ROWS = "production-table-span-rows"
+    const val SPAN_COLUMNS = "production-table-span-columns"
+    const val SPAN_APPLY = "production-table-span-apply"
+    const val SPAN_CANCEL = "production-table-span-cancel"
 
     fun cell(row: Int, column: Int): String = "production-table-cell-$row-$column"
 
@@ -145,7 +150,11 @@ internal class TableEditorState(initial: EditableTable) {
         }
     }
 
-    fun edit(block: EditableTable.() -> TableEditResult) = applyResult(block(table))
+    fun edit(block: EditableTable.() -> TableEditResult): TableEditFailure? {
+        val result = block(table)
+        applyResult(result)
+        return (result as? TableEditResult.Failure)?.reason
+    }
 
     fun undo() {
         history.undo()?.let {
@@ -251,7 +260,7 @@ fun TableEditorScreen(
     onSelect: (Int, Int) -> Unit,
     onCellTextChange: (Int, Int, String) -> Unit,
     onToggleHeader: (Boolean) -> Unit,
-    onSetSpan: (Int, Int) -> Unit,
+    onSetSpan: (Int, Int) -> TableEditFailure?,
     onSplit: () -> Unit,
     onInsertRowAbove: () -> Unit,
     onInsertRowBelow: () -> Unit,
@@ -306,7 +315,7 @@ internal fun TableEditorContent(
     onSelect: (Int, Int) -> Unit,
     onCellTextChange: (Int, Int, String) -> Unit,
     onToggleHeader: (Boolean) -> Unit,
-    onSetSpan: (Int, Int) -> Unit,
+    onSetSpan: (Int, Int) -> TableEditFailure?,
     onSplit: () -> Unit,
     onInsertRowAbove: () -> Unit,
     onInsertRowBelow: () -> Unit,
@@ -451,10 +460,7 @@ internal fun TableEditorContent(
             initialRowSpan = selectedCell.rowSpan,
             initialColumnSpan = selectedCell.columnSpan,
             onDismiss = { showSpanDialog = false },
-            onApply = { rowSpan, columnSpan ->
-                showSpanDialog = false
-                onSetSpan(rowSpan, columnSpan)
-            },
+            onApply = onSetSpan,
         )
     }
 }
@@ -547,13 +553,16 @@ internal fun TableSpanDialog(
     initialRowSpan: Int,
     initialColumnSpan: Int,
     onDismiss: () -> Unit,
-    onApply: (Int, Int) -> Unit,
+    onApply: (Int, Int) -> TableEditFailure?,
 ) {
     var rowSpanText by remember(initialRowSpan) { mutableStateOf(initialRowSpan.toString()) }
     var columnSpanText by remember(initialColumnSpan) { mutableStateOf(initialColumnSpan.toString()) }
+    var failure by remember { mutableStateOf<TableEditFailure?>(null) }
     val parsedRowSpan = rowSpanText.toIntOrNull()
     val parsedColumnSpan = columnSpanText.toIntOrNull()
     val valid = parsedRowSpan != null && parsedColumnSpan != null && parsedRowSpan >= 1 && parsedColumnSpan >= 1
+    val errorMessage = failure?.let { stringResource(it.messageRes()) }
+        ?: if (!valid) stringResource(R.string.table_error_invalid_span) else null
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -563,34 +572,61 @@ internal fun TableSpanDialog(
             Column(verticalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
                 OutlinedTextField(
                     value = rowSpanText,
-                    onValueChange = { rowSpanText = it.filter(Char::isDigit) },
+                    onValueChange = {
+                        rowSpanText = it.filter(Char::isDigit)
+                        failure = null
+                    },
                     label = { Text(stringResource(R.string.table_editor_span_rows)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
+                    isError = errorMessage != null,
+                    modifier = Modifier.testTag(TableEditorTestTags.SPAN_ROWS),
                 )
                 OutlinedTextField(
                     value = columnSpanText,
-                    onValueChange = { columnSpanText = it.filter(Char::isDigit) },
+                    onValueChange = {
+                        columnSpanText = it.filter(Char::isDigit)
+                        failure = null
+                    },
                     label = { Text(stringResource(R.string.table_editor_span_columns)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
+                    isError = errorMessage != null,
+                    modifier = Modifier.testTag(TableEditorTestTags.SPAN_COLUMNS),
                 )
+                errorMessage?.let { message ->
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag(TableEditorTestTags.SPAN_ERROR),
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(
                 onClick = {
                     if (parsedRowSpan != null && parsedColumnSpan != null) {
-                        onApply(parsedRowSpan, parsedColumnSpan)
+                        val result = onApply(parsedRowSpan, parsedColumnSpan)
+                        if (result == null) {
+                            onDismiss()
+                        } else {
+                            failure = result
+                        }
                     }
                 },
                 enabled = valid,
+                modifier = Modifier.testTag(TableEditorTestTags.SPAN_APPLY),
             ) {
                 Text(stringResource(R.string.table_editor_apply))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag(TableEditorTestTags.SPAN_CANCEL),
+            ) {
                 Text(stringResource(R.string.table_editor_cancel))
             }
         },

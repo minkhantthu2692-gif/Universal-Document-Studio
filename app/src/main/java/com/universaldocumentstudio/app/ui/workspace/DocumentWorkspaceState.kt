@@ -7,6 +7,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import com.universaldocumentstudio.app.domain.editor.EditableImageKind
 import com.universaldocumentstudio.app.domain.editor.StyleProperty
+import com.universaldocumentstudio.app.domain.editor.TableEditFailure
 import com.universaldocumentstudio.app.ui.editor.EquationEditorState
 import com.universaldocumentstudio.app.ui.editor.ImageEditorState
 import com.universaldocumentstudio.app.ui.editor.MYANMAR_EDITOR_SAMPLE
@@ -116,6 +117,14 @@ class DocumentWorkspaceState internal constructor(
     internal fun editTable(block: TableEditorState.() -> Unit) {
         tableState.block()
         syncSelection(WorkspaceContentType.TABLE)
+    }
+
+    internal fun applyTableSpan(rowSpan: Int, columnSpan: Int): TableEditFailure? {
+        val failure = tableState.edit {
+            withCellSpan(tableState.selectedRow, tableState.selectedColumn, rowSpan, columnSpan)
+        }
+        syncSelection(WorkspaceContentType.TABLE)
+        return failure
     }
 
     internal fun editImage(block: ImageEditorState.() -> Unit) {

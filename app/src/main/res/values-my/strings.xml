@@ -76,6 +76,7 @@
     <string name="projects_action_cancel">မလုပ်တော့ပါ</string>
     <string name="projects_action_failed">ပြောင်းလဲမှုကို သိမ်း၍ မရပါ။ ထပ်မံကြိုးစားပါ။</string>
     <string name="projects_saving">သိမ်းနေသည်…</string>
+    <string name="projects_deleting">ဖျက်နေသည်…</string>
     <string name="projects_rename_description">%1$s ကို အမည်ပြောင်းရန်</string>
     <string name="projects_delete_description">%1$s ကို ဖျက်ရန်</string>
 
@@ -159,7 +160,7 @@
     <string name="intake_details_size">အရွယ်အစား</string>
     <string name="intake_details_mime">အကြောင်းအရာ အမျိုးအစား</string>
     <string name="intake_details_imported">တင်သွင်းချိန်</string>
-    <string name="intake_details_note">ဤ build တွင် စာတမ်းများကို ကြည့်ရှုခြင်းနှင့် တည်းဖြတ်ခြင်း မရနိုင်သေးပါ။ မူရင်းဖိုင်ကို ဒေသတွင်း သိမ်းဆည်းထားပြီး မပြောင်းလဲပါ။</string>
+    <string name="intake_details_note">တင်သွင်းထားသော စာတမ်းကို ကြည့်ရှုခြင်းနှင့် တည်းဖြတ်ခြင်းကို လောလောဆယ် မရနိုင်သေးပါ။ နမူနာ အလုပ်ခွင်သည် မှတ်ဉာဏ်ထဲရှိ အကြောင်းအရာကို အသုံးပြုပြီး ဤဖိုင်ကို မဖွင့်ပါ။ မူရင်းဖိုင်ကို ဒေသတွင်းတွင် သိမ်းဆည်းထားပြီး မပြောင်းလဲပါ။</string>
     <string name="intake_library_headline">စာတမ်းစာကြည့်တိုက်</string>
     <string name="intake_library_description">တင်သွင်းထားသော ဖိုင်များကို ကိုယ်ပိုင်အက်ပ်သိုလှောင်ခန်းသို့ ကူးယူထားသည်။ မူရင်းဖိုင်ကို ဘယ်တော့မှ မပြောင်းလဲပါ။</string>
     <string name="intake_library_empty_body">PDF၊ Word၊ PowerPoint၊ ပုံ သို့မဟုတ် စာသားဖိုင် တင်သွင်းရန် စာတမ်းရွေးရန် ကို အသုံးပြုပါ။</string>
@@ -254,7 +255,7 @@
     <string name="image_editor_asset_dimensions">%1$d × %2$d ပစ်ဆယ်</string>
     <string name="image_editor_asset_unknown">ဤနမူနာစာရင်းတွင် ပုံဒေတာ အချက်အလက် မရနိုင်ပါ။</string>
     <string name="image_editor_choose_asset">ပုံဒေတာ ရွေးရန်</string>
-    <string name="image_editor_asset_dialog_title">ပုံဒေတာ</string>
+    <string name="image_editor_asset_picker_title">ပုံဒေတာ</string>
     <string name="image_editor_alt_text">အစားထိုးစာသား</string>
     <string name="image_editor_title_field">ခေါင်းစဉ်</string>
     <string name="image_editor_caption">သရုပ်ဖော်စာသား</string>

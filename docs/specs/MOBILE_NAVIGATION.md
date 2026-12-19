@@ -51,7 +51,8 @@
   contextual toolbar; no formula parser or renderer exists.
 - Implementation tasks: UI.2 (primary navigation), UI.5 (editor workspace,
   complete), UI.6 (contextual toolbar, complete), UI.7 (dialog/sheet cleanup,
-  next), UI.9 (review wiring). See `docs/specs/UI_REDESIGN_PLAN.md`.
+  complete), UI.8 (import and extraction UI, next), UI.9 (review wiring). See
+  `docs/specs/UI_REDESIGN_PLAN.md`.
 
 ## Principles
 

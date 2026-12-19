@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.ui.intake
 
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
@@ -139,6 +140,20 @@ fun IntakeRejectedPreview() {
             outcome = IntakeOutcome.Rejected(IntakeRejection.SIGNATURE_MISMATCH),
         ),
     )
+}
+
+@PreviewTest
+@Preview(name = "document details", showBackground = true, widthDp = 412, heightDp = 620)
+@Composable
+fun IntakeDetailsPreview() {
+    UniversalDocumentStudioTheme(
+        themeMode = ThemeMode.LIGHT,
+        dynamicColor = false,
+    ) {
+        Surface {
+            SourceDetailsContent(source = samplePdf)
+        }
+    }
 }
 
 @Composable

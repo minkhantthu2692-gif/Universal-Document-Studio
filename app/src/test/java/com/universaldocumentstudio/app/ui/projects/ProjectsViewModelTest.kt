@@ -156,6 +156,45 @@ class ProjectsViewModelTest {
     }
 
     @Test
+    fun `live name validation matches domain rules and tracks edits`() = runTest(dispatcher) {
+        assertNull(projectNameRejection("Quarterly report"))
+        assertNull(projectNameRejection("  နှစ်စဉ်အစီရင်ခံစာ  "))
+        assertEquals(ProjectNameRejection.BLANK, projectNameRejection("   "))
+        assertEquals(
+            ProjectNameRejection.TOO_LONG,
+            projectNameRejection("a".repeat(ProjectNames.MAX_LENGTH + 1)),
+        )
+
+        val viewModel = ProjectsViewModel(repository)
+        viewModel.openCreateDialog()
+        assertFalse(viewModel.state.value.nameTouched)
+
+        viewModel.onNameChange("   ")
+        assertTrue(viewModel.state.value.nameTouched)
+        viewModel.confirmName()
+
+        assertEquals(ProjectNameRejection.BLANK, viewModel.state.value.nameError)
+        assertEquals("   ", viewModel.state.value.nameInput)
+        assertTrue(repository.projects.value.isEmpty())
+    }
+
+    @Test
+    fun `delete failure keeps the dialog open and reports it`() = runTest(dispatcher) {
+        repository.projects.value = listOf(project("p1", "Draft"))
+        repository.failWrites = true
+        val viewModel = ProjectsViewModel(repository)
+
+        viewModel.openDeleteDialog("p1")
+        viewModel.confirmDelete()
+
+        val state = viewModel.state.value
+        assertTrue(state.dialog is ProjectDialog.Delete)
+        assertTrue(state.actionFailed)
+        assertFalse(state.isSaving)
+        assertEquals(1, repository.projects.value.size)
+    }
+
+    @Test
     fun `write failure keeps the dialog open and reports it`() = runTest(dispatcher) {
         repository.failWrites = true
         val viewModel = ProjectsViewModel(repository)
@@ -168,6 +207,7 @@ class ProjectsViewModelTest {
         assertTrue(state.dialog is ProjectDialog.Create)
         assertTrue(state.actionFailed)
         assertFalse(state.isSaving)
+        assertEquals("Report", state.nameInput)
         assertTrue(repository.projects.value.isEmpty())
     }
 

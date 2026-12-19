@@ -3,10 +3,10 @@
 ## Status
 
 - **Target architecture designed; UI.5 implements the nested sample workspace
-  shell and UI.6 implements its selection-driven contextual toolbar, while
-  document loading, persistence and extraction/review/export routes remain
-  pending.**
-- **As implemented (2026-12-19, UI.5-UI.6):**
+  shell, UI.6 implements its selection-driven contextual toolbar and UI.7
+  completes production sheet/dialog cleanup, while document loading,
+  persistence and extraction/review/export routes remain pending.**
+- **As implemented (2026-12-19, UI.5-UI.7):**
   - `ui.workspace.DocumentWorkspaceScreen` is reachable through the nested
     `DocumentsRoute.Workspace` under Documents. The shell still owns the single
     top bar; inside the workspace it shows Back, `Sample document`, an honest
@@ -52,11 +52,19 @@
     behavior is unverified. Focused JVM tests cover viewer layout, selection
     state and navigation Back behavior; Compose instrumentation is compiled
     but not device-run.
+  - UI.7 moved the short image asset chooser from an `AlertDialog` to a
+    bounded `ImageAssetPickerSheet` `ModalBottomSheet` (heading, radio list,
+    scroll cap, caller-owned state) and kept the two-field table span input in
+    a short `AlertDialog` whose domain failures stay inline without closing.
+    The workspace toolbar overflow remains a `DropdownMenu`; workspace-embedded
+    editors still expose no duplicate inline actions. Intake details sheet copy
+    was corrected to state that the sample workspace uses in-memory content,
+    does not open the imported file, and leaves the original locally unchanged.
   - P2.15 review remains a standalone unwired route.
-- Source extraction/review/export routes, real document loading and
-  dialog/sheet cleanup (UI.7) remain future work. The workspace sample blocks
-  now use the shared selection-aware contextual toolbar (UI.6) rather than
-  duplicate inline action rows.
+- Source extraction/review/export routes and real document loading/persistence
+  remain future work; production dialog/sheet cleanup (UI.7) is complete. The
+  workspace sample blocks continue to use the shared selection-aware contextual
+  toolbar (UI.6) rather than duplicate inline action rows.
 
 ## Core decision
 
@@ -222,7 +230,7 @@ Document workspace (nested under Documents)
 - Virtualize content and previews, bound bitmap caches, cancel async work when
   leaving the workspace, and never block the main thread.
 
-## Acceptance criteria (UI.5 and UI.6 complete; remaining work pending)
+## Acceptance criteria (UI.5-UI.7 complete; remaining work pending)
 
 - The shell exposes one document workspace nested under Documents; existing
   sample editors for text/table/image/equation are reachable there with
@@ -237,5 +245,8 @@ Document workspace (nested under Documents)
   focused toolbar tests, 7 compiled Compose tests and 8 workspace previews;
   overflow popup is not captured by host layoutlib; device accessibility and
   IME behavior remain unverified).
-- No persistence, crop/decoding or unimplemented formatting is claimed until
-  its own task provides it; dialog/sheet cleanup remains UI.7.
+- Sheet/dialog usage follows `SHEET_DIALOG_USAGE.md` (UI.7 complete: short
+  confirmations/prompts in `AlertDialog`, short asset choice in bounded
+  `ModalBottomSheet`, intake sheet bound to the current source with honest
+  copy); no persistence, crop/decoding or unimplemented formatting is claimed
+  until its own task provides it.

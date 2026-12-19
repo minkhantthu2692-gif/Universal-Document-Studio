@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.universaldocumentstudio.app.R
 import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
 import com.universaldocumentstudio.app.ui.editor.EquationEditorContent
-import com.universaldocumentstudio.app.ui.editor.ImageAssetDialog
+import com.universaldocumentstudio.app.ui.editor.ImageAssetPickerSheet
 import com.universaldocumentstudio.app.ui.editor.ImageEditorContent
 import com.universaldocumentstudio.app.ui.editor.RichTextEditorContent
 import com.universaldocumentstudio.app.ui.editor.SAMPLE_IMAGE_ASSETS
@@ -81,7 +81,7 @@ internal fun DocumentWorkspaceContent(
 ) {
     val selectionType = state.selection.selectedType()
     var showSpanDialog by remember(selectionType) { mutableStateOf(false) }
-    var showAssetDialog by remember(selectionType) { mutableStateOf(false) }
+    var showAssetPicker by remember(selectionType) { mutableStateOf(false) }
     val toolbarModel = state.toolbarModel()
 
     Column(
@@ -170,7 +170,7 @@ internal fun DocumentWorkspaceContent(
 
                         WorkspaceToolbarAction.IMAGE_CHOOSE_ASSET -> {
                             if (state.selection == WorkspaceSelection.Image) {
-                                showAssetDialog = true
+                                showAssetPicker = true
                             }
                         }
 
@@ -193,25 +193,18 @@ internal fun DocumentWorkspaceContent(
                 initialRowSpan = selectedCell.rowSpan,
                 initialColumnSpan = selectedCell.columnSpan,
                 onDismiss = { showSpanDialog = false },
-                onApply = { rowSpan, columnSpan ->
-                    showSpanDialog = false
-                    state.editTable {
-                        val row = selectedRow
-                        val column = selectedColumn
-                        edit { withCellSpan(row, column, rowSpan, columnSpan) }
-                    }
-                },
+                onApply = state::applyTableSpan,
             )
         }
     }
 
-    if (showAssetDialog && selectionType == WorkspaceContentType.IMAGE) {
-        ImageAssetDialog(
+    if (showAssetPicker && selectionType == WorkspaceContentType.IMAGE) {
+        ImageAssetPickerSheet(
             assets = SAMPLE_IMAGE_ASSETS,
             selectedAssetId = state.imageState.image.assetId,
-            onDismiss = { showAssetDialog = false },
+            onDismiss = { showAssetPicker = false },
             onSelect = { assetId ->
-                showAssetDialog = false
+                showAssetPicker = false
                 state.editImage { selectAsset(assetId) }
             },
         )
@@ -401,13 +394,7 @@ private fun WorkspaceEditor(
                     edit { withRowHeader(row, enabled) }
                 }
             },
-            onSetSpan = { rowSpan, columnSpan ->
-                state.editTable {
-                    val row = selectedRow
-                    val column = selectedColumn
-                    edit { withCellSpan(row, column, rowSpan, columnSpan) }
-                }
-            },
+            onSetSpan = state::applyTableSpan,
             onSplit = {
                 state.editTable {
                     val row = selectedRow

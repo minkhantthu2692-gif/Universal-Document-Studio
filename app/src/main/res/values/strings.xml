@@ -76,6 +76,7 @@
     <string name="projects_action_cancel">Cancel</string>
     <string name="projects_action_failed">The change could not be saved. Try again.</string>
     <string name="projects_saving">Saving…</string>
+    <string name="projects_deleting">Deleting…</string>
     <string name="projects_rename_description">Rename %1$s</string>
     <string name="projects_delete_description">Delete %1$s</string>
 
@@ -159,7 +160,7 @@
     <string name="intake_details_size">Size</string>
     <string name="intake_details_mime">Content type</string>
     <string name="intake_details_imported">Imported</string>
-    <string name="intake_details_note">Viewing and editing documents is not available in this build yet. The original file is stored locally and unchanged.</string>
+    <string name="intake_details_note">Viewing and editing the imported document is not available yet. The sample workspace uses in-memory content and does not open this file. The original file is stored locally and unchanged.</string>
     <string name="intake_library_headline">Document library</string>
     <string name="intake_library_description">Imported files are copied into private app storage. The original file is never changed.</string>
     <string name="intake_library_empty_body">Use Choose document to import a PDF, Word, PowerPoint, image or text file.</string>
@@ -256,7 +257,7 @@
     <string name="image_editor_asset_dimensions">%1$d × %2$d px</string>
     <string name="image_editor_asset_unknown">Asset metadata is unavailable in this sample inventory.</string>
     <string name="image_editor_choose_asset">Choose asset</string>
-    <string name="image_editor_asset_dialog_title">Image asset</string>
+    <string name="image_editor_asset_picker_title">Image asset</string>
     <string name="image_editor_alt_text">Alt text</string>
     <string name="image_editor_title_field">Title</string>
     <string name="image_editor_caption">Caption</string>

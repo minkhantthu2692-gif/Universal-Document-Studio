@@ -1,7 +1,9 @@
 package com.universaldocumentstudio.app.ui.projects
 
+import com.universaldocumentstudio.app.domain.project.InvalidProjectNameException
 import com.universaldocumentstudio.app.domain.project.Project
 import com.universaldocumentstudio.app.domain.project.ProjectNameRejection
+import com.universaldocumentstudio.app.domain.project.ProjectNames
 
 /**
  * Dialog currently open above the project list.
@@ -29,11 +31,19 @@ data class ProjectsUiState(
     val dialog: ProjectDialog = ProjectDialog.None,
     val nameInput: String = "",
     val nameError: ProjectNameRejection? = null,
+    val nameTouched: Boolean = false,
     val isSaving: Boolean = false,
     val actionFailed: Boolean = false,
 ) {
     val isNameDialogOpen: Boolean
         get() = dialog is ProjectDialog.Create || dialog is ProjectDialog.Rename
+}
+
+internal fun projectNameRejection(raw: String): ProjectNameRejection? = try {
+    ProjectNames.normalize(raw)
+    null
+} catch (error: InvalidProjectNameException) {
+    error.reason
 }
 
 /** Callbacks for the project management section, grouped to keep composable signatures small. */

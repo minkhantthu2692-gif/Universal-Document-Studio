@@ -83,6 +83,7 @@ class ProjectsViewModel(
                 dialog = ProjectDialog.Create,
                 nameInput = "",
                 nameError = null,
+                nameTouched = false,
                 actionFailed = false,
             )
         }
@@ -95,6 +96,7 @@ class ProjectsViewModel(
                 dialog = ProjectDialog.Rename(project),
                 nameInput = project.name,
                 nameError = null,
+                nameTouched = false,
                 actionFailed = false,
             )
         }
@@ -114,13 +116,21 @@ class ProjectsViewModel(
                 dialog = ProjectDialog.None,
                 nameInput = "",
                 nameError = null,
+                nameTouched = false,
                 actionFailed = false,
             )
         }
     }
 
     fun onNameChange(value: String) {
-        _state.update { it.copy(nameInput = value, nameError = null, actionFailed = false) }
+        _state.update {
+            it.copy(
+                nameInput = value,
+                nameError = null,
+                nameTouched = true,
+                actionFailed = false,
+            )
+        }
     }
 
     fun confirmName() {
@@ -132,7 +142,7 @@ class ProjectsViewModel(
         val normalized = try {
             ProjectNames.normalize(current.nameInput)
         } catch (error: InvalidProjectNameException) {
-            _state.update { it.copy(nameError = error.reason) }
+            _state.update { it.copy(nameError = error.reason, nameTouched = true) }
             return
         }
 
@@ -150,6 +160,7 @@ class ProjectsViewModel(
                         dialog = ProjectDialog.None,
                         nameInput = "",
                         nameError = null,
+                        nameTouched = false,
                         isSaving = false,
                         actionFailed = false,
                     )

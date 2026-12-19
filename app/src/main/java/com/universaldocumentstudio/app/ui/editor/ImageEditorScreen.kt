@@ -16,17 +16,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +42,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.universaldocumentstudio.app.R
 import com.universaldocumentstudio.app.domain.editor.DocumentIrImageEditor
@@ -67,7 +72,7 @@ object ImageEditorTestTags {
     const val ROTATE_RIGHT = "production-image-rotate-right"
     const val RESET_ROTATION = "production-image-reset-rotation"
     const val CHOOSE_ASSET = "production-image-choose-asset"
-    const val ASSET_DIALOG = "production-image-asset-dialog"
+    const val ASSET_PICKER = "production-image-asset-picker"
     const val UNDO = "production-image-undo"
     const val REDO = "production-image-redo"
     const val LOAD_IMAGE_SAMPLE = "production-image-load-image-sample"
@@ -288,7 +293,7 @@ internal fun ImageEditorContent(
 ) {
     val isImage = image.kind == EditableImageKind.IMAGE
     val currentAsset = assets.firstOrNull { it.id == image.assetId }
-    var showAssetDialog by remember { mutableStateOf(false) }
+    var showAssetPicker by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -373,7 +378,7 @@ internal fun ImageEditorContent(
         }
         if (showInlineActions) {
             OutlinedButton(
-                onClick = { showAssetDialog = true },
+                onClick = { showAssetPicker = true },
                 modifier = Modifier.testTag(ImageEditorTestTags.CHOOSE_ASSET),
             ) {
                 Text(stringResource(R.string.image_editor_choose_asset))
@@ -508,82 +513,112 @@ internal fun ImageEditorContent(
         }
     }
 
-    if (showAssetDialog) {
-        ImageAssetDialog(
+    if (showAssetPicker) {
+        ImageAssetPickerSheet(
             assets = assets,
             selectedAssetId = image.assetId,
-            onDismiss = { showAssetDialog = false },
+            onDismiss = { showAssetPicker = false },
             onSelect = { assetId ->
-                showAssetDialog = false
+                showAssetPicker = false
                 onSelectAsset(assetId)
             },
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ImageAssetDialog(
+internal fun ImageAssetPickerSheet(
     assets: List<ImageAssetOption>,
     selectedAssetId: String,
     onDismiss: () -> Unit,
     onSelect: (String) -> Unit,
 ) {
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = Modifier.testTag(ImageEditorTestTags.ASSET_DIALOG),
-        title = { Text(stringResource(R.string.image_editor_asset_dialog_title)) },
-        text = {
-            Column(
-                modifier = Modifier.heightIn(max = 360.dp),
-                verticalArrangement = Arrangement.spacedBy(StudioSpacing.small),
-            ) {
-                assets.forEach { asset ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = asset.id == selectedAssetId,
-                                role = Role.RadioButton,
-                                onClick = { onSelect(asset.id) },
-                            )
-                            .padding(vertical = StudioSpacing.small)
-                            .testTag(ImageEditorTestTags.asset(asset.id)),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(
+        sheetState = rememberBottomSheetState(
+            SheetValue.Hidden,
+            setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+        modifier = Modifier.testTag(ImageEditorTestTags.ASSET_PICKER),
+    ) {
+        ImageAssetPickerContent(
+            assets = assets,
+            selectedAssetId = selectedAssetId,
+            onSelect = onSelect,
+        )
+    }
+}
+
+@Composable
+internal fun ImageAssetPickerContent(
+    assets: List<ImageAssetOption>,
+    selectedAssetId: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(
+                start = StudioSpacing.content,
+                end = StudioSpacing.content,
+                bottom = StudioSpacing.extraLarge,
+            ),
+        verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
+    ) {
+        Text(
+            text = stringResource(R.string.image_editor_asset_picker_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() },
+        )
+        Column(
+            modifier = Modifier
+                .heightIn(max = 360.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(StudioSpacing.small),
+        ) {
+            assets.forEach { asset ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(
                             selected = asset.id == selectedAssetId,
-                            onClick = null,
+                            role = Role.RadioButton,
+                            onClick = { onSelect(asset.id) },
                         )
-                        Column(modifier = Modifier.padding(start = StudioSpacing.small)) {
-                            Text(
-                                text = asset.id,
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                            Text(
-                                text = asset.mediaType,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = stringResource(
-                                    R.string.image_editor_asset_dimensions,
-                                    asset.widthPx,
-                                    asset.heightPx,
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        .padding(vertical = StudioSpacing.small)
+                        .testTag(ImageEditorTestTags.asset(asset.id)),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(
+                        selected = asset.id == selectedAssetId,
+                        onClick = null,
+                    )
+                    Column(modifier = Modifier.padding(start = StudioSpacing.small)) {
+                        Text(
+                            text = asset.id,
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Text(
+                            text = asset.mediaType,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.image_editor_asset_dimensions,
+                                asset.widthPx,
+                                asset.heightPx,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.table_editor_cancel))
-            }
-        },
-    )
+        }
+    }
 }
 
 @StringRes

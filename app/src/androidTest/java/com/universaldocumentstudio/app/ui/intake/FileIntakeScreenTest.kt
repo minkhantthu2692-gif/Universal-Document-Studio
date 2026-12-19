@@ -1,8 +1,13 @@
 package com.universaldocumentstudio.app.ui.intake
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -30,6 +35,32 @@ class FileIntakeScreenTest {
 
         composeRule.onNodeWithTag(FileIntakeTestTags.DETAILS_SHEET).assertIsDisplayed()
         composeRule.onNodeWithTag(FileIntakeTestTags.DETAILS_NOTE).assertIsDisplayed()
+    }
+
+    @Test
+    fun detailsSheetClosesWhenSelectedSourceLeavesLibrary() {
+        var state by mutableStateOf(FileIntakeUiState(registrations = listOf(sampleSource)))
+        composeRule.setContent {
+            UniversalDocumentStudioTheme(
+                themeMode = ThemeMode.LIGHT,
+                dynamicColor = false,
+            ) {
+                FileIntakeScreen(
+                    state = state,
+                    onChooseFile = {},
+                    onRefresh = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(FileIntakeTestTags.source(sampleSource.id)).performClick()
+        composeRule.onNodeWithTag(FileIntakeTestTags.DETAILS_SHEET).assertIsDisplayed()
+
+        composeRule.runOnIdle {
+            state = state.copy(registrations = emptyList())
+        }
+
+        composeRule.onAllNodesWithTag(FileIntakeTestTags.DETAILS_SHEET).assertCountEquals(0)
     }
 
     @Test

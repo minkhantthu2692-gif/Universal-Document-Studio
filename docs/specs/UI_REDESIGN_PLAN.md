@@ -6,8 +6,8 @@ This is the Stage 1-4 deliverable of the UI/UX architecture redesign described
 in the repository's redesign task (ADR-0044). It is an **audit and
 specification plus incremental implementation plan**: UI.0 changed no
 production UI, logic, dependencies, resources, tests or schemas. Implementation
-is split into small tasks (UI.1-UI.12) in `docs/ROADMAP.md`; UI.1-UI.6 are
-complete and UI.7 is the next recommended redesign implementation task.
+is split into small tasks (UI.1-UI.12) in `docs/ROADMAP.md`; UI.1-UI.7 are
+complete and UI.8 is the next recommended redesign implementation task.
 
 Audit baseline: commit `5ee1506` (2026-12-17), Phase 3 P3.1-P3.5 complete,
 P3.6 next in the original roadmap. The audit compared source code and tests
@@ -63,7 +63,7 @@ launcher refresh stays icon-only. Navigation destinations, palette, schema and
 dependencies are unchanged (ADR-0060). Next original roadmap task is P6.3
 (backup and restore); UI.2 remains the next redesign implementation task.
 
-Post-audit update (UI.2-UI.6, 2026-12-19): UI.2 reduced primary navigation to
+Post-audit update (UI.2-UI.7, 2026-12-19): UI.2 reduced primary navigation to
 Home, Documents, Projects and Settings with per-destination state and nested
 sample routes; UI.3 rebuilt Home from real imported documents and projects;
 UI.4 rebuilt the Documents library from real source metadata with search,
@@ -75,10 +75,17 @@ selection model and honest sample mode, plus a reusable P3.2
 toolbar for that sample workspace with a compact primary row, overflow menu
 and expandable properties panel covering existing text/table/image/equation
 operations only, with pure JVM-tested derivation and EN/Myanmar strings.
-Document loading, persistence/P3.9 autosave hosting, P3.7/P3.8 hosting,
-extraction/review/export routes, shape/chart/page toolbar contexts and
-dialog/sheet cleanup remain unimplemented. UI.7 is the next redesign task;
-P6.3 remains the next original roadmap task.
+UI.7 audited production sheets/dialogs/menus against `SHEET_DIALOG_USAGE.md`:
+project create/rename/delete and table span remain short `AlertDialog`s with
+live project-name validation, write/delete progress/blocking, failure
+retention and inline table span domain errors; the asset chooser became a
+bounded `ImageAssetPickerSheet` `ModalBottomSheet`; the intake details sheet
+follows the selected source ID, clears stale selection and carries honest
+EN/Myanmar copy; intake sort and workspace overflow remain `DropdownMenu`, and
+review corrections stay inline. Document loading, persistence/P3.9 autosave
+hosting, P3.7/P3.8 hosting, extraction/review/export routes and shape/chart/page
+toolbar contexts remain unimplemented. UI.8 is the next redesign task; P6.3
+remains the next original roadmap task.
 
 Related specifications:
 
@@ -130,7 +137,12 @@ Related specifications:
 - SAF file intake (`ui.intake.FileIntakeScreen`): file picker, immutable local
   source registration via existing P0.4 code, refresh state, library cards and
   a `ModalBottomSheet` showing document metadata (name, format, size, MIME,
-  import time, SHA-256).
+  import time, SHA-256). UI.7 binds the sheet to the current source ID, clears
+  stale selection if the source leaves the library, and rewrites the
+  EN/Myanmar note honestly about the in-memory sample workspace and unchanged
+  locally stored original; the short asset chooser is a bounded
+  `ModalBottomSheet` and project/span dialogs keep their short `AlertDialog`
+  roles.
 - Document IR v2 (`domain.ir`): JSON codec, validation, v1->v2 migration,
   versioned confidence/provenance/uncertainty regions.
 - Compose-free extraction/reconstruction foundations: PDF text/geometry
@@ -249,10 +261,10 @@ Related specifications:
 - Target UI architecture from the new specifications: four primary destinations
   are implemented (UI.2); a nested Documents sample workspace and reusable
   page-viewer seam now exist (UI.5); a selection-driven contextual toolbar for
-  the sample workspace's text/table/image/equation blocks is implemented (UI.6).
-  Document loading, extraction/review/export routes, shape/chart/page toolbar
-  contexts, sheet/dialog cleanup (UI.7) and remaining shell surfaces are still
-  planned.
+  the sample workspace's text/table/image/equation blocks is implemented (UI.6)
+  and production sheet/dialog/menu cleanup is implemented (UI.7). Document
+  loading, extraction/review/export routes, shape/chart/page toolbar contexts
+  and remaining shell surfaces are still planned.
 
 ### D. Existing UI problems identified
 
@@ -450,7 +462,7 @@ existing functionality and tests.
 | UI.4 (complete) | Documents screen redesign: real-data library rows with format badges, display-name search, newest/name/size sort, format filter chips, result counts, honest loading/empty/filtered-empty/error states, preserved details sheet and SAF import entry; selection mode and document delete/rename/open omitted because the repository exposes only list/find/add | UI.2; document repository/linking | Only real actions exposed; mobile list density; 9 focused JVM tests; 9 intake previews (51 total) |
 | UI.5 (complete) | Unified document editor workspace shell: nested workspace route, virtualized canvas/source viewer seam, explicit selection model, honest sample mode; host existing P3.3-P3.6 editors | UI.2; P3.9 autosave session (host wiring still not done); P3.2 viewer seam | Nested workspace with shell-owned top bar and portrait canvas; P3.3-P3.6 hosted inline with no top-level tabs; honest unsaved-sample state; reusable viewer seam; 28 focused JVM tests, 57 screenshot previews, compiled instrumentation |
 | UI.6 (complete) | Contextual editing toolbar: selection-driven primary toolbar + overflow + expandable panel; integrate existing text/table/image/equation controls | UI.5; content models | One toolbar hidden without selection; only implemented actions shown (no formula rendering/symbol controls); pure derivation 19 JVM tests + 7 compiled Compose tests; EN/MY strings and semantics; 8 workspace previews (61 total) |
-| UI.7 | BottomSheet/dialog cleanup across production screens: classify/remediate current intake sheet, span/asset dialogs and future flows; remove stale copy | UI.2-UI.6 | Sheet/dialog audit complete; no complex workflow in sheet/dialog; tests updated |
+| UI.7 (complete) | BottomSheet/dialog/menu cleanup across production screens: classify/remediate project/span dialogs, asset chooser, intake details sheet and compact menus; remove stale copy | UI.2-UI.6 | Audit complete; project validation/progress/failure retention; span domain failures retained inline; asset chooser bounded `ModalBottomSheet`; intake details bound to current source with honest copy; JVM + compiled Compose tests; 63 screenshot previews |
 | UI.8 | Import and extraction UI: separate source selection from extraction configuration; progress/error/status; OCR language choices and quality/preprocessing options that exist | UI.2/UI.4; extraction-to-project pipeline; P4 job handlers | Honest states only; no fake recognition/download claims; device checks reported |
 | UI.9 | Extraction review UI wiring: connect P2.15 review into workspace; source/processed comparison and field/reading-order flows | UI.5; source viewer consumer | Review reachable; confidence labelled uncalibrated; autosave/recovery verified |
 | UI.10 | AI and provider settings UI: provider/key management, dynamic models, defaults/overrides, health/usage states | Phase 5 vault/provider/catalog contracts; UI.11 settings shell | Optional setup; no fake health/usage; keys never logged/plaintext |
@@ -470,15 +482,14 @@ Notes:
 
 ## 6. Recommended next implementation task
 
-**UI.7 - BottomSheet and dialog cleanup.** UI.6 completed the selection-driven
-contextual toolbar for the sample workspace (text/table/image/equation
-contexts, compact primary row, overflow menu, expandable panel, pure JVM
-derivation and compiled Compose/preview coverage). The next UI task is UI.7:
-audit every production sheet/dialog against `SHEET_DIALOG_USAGE.md`, keep short
-confirmations in `AlertDialog`, short choices in `ModalBottomSheet`/
-`DropdownMenu`, move complex workflows to dedicated screens/panels, remove
-stale or unnecessary copy, and fix validation/failure retention and duplicate
-actions. Preserve behavior, add/update tests and screenshots, update docs, and
-stop. In particular, review the toolbar-launched span and asset chooser
-dialogs, the intake document details sheet and stale intake copy before
-moving on. The next task in the original roadmap sequence remains P6.3.
+**UI.8 - Import and extraction UI.** UI.7 completed the production
+sheet/dialog/menu cleanup against `SHEET_DIALOG_USAGE.md` (project/span
+dialogs, asset picker sheet, intake details sheet and compact menus), with
+honest copy, validation/progress/failure retention, tests and previews. The
+next UI task is UI.8: separate source selection from extraction configuration
+in the document workspace, show extraction progress/status/errors, and expose
+OCR language/quality/preprocessing options only for implemented capabilities;
+it requires real document pipeline/job handlers and must never fake
+recognition, downloads or completion. Add tests, localization and docs, report
+device limitations, and stop. The next task in the original roadmap sequence
+remains P6.3.

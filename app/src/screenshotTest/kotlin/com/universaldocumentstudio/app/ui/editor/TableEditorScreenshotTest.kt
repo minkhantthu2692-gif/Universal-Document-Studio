@@ -37,7 +37,7 @@ private fun Frame(error: TableEditFailure?, canUndo: Boolean) {
             onSelect = { _, _ -> },
             onCellTextChange = { _, _, _ -> },
             onToggleHeader = {},
-            onSetSpan = { _, _ -> },
+            onSetSpan = { _, _ -> null },
             onSplit = {},
             onInsertRowAbove = {},
             onInsertRowBelow = {},
