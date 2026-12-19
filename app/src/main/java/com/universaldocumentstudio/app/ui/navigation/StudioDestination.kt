@@ -48,4 +48,10 @@ sealed interface DocumentsRoute {
      * document id/route argument is added only when document loading exists.
      */
     data object Workspace : DocumentsRoute
+
+    /**
+     * Source selection, extraction configuration and persisted extraction status for imported
+     * documents.
+     */
+    data object Extraction : DocumentsRoute
 }

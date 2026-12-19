@@ -81,6 +81,7 @@ import java.util.Date
 
 object FileIntakeTestTags {
     const val CHOOSE_FILE = "intake-choose-file"
+    const val EXTRACT = "intake-extract"
     const val REFRESH = "intake-refresh"
     const val PROGRESS = "intake-progress"
     const val LIBRARY_PROGRESS = "intake-library-progress"
@@ -119,6 +120,7 @@ private val IntakeMimeTypes = arrayOf(
 fun FileIntakeRoute(
     modifier: Modifier = Modifier,
     onOpenSampleWorkspace: () -> Unit = {},
+    onOpenExtraction: () -> Unit = {},
     viewModel: FileIntakeViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -130,6 +132,7 @@ fun FileIntakeRoute(
         onChooseFile = { picker.launch(IntakeMimeTypes) },
         onRefresh = viewModel::refresh,
         onOpenSampleWorkspace = onOpenSampleWorkspace,
+        onOpenExtraction = onOpenExtraction,
         onQueryChange = viewModel::onQueryChange,
         onSortChange = viewModel::onSortChange,
         onFormatFilterChange = viewModel::onFormatFilterChange,
@@ -146,6 +149,7 @@ fun FileIntakeScreen(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenSampleWorkspace: () -> Unit = {},
+    onOpenExtraction: () -> Unit = {},
     onQueryChange: (String) -> Unit = {},
     onSortChange: (DocumentSort) -> Unit = {},
     onFormatFilterChange: (DocumentFormatFilter) -> Unit = {},
@@ -179,6 +183,7 @@ fun FileIntakeScreen(
                     isRefreshing = state.isRefreshing,
                     importEnabled = !state.isImporting && !state.isRefreshing,
                     onRefresh = onRefresh,
+                    onOpenExtraction = onOpenExtraction.takeIf { state.registrations.isNotEmpty() },
                 )
             }
             item(key = "import") {
@@ -321,25 +326,40 @@ private fun LibraryHeader(
     isRefreshing: Boolean,
     importEnabled: Boolean,
     onRefresh: () -> Unit,
+    onOpenExtraction: (() -> Unit)?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
         StudioSectionHeader(
             title = stringResource(R.string.intake_library_headline),
             action = {
-                TextButton(
-                    onClick = onRefresh,
-                    enabled = importEnabled && !isRefreshing,
-                    modifier = Modifier.testTag(FileIntakeTestTags.REFRESH),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small),
                 ) {
-                    Text(
-                        stringResource(
-                            if (isRefreshing) {
-                                R.string.intake_refreshing
-                            } else {
-                                R.string.intake_refresh
-                            },
-                        ),
-                    )
+                    if (onOpenExtraction != null) {
+                        TextButton(
+                            onClick = onOpenExtraction,
+                            enabled = importEnabled,
+                            modifier = Modifier.testTag(FileIntakeTestTags.EXTRACT),
+                        ) {
+                            Text(stringResource(R.string.intake_extract_action))
+                        }
+                    }
+                    TextButton(
+                        onClick = onRefresh,
+                        enabled = importEnabled && !isRefreshing,
+                        modifier = Modifier.testTag(FileIntakeTestTags.REFRESH),
+                    ) {
+                        Text(
+                            stringResource(
+                                if (isRefreshing) {
+                                    R.string.intake_refreshing
+                                } else {
+                                    R.string.intake_refresh
+                                },
+                            ),
+                        )
+                    }
                 }
             },
         )

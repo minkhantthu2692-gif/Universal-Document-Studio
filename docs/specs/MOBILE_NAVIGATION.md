@@ -113,7 +113,7 @@ tab just to reach four labels.
 | Extraction/extraction settings | Document workspace > Extract | Dedicated screen for format, processing scope, OCR language choices and quality/preprocessing options that actually exist |
 | Image quality/preprocessing | Document workspace > Extract / Review | Preview plus measured status, recommended options and original/processed comparison when the pipeline exists |
 | OCR language packs | Settings > OCR & Languages; referenced during extraction | Installed/available pack list, verified install/remove; extraction offers only offline-available packs and explains missing languages |
-| Extraction review | Document workspace > Review | Dedicated nested route; summary, filters, field corrections, source/processed comparison, reading order and history |
+| Extraction review | Document workspace > Review | Dedicated nested route (UI.9); summary, filters, field corrections, source/processed comparison, reading order and history |
 | Text editor | Document workspace > Editor | Inline canvas with selection-aware contextual toolbar |
 | Table editor | Document workspace > Editor | In-canvas table selection with contextual toolbar and expandable properties; complex table structure corrections may use a panel/screen |
 | Figure/image editor | Document workspace > Editor | In-canvas object selection with contextual toolbar; crop/fit/rotation controls expand as needed |
@@ -133,7 +133,7 @@ tab just to reach four labels.
 | Current code surface | Target location | Migration status |
 |---|---|---|
 | `HOME` (dashboard + projects section) | Home for recent/quick actions; Projects section moves to Projects destination | UI.2/UI.3; projects functionality preserved during move |
-| `DOCUMENTS` (`FileIntakeScreen`) | Documents library/import plus workspace | UI.2/UI.4 library complete; UI.5 adds nested sample workspace and reusable page-viewer seam; selection/actions, real document loading and extraction (UI.8) pending; SAF import preserved |
+| `DOCUMENTS` (`FileIntakeScreen`) | Documents library/import plus workspace/extraction | UI.2/UI.4 library complete; UI.5 adds nested sample workspace and reusable page-viewer seam; UI.8 adds nested extraction route (source/configuration/status); selection/actions and real document loading pending; SAF import preserved |
 | `EDITOR` sample | Document workspace > Editor sample block | UI.5: hosted inline in `DocumentWorkspaceScreen`; not a top-level tab; in-memory only |
 | `TABLE` sample | Document workspace > Editor sample block | UI.5: hosted inline in `DocumentWorkspaceScreen`; not a top-level tab; in-memory only |
 | `IMAGE` sample | Document workspace > Editor sample block | UI.5: hosted inline in `DocumentWorkspaceScreen`; not a top-level tab; in-memory only |

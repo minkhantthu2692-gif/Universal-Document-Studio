@@ -61,10 +61,16 @@
     was corrected to state that the sample workspace uses in-memory content,
     does not open the imported file, and leaves the original locally unchanged.
   - P2.15 review remains a standalone unwired route.
+  - UI.8 adds a nested `DocumentsRoute.Extraction` flow reachable from the
+    Documents library when imported sources exist: separate source selection,
+    configuration (native info or installed OCR pack choice) and persisted job
+    status/result summary steps. Extraction results are stored as Document IR
+    JSON plus a summary; no document loading into the editor or review exists.
 - Source extraction/review/export routes and real document loading/persistence
-  remain future work; production dialog/sheet cleanup (UI.7) is complete. The
-  workspace sample blocks continue to use the shared selection-aware contextual
-  toolbar (UI.6) rather than duplicate inline action rows.
+  remain future work; extraction UI (UI.8) is complete and review wiring is
+  UI.9. Production dialog/sheet cleanup (UI.7) is complete. The workspace
+  sample blocks continue to use the shared selection-aware contextual toolbar
+  (UI.6) rather than duplicate inline action rows.
 
 ## Core decision
 

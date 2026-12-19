@@ -21,6 +21,11 @@ data class StudioNavigationState(
         get() = current == StudioDestination.DOCUMENTS &&
             documentsRoute == DocumentsRoute.Workspace
 
+    /** True for any focused Documents flow that replaces the library and primary navigation. */
+    val isNestedDocumentsRoute: Boolean
+        get() = current == StudioDestination.DOCUMENTS &&
+            documentsRoute != DocumentsRoute.Library
+
     fun select(destination: StudioDestination): StudioNavigationState =
         if (destination == current && documentsRoute == DocumentsRoute.Library) {
             this
@@ -32,6 +37,12 @@ data class StudioNavigationState(
         copy(
             current = StudioDestination.DOCUMENTS,
             documentsRoute = DocumentsRoute.Workspace,
+        )
+
+    fun openExtraction(): StudioNavigationState =
+        copy(
+            current = StudioDestination.DOCUMENTS,
+            documentsRoute = DocumentsRoute.Extraction,
         )
 
     fun navigateBack(): StudioNavigationState = when {
@@ -48,23 +59,27 @@ data class StudioNavigationState(
     fun contentKey(): String = when (documentsRoute) {
         DocumentsRoute.Library -> current.name
         DocumentsRoute.Workspace -> "${current.name}:WORKSPACE"
+        DocumentsRoute.Extraction -> "${current.name}:EXTRACTION"
     }
 
     @StringRes
     fun titleRes(): Int = when (documentsRoute) {
         DocumentsRoute.Library -> current.titleRes
         DocumentsRoute.Workspace -> R.string.workspace_title
+        DocumentsRoute.Extraction -> R.string.extraction_title
     }
 }
 
 private const val ROUTE_SEPARATOR = "|"
 private const val ROUTE_LIBRARY = "LIBRARY"
 private const val ROUTE_WORKSPACE = "WORKSPACE"
+private const val ROUTE_EXTRACTION = "EXTRACTION"
 
 internal fun StudioNavigationState.encode(): String {
     val route = when (documentsRoute) {
         DocumentsRoute.Library -> ROUTE_LIBRARY
         DocumentsRoute.Workspace -> ROUTE_WORKSPACE
+        DocumentsRoute.Extraction -> ROUTE_EXTRACTION
     }
     return "${current.name}$ROUTE_SEPARATOR$route"
 }
@@ -78,6 +93,7 @@ internal fun decodeStudioNavigationState(encoded: String): StudioNavigationState
     val route = when (parts[1]) {
         ROUTE_LIBRARY -> DocumentsRoute.Library
         ROUTE_WORKSPACE -> DocumentsRoute.Workspace
+        ROUTE_EXTRACTION -> DocumentsRoute.Extraction
         else -> return null
     }
     if (destination != StudioDestination.DOCUMENTS && route != DocumentsRoute.Library) return null

@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.universaldocumentstudio.app.data.settings.DataStoreSettingsRepository
 import com.universaldocumentstudio.app.domain.settings.AppSettings
 import com.universaldocumentstudio.app.ui.dashboard.DashboardRoute
+import com.universaldocumentstudio.app.ui.extraction.ExtractionRoute
 import com.universaldocumentstudio.app.ui.intake.FileIntakeRoute
 import com.universaldocumentstudio.app.ui.navigation.DocumentsRoute
 import com.universaldocumentstudio.app.ui.navigation.StudioDestination
@@ -81,11 +82,16 @@ fun StudioApp(modifier: Modifier = Modifier) {
                         onOpenSampleWorkspace = {
                             navigation = navigation.openWorkspace()
                         },
+                        onOpenExtraction = {
+                            navigation = navigation.openExtraction()
+                        },
                     )
 
                     DocumentsRoute.Workspace -> DocumentWorkspaceScreen(
                         state = workspaceState,
                     )
+
+                    DocumentsRoute.Extraction -> ExtractionRoute()
                 }
 
                 StudioDestination.PROJECTS -> ProjectsRoute()

@@ -105,6 +105,35 @@ class StudioNavigationShellTest {
         composeRule.onNodeWithTag(contentTag(StudioDestination.DOCUMENTS)).assertIsDisplayed()
     }
 
+    @Test
+    fun extractionRouteHidesPrimaryNavigationAndTopBarBackReturnsToLibrary() {
+        setShell()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.DOCUMENTS))
+            .performClick()
+        composeRule.onNodeWithTag(StudioNavigationTestTags.BOTTOM_BAR).assertIsDisplayed()
+
+        composeRule.runOnUiThread {
+            state = state.openExtraction()
+        }
+        composeRule
+            .onNodeWithTag(contentTag(StudioDestination.DOCUMENTS, EXTRACTION_SUFFIX))
+            .assertIsDisplayed()
+        composeRule.onAllNodesWithTag(StudioNavigationTestTags.BOTTOM_BAR).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(StudioNavigationTestTags.RAIL).assertCountEquals(0)
+        composeRule.onAllNodesWithTag(StudioNavigationTestTags.WORKSPACE_STATUS).assertCountEquals(0)
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_BACK).assertIsDisplayed()
+
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_BACK).performClick()
+
+        composeRule.onNodeWithTag(StudioNavigationTestTags.BOTTOM_BAR).assertIsDisplayed()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.DOCUMENTS)).assertIsDisplayed()
+        composeRule
+            .onAllNodesWithTag(contentTag(StudioDestination.DOCUMENTS, EXTRACTION_SUFFIX))
+            .assertCountEquals(0)
+    }
+
     private var state by mutableStateOf(StudioNavigationState())
 
     private fun setShell() {
@@ -123,6 +152,7 @@ class StudioNavigationShellTest {
                     val tag = when (destinationState.documentsRoute) {
                         DocumentsRoute.Library -> contentTag(destination)
                         DocumentsRoute.Workspace -> contentTag(destination, WORKSPACE_SUFFIX)
+                        DocumentsRoute.Extraction -> contentTag(destination, EXTRACTION_SUFFIX)
                     }
                     Text(
                         text = destinationState.contentKey(),
@@ -142,5 +172,6 @@ class StudioNavigationShellTest {
 
     private companion object {
         const val WORKSPACE_SUFFIX = "workspace"
+        const val EXTRACTION_SUFFIX = "extraction"
     }
 }

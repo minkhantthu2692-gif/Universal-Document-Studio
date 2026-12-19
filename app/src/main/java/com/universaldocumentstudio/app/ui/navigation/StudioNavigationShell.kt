@@ -67,9 +67,9 @@ fun StudioNavigationShell(
 ) {
     val motionScheme = MaterialTheme.motionScheme
     val stateHolder = rememberSaveableStateHolder()
-    val inWorkspace = state.isDocumentWorkspace
+    val hidePrimaryNavigation = state.isNestedDocumentsRoute
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val useRail = maxWidth >= NavigationRailBreakpoint && !inWorkspace
+        val useRail = maxWidth >= NavigationRailBreakpoint && !hidePrimaryNavigation
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             topBar = {
@@ -79,7 +79,7 @@ fun StudioNavigationShell(
                 )
             },
             bottomBar = {
-                if (!useRail && !inWorkspace) {
+                if (!useRail && !hidePrimaryNavigation) {
                     StudioBottomBar(
                         current = state.current,
                         onSelectDestination = onSelectDestination,
@@ -138,10 +138,11 @@ private fun StudioTopBar(
     onNavigateBack: () -> Unit,
 ) {
     val inWorkspace = state.isDocumentWorkspace
+    val showBack = state.isNestedDocumentsRoute
     TopAppBar(
         title = { Text(stringResource(state.titleRes())) },
         navigationIcon = {
-            if (inWorkspace) {
+            if (showBack) {
                 IconButton(
                     onClick = onNavigateBack,
                     modifier = Modifier.testTag(StudioNavigationTestTags.WORKSPACE_BACK),

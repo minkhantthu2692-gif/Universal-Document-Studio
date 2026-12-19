@@ -123,22 +123,62 @@ class StudioNavigationStateTest {
     }
 
     @Test
-    fun saverRoundTripsPrimaryAndWorkspaceRoutes() {
+    fun openingExtractionSelectsDocumentsAndDistinctNestedRoute() {
+        val state = StudioNavigationState().openExtraction()
+
+        assertEquals(StudioDestination.DOCUMENTS, state.current)
+        assertEquals(DocumentsRoute.Extraction, state.documentsRoute)
+        assertFalse(state.isDocumentWorkspace)
+        assertTrue(state.isNestedDocumentsRoute)
+        assertTrue(state.canNavigateBack)
+        assertEquals("DOCUMENTS:EXTRACTION", state.contentKey())
+        assertEquals(R.string.extraction_title, state.titleRes())
+    }
+
+    @Test
+    fun backFromExtractionReturnsToDocumentsLibrary() {
+        val state = StudioNavigationState().openExtraction().navigateBack()
+
+        assertEquals(StudioDestination.DOCUMENTS, state.current)
+        assertEquals(DocumentsRoute.Library, state.documentsRoute)
+        assertFalse(state.isNestedDocumentsRoute)
+        assertTrue(state.canNavigateBack)
+    }
+
+    @Test
+    fun selectingAnotherDestinationResetsExtractionRoute() {
+        val nested = StudioNavigationState().openExtraction()
+
+        val home = nested.select(StudioDestination.HOME)
+        assertEquals(StudioDestination.HOME, home.current)
+        assertEquals(DocumentsRoute.Library, home.documentsRoute)
+
+        val documents = nested.select(StudioDestination.DOCUMENTS)
+        assertEquals(StudioDestination.DOCUMENTS, documents.current)
+        assertEquals(DocumentsRoute.Library, documents.documentsRoute)
+    }
+
+    @Test
+    fun saverRoundTripsPrimaryWorkspaceAndExtractionRoutes() {
         val nested = StudioNavigationState().openWorkspace()
+        val extraction = StudioNavigationState().openExtraction()
 
-        val restored = decodeStudioNavigationState(nested.encode())
-
-        assertEquals(nested, restored)
+        assertEquals(nested, decodeStudioNavigationState(nested.encode()))
+        assertEquals(extraction, decodeStudioNavigationState(extraction.encode()))
         assertEquals(StudioDestination.PROJECTS, decodeStudioNavigationState("PROJECTS|LIBRARY")?.current)
+        assertEquals(DocumentsRoute.Extraction, decodeStudioNavigationState("DOCUMENTS|EXTRACTION")?.documentsRoute)
     }
 
     @Test
     fun saverRejectsUnknownOrInconsistentValues() {
         assertNull(decodeStudioNavigationState("UNKNOWN|LIBRARY"))
         assertNull(decodeStudioNavigationState("HOME|WORKSPACE"))
+        assertNull(decodeStudioNavigationState("HOME|EXTRACTION"))
+        assertNull(decodeStudioNavigationState("PROJECTS|EXTRACTION"))
         assertNull(decodeStudioNavigationState("DOCUMENTS|SAMPLE_UNKNOWN"))
         assertNull(decodeStudioNavigationState("DOCUMENTS"))
         assertNull(decodeStudioNavigationState(""))
         assertNotNull(decodeStudioNavigationState("DOCUMENTS|WORKSPACE"))
+        assertNotNull(decodeStudioNavigationState("DOCUMENTS|EXTRACTION"))
     }
 }

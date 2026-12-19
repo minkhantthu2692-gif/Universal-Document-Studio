@@ -6,8 +6,8 @@ This is the Stage 1-4 deliverable of the UI/UX architecture redesign described
 in the repository's redesign task (ADR-0044). It is an **audit and
 specification plus incremental implementation plan**: UI.0 changed no
 production UI, logic, dependencies, resources, tests or schemas. Implementation
-is split into small tasks (UI.1-UI.12) in `docs/ROADMAP.md`; UI.1-UI.7 are
-complete and UI.8 is the next recommended redesign implementation task.
+is split into small tasks (UI.1-UI.12) in `docs/ROADMAP.md`; UI.1-UI.8 are
+complete and UI.9 is the next recommended redesign implementation task.
 
 Audit baseline: commit `5ee1506` (2026-12-17), Phase 3 P3.1-P3.5 complete,
 P3.6 next in the original roadmap. The audit compared source code and tests
@@ -84,8 +84,12 @@ follows the selected source ID, clears stale selection and carries honest
 EN/Myanmar copy; intake sort and workspace overflow remain `DropdownMenu`, and
 review corrections stay inline. Document loading, persistence/P3.9 autosave
 hosting, P3.7/P3.8 hosting, extraction/review/export routes and shape/chart/page
-toolbar contexts remain unimplemented. UI.8 is the next redesign task; P6.3
-remains the next original roadmap task.
+toolbar contexts remain unimplemented. UI.8 adds the nested extraction flow
+(source selection, installed-pack OCR configuration, persisted job status and
+result summary) with a local PDF/DOCX/PPTX/OCR pipeline, registered WorkManager
+handler and atomic result store; document loading, review wiring and real save
+state remain unimplemented. UI.9 is the next redesign task; P6.3 remains the
+next original roadmap task.
 
 Related specifications:
 
@@ -463,8 +467,8 @@ existing functionality and tests.
 | UI.5 (complete) | Unified document editor workspace shell: nested workspace route, virtualized canvas/source viewer seam, explicit selection model, honest sample mode; host existing P3.3-P3.6 editors | UI.2; P3.9 autosave session (host wiring still not done); P3.2 viewer seam | Nested workspace with shell-owned top bar and portrait canvas; P3.3-P3.6 hosted inline with no top-level tabs; honest unsaved-sample state; reusable viewer seam; 28 focused JVM tests, 57 screenshot previews, compiled instrumentation |
 | UI.6 (complete) | Contextual editing toolbar: selection-driven primary toolbar + overflow + expandable panel; integrate existing text/table/image/equation controls | UI.5; content models | One toolbar hidden without selection; only implemented actions shown (no formula rendering/symbol controls); pure derivation 19 JVM tests + 7 compiled Compose tests; EN/MY strings and semantics; 8 workspace previews (61 total) |
 | UI.7 (complete) | BottomSheet/dialog/menu cleanup across production screens: classify/remediate project/span dialogs, asset chooser, intake details sheet and compact menus; remove stale copy | UI.2-UI.6 | Audit complete; project validation/progress/failure retention; span domain failures retained inline; asset chooser bounded `ModalBottomSheet`; intake details bound to current source with honest copy; JVM + compiled Compose tests; 63 screenshot previews |
-| UI.8 | Import and extraction UI: separate source selection from extraction configuration; progress/error/status; OCR language choices and quality/preprocessing options that exist | UI.2/UI.4; extraction-to-project pipeline; P4 job handlers | Honest states only; no fake recognition/download claims; device checks reported |
-| UI.9 | Extraction review UI wiring: connect P2.15 review into workspace; source/processed comparison and field/reading-order flows | UI.5; source viewer consumer | Review reachable; confidence labelled uncalibrated; autosave/recovery verified |
+| UI.8 (complete) | Import and extraction UI: separate source selection from extraction configuration; progress/error/status; OCR language choices and quality/preprocessing options that exist | UI.2/UI.4; extraction-to-project pipeline; P4 job handlers | Honest states only; no fake recognition/download claims; device checks reported |
+| UI.9 (in progress) | Extraction review UI wiring: connect P2.15 review into workspace; source/processed comparison and field/reading-order flows | UI.5; source viewer consumer | Review reachable; confidence labelled uncalibrated; autosave/recovery verified |
 | UI.10 | AI and provider settings UI: provider/key management, dynamic models, defaults/overrides, health/usage states | Phase 5 vault/provider/catalog contracts; UI.11 settings shell | Optional setup; no fake health/usage; keys never logged/plaintext |
 | UI.11 | Settings reorganization: categorized settings destination; implement sections backed by real settings first (Appearance theme/shape/motion with Apply/Cancel/preview, then Language, Editor, Storage, OCR, Backup, Cache, Privacy, About as available) | UI.1/UI.2; persisted settings wiring | One category at a time; live preview isolated from committed settings; no placeholder categories |
 | UI.12 | Localization and accessibility review: copy cleanup, EN/MY parity, TalkBack/focus/touch/large text/reduced motion passes | All preceding UI tasks | Device/emulator verification or explicit limitation; screenshots updated; no color-only state |
@@ -482,14 +486,14 @@ Notes:
 
 ## 6. Recommended next implementation task
 
-**UI.8 - Import and extraction UI.** UI.7 completed the production
-sheet/dialog/menu cleanup against `SHEET_DIALOG_USAGE.md` (project/span
-dialogs, asset picker sheet, intake details sheet and compact menus), with
-honest copy, validation/progress/failure retention, tests and previews. The
-next UI task is UI.8: separate source selection from extraction configuration
-in the document workspace, show extraction progress/status/errors, and expose
-OCR language/quality/preprocessing options only for implemented capabilities;
-it requires real document pipeline/job handlers and must never fake
-recognition, downloads or completion. Add tests, localization and docs, report
-device limitations, and stop. The next task in the original roadmap sequence
-remains P6.3.
+**UI.9 - Extraction review UI wiring.** UI.8 completed the import and
+extraction UI: a nested extraction route with separate source selection,
+configuration and status steps, installed-pack OCR selection, a local
+PDF/DOCX/PPTX/OCR pipeline with registered WorkManager handler, atomic
+result storage and honest status/error states. The next UI task is UI.9: wire
+the P2.15 `ReviewRoute` into the document workspace as a nested route with
+source/processed preview through the P3.2 viewer, low-confidence-first
+ordering, field/reading-order corrections and existing atomic autosave; keep
+confidence uncalibrated and labelled, preserve host tests and add
+integration/navigation tests, strings and docs. The next task in the original
+roadmap sequence remains P6.3.

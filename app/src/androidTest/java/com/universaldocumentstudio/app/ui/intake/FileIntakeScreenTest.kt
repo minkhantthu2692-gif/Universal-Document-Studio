@@ -124,12 +124,33 @@ class FileIntakeScreenTest {
         assertTrue(cleared)
     }
 
+    @Test
+    fun extractActionOpensExtractionWhenLibraryHasSources() {
+        var opened = false
+        setScreen(
+            state = FileIntakeUiState(registrations = listOf(sampleSource)),
+            onOpenExtraction = { opened = true },
+        )
+
+        composeRule.onNodeWithTag(FileIntakeTestTags.EXTRACT).assertIsDisplayed().performClick()
+
+        assertTrue(opened)
+    }
+
+    @Test
+    fun extractActionIsHiddenForEmptyLibrary() {
+        setScreen(FileIntakeUiState())
+
+        composeRule.onAllNodesWithTag(FileIntakeTestTags.EXTRACT).assertCountEquals(0)
+    }
+
     private fun setScreen(
         state: FileIntakeUiState,
         onQueryChange: (String) -> Unit = {},
         onSortChange: (DocumentSort) -> Unit = {},
         onFormatFilterChange: (DocumentFormatFilter) -> Unit = {},
         onClearFilters: () -> Unit = {},
+        onOpenExtraction: () -> Unit = {},
     ) {
         composeRule.setContent {
             UniversalDocumentStudioTheme(
@@ -144,6 +165,7 @@ class FileIntakeScreenTest {
                     onSortChange = onSortChange,
                     onFormatFilterChange = onFormatFilterChange,
                     onClearFilters = onClearFilters,
+                    onOpenExtraction = onOpenExtraction,
                 )
             }
         }

@@ -7,6 +7,9 @@ import com.android.tools.screenshot.PreviewTest
 import com.universaldocumentstudio.app.ui.dashboard.DashboardActions
 import com.universaldocumentstudio.app.ui.dashboard.DashboardScreen
 import com.universaldocumentstudio.app.ui.dashboard.DashboardUiState
+import com.universaldocumentstudio.app.ui.extraction.ExtractionActions
+import com.universaldocumentstudio.app.ui.extraction.ExtractionScreen
+import com.universaldocumentstudio.app.ui.extraction.ExtractionUiState
 import com.universaldocumentstudio.app.ui.intake.FileIntakeScreen
 import com.universaldocumentstudio.app.ui.intake.FileIntakeUiState
 import com.universaldocumentstudio.app.ui.projects.ProjectsActions
@@ -57,6 +60,13 @@ fun NavigationWorkspaceCompactPreview() {
 }
 
 @PreviewTest
+@Preview(name = "extraction compact", showBackground = true, widthDp = 412, heightDp = 915)
+@Composable
+fun NavigationExtractionCompactPreview() {
+    ShellPreview(StudioNavigationState().openExtraction())
+}
+
+@PreviewTest
 @Preview(name = "home wide", showBackground = true, widthDp = 840, heightDp = 800)
 @Composable
 fun NavigationHomeWidePreview() {
@@ -92,6 +102,14 @@ private fun ShellPreview(state: StudioNavigationState) {
                     )
 
                     DocumentsRoute.Workspace -> DocumentWorkspaceScreen(state = workspaceState)
+
+                    DocumentsRoute.Extraction -> ExtractionScreen(
+                        state = ExtractionUiState(
+                            isLoadingSources = false,
+                            isLoadingPacks = false,
+                        ),
+                        actions = ExtractionActions(),
+                    )
                 }
 
                 StudioDestination.PROJECTS -> ProjectsScreen(
