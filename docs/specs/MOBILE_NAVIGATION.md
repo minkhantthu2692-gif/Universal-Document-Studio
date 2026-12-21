@@ -53,7 +53,9 @@
   complete), UI.6 (contextual toolbar, complete), UI.7 (dialog/sheet cleanup,
   complete), UI.8 (import and extraction UI, complete), UI.9 (review wiring,
   complete), UI.10 (AI and provider settings section with a minimal Settings
-  overview, complete). UI.11 (full Settings category reorganization) is next.
+  overview, complete) and UI.11 (categorized Settings overview and completed
+  Appearance with theme/dynamic color/live preview, complete). UI.12
+  (localization and accessibility review) is next.
   See `docs/specs/UI_REDESIGN_PLAN.md`.
 
 ## Principles
@@ -142,7 +144,7 @@ tab just to reach four labels.
 | `ui.editor.EquationEditorRoute` | Document workspace > Editor sample block | UI.5: hosted inline in `DocumentWorkspaceScreen`; not a top-level destination (ADR-0044, ADR-0045) |
 | `ui.editor.ShapeEditorRoute` / `ChartEditorRoute` | Document workspace > Editor (future content blocks) | P3.7/P3.8 routes exist; not hosted by UI.5 and not top-level destinations |
 | `ui.review.ReviewRoute` (wired) | Documents > Review | UI.9 nested route from extraction result summaries; host/compiled tests; device behavior unverified |
-| Settings destination | Settings overview -> nested Appearance / AI & Providers screens | UI.10 added a minimal overview with only backed sections and nested `SettingsRoute` (Back to overview, saved state); UI.11 still owns the full category organization and further backed sections |
+| Settings destination | Settings overview -> nested Appearance / AI & Providers screens | UI.11 organizes the overview into `Personalization` (Appearance) and `Optional AI` (AI & Providers) groups using only backed sections; Appearance now covers theme, dynamic color, icon, shape and motion with isolated live preview and Apply/Cancel/Reset; further backed sections remain absent until implemented |
 | Debug preview/spike screens | Not production navigation | Remain debug/host-preview surfaces only |
 
 ## State, Back and process death

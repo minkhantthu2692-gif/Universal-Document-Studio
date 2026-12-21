@@ -4,6 +4,8 @@ import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
 import com.universaldocumentstudio.app.domain.settings.ThemePreference
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsThemeMappingTest {
@@ -26,5 +28,13 @@ class SettingsThemeMappingTest {
         assertEquals(MotionProfile.SYSTEM, MotionPreference.SYSTEM.toMotionProfile())
         assertEquals(MotionProfile.REDUCED, MotionPreference.REDUCED.toMotionProfile())
         assertEquals(MotionProfile.EXPRESSIVE, MotionPreference.EXPRESSIVE.toMotionProfile())
+    }
+
+    @Test
+    fun `dynamic color is supported from Android 12`() {
+        assertFalse(isDynamicColorSupported(26))
+        assertFalse(isDynamicColorSupported(30))
+        assertTrue(isDynamicColorSupported(31))
+        assertTrue(isDynamicColorSupported(37))
     }
 }

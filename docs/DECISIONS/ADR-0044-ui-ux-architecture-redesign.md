@@ -187,4 +187,9 @@ feature work can extend without redesigning navigation for every new feature.
   catalog, routing and guardrail services (multiple keys, dynamic discovery
   with manual fallback, defaults/overrides, stored health metadata, request
   limits, honest no-provider state because no provider adapter is registered).
-  UI.11 is the next redesign task and P6.3 the next original roadmap task.
+  UI.11 reorganized the overview into `Personalization` (Appearance) and
+  `Optional AI` (AI & Providers) groups using only backed sections, and
+  completed Appearance with persisted theme mode and dynamic color controls
+  driving an isolated live preview with Apply/Cancel/Reset; no placeholder
+  categories were added. UI.12 is the next redesign task and P6.3 the next
+  original roadmap task.

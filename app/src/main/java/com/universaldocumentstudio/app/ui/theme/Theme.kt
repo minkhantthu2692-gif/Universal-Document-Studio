@@ -2,6 +2,7 @@ package com.universaldocumentstudio.app.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -21,12 +22,7 @@ fun UniversalDocumentStudioTheme(
     content: @Composable () -> Unit,
 ) {
     val darkTheme = resolveDarkTheme(themeMode, isSystemInDarkTheme())
-    val context = LocalContext.current
-    val colorScheme = if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else {
-        studioColorScheme(darkTheme)
-    }
+    val colorScheme = resolveStudioColorScheme(darkTheme, dynamicColor)
     val systemAnimatorScale = rememberSystemAnimatorScale()
     val effectiveMotion = remember(motionProfile, systemAnimatorScale) {
         resolveEffectiveMotionProfile(motionProfile, systemAnimatorScale)
@@ -47,4 +43,24 @@ fun UniversalDocumentStudioTheme(
             content = content,
         )
     }
+}
+
+/**
+ * Resolves the color scheme for a resolved dark-theme flag.
+ *
+ * Dynamic color is only used when supported by the running Android version; any platform failure
+ * falls back to the bundled Studio palette so previews and app startup never crash.
+ */
+@Composable
+internal fun resolveStudioColorScheme(
+    darkTheme: Boolean,
+    dynamicColor: Boolean,
+): ColorScheme {
+    if (!dynamicColor || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+        return studioColorScheme(darkTheme)
+    }
+    val context = LocalContext.current
+    return runCatching {
+        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    }.getOrElse { studioColorScheme(darkTheme) }
 }

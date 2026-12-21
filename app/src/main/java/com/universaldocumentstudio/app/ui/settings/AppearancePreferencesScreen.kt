@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.ui.settings
 
+import android.os.Build
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,6 +10,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +39,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -66,16 +69,21 @@ import com.universaldocumentstudio.app.R
 import com.universaldocumentstudio.app.domain.settings.AppIconVariant
 import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
+import com.universaldocumentstudio.app.domain.settings.ThemePreference
 import com.universaldocumentstudio.app.ui.components.StudioErrorState
 import com.universaldocumentstudio.app.ui.components.StudioLoadingState
 import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
 import com.universaldocumentstudio.app.ui.theme.LocalStudioMotion
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
+import com.universaldocumentstudio.app.ui.theme.isDynamicColorSupported
 import com.universaldocumentstudio.app.ui.theme.motionSchemeFor
+import com.universaldocumentstudio.app.ui.theme.resolveDarkTheme
 import com.universaldocumentstudio.app.ui.theme.resolveEffectiveMotionProfile
+import com.universaldocumentstudio.app.ui.theme.resolveStudioColorScheme
 import com.universaldocumentstudio.app.ui.theme.studioShapes
 import com.universaldocumentstudio.app.ui.theme.toMotionProfile
 import com.universaldocumentstudio.app.ui.theme.toShapeProfile
+import com.universaldocumentstudio.app.ui.theme.toThemeMode
 
 object AppearancePreferencesTestTags {
     const val SCREEN = "appearance-screen"
@@ -88,6 +96,7 @@ object AppearancePreferencesTestTags {
     const val MOTION_PREVIEW_START = "appearance-motion-preview-start"
     const val MOTION_PREVIEW_MOVED = "appearance-motion-preview-moved"
     const val MOTION_PREVIEW_ACTION = "appearance-motion-preview-action"
+    const val DYNAMIC_COLOR_SWITCH = "appearance-dynamic-color-switch"
     const val RESET = "appearance-reset"
     const val CANCEL = "appearance-cancel"
     const val APPLY = "appearance-apply"
@@ -97,18 +106,23 @@ object AppearancePreferencesTestTags {
     const val ICON_OPTION_PREFIX = "appearance-icon-option"
     const val SHAPE_OPTION_PREFIX = "appearance-shape-option"
     const val MOTION_OPTION_PREFIX = "appearance-motion-option"
+    const val THEME_OPTION_PREFIX = "appearance-theme-option"
 
     fun iconOption(variant: AppIconVariant): String = "$ICON_OPTION_PREFIX-${variant.name}"
 
     fun shapeOption(profile: ShapePreference): String = "$SHAPE_OPTION_PREFIX-${profile.name}"
 
     fun motionOption(profile: MotionPreference): String = "$MOTION_OPTION_PREFIX-${profile.name}"
+
+    fun themeOption(mode: ThemePreference): String = "$THEME_OPTION_PREFIX-${mode.name}"
 }
 
 data class AppearancePreferencesActions(
     val onIconSelect: (AppIconVariant) -> Unit,
     val onShapeSelect: (ShapePreference) -> Unit,
     val onMotionSelect: (MotionPreference) -> Unit,
+    val onThemeSelect: (ThemePreference) -> Unit,
+    val onDynamicColorChange: (Boolean) -> Unit,
     val onReset: () -> Unit,
     val onCancel: () -> Unit,
     val onApply: () -> Unit,
@@ -130,6 +144,8 @@ fun AppearancePreferencesRoute(
             onIconSelect = viewModel::selectAppIcon,
             onShapeSelect = viewModel::selectShapeProfile,
             onMotionSelect = viewModel::selectMotionProfile,
+            onThemeSelect = viewModel::selectThemeMode,
+            onDynamicColorChange = viewModel::selectDynamicColor,
             onReset = viewModel::resetToDefaults,
             onCancel = viewModel::cancelChanges,
             onApply = viewModel::applyChanges,
@@ -143,8 +159,8 @@ fun AppearancePreferencesRoute(
 /**
  * Content-only appearance section backed by persisted settings.
  *
- * Draft controls update only the preview until Apply. The screen does not create its own Scaffold
- * so a future Settings destination can host it inside the shell's single Scaffold.
+ * Draft controls update only the isolated preview until Apply. The screen does not create its own
+ * Scaffold so the Settings destination can host it inside the shell's single Scaffold.
  */
 @Composable
 fun AppearancePreferencesScreen(
@@ -197,13 +213,19 @@ fun AppearancePreferencesScreen(
                     enabled = !state.isSaving,
                     onSelect = actions.onIconSelect,
                 )
+                ThemeSection(
+                    selection = state.draft,
+                    enabled = !state.isSaving,
+                    onThemeSelect = actions.onThemeSelect,
+                    onDynamicColorChange = actions.onDynamicColorChange,
+                )
                 ShapeSection(
-                    selected = state.draft.shapeProfile,
+                    selection = state.draft,
                     enabled = !state.isSaving,
                     onSelect = actions.onShapeSelect,
                 )
                 MotionSection(
-                    selected = state.draft.motionProfile,
+                    selection = state.draft,
                     enabled = !state.isSaving,
                     onSelect = actions.onMotionSelect,
                 )
@@ -358,11 +380,82 @@ private fun MonochromePreview() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+private fun ThemeSection(
+    selection: AppearanceSelection,
+    enabled: Boolean,
+    onThemeSelect: (ThemePreference) -> Unit,
+    onDynamicColorChange: (Boolean) -> Unit,
+) {
+    val options = listOf(
+        ThemePreference.SYSTEM to stringResource(R.string.theme_mode_system),
+        ThemePreference.LIGHT to stringResource(R.string.theme_mode_light),
+        ThemePreference.DARK to stringResource(R.string.theme_mode_dark),
+    )
+    val dynamicColorSupported = isDynamicColorSupported(Build.VERSION.SDK_INT)
+    Column(verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium)) {
+        StudioSectionHeader(title = stringResource(R.string.design_theme_section))
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            options.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = selection.themeMode == option.first,
+                    onClick = { onThemeSelect(option.first) },
+                    enabled = enabled,
+                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                    modifier = Modifier.testTag(
+                        AppearancePreferencesTestTags.themeOption(option.first),
+                    ),
+                    label = {
+                        Text(
+                            text = option.second,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                )
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.design_dynamic_color_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(
+                        if (dynamicColorSupported) {
+                            R.string.design_dynamic_color_description
+                        } else {
+                            R.string.design_dynamic_color_unavailable
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(modifier = Modifier.width(StudioSpacing.medium))
+            Switch(
+                checked = dynamicColorSupported && selection.dynamicColorEnabled,
+                onCheckedChange = onDynamicColorChange,
+                enabled = enabled && dynamicColorSupported,
+                modifier = Modifier.testTag(AppearancePreferencesTestTags.DYNAMIC_COLOR_SWITCH),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 private fun ShapeSection(
-    selected: ShapePreference,
+    selection: AppearanceSelection,
     enabled: Boolean,
     onSelect: (ShapePreference) -> Unit,
 ) {
+    val selected = selection.shapeProfile
     val options = listOf(
         ShapePreference.BALANCED to stringResource(R.string.shape_profile_balanced),
         ShapePreference.ROUNDED to stringResource(R.string.shape_profile_rounded),
@@ -395,19 +488,33 @@ private fun ShapeSection(
                 )
             }
         }
-        ShapePreview(shapePreference = selected)
+        AppearancePreview(selection = selection)
     }
 }
 
 @Composable
-private fun ShapePreview(shapePreference: ShapePreference) {
+private fun AppearancePreview(
+    selection: AppearanceSelection,
+    modifier: Modifier = Modifier,
+) {
+    val darkTheme = resolveDarkTheme(
+        mode = selection.themeMode.toThemeMode(),
+        systemInDarkTheme = isSystemInDarkTheme(),
+    )
+    val previewColorScheme = resolveStudioColorScheme(
+        darkTheme = darkTheme,
+        dynamicColor = selection.dynamicColorEnabled,
+    )
+    val previewShapes = remember(selection.shapeProfile) {
+        studioShapes(selection.shapeProfile.toShapeProfile())
+    }
     MaterialTheme(
-        colorScheme = MaterialTheme.colorScheme,
+        colorScheme = previewColorScheme,
         typography = MaterialTheme.typography,
-        shapes = studioShapes(shapePreference.toShapeProfile()),
+        shapes = previewShapes,
     ) {
         Surface(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth()
                 .testTag(AppearancePreferencesTestTags.SHAPE_PREVIEW),
             shape = MaterialTheme.shapes.medium,
@@ -470,10 +577,11 @@ private fun ShapePreview(shapePreference: ShapePreference) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MotionSection(
-    selected: MotionPreference,
+    selection: AppearanceSelection,
     enabled: Boolean,
     onSelect: (MotionPreference) -> Unit,
 ) {
+    val selected = selection.motionProfile
     val options = listOf(
         MotionPreference.SYSTEM to stringResource(R.string.motion_profile_system),
         MotionPreference.REDUCED to stringResource(R.string.motion_profile_reduced),
@@ -507,7 +615,7 @@ private fun MotionSection(
             }
         }
         MotionPreview(
-            motionPreference = selected,
+            selection = selection,
             enabled = enabled,
         )
     }
@@ -516,9 +624,10 @@ private fun MotionSection(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MotionPreview(
-    motionPreference: MotionPreference,
+    selection: AppearanceSelection,
     enabled: Boolean,
 ) {
+    val motionPreference = selection.motionProfile
     val rootMotion = LocalStudioMotion.current
     val effectiveMotion = remember(motionPreference, rootMotion.systemAnimatorScale) {
         resolveEffectiveMotionProfile(
@@ -527,12 +636,23 @@ private fun MotionPreview(
         )
     }
     val previewMotionScheme = remember(effectiveMotion) { motionSchemeFor(effectiveMotion) }
+    val darkTheme = resolveDarkTheme(
+        mode = selection.themeMode.toThemeMode(),
+        systemInDarkTheme = isSystemInDarkTheme(),
+    )
+    val previewColorScheme = resolveStudioColorScheme(
+        darkTheme = darkTheme,
+        dynamicColor = selection.dynamicColorEnabled,
+    )
+    val previewShapes = remember(selection.shapeProfile) {
+        studioShapes(selection.shapeProfile.toShapeProfile())
+    }
     var moved by rememberSaveable { mutableStateOf(false) }
     MaterialTheme(
-        colorScheme = MaterialTheme.colorScheme,
+        colorScheme = previewColorScheme,
         motionScheme = previewMotionScheme,
         typography = MaterialTheme.typography,
-        shapes = MaterialTheme.shapes,
+        shapes = previewShapes,
     ) {
         Surface(
             modifier = Modifier

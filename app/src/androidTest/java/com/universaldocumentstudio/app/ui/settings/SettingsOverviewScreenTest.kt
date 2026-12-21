@@ -18,7 +18,7 @@ class SettingsOverviewScreenTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun overviewListsOnlyBackedSettingsSectionsAndOpensThem() {
+    fun overviewListsCategorizedBackedSettingsSectionsAndOpensThem() {
         var appearanceClicks = 0
         var aiClicks = 0
         composeRule.setContent {
@@ -33,6 +33,9 @@ class SettingsOverviewScreenTest {
         }
 
         composeRule.onNodeWithTag(SettingsOverviewTestTags.SCREEN).assertIsDisplayed()
+        composeRule.onNodeWithTag(SettingsOverviewTestTags.PERSONALIZATION_HEADING)
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag(SettingsOverviewTestTags.AI_HEADING).assertIsDisplayed()
         composeRule.onNodeWithTag(SettingsOverviewTestTags.APPEARANCE).performClick()
         composeRule.onNodeWithTag(SettingsOverviewTestTags.AI_PROVIDERS).performClick()
 

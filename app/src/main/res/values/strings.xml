@@ -99,7 +99,7 @@
     <string name="design_reset">Reset preview</string>
 
     <string name="appearance_title">Appearance</string>
-    <string name="appearance_note">Preview icon, shape and motion changes here, then apply them to the app.</string>
+    <string name="appearance_note">Preview theme, dynamic color, icon, shape and motion changes here, then apply them to the app.</string>
     <string name="appearance_loading">Loading appearance settings…</string>
     <string name="appearance_load_error">Appearance settings could not be loaded.</string>
     <string name="appearance_retry">Try again</string>
@@ -112,8 +112,8 @@
     <string name="appearance_icon_monochrome_description">Launchers that support themed icons can tint this monochrome layer.</string>
     <string name="appearance_shape_section">Shape profile</string>
     <string name="appearance_shape_description">Changes corners on buttons, cards, fields and surfaces across the preview.</string>
-    <string name="appearance_preview_title">Shape preview</string>
-    <string name="appearance_preview_body">A quick sample of how surfaces look with this profile.</string>
+    <string name="appearance_preview_title">Live preview</string>
+    <string name="appearance_preview_body">A sample of surfaces using your draft theme, dynamic color and shape profile. Nothing is saved until you apply.</string>
     <string name="appearance_preview_button">Sample button</string>
     <string name="appearance_preview_outlined">Outlined</string>
     <string name="appearance_motion_section">Motion</string>
@@ -135,8 +135,10 @@
     <string name="appearance_icon_switch_error">Saved, but the launcher icon could not be updated. Some launchers cache the old icon.</string>
     <string name="appearance_icon_switch_retry">Retry icon update</string>
 
-    <string name="settings_overview_intro">Choose a settings section. Only sections available in this build are listed.</string>
-    <string name="settings_overview_appearance_summary">App icon, shape profile and motion</string>
+    <string name="settings_overview_intro">Choose a settings category. Only sections available in this build are listed.</string>
+    <string name="settings_overview_personalization_heading">Personalization</string>
+    <string name="settings_overview_ai_heading">Optional AI</string>
+    <string name="settings_overview_appearance_summary">Theme, dynamic color, app icon, shape and motion</string>
     <string name="settings_overview_ai_summary">Optional provider keys, models, routing and request limits</string>
 
     <string name="ai_settings_title">AI &amp; Providers</string>

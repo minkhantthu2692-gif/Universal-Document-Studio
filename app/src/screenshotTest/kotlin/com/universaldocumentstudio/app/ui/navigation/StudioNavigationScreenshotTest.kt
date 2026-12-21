@@ -161,6 +161,8 @@ private fun ShellPreview(state: StudioNavigationState) {
                             onIconSelect = {},
                             onShapeSelect = {},
                             onMotionSelect = {},
+                            onThemeSelect = {},
+                            onDynamicColorChange = {},
                             onReset = {},
                             onCancel = {},
                             onApply = {},

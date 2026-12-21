@@ -21,3 +21,7 @@ internal fun MotionPreference.toMotionProfile(): MotionProfile = when (this) {
     MotionPreference.REDUCED -> MotionProfile.REDUCED
     MotionPreference.EXPRESSIVE -> MotionProfile.EXPRESSIVE
 }
+
+private const val DYNAMIC_COLOR_MIN_SDK = 31
+
+internal fun isDynamicColorSupported(sdkInt: Int): Boolean = sdkInt >= DYNAMIC_COLOR_MIN_SDK

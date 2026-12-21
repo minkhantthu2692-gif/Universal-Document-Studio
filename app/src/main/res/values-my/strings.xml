@@ -99,7 +99,7 @@
     <string name="design_reset">အစမ်းကြည့်မှုကို ပြန်လည်သတ်မှတ်ရန်</string>
 
     <string name="appearance_title">အပြင်အဆင်</string>
-    <string name="appearance_note">အိုင်ကွန်၊ ပုံသဏ္ဌာန်နှင့် လှုပ်ရှားမှု ပြောင်းလဲမှုများကို ဤနေရာတွင် အစမ်းကြည့်ပြီး အက်ပ်သို့ အသုံးချပါ။</string>
+    <string name="appearance_note">အပြင်အဆင်၊ နောက်ခံပုံအရောင်၊ အိုင်ကွန်၊ ပုံသဏ္ဌာန်နှင့် လှုပ်ရှားမှု ပြောင်းလဲမှုများကို ဤနေရာတွင် အစမ်းကြည့်ပြီး အက်ပ်သို့ အသုံးချပါ။</string>
     <string name="appearance_loading">အပြင်အဆင် ဆက်တင်များကို ဖွင့်နေသည်…</string>
     <string name="appearance_load_error">အပြင်အဆင် ဆက်တင်များကို ဖွင့်၍ မရပါ။</string>
     <string name="appearance_retry">ထပ်မံကြိုးစားပါ</string>
@@ -112,8 +112,8 @@
     <string name="appearance_icon_monochrome_description">အပြင်အဆင် အိုင်ကွန်များကို ပံ့ပိုးသော launcher များသည် ဤ အရောင်တစ်မျိုးတည်း အလွှာကို အရောင်ခြယ်နိုင်သည်။</string>
     <string name="appearance_shape_section">ပုံသဏ္ဌာန် ပရိုဖိုင်</string>
     <string name="appearance_shape_description">အစမ်းကြည့်မှုရှိ ခလုတ်များ၊ ကတ်များ၊ အကွက်များနှင့် မျက်နှာပြင်များ၏ ထောင့်များကို ပြောင်းလဲသည်။</string>
-    <string name="appearance_preview_title">ပုံသဏ္ဌာန် အစမ်းကြည့်ရန်</string>
-    <string name="appearance_preview_body">ဤပရိုဖိုင်ဖြင့် မျက်နှာပြင်များ မည်သို့ပေါ်လာသည်ကို နမူနာအဖြစ် ကြည့်ပါ။</string>
+    <string name="appearance_preview_title">တိုက်ရိုက် အစမ်းကြည့်ရန်</string>
+    <string name="appearance_preview_body">သင့် မူကြမ်း အပြင်အဆင်၊ နောက်ခံပုံအရောင်နှင့် ပုံသဏ္ဌာန်ဖြင့် မျက်နှာပြင်များ မည်သို့ပေါ်လာသည်ကို နမူနာအဖြစ် ကြည့်ပါ။ အသုံးမချမီ မည်သည့်အရာမျှ မသိမ်းဆည်းပါ။</string>
     <string name="appearance_preview_button">နမူနာ ခလုတ်</string>
     <string name="appearance_preview_outlined">အနားမျဉ်းခလုတ်</string>
     <string name="appearance_motion_section">လှုပ်ရှားမှု</string>
@@ -135,8 +135,10 @@
     <string name="appearance_icon_switch_error">သိမ်းပြီးပါပြီ၊ သို့သော် launcher အိုင်ကွန်ကို မပြောင်းနိုင်ပါ။ အချို့ launcher များသည် အိုင်ကွန်အဟောင်းကို သိမ်းထားနိုင်ပါသည်။</string>
     <string name="appearance_icon_switch_retry">အိုင်ကွန် ပြန်လည်ပြောင်းရန် ထပ်မံကြိုးစားပါ</string>
 
-    <string name="settings_overview_intro">ဆက်တင် အပိုင်းတစ်ခုကို ရွေးချယ်ပါ။ ဤတည်ဆောက်မှုတွင် ရနိုင်သော အပိုင်းများသာ ဖော်ပြထားသည်။</string>
-    <string name="settings_overview_appearance_summary">အက်ပ် အိုင်ကွန်၊ ပုံသဏ္ဌာန်နှင့် လှုပ်ရှားမှု</string>
+    <string name="settings_overview_intro">ဆက်တင် အမျိုးအစားတစ်ခုကို ရွေးချယ်ပါ။ ဤတည်ဆောက်မှုတွင် ရနိုင်သော အပိုင်းများသာ ဖော်ပြထားသည်။</string>
+    <string name="settings_overview_personalization_heading">စိတ်ကြိုက်ပြင်ဆင်ခြင်း</string>
+    <string name="settings_overview_ai_heading">ရွေးချယ်နိုင်သော AI</string>
+    <string name="settings_overview_appearance_summary">အပြင်အဆင်၊ နောက်ခံပုံအရောင်၊ အက်ပ် အိုင်ကွန်၊ ပုံသဏ္ဌာန်နှင့် လှုပ်ရှားမှု</string>
     <string name="settings_overview_ai_summary">ရွေးချယ်နိုင်သော ပံ့ပိုးသူ ကီးများ၊ မော်ဒယ်များ၊ လမ်းကြောင်းနှင့် တောင်းဆိုမှု ကန့်သတ်ချက်များ</string>
 
     <string name="ai_settings_title">AI နှင့် ပံ့ပိုးသူများ</string>

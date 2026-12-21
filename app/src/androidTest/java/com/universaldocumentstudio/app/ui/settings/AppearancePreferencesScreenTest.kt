@@ -1,5 +1,6 @@
 package com.universaldocumentstudio.app.ui.settings
 
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -7,6 +8,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -16,8 +20,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.universaldocumentstudio.app.domain.settings.AppIconVariant
 import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
+import com.universaldocumentstudio.app.domain.settings.ThemePreference
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,6 +49,40 @@ class AppearancePreferencesScreenTest {
         ).performScrollTo().performClick().assertIsSelected()
         composeRule.onNodeWithTag(AppearancePreferencesTestTags.APPLY)
             .performScrollTo().assertIsEnabled()
+    }
+
+    @Test
+    fun themeSelectionUpdatesDraftAndEnablesApply() {
+        setScreen()
+
+        composeRule.onNodeWithTag(
+            AppearancePreferencesTestTags.themeOption(ThemePreference.DARK),
+        ).performScrollTo().performClick().assertIsSelected()
+        composeRule.onNodeWithTag(
+            AppearancePreferencesTestTags.themeOption(ThemePreference.SYSTEM),
+        ).assertIsNotSelected()
+        composeRule.onNodeWithTag(AppearancePreferencesTestTags.APPLY)
+            .performScrollTo().assertIsEnabled()
+    }
+
+    @Test
+    fun dynamicColorSwitchUpdatesDraftWhenSupported() {
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        setScreen()
+
+        composeRule.onNodeWithTag(AppearancePreferencesTestTags.DYNAMIC_COLOR_SWITCH)
+            .performScrollTo().assertIsOn().assertIsEnabled().performClick().assertIsOff()
+        composeRule.onNodeWithTag(AppearancePreferencesTestTags.APPLY)
+            .performScrollTo().assertIsEnabled()
+    }
+
+    @Test
+    fun dynamicColorSwitchIsDisabledWhenUnsupported() {
+        assumeTrue(Build.VERSION.SDK_INT < Build.VERSION_CODES.S)
+        setScreen()
+
+        composeRule.onNodeWithTag(AppearancePreferencesTestTags.DYNAMIC_COLOR_SWITCH)
+            .performScrollTo().assertIsNotEnabled().assertIsOff()
     }
 
     @Test
@@ -73,6 +113,8 @@ class AppearancePreferencesScreenTest {
                 AppIconVariant.MIDNIGHT,
                 ShapePreference.ROUNDED,
                 MotionPreference.EXPRESSIVE,
+                ThemePreference.DARK,
+                dynamicColorEnabled = false,
             ),
         )
 
@@ -82,6 +124,13 @@ class AppearancePreferencesScreenTest {
         composeRule.onNodeWithTag(
             AppearancePreferencesTestTags.iconOption(AppIconVariant.STUDIO),
         ).performScrollTo().assertIsSelected()
+        composeRule.onNodeWithTag(
+            AppearancePreferencesTestTags.themeOption(ThemePreference.SYSTEM),
+        ).performScrollTo().assertIsSelected()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            composeRule.onNodeWithTag(AppearancePreferencesTestTags.DYNAMIC_COLOR_SWITCH)
+                .performScrollTo().assertIsOn()
+        }
         composeRule.onNodeWithTag(
             AppearancePreferencesTestTags.shapeOption(ShapePreference.BALANCED),
         ).performScrollTo().assertIsSelected()
@@ -98,6 +147,8 @@ class AppearancePreferencesScreenTest {
             AppIconVariant.MIDNIGHT,
             ShapePreference.ROUNDED,
             MotionPreference.EXPRESSIVE,
+            ThemePreference.DARK,
+            dynamicColorEnabled = false,
         )
         setScreen(committed = selection, draft = selection)
 
@@ -107,6 +158,13 @@ class AppearancePreferencesScreenTest {
         composeRule.onNodeWithTag(
             AppearancePreferencesTestTags.iconOption(AppIconVariant.STUDIO),
         ).performScrollTo().assertIsSelected()
+        composeRule.onNodeWithTag(
+            AppearancePreferencesTestTags.themeOption(ThemePreference.SYSTEM),
+        ).performScrollTo().assertIsSelected()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            composeRule.onNodeWithTag(AppearancePreferencesTestTags.DYNAMIC_COLOR_SWITCH)
+                .performScrollTo().assertIsOn()
+        }
         composeRule.onNodeWithTag(
             AppearancePreferencesTestTags.shapeOption(ShapePreference.BALANCED),
         ).performScrollTo().assertIsSelected()
@@ -221,6 +279,12 @@ private fun ScreenHost(
             },
             onMotionSelect = { profile ->
                 state = state.copy(draft = state.draft.copy(motionProfile = profile))
+            },
+            onThemeSelect = { mode ->
+                state = state.copy(draft = state.draft.copy(themeMode = mode))
+            },
+            onDynamicColorChange = { enabled ->
+                state = state.copy(draft = state.draft.copy(dynamicColorEnabled = enabled))
             },
             onReset = { state = state.copy(draft = AppearanceSelection.Default) },
             onCancel = { state = state.copy(draft = state.committed) },

@@ -10,6 +10,7 @@ import com.android.tools.screenshot.PreviewTest
 import com.universaldocumentstudio.app.domain.settings.AppIconVariant
 import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
+import com.universaldocumentstudio.app.domain.settings.ThemePreference
 import com.universaldocumentstudio.app.ui.theme.ShapeProfile
 import com.universaldocumentstudio.app.ui.theme.ThemeMode
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
@@ -19,7 +20,7 @@ import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
     name = "appearance light",
     showBackground = true,
     widthDp = 412,
-    heightDp = 1520,
+    heightDp = 1900,
 )
 @Composable
 fun AppearanceLightPreview() {
@@ -31,7 +32,7 @@ fun AppearanceLightPreview() {
     name = "appearance dark",
     showBackground = true,
     widthDp = 412,
-    heightDp = 1520,
+    heightDp = 1900,
 )
 @Composable
 fun AppearanceDarkPreview() {
@@ -40,6 +41,11 @@ fun AppearanceDarkPreview() {
 
 @Composable
 private fun AppearancePreviewFrame(themeMode: ThemeMode) {
+    val draftTheme = if (themeMode == ThemeMode.LIGHT) {
+        ThemePreference.DARK
+    } else {
+        ThemePreference.LIGHT
+    }
     UniversalDocumentStudioTheme(
         themeMode = themeMode,
         dynamicColor = false,
@@ -56,11 +62,15 @@ private fun AppearancePreviewFrame(themeMode: ThemeMode) {
                         appIconVariant = AppIconVariant.STUDIO,
                         shapeProfile = ShapePreference.ROUNDED,
                         motionProfile = MotionPreference.SYSTEM,
+                        themeMode = ThemePreference.SYSTEM,
+                        dynamicColorEnabled = true,
                     ),
                     draft = AppearanceSelection(
                         appIconVariant = AppIconVariant.PAPER,
                         shapeProfile = ShapePreference.ROUNDED,
                         motionProfile = MotionPreference.EXPRESSIVE,
+                        themeMode = draftTheme,
+                        dynamicColorEnabled = false,
                     ),
                     iconSwitchFailed = true,
                 ),
@@ -68,6 +78,8 @@ private fun AppearancePreviewFrame(themeMode: ThemeMode) {
                     onIconSelect = {},
                     onShapeSelect = {},
                     onMotionSelect = {},
+                    onThemeSelect = {},
+                    onDynamicColorChange = {},
                     onReset = {},
                     onCancel = {},
                     onApply = {},
