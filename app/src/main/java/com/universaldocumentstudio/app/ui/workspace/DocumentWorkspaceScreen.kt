@@ -322,11 +322,18 @@ private fun WorkspaceBlockPreview(
         WorkspaceContentType.TEXT -> state.richTextState.document.text.trim()
             .ifEmpty { stringResource(R.string.workspace_text_preview_empty) }
 
-        WorkspaceContentType.TABLE -> stringResource(
-            R.string.workspace_table_preview,
-            state.tableState.table.rows.size,
-            state.tableState.table.columnCount,
-        )
+        WorkspaceContentType.TABLE -> {
+            val rows = state.tableState.table.rows.size
+            val columns = state.tableState.table.columnCount
+            when {
+                rows == 1 && columns == 1 ->
+                    stringResource(R.string.workspace_table_preview_single_cell)
+
+                rows == 1 -> stringResource(R.string.workspace_table_preview_single_row, columns)
+                columns == 1 -> stringResource(R.string.workspace_table_preview_single_column, rows)
+                else -> stringResource(R.string.workspace_table_preview, rows, columns)
+            }
+        }
 
         WorkspaceContentType.IMAGE -> state.imageState.image.run {
             title?.takeIf { it.isNotBlank() }

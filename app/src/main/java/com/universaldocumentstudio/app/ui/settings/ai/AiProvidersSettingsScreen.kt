@@ -38,8 +38,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -522,7 +525,11 @@ private fun KeyCard(
     } ?: stringResource(R.string.ai_key_health, healthLabel)
     StudioListCard(
         title = if (key.selectedAsDefault) {
-            "${key.label} · ${stringResource(R.string.ai_keys_default_badge)}"
+            stringResource(
+                R.string.ai_keys_title_with_default,
+                key.label,
+                stringResource(R.string.ai_keys_default_badge),
+            )
         } else {
             key.label
         },
@@ -706,7 +713,7 @@ private fun ModelCard(
     }
     StudioListCard(
         title = model.displayName ?: model.modelId,
-        supportingText = parts.joinToString(" · "),
+        supportingText = parts.joinToString(stringResource(R.string.list_separator)),
         modifier = Modifier.testTag(AiProvidersSettingsTestTags.modelRow(model.modelId)),
         content = if (model.isUserEntered) {
             {
@@ -1210,7 +1217,7 @@ private fun NoticeText(
         } else {
             MaterialTheme.colorScheme.primary
         },
-        modifier = modifier,
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 
@@ -1223,7 +1230,10 @@ private fun capabilitiesText(capabilities: List<AiCapability>?): String {
     for (capability in capabilities) {
         labels += stringResource(capability.labelRes())
     }
-    return stringResource(R.string.ai_provider_capabilities, labels.joinToString(", "))
+    return stringResource(
+        R.string.ai_provider_capabilities,
+        labels.joinToString(stringResource(R.string.list_separator_comma)),
+    )
 }
 
 @Composable
@@ -1251,9 +1261,17 @@ private fun keyNoticeText(notice: AiKeyNotice): String = when (notice) {
 @Composable
 private fun catalogNoticeText(notice: AiCatalogNotice): String = when (notice) {
     is AiCatalogNotice.Refreshed -> if (notice.cached) {
-        stringResource(R.string.ai_catalog_notice_refreshed, notice.modelCount)
+        pluralStringResource(
+            R.plurals.ai_catalog_notice_refreshed,
+            notice.modelCount,
+            notice.modelCount,
+        )
     } else {
-        stringResource(R.string.ai_catalog_notice_refreshed_uncached, notice.modelCount)
+        pluralStringResource(
+            R.plurals.ai_catalog_notice_refreshed_uncached,
+            notice.modelCount,
+            notice.modelCount,
+        )
     }
 
     AiCatalogNotice.DiscoveryUnsupported ->
@@ -1337,7 +1355,7 @@ private fun taskRouteText(
             providerLabel = providerLabel(providers, route.selection.providerId),
             credentialLabel = route.credentialLabel,
         )
-        "$sourceLabel · $routeText"
+        stringResource(R.string.ai_routing_source_value, sourceLabel, routeText)
     }
 
     is AiTaskRouteUiState.Failed -> stringResource(route.reason.labelRes())

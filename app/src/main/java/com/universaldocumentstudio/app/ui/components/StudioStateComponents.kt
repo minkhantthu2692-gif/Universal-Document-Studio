@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
@@ -28,7 +30,9 @@ fun StudioLoadingState(
         horizontalArrangement = Arrangement.spacedBy(StudioSpacing.medium),
     ) {
         CircularProgressIndicator(
-            modifier = indicatorModifier.size(StudioSpacing.extraLarge),
+            modifier = indicatorModifier
+                .size(StudioSpacing.extraLarge)
+                .semantics { contentDescription = label },
             strokeWidth = 2.dp,
         )
         Text(

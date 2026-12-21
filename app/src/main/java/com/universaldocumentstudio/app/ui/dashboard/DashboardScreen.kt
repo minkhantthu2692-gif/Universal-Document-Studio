@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -31,7 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import com.universaldocumentstudio.app.R
 import com.universaldocumentstudio.app.domain.intake.SourceFormat
 import com.universaldocumentstudio.app.domain.intake.SourceRegistration
@@ -255,15 +256,23 @@ private fun RecentDocumentRow(
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(StudioSpacing.extraLarge * 2),
+                modifier = Modifier.sizeIn(
+                    minWidth = StudioSpacing.extraLarge * 2,
+                    minHeight = StudioSpacing.extraLarge * 2,
+                ),
             ) {
-                Box(contentAlignment = Alignment.Center) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.padding(
+                        horizontal = StudioSpacing.small,
+                        vertical = StudioSpacing.extraSmall,
+                    ),
+                ) {
                     Text(
                         text = formatBadgeLabel(source.format),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
@@ -271,6 +280,7 @@ private fun RecentDocumentRow(
     )
 }
 
+@Composable
 private fun formatBadgeLabel(format: SourceFormat): String = when (format) {
     SourceFormat.PDF -> "PDF"
     SourceFormat.DOCX -> "DOCX"
@@ -280,7 +290,7 @@ private fun formatBadgeLabel(format: SourceFormat): String = when (format) {
     SourceFormat.WEBP -> "WEBP"
     SourceFormat.TIFF -> "TIFF"
     SourceFormat.TEXT -> "TXT"
-    SourceFormat.UNKNOWN -> "FILE"
+    SourceFormat.UNKNOWN -> stringResource(R.string.intake_format_unknown)
 }
 
 @Composable

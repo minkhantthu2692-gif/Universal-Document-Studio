@@ -14,6 +14,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,11 +59,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -233,7 +237,9 @@ fun AppearancePreferencesScreen(
                     Message(
                         text = stringResource(R.string.appearance_save_error),
                         color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.testTag(AppearancePreferencesTestTags.SAVE_ERROR),
+                        modifier = Modifier
+                            .testTag(AppearancePreferencesTestTags.SAVE_ERROR)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
                 if (state.iconSwitchFailed) {
@@ -392,6 +398,7 @@ private fun ThemeSection(
         ThemePreference.DARK to stringResource(R.string.theme_mode_dark),
     )
     val dynamicColorSupported = isDynamicColorSupported(Build.VERSION.SDK_INT)
+    val dynamicColorLabel = stringResource(R.string.design_dynamic_color_title)
     Column(verticalArrangement = Arrangement.spacedBy(StudioSpacing.medium)) {
         StudioSectionHeader(title = stringResource(R.string.design_theme_section))
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -407,8 +414,6 @@ private fun ThemeSection(
                     label = {
                         Text(
                             text = option.second,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     },
                 )
@@ -442,7 +447,11 @@ private fun ThemeSection(
                 checked = dynamicColorSupported && selection.dynamicColorEnabled,
                 onCheckedChange = onDynamicColorChange,
                 enabled = enabled && dynamicColorSupported,
-                modifier = Modifier.testTag(AppearancePreferencesTestTags.DYNAMIC_COLOR_SWITCH),
+                modifier = Modifier
+                    .testTag(AppearancePreferencesTestTags.DYNAMIC_COLOR_SWITCH)
+                    .semantics {
+                        contentDescription = dynamicColorLabel
+                    },
             )
         }
     }
@@ -481,8 +490,6 @@ private fun ShapeSection(
                     label = {
                         Text(
                             text = option.second,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     },
                 )
@@ -492,6 +499,7 @@ private fun ShapeSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AppearancePreview(
     selection: AppearanceSelection,
@@ -533,9 +541,10 @@ private fun AppearancePreview(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small),
+                    verticalArrangement = Arrangement.spacedBy(StudioSpacing.small),
                 ) {
                     Surface(
                         shape = MaterialTheme.shapes.small,
@@ -607,8 +616,6 @@ private fun MotionSection(
                     label = {
                         Text(
                             text = option.second,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     },
                 )
@@ -765,7 +772,8 @@ private fun IconSwitchError(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag(AppearancePreferencesTestTags.ICON_SWITCH_ERROR),
+            .testTag(AppearancePreferencesTestTags.ICON_SWITCH_ERROR)
+            .semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(StudioSpacing.small),
     ) {
         Message(

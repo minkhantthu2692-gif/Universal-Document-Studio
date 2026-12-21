@@ -13,13 +13,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -53,8 +54,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -246,10 +249,12 @@ fun FileIntakeScreen(
             }
             if (state.isRefreshing && state.registrations.isNotEmpty()) {
                 item(key = "refresh-progress") {
+                    val refreshingLabel = stringResource(R.string.intake_refreshing)
                     LinearProgressIndicator(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag(FileIntakeTestTags.LIBRARY_PROGRESS),
+                            .testTag(FileIntakeTestTags.LIBRARY_PROGRESS)
+                            .semantics { contentDescription = refreshingLabel },
                     )
                 }
             }
@@ -568,6 +573,7 @@ internal fun SourceDetailsContent(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
             .padding(
                 start = StudioSpacing.content,
                 end = StudioSpacing.content,
@@ -588,7 +594,7 @@ internal fun SourceDetailsContent(
         )
         DetailRow(
             label = R.string.intake_details_format,
-            value = source.format.name,
+            value = formatLabel(source.format),
         )
         DetailRow(
             label = R.string.intake_details_size,
@@ -655,7 +661,9 @@ private fun IntakeOutcomeCard(
         MaterialTheme.colorScheme.onErrorContainer
     }
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite },
         colors = CardDefaults.cardColors(
             containerColor = containerColor,
             contentColor = contentColor,
@@ -744,30 +752,42 @@ private fun FormatBadge(format: SourceFormat) {
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = Modifier.size(StudioSpacing.extraLarge * 2),
+        modifier = Modifier.sizeIn(
+            minWidth = StudioSpacing.extraLarge * 2,
+            minHeight = StudioSpacing.extraLarge * 2,
+        ),
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.padding(
+                horizontal = StudioSpacing.small,
+                vertical = StudioSpacing.extraSmall,
+            ),
+        ) {
             Text(
-                text = if (format == SourceFormat.UNKNOWN) {
-                    stringResource(R.string.intake_format_unknown)
-                } else {
-                    format.extension.uppercase()
-                },
+                text = formatLabel(format),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
             )
         }
     }
 }
 
 @Composable
+private fun formatLabel(format: SourceFormat): String =
+    if (format == SourceFormat.UNKNOWN) {
+        stringResource(R.string.intake_format_unknown)
+    } else {
+        format.extension.uppercase()
+    }
+
+@Composable
 private fun sourceMetaText(source: SourceRegistration): String {
     val context = LocalContext.current
     return stringResource(
         R.string.intake_document_format_size,
-        source.format.name,
+        formatLabel(source.format),
         Formatter.formatFileSize(context, source.sizeBytes),
     )
 }

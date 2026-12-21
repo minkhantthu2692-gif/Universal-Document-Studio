@@ -302,13 +302,11 @@ private fun VirtualizedPageContent(
     val canvasWidthPx = maxOf(viewportWidthPx, metrics.maxOfOrNull { it.widthPx } ?: viewportWidthPx)
     val canvasWidthDp = with(density) { canvasWidthPx.toDp() }
     val totalHeightDp = longPxToDp(window.totalHeightPx, density.density)
-    val canvasDescription = stringResource(R.string.page_viewer_canvas_description)
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .testTag(PageViewerTestTags.CANVAS)
-            .semantics { contentDescription = canvasDescription }
             .horizontalScroll(horizontalScroll),
     ) {
         Box(
@@ -412,7 +410,7 @@ private fun PageSlot(
                 if (bitmap != null && !bitmap.isRecycled) {
                     Image(
                         bitmap = bitmap.asImageBitmap(),
-                        contentDescription = pageDescription,
+                        contentDescription = null,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxSize(),
                     )

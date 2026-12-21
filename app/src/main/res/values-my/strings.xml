@@ -8,6 +8,8 @@
     <string name="nav_settings">ဆက်တင်များ</string>
     <string name="settings_title">ဆက်တင်များ</string>
     <string name="navigate_back">နောက်သို့</string>
+    <string name="list_separator">\u0020·\u0020</string>
+    <string name="list_separator_comma">၊\u0020</string>
     <string name="documents_samples_title">နမူနာ အလုပ်ခွင်</string>
     <string name="documents_samples_description">စာသား၊ ဇယား၊ ပုံနှင့် ညီမျှခြင်း အပိုင်းများပါသော မှတ်ဉာဏ်ထဲရှိ နမူနာစာတမ်းတစ်ခုကို ဖွင့်ပါ။ ပြောင်းလဲမှုများနှင့် ရွေးချယ်မှုကို မသိမ်းဆည်းပါ။</string>
     <string name="documents_samples_note">မှတ်ဉာဏ်ထဲရှိ နမူနာ</string>
@@ -21,6 +23,9 @@
     <string name="workspace_clear_selection">ရွေးချယ်မှု ဖယ်ရှားရန်</string>
     <string name="workspace_text_preview_empty">စာသား အကြောင်းအရာ မရှိပါ။</string>
     <string name="workspace_table_preview">အတန်း %1$d × ကော်လံ %2$d</string>
+    <string name="workspace_table_preview_single_row">အတန်း 1 × ကော်လံ %1$d</string>
+    <string name="workspace_table_preview_single_column">အတန်း %1$d × ကော်လံ 1</string>
+    <string name="workspace_table_preview_single_cell">အတန်း 1 × ကော်လံ 1</string>
     <string name="workspace_image_preview_empty">ပုံ ဖော်ပြချက် မရှိပါ။</string>
     <string name="workspace_toolbar_label_text">စာသား ဖော်မတ်ခြင်း</string>
     <string name="workspace_toolbar_label_table">ဇယား လုပ်ဆောင်ချက်များ</string>
@@ -167,6 +172,7 @@
     <string name="ai_keys_rename">အမည်ပြောင်းရန်</string>
     <string name="ai_keys_delete">ဖျက်ရန်</string>
     <string name="ai_keys_default_badge">မူလ</string>
+    <string name="ai_keys_title_with_default">%1$s · %2$s</string>
     <string name="ai_key_health">အခြေအနေ− %1$s</string>
     <string name="ai_key_health_tested">အခြေအနေ− %1$s · နောက်ဆုံးစမ်းသပ်ချိန် %2$s</string>
     <string name="ai_health_unknown">မစမ်းသပ်ရသေးပါ</string>
@@ -209,8 +215,12 @@
     <string name="ai_models_add_button">မော်ဒယ် ထည့်ပါ</string>
     <string name="ai_models_manual_note">ကိုယ်တိုင်ထည့်သော မော်ဒယ် ID များကို ရိုက်ထည့်သည့်အတိုင်း တိကျစွာ အသုံးပြုပြီး ပံ့ပိုးသူက အတည်မပြုသလို စွမ်းရည်များလည်း မသိရပါ။</string>
     <string name="ai_models_note">မော်ဒယ်များသည် ပံ့ပိုးသူ adapter ၏ ရှာဖွေတွေ့ရှိသော စာရင်း သို့မဟုတ် သင်၏ ကိုယ်တိုင်ထည့်သွင်းမှုများမှသာ လာသည်။ မည်သည့်အရာမျှ ဖန်တီးခြင်း သို့မဟုတ် ခန့်မှန်းခြင်း မပြုပါ။</string>
-    <string name="ai_catalog_notice_refreshed">ပံ့ပိုးသူထံမှ မော်ဒယ် %1$d ခု ရယူပြီးပါပြီ။</string>
-    <string name="ai_catalog_notice_refreshed_uncached">မော်ဒယ် %1$d ခု ရယူပြီးပါပြီ။ စာရင်းကို ဤစက်တွင် ကက်ရှ်မလုပ်နိုင်ပါ။</string>
+    <plurals name="ai_catalog_notice_refreshed">
+        <item quantity="other">ပံ့ပိုးသူထံမှ မော်ဒယ် %1$d ခု ရယူပြီးပါပြီ။</item>
+    </plurals>
+    <plurals name="ai_catalog_notice_refreshed_uncached">
+        <item quantity="other">မော်ဒယ် %1$d ခု ရယူပြီးပါပြီ။ စာရင်းကို ဤစက်တွင် ကက်ရှ်မလုပ်နိုင်ပါ။</item>
+    </plurals>
     <string name="ai_catalog_notice_unsupported">ဤပံ့ပိုးသူသည် မော်ဒယ် ရှာဖွေခြင်းကို မပံ့ပိုးပါ။ မော်ဒယ် ID ကို ကိုယ်တိုင်ထည့်ပါ။</string>
     <string name="ai_catalog_notice_default_key_required">မော်ဒယ်များ မရယူမီ ဤပံ့ပိုးသူအတွက် မူလကီး သတ်မှတ်ပါ။</string>
     <string name="ai_catalog_notice_key_unavailable">ကီးကို စာဝှက်ဖြည်း၍ မရပါ။ မော်ဒယ် ပြန်လည်ရယူရန် မကြိုးစားခဲ့ပါ။</string>
@@ -247,6 +257,7 @@
     <string name="ai_routing_effective_heading">အသုံးပြုနေသော လမ်းကြောင်းများ</string>
     <string name="ai_routing_source_override">အလုပ် ပြောင်းလဲမှု</string>
     <string name="ai_routing_source_global">မူလ လမ်းကြောင်း</string>
+    <string name="ai_routing_source_value">%1$s · %2$s</string>
     <string name="ai_routing_not_configured">သတ်မှတ်ထားခြင်း မရှိပါ</string>
     <string name="ai_routing_route_value">%1$s · %2$s · %3$s</string>
     <string name="ai_routing_unknown_provider">မသိရသော ပံ့ပိုးသူ</string>
@@ -432,7 +443,6 @@
     <string name="image_error_invalid_rotation">လှည့်ထားမှုသည် အကန့်အသတ်ရှိသော ကိန်းဂဏန်း ဖြစ်ရမည်။</string>
     <string name="page_viewer_no_source">စာမျက်နှာများ ဖော်ပြရန် ရင်းမြစ်ဖိုင် မရှိပါ။</string>
     <string name="page_viewer_empty">ဖော်ပြရန် စာမျက်နှာ မရှိပါ။</string>
-    <string name="page_viewer_canvas_description">စာတမ်း စာမျက်နှာများ</string>
     <string name="page_viewer_page_description">စာမျက်နှာ %1$d</string>
     <string name="page_viewer_loading">စာမျက်နှာ %1$d ကို ဖော်ပြနေသည်…</string>
     <string name="page_viewer_size_unavailable">စာမျက်နှာအတိုင်းအတာ မရရှိပါ။ ဤစာမျက်နှာကို နေရာချ၍ မရပါ။</string>
@@ -632,6 +642,7 @@
     <string name="review_field_empty">အကြောင်းအရာ မရှိ</string>
     <string name="review_engine_label">အင်ဂျင် − %1$s</string>
     <string name="review_edit_label">ပြင်ဆင်ထားသော တန်ဖိုး</string>
+    <string name="review_edit_field_label">ပြင်ဆင်ထားသော %1$s</string>
     <string name="review_action_confirm">အတည်ပြုရန်</string>
     <string name="review_action_save_correction">ပြင်ဆင်မှု သိမ်းရန်</string>
     <string name="review_action_mark_missing">တမင်ပျောက်ဆုံးဟု မှတ်သားရန်</string>

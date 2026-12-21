@@ -8,6 +8,8 @@
     <string name="nav_settings">Settings</string>
     <string name="settings_title">Settings</string>
     <string name="navigate_back">Back</string>
+    <string name="list_separator">\u0020·\u0020</string>
+    <string name="list_separator_comma">,\u0020</string>
     <string name="documents_samples_title">Sample workspace</string>
     <string name="documents_samples_description">Open one in-memory sample document with text, table, figure/image and equation blocks. Changes and selection are not saved.</string>
     <string name="documents_samples_note">In-memory sample</string>
@@ -21,6 +23,9 @@
     <string name="workspace_clear_selection">Clear selection</string>
     <string name="workspace_text_preview_empty">No text content.</string>
     <string name="workspace_table_preview">%1$d rows × %2$d columns</string>
+    <string name="workspace_table_preview_single_row">1 row × %1$d columns</string>
+    <string name="workspace_table_preview_single_column">%1$d rows × 1 column</string>
+    <string name="workspace_table_preview_single_cell">1 row × 1 column</string>
     <string name="workspace_image_preview_empty">No image description.</string>
     <string name="workspace_toolbar_label_text">Text formatting</string>
     <string name="workspace_toolbar_label_table">Table actions</string>
@@ -167,6 +172,7 @@
     <string name="ai_keys_rename">Rename</string>
     <string name="ai_keys_delete">Delete</string>
     <string name="ai_keys_default_badge">Default</string>
+    <string name="ai_keys_title_with_default">%1$s · %2$s</string>
     <string name="ai_key_health">Health: %1$s</string>
     <string name="ai_key_health_tested">Health: %1$s · last test %2$s</string>
     <string name="ai_health_unknown">Not tested</string>
@@ -209,8 +215,14 @@
     <string name="ai_models_add_button">Add model</string>
     <string name="ai_models_manual_note">Manually entered model IDs are used exactly as typed, are not confirmed by the provider and have unknown capabilities.</string>
     <string name="ai_models_note">Models come only from the provider adapter’s discovered list or your manual entries. Nothing is generated or guessed.</string>
-    <string name="ai_catalog_notice_refreshed">Loaded %1$d models from the provider.</string>
-    <string name="ai_catalog_notice_refreshed_uncached">Loaded %1$d models. The list could not be cached on this device.</string>
+    <plurals name="ai_catalog_notice_refreshed">
+        <item quantity="one">Loaded %1$d model from the provider.</item>
+        <item quantity="other">Loaded %1$d models from the provider.</item>
+    </plurals>
+    <plurals name="ai_catalog_notice_refreshed_uncached">
+        <item quantity="one">Loaded %1$d model. The list could not be cached on this device.</item>
+        <item quantity="other">Loaded %1$d models. The list could not be cached on this device.</item>
+    </plurals>
     <string name="ai_catalog_notice_unsupported">This provider does not offer model discovery. Add a model ID manually instead.</string>
     <string name="ai_catalog_notice_default_key_required">Set a default key for this provider before refreshing models.</string>
     <string name="ai_catalog_notice_key_unavailable">The key could not be decrypted. No model refresh was attempted.</string>
@@ -247,6 +259,7 @@
     <string name="ai_routing_effective_heading">Effective routes</string>
     <string name="ai_routing_source_override">Task override</string>
     <string name="ai_routing_source_global">Global default</string>
+    <string name="ai_routing_source_value">%1$s · %2$s</string>
     <string name="ai_routing_not_configured">Not configured</string>
     <string name="ai_routing_route_value">%1$s · %2$s · %3$s</string>
     <string name="ai_routing_unknown_provider">Unknown provider</string>
@@ -434,7 +447,6 @@
     <string name="image_error_invalid_rotation">The rotation must be a finite number.</string>
     <string name="page_viewer_no_source">No source file is available to display pages.</string>
     <string name="page_viewer_empty">No pages to display.</string>
-    <string name="page_viewer_canvas_description">Document pages</string>
     <string name="page_viewer_page_description">Page %1$d</string>
     <string name="page_viewer_loading">Rendering page %1$d…</string>
     <string name="page_viewer_size_unavailable">Page size is unavailable; this page cannot be laid out.</string>
@@ -634,6 +646,7 @@
     <string name="review_field_empty">No content</string>
     <string name="review_engine_label">Engine: %1$s</string>
     <string name="review_edit_label">Corrected value</string>
+    <string name="review_edit_field_label">Corrected %1$s</string>
     <string name="review_action_confirm">Confirm</string>
     <string name="review_action_save_correction">Save correction</string>
     <string name="review_action_mark_missing">Mark intentionally missing</string>

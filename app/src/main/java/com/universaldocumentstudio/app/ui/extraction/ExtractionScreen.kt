@@ -27,8 +27,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -645,7 +648,8 @@ private fun ActiveStatus(
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier
                 .fillMaxWidth()
-                .testTag(ExtractionTestTags.STATUS_QUEUED),
+                .testTag(ExtractionTestTags.STATUS_QUEUED)
+                .semantics { liveRegion = LiveRegionMode.Polite },
         )
     } else {
         Text(
@@ -653,7 +657,8 @@ private fun ActiveStatus(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier
                 .fillMaxWidth()
-                .testTag(ExtractionTestTags.STATUS_RUNNING),
+                .testTag(ExtractionTestTags.STATUS_RUNNING)
+                .semantics { liveRegion = LiveRegionMode.Polite },
         )
         Text(
             text = stringResource(R.string.extraction_status_running),
@@ -661,10 +666,12 @@ private fun ActiveStatus(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    val progressLabel = stringResource(R.string.extraction_status_running)
     LinearProgressIndicator(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag(ExtractionTestTags.STATUS_PROGRESS),
+            .testTag(ExtractionTestTags.STATUS_PROGRESS)
+            .semantics { contentDescription = progressLabel },
     )
     if (state.cancelFailed) {
         Text(
@@ -673,7 +680,8 @@ private fun ActiveStatus(
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier
                 .fillMaxWidth()
-                .testTag(ExtractionTestTags.CANCEL_ERROR),
+                .testTag(ExtractionTestTags.CANCEL_ERROR)
+                .semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
     OutlinedButton(

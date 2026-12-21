@@ -4,6 +4,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,7 +37,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -292,7 +296,9 @@ private fun ReviewHeader(
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
-                modifier = Modifier.testTag(ReviewTestTags.SAVE_STATUS),
+                modifier = Modifier
+                    .testTag(ReviewTestTags.SAVE_STATUS)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
             )
             if (saveStatus == ReviewSaveStatus.FAILED) {
                 TextButton(onClick = onRetrySave) {
@@ -510,6 +516,7 @@ private fun PreviewMessage(text: String) {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReviewItemCard(
     item: ReviewItem,
@@ -550,9 +557,9 @@ private fun ReviewItemCard(
                 )
                 Badge(text = statusLabel(item.status))
             }
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(StudioSpacing.small),
             ) {
                 Badge(text = typeLabel(item.elementType))
                 Badge(
@@ -619,9 +626,9 @@ private fun ReviewItemCard(
                 }
             }
             HorizontalDivider()
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(StudioSpacing.small),
             ) {
                 Button(
                     onClick = { actions.onConfirm(item.id) },
@@ -657,7 +664,7 @@ private fun ReviewItemCard(
                 )
             }
             ReclassifyRow(item = item, onReclassify = actions.onReclassify)
-            Row(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(StudioSpacing.small)) {
                 TextButton(
                     onClick = { actions.onMoveUp(item.id) },
                     enabled = canMoveUp,
@@ -726,7 +733,9 @@ private fun FieldBlock(
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(ReviewTestTags.field(itemId, field.fieldId)),
-            label = { Text(stringResource(R.string.review_edit_label)) },
+            label = {
+                Text(stringResource(R.string.review_edit_field_label, fieldLabel(field.fieldId)))
+            },
             textStyle = MaterialTheme.typography.bodyLarge,
             minLines = 1,
             maxLines = 6,
