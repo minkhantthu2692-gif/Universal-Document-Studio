@@ -3,6 +3,7 @@ package com.universaldocumentstudio.app.data.ocr.tesseract
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.googlecode.tesseract.android.TessBaseAPI
+import com.universaldocumentstudio.app.data.cache.OcrWorkingCacheGate
 import com.universaldocumentstudio.app.domain.ocr.OcrConfidence
 import com.universaldocumentstudio.app.domain.ocr.OcrEngineId
 import com.universaldocumentstudio.app.domain.ocr.OcrEngineLanguageInput
@@ -45,6 +46,13 @@ class TesseractPrintedOcrEngine(
     override val engineId: OcrEngineId = OcrEngineId(ENGINE_ID)
 
     override fun recognize(
+        request: PrintedOcrEngineRequest,
+        checkCancellation: () -> Unit,
+    ): PrintedOcrResult = OcrWorkingCacheGate.withRead {
+        recognizeLocked(request, checkCancellation)
+    }
+
+    private fun recognizeLocked(
         request: PrintedOcrEngineRequest,
         checkCancellation: () -> Unit,
     ): PrintedOcrResult {

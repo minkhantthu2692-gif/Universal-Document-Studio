@@ -80,6 +80,9 @@ sealed interface SettingsRoute {
     /** App-private storage usage and default SAF export folder controls. */
     data object StorageFiles : SettingsRoute
 
+    /** Regenerable app-cache inspection and selective clearing. */
+    data object CacheManagement : SettingsRoute
+
     /** Local backup creation and validated restore of settings and project records. */
     data object BackupRestore : SettingsRoute
 }

@@ -3,6 +3,7 @@ package com.universaldocumentstudio.app.data.extraction
 import android.app.Application
 import android.content.Context
 import android.os.Build
+import com.universaldocumentstudio.app.data.cache.FileCacheManager
 import com.universaldocumentstudio.app.data.docx.NativeDocxImportEngine
 import com.universaldocumentstudio.app.data.intake.LocalSourceStore
 import com.universaldocumentstudio.app.data.job.JobHandlers
@@ -68,7 +69,10 @@ class ExtractionRuntime private constructor(
             val resultStore = LocalExtractionResultStore(extractedRoot)
             val ocrRecognizer = LocalPrintedOcrRecognizer(
                 engine = TesseractPrintedOcrEngine(
-                    tessdataRootDirectory = File(application.cacheDir, TESSDATA_DIR),
+                    tessdataRootDirectory = File(
+                        application.cacheDir,
+                        FileCacheManager.OCR_WORKING_DIRECTORY,
+                    ),
                 ),
                 packs = ocrPackRepository,
             )
@@ -112,6 +116,5 @@ class ExtractionRuntime private constructor(
         private const val SOURCES_DIR = "sources"
         private const val EXTRACTED_DIR = "extracted"
         private const val OCR_PACKS_DIR = "ocr-packs"
-        private const val TESSDATA_DIR = "ocr-tessdata"
     }
 }

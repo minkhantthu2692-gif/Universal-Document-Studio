@@ -147,6 +147,7 @@
     <string name="settings_overview_appearance_summary">Theme, dynamic color, app icon, shape and motion</string>
     <string name="settings_overview_ai_summary">Optional provider keys, models, routing and request limits</string>
     <string name="settings_overview_storage_summary">App storage use and default export folder</string>
+    <string name="settings_overview_cache_summary">View and clear selected temporary cache</string>
     <string name="settings_overview_backup_summary">Local backup of settings and project records</string>
 
     <string name="backup_title">Backup &amp; Restore</string>
@@ -951,4 +952,36 @@
     <string name="review_preview_source_missing">The original source file is not available in app storage.</string>
     <string name="review_preview_only_pdf">Page rendering is available for PDF sources only. The original file is not changed.</string>
     <string name="review_preview_processed_note">No processed image variant is stored for this extraction. Review the extracted fields below; the original source is never changed.</string>
+
+    <string name="cache_title">Cache Management</string>
+    <string name="cache_intro">Manage only regenerable temporary cache. Imported originals, projects, extracted content, review sessions, app settings and installed OCR packs are never deleted here.</string>
+    <string name="cache_total_label">Total temporary cache</string>
+    <string name="cache_categories_heading">Cache categories</string>
+    <string name="cache_loading">Measuring cache…</string>
+    <string name="cache_usage_error">Cache use could not be measured.</string>
+    <string name="cache_retry">Retry</string>
+    <string name="cache_empty">There is no temporary cache to clear.</string>
+    <string name="cache_category_ocr">OCR working files</string>
+    <string name="cache_category_ocr_description">Staged copies of installed OCR language data, rebuilt when needed. Installed packs themselves are kept.</string>
+    <string name="cache_category_other">Other temporary files</string>
+    <string name="cache_category_other_description">Other temporary app cache outside OCR staging. Safe to clear; recreated when needed.</string>
+    <plurals name="cache_category_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="cache_selected_label">Selected cache: %1$s</string>
+    <string name="cache_clear_action">Clear selected</string>
+    <string name="cache_clearing">Clearing selected cache…</string>
+    <string name="cache_clear_note">Only selected temporary cache is removed. Imported originals, extracted content, review sessions, project database, settings and installed OCR packs are never cleared here.</string>
+    <string name="cache_clear_confirm_title">Clear selected cache?</string>
+    <string name="cache_clear_confirm_body">This removes %1$s of temporary cache. It is rebuilt when needed; originals, projects and installed OCR packs are not affected.</string>
+    <string name="cache_clear_confirm_action">Clear</string>
+    <string name="cache_cancel_action">Cancel</string>
+    <string name="cache_cleared_notice">Cleared %1$s of temporary cache. Staged OCR working files rebuild when next needed.</string>
+    <string name="cache_partial_error">Some selected cache files could not be removed. The updated size is shown below.</string>
+    <string name="cache_clear_error">The selected cache could not be cleared. Try again.</string>
+    <string name="cache_safety_title">Cache only</string>
+    <string name="cache_safety_body">Clearing cache never removes imported originals, extracted content, review sessions, the project database, app settings or installed OCR language packs.</string>
+    <string name="cache_zero_size">0 B</string>
+    <string name="cache_dismiss">Dismiss</string>
 </resources>

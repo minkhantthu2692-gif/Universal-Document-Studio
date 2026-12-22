@@ -215,11 +215,13 @@ class StudioNavigationStateTest {
         assertNull(decodeStudioNavigationState("DOCUMENTS|SETTINGS_AI_PROVIDERS"))
         assertNull(decodeStudioNavigationState("HOME|SETTINGS_BACKUP_RESTORE"))
         assertNull(decodeStudioNavigationState("HOME|SETTINGS_STORAGE_FILES"))
+        assertNull(decodeStudioNavigationState("HOME|SETTINGS_CACHE_MANAGEMENT"))
         assertNotNull(decodeStudioNavigationState("DOCUMENTS|WORKSPACE"))
         assertNotNull(decodeStudioNavigationState("DOCUMENTS|EXTRACTION"))
         assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_APPEARANCE"))
         assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_BACKUP_RESTORE"))
         assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_STORAGE_FILES"))
+        assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_CACHE_MANAGEMENT"))
     }
 
     @Test
@@ -263,6 +265,16 @@ class StudioNavigationStateTest {
         assertEquals("SETTINGS:StorageFiles", storageFiles.contentKey())
         assertEquals(R.string.settings_title, storageFiles.titleRes())
         assertEquals(SettingsRoute.Overview, storageFiles.navigateBack().settingsRoute)
+
+        val cache = settings.openCacheManagementSettings()
+        assertEquals(StudioDestination.SETTINGS, cache.current)
+        assertEquals(SettingsRoute.CacheManagement, cache.settingsRoute)
+        assertTrue(cache.isNestedSettingsRoute)
+        assertTrue(cache.showsBackArrow)
+        assertTrue(cache.canNavigateBack)
+        assertEquals("SETTINGS:CacheManagement", cache.contentKey())
+        assertEquals(R.string.settings_title, cache.titleRes())
+        assertEquals(SettingsRoute.Overview, cache.navigateBack().settingsRoute)
     }
 
     @Test
@@ -292,11 +304,13 @@ class StudioNavigationStateTest {
         val appearance = StudioNavigationState().openAppearanceSettings()
         val ai = StudioNavigationState().openAiProviderSettings()
         val storageFiles = StudioNavigationState().openStorageFilesSettings()
+        val cache = StudioNavigationState().openCacheManagementSettings()
         val backup = StudioNavigationState().openBackupRestoreSettings()
 
         assertEquals(appearance, decodeStudioNavigationState(appearance.encode()))
         assertEquals(ai, decodeStudioNavigationState(ai.encode()))
         assertEquals(storageFiles, decodeStudioNavigationState(storageFiles.encode()))
+        assertEquals(cache, decodeStudioNavigationState(cache.encode()))
         assertEquals(backup, decodeStudioNavigationState(backup.encode()))
         assertEquals(
             SettingsRoute.Appearance,
@@ -309,6 +323,10 @@ class StudioNavigationStateTest {
         assertEquals(
             SettingsRoute.StorageFiles,
             decodeStudioNavigationState("SETTINGS|SETTINGS_STORAGE_FILES")?.settingsRoute,
+        )
+        assertEquals(
+            SettingsRoute.CacheManagement,
+            decodeStudioNavigationState("SETTINGS|SETTINGS_CACHE_MANAGEMENT")?.settingsRoute,
         )
         assertEquals(
             SettingsRoute.BackupRestore,

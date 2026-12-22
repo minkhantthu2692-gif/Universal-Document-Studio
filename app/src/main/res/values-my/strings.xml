@@ -147,6 +147,7 @@
     <string name="settings_overview_appearance_summary">အပြင်အဆင်၊ နောက်ခံပုံအရောင်၊ အက်ပ် အိုင်ကွန်၊ ပုံသဏ္ဌာန်နှင့် လှုပ်ရှားမှု</string>
     <string name="settings_overview_ai_summary">ရွေးချယ်နိုင်သော ပံ့ပိုးသူ ကီးများ၊ မော်ဒယ်များ၊ လမ်းကြောင်းနှင့် တောင်းဆိုမှု ကန့်သတ်ချက်များ</string>
     <string name="settings_overview_storage_summary">သိုလှောင်မှု အသုံးပြုမှုနှင့် မူလ တင်ပို့မည့်ဖိုလ်ဒါ</string>
+    <string name="settings_overview_cache_summary">ယာယီ cache ကို ကြည့်ရှုပြီး ရွေးချယ်ရှင်းလင်းခြင်း</string>
     <string name="settings_overview_backup_summary">ဆက်တင်များနှင့် ပရောဂျက် မှတ်တမ်းများကို စက်တွင်း အရန်သိမ်းဆည်းခြင်း</string>
 
     <string name="backup_title">အရန်သိမ်းဆည်းခြင်းနှင့် ပြန်လည်ရယူခြင်း</string>
@@ -909,4 +910,35 @@
     <string name="review_preview_source_missing">မူရင်းရင်းမြစ်ဖိုင်ကို အက်ပ်သိုလှောင်ရာတွင် မတွေ့ရှိပါ။</string>
     <string name="review_preview_only_pdf">စာမျက်နှာ ဖော်ပြခြင်းသည် PDF ရင်းမြစ်များအတွက်သာ ရနိုင်ပါသည်။ မူရင်းဖိုင်ကို မပြောင်းလဲပါ။</string>
     <string name="review_preview_processed_note">ဤထုတ်ယူမှုအတွက် စီမံပြီးပုံ မျိုးကွဲကို မသိမ်းထားပါ။ အောက်ရှိ ထုတ်ယူထားသော အချက်အလက်များကို ပြန်လည်စစ်ဆေးပါ။ မူရင်းရင်းမြစ်ကို ဘယ်တော့မှ မပြောင်းလဲပါ။</string>
+
+    <string name="cache_title">Cache စီမံခန့်ခွဲမှု</string>
+    <string name="cache_intro">ပြန်လည်ဖန်တီးနိုင်သော ယာယီ cache ကိုသာ စီမံပါ။ တင်သွင်းထားသော မူရင်းများ၊ ပရောဂျက်များ၊ ထုတ်ယူထားသော အကြောင်းအရာနှင့် ထည့်သွင်းထားသော OCR ဘာသာစကား အစုများကို ဤနေရာတွင် မဖျက်ပါ။</string>
+    <string name="cache_total_label">ယာယီ cache စုစုပေါင်း</string>
+    <string name="cache_categories_heading">Cache အမျိုးအစားများ</string>
+    <string name="cache_loading">Cache တိုင်းတာနေသည်…</string>
+    <string name="cache_usage_error">Cache အသုံးပြုမှုကို တိုင်းတာ၍ မရပါ။</string>
+    <string name="cache_retry">ထပ်မံကြိုးစားရန်</string>
+    <string name="cache_empty">ရှင်းလင်းရန် ယာယီ cache မရှိပါ။</string>
+    <string name="cache_category_ocr">OCR ယာယီဖိုင်များ</string>
+    <string name="cache_category_ocr_description">ထည့်သွင်းထားသော OCR ဘာသာစကား ဒေတာ၏ ယာယီမိတ္တူများ။ လိုအပ်သည့်အခါ ပြန်လည်ဖန်တီးသည်။ ထည့်သွင်းထားသော အစုများကို မဖျက်ပါ။</string>
+    <string name="cache_category_other">အခြား ယာယီဖိုင်များ</string>
+    <string name="cache_category_other_description">OCR ယာယီဖိုင်များ မဟုတ်သော အခြား အက်ပ် cache ယာယီဖိုင်များ။ ရှင်းလင်းရန် ဘေးကင်းပြီး လိုအပ်သည့်အခါ ပြန်လည်ဖန်တီးသည်။</string>
+    <plurals name="cache_category_files">
+        <item quantity="other">%1$d ဖိုင်</item>
+    </plurals>
+    <string name="cache_selected_label">ရွေးချယ်ထားသော cache: %1$s</string>
+    <string name="cache_clear_action">ရွေးချယ်ထားသည်ကို ရှင်းလင်းရန်</string>
+    <string name="cache_clearing">ရွေးချယ်ထားသော cache ကို ရှင်းလင်းနေသည်…</string>
+    <string name="cache_clear_note">ရွေးချယ်ထားသော ယာယီ cache ကိုသာ ဖျက်သည်။ တင်သွင်းထားသော မူရင်းများ၊ ထုတ်ယူထားသော အကြောင်းအရာ၊ စစ်ဆေးမှု မှတ်တမ်းများ၊ ပရောဂျက် ဒေတာဘေ့စ်၊ ဆက်တင်များနှင့် ထည့်သွင်းထားသော OCR အစုများကို ဤနေရာတွင် မဖျက်ပါ။</string>
+    <string name="cache_clear_confirm_title">ရွေးချယ်ထားသော cache ကို ရှင်းလင်းမည်လား။</string>
+    <string name="cache_clear_confirm_body">ယာယီ cache %1$s ကို ဖျက်မည်။ လိုအပ်သည့်အခါ ပြန်လည်ဖန်တီးမည်ဖြစ်ပြီး မူရင်းများ၊ ပရောဂျက်များ သို့မဟုတ် ထည့်သွင်းထားသော OCR အစုများကို ထိခိုက်မည် မဟုတ်ပါ။</string>
+    <string name="cache_clear_confirm_action">ရှင်းလင်းရန်</string>
+    <string name="cache_cancel_action">ပယ်ဖျက်ရန်</string>
+    <string name="cache_cleared_notice">ယာယီ cache %1$s ကို ရှင်းလင်းပြီးပါပြီ။ OCR ယာယီဖိုင်များကို လိုအပ်သည့်အခါ ပြန်လည်ဖန်တီးမည်။</string>
+    <string name="cache_partial_error">ရွေးချယ်ထားသော cache ဖိုင်အချို့ကို မဖျက်နိုင်ပါ။ အပ်ဒိတ်လုပ်ထားသော ပမာဏကို အောက်တွင် ပြထားသည်။</string>
+    <string name="cache_clear_error">ရွေးချယ်ထားသော cache ကို ရှင်းလင်း၍ မရပါ။ ထပ်မံကြိုးစားပါ။</string>
+    <string name="cache_safety_title">ယာယီ cache သာ</string>
+    <string name="cache_safety_body">တင်သွင်းထားသော မူရင်းများ၊ ထုတ်ယူထားသော အကြောင်းအရာ၊ စစ်ဆေးမှု မှတ်တမ်းများ၊ ပရောဂျက် ဒေတာဘေ့စ်၊ အက်ပ်ဆက်တင်များနှင့် ထည့်သွင်းထားသော OCR ဘာသာစကား အစုများကို cache ရှင်းလင်းခြင်းက မဖျက်ပါ။</string>
+    <string name="cache_zero_size">0 B</string>
+    <string name="cache_dismiss">ပိတ်ရန်</string>
 </resources>

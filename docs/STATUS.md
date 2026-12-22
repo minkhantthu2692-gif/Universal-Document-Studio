@@ -1,14 +1,14 @@
 # Project Status
 
-- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 optional AI is complete (P5.1-P5.10, ADR-0049 through ADR-0058). P6.1 app icon and shape preferences, P6.2 animation and transition preferences, P6.3 local backup and restore and P6.4 file path management are complete (ADR-0059 through ADR-0062); next original roadmap task is P6.5 cache management. UI/UX audit and redesign specification UI.0, theme/shared component foundation UI.1, main navigation redesign UI.2, Home screen cleanup UI.3, Documents screen redesign UI.4, unified document editor workspace shell UI.5, contextual editing toolbar UI.6, BottomSheet and dialog cleanup UI.7, Import and extraction UI UI.8, Extraction review UI wiring UI.9, AI and provider settings UI UI.10, Settings reorganization UI.11 and Localization/accessibility review UI.12 are complete.
+- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 optional AI is complete (P5.1-P5.10, ADR-0049 through ADR-0058). P6.1 app icon and shape preferences, P6.2 animation and transition preferences, P6.3 local backup and restore, P6.4 file path management and P6.5 cache management are complete (ADR-0059 through ADR-0063); next original roadmap task is P6.6 font manager. UI/UX audit and redesign specification UI.0, theme/shared component foundation UI.1, main navigation redesign UI.2, Home screen cleanup UI.3, Documents screen redesign UI.4, unified document editor workspace shell UI.5, contextual editing toolbar UI.6, BottomSheet and dialog cleanup UI.7, Import and extraction UI UI.8, Extraction review UI wiring UI.9, AI and provider settings UI UI.10, Settings reorganization UI.11 and Localization/accessibility review UI.12 are complete.
 - [x] P4.1 PDF export implementation: Compose-free PDF exporter converting Document IR to PDF with honest loss reporting, typed outcomes, and export limits
 - [x] P4.2 DOCX export implementation: native OOXML package writer for paragraphs, styles, tables, hyperlinks and bounded PNG images with typed outcomes and loss reporting
 - [x] P4.3 PPTX export implementation: native PresentationML package writer for slides, text, shapes, images, tables and supported charts with typed outcomes, limits and loss reporting
 - [x] P4.4 HTML/Markdown export implementation: native semantic HTML and Markdown writers with escaping, safe hyperlinks, tables, lists, embedded PNG data URIs, validators, limits and honest loss reporting
 - [x] P4.5 Fidelity and unsupported-element report: Compose-free cross-format `ExportFidelityReport`/reporter/formatter classifying converted, approximated, preserved-only and lost elements with notice/count summaries and strict lossless state
 
-- Current phase: Phase 6 - Settings and production (P6.1-P6.4 complete); next original roadmap task P6.5 cache management; UI/UX redesign workstream (ADR-0044, UI.1-UI.12 complete)
-- Current task: P6.4 File path management complete; next original task P6.5 cache management
+- Current phase: Phase 6 - Settings and production (P6.1-P6.5 complete); next original roadmap task P6.6 font manager; UI/UX redesign workstream (ADR-0044, UI.1-UI.12 complete)
+- Current task: P6.5 cache management complete; next original task P6.6 font manager
 - Last updated: 2026-12-22
 
 ## Completed
@@ -86,6 +86,34 @@
 - [x] P6.3 Backup and restore: content-only nested `SettingsRoute.BackupRestore` under a new Settings `Data` group; local SAF export/import of `SETTINGS`/`PROJECTS`/`FULL` archives containing persisted settings and project records only. Version 1 ZIP manifest with SHA-256 per entry, safe paths, strict size/entry limits, non-ZIP rejection and optional authenticated AES-256-GCM/PBKDF2 passphrase envelope (120,000 iterations; passphrase never persisted/logged). Validated preview reports scope, included data and conflicts; restore supports scope narrowing, explicit skip/replace conflict policy, merge without clearing unrelated projects, and `NonCancellable` rollback of the exact prior snapshot on failed/cancelled apply. Restores clear the pending archive on success; typed failure/retry/loading/notice states; EN/Myanmar strings; 37 focused backup tests, 6 screen tests compiled and 4 new backup screenshots plus navigation preview (ADR-0061). Source files, Document IR, review sessions, assets and AI credentials are deliberately excluded; no separate credential backup, cloud sync or device verification.
 
 - [x] P6.4 File path management: content-only nested `SettingsRoute.StorageFiles` under the Settings `Data` group with app-private usage categories (imported sources, extracted content, review sessions, OCR packs, AI data, project database, app settings, other app files and separate regenerable cache), background measurement with cancellation/symlink skipping, loading/error/retry states, and a persistent optional SAF default export folder. SAF URIs stay in a separate versioned app-private store outside settings/backups; UI exposes only not-set/available/revoked states, persists system-picker grants, supports choose/change/remove and reports revoked access honestly. Backup export now writes directly to an available destination with `CreateDocument` fallback when unset, revoked or unusable. Per-project asset folders and folder import remain unavailable and are explicitly labelled; EN/Myanmar strings, host-JVM/Compose tests and screenshots added (ADR-0062).
+
+- [x] P6.5 Cache management: Compose-free `domain.cache` contract and `cacheDir`-scoped `FileCacheManager` covering staged Tesseract working files (`cacheDir/ocr-tessdata`) and other app-private temporary cache; off-main measurement/clearing with cancellation, symlink safety, saturated accounting, selective clearing, post-clear re-measurement and typed partial failures. `OcrWorkingCacheGate` serializes Tesseract staging/recognition against OCR cache clearing; nested `SettingsRoute.CacheManagement` under the Settings `Data` group shows category/total sizes, non-empty selection, confirmation, partial-failure retry, live-region notices and EN/Myanmar copy. Zero sizes use `cache_zero_size`. No disk thumbnail/preview cache exists yet; installed OCR packs, originals and durable app data are never touched (ADR-0063).
+
+## P6.5 verification (2026-12-22)
+
+- Focused host JVM tests passed (66 total, 0 failed, 0 skipped):
+  `FileCacheManagerTest` (5), `CacheManagementViewModelTest` (11),
+  `StudioNavigationStateTest` (22), `StringResourceParityTest` (2),
+  `TesseractPackLayoutTest` (7), `LocalPrintedOcrRecognizerTest` (14) and
+  `ExtractionJobHandlerTest` (5).
+- Updated compiled instrumentation coverage: `CacheManagementScreenTest` (6
+  tests, split loading/error states to avoid double `setContent`),
+  `SettingsOverviewScreenTest` and `StudioNavigationShellTest`; compiled with
+  `assembleDebugAndroidTest`, not executed because no device/emulator is
+  attached.
+- Screenshot suite passed with 90 previews: added 3 Cache Management previews
+  and 1 navigation Cache Management preview; regenerated the navigation
+  Settings overview reference for the new cache row. Zero sizes render as
+  localized `0 B` via `cache_zero_size`.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug`
+  passed (0 errors; 21 warnings and 2 hints elsewhere, none in P6.5-changed
+  files). Re-ran after the final copy-only edits: 66 focused host tests,
+  90-preview screenshot suite, debug/AndroidTest builds and lint all passed.
+- Known limitation: no disk thumbnail/preview cache exists yet (P3.2 provides
+  only in-memory `BoundedPageCache`); cache clearing covers staged OCR working
+  files and other app cache roots, reports partial failures, and has no
+  automatic eviction/quota. Device/emulator, concurrency and TalkBack checks
+  remain device-unverified. Recommended next task: P6.6 Font Manager.
 
 ## P6.4 verification (2026-12-22)
 - Focused host-JVM tests passed (63 tests, 0 failed, 0 skipped): `FileStorageUsageProviderTest` (2), `ExportDestinationStoreTest` (6), `AndroidStorageHelpersTest` (3), `StorageFilesViewModelTest` (10), `BackupRestoreViewModelTest` (18), `StudioNavigationStateTest` (22) and `StringResourceParityTest` (2). `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed (0 errors; 21 warnings and 2 hints elsewhere, none in P6.4 files).

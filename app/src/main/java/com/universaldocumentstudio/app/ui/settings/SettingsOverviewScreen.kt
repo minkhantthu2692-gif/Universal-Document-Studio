@@ -25,6 +25,7 @@ object SettingsOverviewTestTags {
     const val APPEARANCE = "settings-overview-appearance"
     const val AI_PROVIDERS = "settings-overview-ai-providers"
     const val STORAGE_FILES = "settings-overview-storage-files"
+    const val CACHE_MANAGEMENT = "settings-overview-cache-management"
     const val BACKUP_RESTORE = "settings-overview-backup-restore"
 }
 
@@ -32,6 +33,7 @@ data class SettingsOverviewActions(
     val onOpenAppearance: () -> Unit = {},
     val onOpenAiProviders: () -> Unit = {},
     val onOpenStorageFiles: () -> Unit = {},
+    val onOpenCacheManagement: () -> Unit = {},
     val onOpenBackupRestore: () -> Unit = {},
 )
 
@@ -91,6 +93,12 @@ fun SettingsOverviewScreen(
                 supportingText = stringResource(R.string.settings_overview_storage_summary),
                 onClick = actions.onOpenStorageFiles,
                 modifier = Modifier.testTag(SettingsOverviewTestTags.STORAGE_FILES),
+            )
+            StudioListCard(
+                title = stringResource(R.string.cache_title),
+                supportingText = stringResource(R.string.settings_overview_cache_summary),
+                onClick = actions.onOpenCacheManagement,
+                modifier = Modifier.testTag(SettingsOverviewTestTags.CACHE_MANAGEMENT),
             )
             StudioListCard(
                 title = stringResource(R.string.backup_title),

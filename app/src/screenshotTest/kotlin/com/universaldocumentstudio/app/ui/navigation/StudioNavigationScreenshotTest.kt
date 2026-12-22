@@ -25,11 +25,17 @@ import com.universaldocumentstudio.app.ui.settings.AppearanceSelection
 import com.universaldocumentstudio.app.ui.settings.BackupRestoreActions
 import com.universaldocumentstudio.app.ui.settings.BackupRestoreScreen
 import com.universaldocumentstudio.app.ui.settings.BackupRestoreUiState
+import com.universaldocumentstudio.app.ui.settings.CacheManagementActions
+import com.universaldocumentstudio.app.ui.settings.CacheManagementScreen
+import com.universaldocumentstudio.app.ui.settings.CacheManagementUiState
 import com.universaldocumentstudio.app.ui.settings.StorageFilesActions
 import com.universaldocumentstudio.app.ui.settings.StorageFilesScreen
 import com.universaldocumentstudio.app.ui.settings.StorageFilesUiState
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewActions
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewScreen
+import com.universaldocumentstudio.app.domain.cache.CacheCategory
+import com.universaldocumentstudio.app.domain.cache.CacheCategoryUsage
+import com.universaldocumentstudio.app.domain.cache.CacheUsage
 import com.universaldocumentstudio.app.domain.storage.ExportDestinationState
 import com.universaldocumentstudio.app.domain.storage.StorageCategory
 import com.universaldocumentstudio.app.domain.storage.StorageUsageItem
@@ -91,6 +97,13 @@ fun NavigationSettingsAiCompactPreview() {
 @Composable
 fun NavigationSettingsStorageCompactPreview() {
     ShellPreview(StudioNavigationState().openStorageFilesSettings())
+}
+
+@PreviewTest
+@Preview(name = "settings cache compact", showBackground = true, widthDp = 412, heightDp = 915)
+@Composable
+fun NavigationSettingsCacheCompactPreview() {
+    ShellPreview(StudioNavigationState().openCacheManagementSettings())
 }
 
 @PreviewTest
@@ -221,6 +234,26 @@ private fun ShellPreview(state: StudioNavigationState) {
                             exportDestination = ExportDestinationState.Available("Downloads"),
                         ),
                         actions = StorageFilesActions(),
+                    )
+
+                    SettingsRoute.CacheManagement -> CacheManagementScreen(
+                        state = CacheManagementUiState(
+                            usage = CacheUsage(
+                                listOf(
+                                    CacheCategoryUsage(
+                                        CacheCategory.OCR_WORKING_FILES,
+                                        3_145_728L,
+                                        9,
+                                    ),
+                                    CacheCategoryUsage(
+                                        CacheCategory.OTHER_TEMPORARY_FILES,
+                                        524_288L,
+                                        2,
+                                    ),
+                                ),
+                            ),
+                        ),
+                        actions = CacheManagementActions(),
                     )
                 }
             }

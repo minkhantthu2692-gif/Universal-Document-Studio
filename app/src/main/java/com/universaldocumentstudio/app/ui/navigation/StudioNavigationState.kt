@@ -104,6 +104,13 @@ data class StudioNavigationState(
             settingsRoute = SettingsRoute.BackupRestore,
         )
 
+    fun openCacheManagementSettings(): StudioNavigationState =
+        copy(
+            current = StudioDestination.SETTINGS,
+            documentsRoute = DocumentsRoute.Library,
+            settingsRoute = SettingsRoute.CacheManagement,
+        )
+
     fun navigateBack(): StudioNavigationState = when {
         current == StudioDestination.DOCUMENTS && documentsRoute != DocumentsRoute.Library ->
             copy(documentsRoute = DocumentsRoute.Library)
@@ -128,6 +135,7 @@ data class StudioNavigationState(
                 SettingsRoute.Appearance -> "${current.name}:Appearance"
                 SettingsRoute.AiProviders -> "${current.name}:AiProviders"
                 SettingsRoute.StorageFiles -> "${current.name}:StorageFiles"
+                SettingsRoute.CacheManagement -> "${current.name}:CacheManagement"
                 SettingsRoute.BackupRestore -> "${current.name}:BackupRestore"
                 SettingsRoute.Overview -> current.name
             }
@@ -160,6 +168,7 @@ private const val ROUTE_REVIEW_PREFIX = "REVIEW:"
 private const val SETTINGS_ROUTE_APPEARANCE = "SETTINGS_APPEARANCE"
 private const val SETTINGS_ROUTE_AI_PROVIDERS = "SETTINGS_AI_PROVIDERS"
 private const val SETTINGS_ROUTE_STORAGE_FILES = "SETTINGS_STORAGE_FILES"
+private const val SETTINGS_ROUTE_CACHE_MANAGEMENT = "SETTINGS_CACHE_MANAGEMENT"
 private const val SETTINGS_ROUTE_BACKUP_RESTORE = "SETTINGS_BACKUP_RESTORE"
 
 internal fun StudioNavigationState.encode(): String {
@@ -169,6 +178,7 @@ internal fun StudioNavigationState.encode(): String {
             SettingsRoute.Appearance -> SETTINGS_ROUTE_APPEARANCE
             SettingsRoute.AiProviders -> SETTINGS_ROUTE_AI_PROVIDERS
             SettingsRoute.StorageFiles -> SETTINGS_ROUTE_STORAGE_FILES
+            SettingsRoute.CacheManagement -> SETTINGS_ROUTE_CACHE_MANAGEMENT
             SettingsRoute.BackupRestore -> SETTINGS_ROUTE_BACKUP_RESTORE
         }
         return "${current.name}$ROUTE_SEPARATOR$settingsSegment"
@@ -192,6 +202,7 @@ internal fun decodeStudioNavigationState(encoded: String): StudioNavigationState
         parts[1] == SETTINGS_ROUTE_APPEARANCE ||
         parts[1] == SETTINGS_ROUTE_AI_PROVIDERS ||
         parts[1] == SETTINGS_ROUTE_STORAGE_FILES ||
+        parts[1] == SETTINGS_ROUTE_CACHE_MANAGEMENT ||
         parts[1] == SETTINGS_ROUTE_BACKUP_RESTORE
     ) {
         if (destination != StudioDestination.SETTINGS) return null
@@ -199,6 +210,7 @@ internal fun decodeStudioNavigationState(encoded: String): StudioNavigationState
             SETTINGS_ROUTE_APPEARANCE -> SettingsRoute.Appearance
             SETTINGS_ROUTE_AI_PROVIDERS -> SettingsRoute.AiProviders
             SETTINGS_ROUTE_STORAGE_FILES -> SettingsRoute.StorageFiles
+            SETTINGS_ROUTE_CACHE_MANAGEMENT -> SettingsRoute.CacheManagement
             else -> SettingsRoute.BackupRestore
         }
         return StudioNavigationState(
