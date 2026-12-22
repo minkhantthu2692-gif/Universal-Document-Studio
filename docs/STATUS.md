@@ -1,14 +1,14 @@
 # Project Status
 
-- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 optional AI is complete (P5.1-P5.10, ADR-0049 through ADR-0058). P6.1 app icon and shape preferences, P6.2 animation and transition preferences, P6.3 local backup and restore, P6.4 file path management and P6.5 cache management are complete (ADR-0059 through ADR-0063); next original roadmap task is P6.6 font manager. UI/UX audit and redesign specification UI.0, theme/shared component foundation UI.1, main navigation redesign UI.2, Home screen cleanup UI.3, Documents screen redesign UI.4, unified document editor workspace shell UI.5, contextual editing toolbar UI.6, BottomSheet and dialog cleanup UI.7, Import and extraction UI UI.8, Extraction review UI wiring UI.9, AI and provider settings UI UI.10, Settings reorganization UI.11 and Localization/accessibility review UI.12 are complete.
+- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 optional AI is complete (P5.1-P5.10, ADR-0049 through ADR-0058). P6.1 app icon and shape preferences, P6.2 animation and transition preferences, P6.3 local backup and restore, P6.4 file path management, P6.5 cache management and P6.6 font manager are complete (ADR-0059 through ADR-0064); next original roadmap task is P6.7 English/Myanmar localization. UI/UX audit and redesign specification UI.0, theme/shared component foundation UI.1, main navigation redesign UI.2, Home screen cleanup UI.3, Documents screen redesign UI.4, unified document editor workspace shell UI.5, contextual editing toolbar UI.6, BottomSheet and dialog cleanup UI.7, Import and extraction UI UI.8, Extraction review UI wiring UI.9, AI and provider settings UI UI.10, Settings reorganization UI.11 and Localization/accessibility review UI.12 are complete.
 - [x] P4.1 PDF export implementation: Compose-free PDF exporter converting Document IR to PDF with honest loss reporting, typed outcomes, and export limits
 - [x] P4.2 DOCX export implementation: native OOXML package writer for paragraphs, styles, tables, hyperlinks and bounded PNG images with typed outcomes and loss reporting
 - [x] P4.3 PPTX export implementation: native PresentationML package writer for slides, text, shapes, images, tables and supported charts with typed outcomes, limits and loss reporting
 - [x] P4.4 HTML/Markdown export implementation: native semantic HTML and Markdown writers with escaping, safe hyperlinks, tables, lists, embedded PNG data URIs, validators, limits and honest loss reporting
 - [x] P4.5 Fidelity and unsupported-element report: Compose-free cross-format `ExportFidelityReport`/reporter/formatter classifying converted, approximated, preserved-only and lost elements with notice/count summaries and strict lossless state
 
-- Current phase: Phase 6 - Settings and production (P6.1-P6.5 complete); next original roadmap task P6.6 font manager; UI/UX redesign workstream (ADR-0044, UI.1-UI.12 complete)
-- Current task: P6.5 cache management complete; next original task P6.6 font manager
+- Current phase: Phase 6 - Settings and production (P6.1-P6.6 complete); next original roadmap task P6.7 English/Myanmar localization; UI/UX redesign workstream (ADR-0044, UI.1-UI.12 complete)
+- Current task: P6.6 font manager complete; next original task P6.7 English/Myanmar localization
 - Last updated: 2026-12-22
 
 ## Completed
@@ -88,6 +88,32 @@
 - [x] P6.4 File path management: content-only nested `SettingsRoute.StorageFiles` under the Settings `Data` group with app-private usage categories (imported sources, extracted content, review sessions, OCR packs, AI data, project database, app settings, other app files and separate regenerable cache), background measurement with cancellation/symlink skipping, loading/error/retry states, and a persistent optional SAF default export folder. SAF URIs stay in a separate versioned app-private store outside settings/backups; UI exposes only not-set/available/revoked states, persists system-picker grants, supports choose/change/remove and reports revoked access honestly. Backup export now writes directly to an available destination with `CreateDocument` fallback when unset, revoked or unusable. Per-project asset folders and folder import remain unavailable and are explicitly labelled; EN/Myanmar strings, host-JVM/Compose tests and screenshots added (ADR-0062).
 
 - [x] P6.5 Cache management: Compose-free `domain.cache` contract and `cacheDir`-scoped `FileCacheManager` covering staged Tesseract working files (`cacheDir/ocr-tessdata`) and other app-private temporary cache; off-main measurement/clearing with cancellation, symlink safety, saturated accounting, selective clearing, post-clear re-measurement and typed partial failures. `OcrWorkingCacheGate` serializes Tesseract staging/recognition against OCR cache clearing; nested `SettingsRoute.CacheManagement` under the Settings `Data` group shows category/total sizes, non-empty selection, confirmation, partial-failure retry, live-region notices and EN/Myanmar copy. Zero sizes use `cache_zero_size`. No disk thumbnail/preview cache exists yet; installed OCR packs, originals and durable app data are never touched (ADR-0063).
+- [x] P6.6 Font manager: Compose-free `domain.fonts` catalog contracts/limits and bounded `SfntFontInspector` for imported TTF/OTF `head`/`name`/`OS/2`/`cmap` metadata (representative Latin/Myanmar coverage; conservative embedding permission: restricted bits/bitmap or outline usage -> restricted, only `fsType == 0` permitted, other bits unknown). No bundled font binaries; built-ins are platform family aliases. `data.fonts.ImportedFontLibrary` imports only `content://` streams into app-private `filesDir/fonts/imported/<sha256>.<ttf|otf>` with 16 MiB/32-font limits, signature/hash validation, atomic writes, corrupt-file skipping and imported-only removal; `AndroidFontCatalog` enumerates API 29+ system fonts with file/style-derived labels, unknown coverage/license, conservative restricted embedding and no raw paths, and reports system fonts unavailable on older APIs. Nested `SettingsRoute.Fonts` under Settings `Content` provides SAF import, loading/error/retry, selection, English/Myanmar previews, metadata/warnings and an `AlertDialog` removal confirmation with EN/Myanmar copy and overview wiring. Catalog/preview only: editor application and export embedding are not implemented and export never embeds silently (ADR-0064).
+
+## P6.6 verification (2026-12-22)
+
+- Focused host-JVM tests passed (59 total, 0 failed, 0 skipped):
+  `SfntFontInspectorTest` (13), `ImportedFontLibraryTest` (10),
+  `FontsViewModelTest` (12), `StudioNavigationStateTest` (22) and
+  `StringResourceParityTest` (2).
+- Added compiled instrumentation coverage: `FontsScreenTest` (5 tests) and
+  updated `SettingsOverviewScreenTest` and `StudioNavigationShellTest`;
+  compiled with `assembleDebugAndroidTest`, not executed because no
+  device/emulator is attached.
+- Screenshot suite passed with 94 previews: added 3 Fonts previews and 1
+  navigation Fonts preview; regenerated the navigation Settings overview
+  reference for the new Content/Fonts row.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug`
+  passed (0 errors; 21 warnings and 2 hints elsewhere, none in P6.6-changed
+  files). A lint NewApi error for API-31 `Font.sourceIdentifier` was fixed with
+  an explicit API-level guard and no suppression.
+- Known limitations: no device/emulator, so SAF import, real system-font
+  enumeration/rendering, TalkBack, large-text and process-death restore remain
+  device-unverified. System font labels are file-name/style approximations and
+  system preview does not pass a TTC index; coverage probes are representative
+  only; TTC/WOFF/WOFF2 and variable-font metadata are unsupported; imported
+  fonts are not applied to the editor or export; no cloud font sync exists.
+  Recommended next task: P6.7 English/Myanmar localization.
 
 ## P6.5 verification (2026-12-22)
 
@@ -113,7 +139,7 @@
   only in-memory `BoundedPageCache`); cache clearing covers staged OCR working
   files and other app cache roots, reports partial failures, and has no
   automatic eviction/quota. Device/emulator, concurrency and TalkBack checks
-  remain device-unverified. Recommended next task: P6.6 Font Manager.
+  remain device-unverified. Recommended next task: P6.6 Font Manager (completed; see P6.6 verification above).
 
 ## P6.4 verification (2026-12-22)
 - Focused host-JVM tests passed (63 tests, 0 failed, 0 skipped): `FileStorageUsageProviderTest` (2), `ExportDestinationStoreTest` (6), `AndroidStorageHelpersTest` (3), `StorageFilesViewModelTest` (10), `BackupRestoreViewModelTest` (18), `StudioNavigationStateTest` (22) and `StringResourceParityTest` (2). `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug` passed (0 errors; 21 warnings and 2 hints elsewhere, none in P6.4 files).

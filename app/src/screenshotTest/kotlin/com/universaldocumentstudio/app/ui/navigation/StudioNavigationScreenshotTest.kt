@@ -28,11 +28,15 @@ import com.universaldocumentstudio.app.ui.settings.BackupRestoreUiState
 import com.universaldocumentstudio.app.ui.settings.CacheManagementActions
 import com.universaldocumentstudio.app.ui.settings.CacheManagementScreen
 import com.universaldocumentstudio.app.ui.settings.CacheManagementUiState
+import com.universaldocumentstudio.app.ui.settings.FontsActions
+import com.universaldocumentstudio.app.ui.settings.FontsScreen
+import com.universaldocumentstudio.app.ui.settings.FontsUiState
 import com.universaldocumentstudio.app.ui.settings.StorageFilesActions
 import com.universaldocumentstudio.app.ui.settings.StorageFilesScreen
 import com.universaldocumentstudio.app.ui.settings.StorageFilesUiState
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewActions
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewScreen
+import com.universaldocumentstudio.app.domain.fonts.BuiltInPlatformFonts
 import com.universaldocumentstudio.app.domain.cache.CacheCategory
 import com.universaldocumentstudio.app.domain.cache.CacheCategoryUsage
 import com.universaldocumentstudio.app.domain.cache.CacheUsage
@@ -111,6 +115,13 @@ fun NavigationSettingsCacheCompactPreview() {
 @Composable
 fun NavigationSettingsBackupCompactPreview() {
     ShellPreview(StudioNavigationState().openBackupRestoreSettings())
+}
+
+@PreviewTest
+@Preview(name = "settings fonts compact", showBackground = true, widthDp = 412, heightDp = 915)
+@Composable
+fun NavigationSettingsFontsCompactPreview() {
+    ShellPreview(StudioNavigationState().openFontsSettings())
 }
 
 @PreviewTest
@@ -254,6 +265,14 @@ private fun ShellPreview(state: StudioNavigationState) {
                             ),
                         ),
                         actions = CacheManagementActions(),
+                    )
+
+                    SettingsRoute.Fonts -> FontsScreen(
+                        state = FontsUiState(
+                            isLoading = false,
+                            fonts = BuiltInPlatformFonts.all,
+                        ),
+                        actions = FontsActions(),
                     )
                 }
             }

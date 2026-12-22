@@ -26,6 +26,7 @@ import com.universaldocumentstudio.app.ui.review.ReviewRoute
 import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesRoute
 import com.universaldocumentstudio.app.ui.settings.BackupRestoreRoute
 import com.universaldocumentstudio.app.ui.settings.CacheManagementRoute
+import com.universaldocumentstudio.app.ui.settings.FontsRoute
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewActions
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewScreen
 import com.universaldocumentstudio.app.ui.settings.StorageFilesRoute
@@ -117,6 +118,9 @@ fun StudioApp(modifier: Modifier = Modifier) {
                             onOpenAppearance = {
                                 navigation = navigation.openAppearanceSettings()
                             },
+                            onOpenFonts = {
+                                navigation = navigation.openFontsSettings()
+                            },
                             onOpenAiProviders = {
                                 navigation = navigation.openAiProviderSettings()
                             },
@@ -133,6 +137,7 @@ fun StudioApp(modifier: Modifier = Modifier) {
                     )
 
                     SettingsRoute.Appearance -> AppearancePreferencesRoute()
+                    SettingsRoute.Fonts -> FontsRoute()
                     SettingsRoute.AiProviders -> AiProvidersSettingsRoute()
                     SettingsRoute.StorageFiles -> StorageFilesRoute()
                     SettingsRoute.CacheManagement -> CacheManagementRoute()

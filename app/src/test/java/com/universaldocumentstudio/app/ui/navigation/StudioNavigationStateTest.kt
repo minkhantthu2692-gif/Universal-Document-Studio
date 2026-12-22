@@ -216,12 +216,14 @@ class StudioNavigationStateTest {
         assertNull(decodeStudioNavigationState("HOME|SETTINGS_BACKUP_RESTORE"))
         assertNull(decodeStudioNavigationState("HOME|SETTINGS_STORAGE_FILES"))
         assertNull(decodeStudioNavigationState("HOME|SETTINGS_CACHE_MANAGEMENT"))
+        assertNull(decodeStudioNavigationState("HOME|SETTINGS_FONTS"))
         assertNotNull(decodeStudioNavigationState("DOCUMENTS|WORKSPACE"))
         assertNotNull(decodeStudioNavigationState("DOCUMENTS|EXTRACTION"))
         assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_APPEARANCE"))
         assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_BACKUP_RESTORE"))
         assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_STORAGE_FILES"))
         assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_CACHE_MANAGEMENT"))
+        assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_FONTS"))
     }
 
     @Test
@@ -275,6 +277,16 @@ class StudioNavigationStateTest {
         assertEquals("SETTINGS:CacheManagement", cache.contentKey())
         assertEquals(R.string.settings_title, cache.titleRes())
         assertEquals(SettingsRoute.Overview, cache.navigateBack().settingsRoute)
+
+        val fonts = settings.openFontsSettings()
+        assertEquals(StudioDestination.SETTINGS, fonts.current)
+        assertEquals(SettingsRoute.Fonts, fonts.settingsRoute)
+        assertTrue(fonts.isNestedSettingsRoute)
+        assertTrue(fonts.showsBackArrow)
+        assertTrue(fonts.canNavigateBack)
+        assertEquals("SETTINGS:Fonts", fonts.contentKey())
+        assertEquals(R.string.settings_title, fonts.titleRes())
+        assertEquals(SettingsRoute.Overview, fonts.navigateBack().settingsRoute)
     }
 
     @Test
@@ -306,12 +318,14 @@ class StudioNavigationStateTest {
         val storageFiles = StudioNavigationState().openStorageFilesSettings()
         val cache = StudioNavigationState().openCacheManagementSettings()
         val backup = StudioNavigationState().openBackupRestoreSettings()
+        val fonts = StudioNavigationState().openFontsSettings()
 
         assertEquals(appearance, decodeStudioNavigationState(appearance.encode()))
         assertEquals(ai, decodeStudioNavigationState(ai.encode()))
         assertEquals(storageFiles, decodeStudioNavigationState(storageFiles.encode()))
         assertEquals(cache, decodeStudioNavigationState(cache.encode()))
         assertEquals(backup, decodeStudioNavigationState(backup.encode()))
+        assertEquals(fonts, decodeStudioNavigationState(fonts.encode()))
         assertEquals(
             SettingsRoute.Appearance,
             decodeStudioNavigationState("SETTINGS|SETTINGS_APPEARANCE")?.settingsRoute,
@@ -331,6 +345,10 @@ class StudioNavigationStateTest {
         assertEquals(
             SettingsRoute.BackupRestore,
             decodeStudioNavigationState("SETTINGS|SETTINGS_BACKUP_RESTORE")?.settingsRoute,
+        )
+        assertEquals(
+            SettingsRoute.Fonts,
+            decodeStudioNavigationState("SETTINGS|SETTINGS_FONTS")?.settingsRoute,
         )
         assertEquals(
             SettingsRoute.Overview,

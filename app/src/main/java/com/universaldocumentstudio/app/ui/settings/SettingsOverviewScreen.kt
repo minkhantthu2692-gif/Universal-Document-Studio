@@ -20,9 +20,11 @@ import com.universaldocumentstudio.app.ui.theme.StudioSpacing
 object SettingsOverviewTestTags {
     const val SCREEN = "settings-overview-screen"
     const val PERSONALIZATION_HEADING = "settings-overview-personalization-heading"
+    const val CONTENT_HEADING = "settings-overview-content-heading"
     const val AI_HEADING = "settings-overview-ai-heading"
     const val DATA_HEADING = "settings-overview-data-heading"
     const val APPEARANCE = "settings-overview-appearance"
+    const val FONTS = "settings-overview-fonts"
     const val AI_PROVIDERS = "settings-overview-ai-providers"
     const val STORAGE_FILES = "settings-overview-storage-files"
     const val CACHE_MANAGEMENT = "settings-overview-cache-management"
@@ -31,6 +33,7 @@ object SettingsOverviewTestTags {
 
 data class SettingsOverviewActions(
     val onOpenAppearance: () -> Unit = {},
+    val onOpenFonts: () -> Unit = {},
     val onOpenAiProviders: () -> Unit = {},
     val onOpenStorageFiles: () -> Unit = {},
     val onOpenCacheManagement: () -> Unit = {},
@@ -71,6 +74,17 @@ fun SettingsOverviewScreen(
                 supportingText = stringResource(R.string.settings_overview_appearance_summary),
                 onClick = actions.onOpenAppearance,
                 modifier = Modifier.testTag(SettingsOverviewTestTags.APPEARANCE),
+            )
+        }
+        SettingsCategory(
+            title = stringResource(R.string.settings_overview_content_heading),
+            modifier = Modifier.testTag(SettingsOverviewTestTags.CONTENT_HEADING),
+        ) {
+            StudioListCard(
+                title = stringResource(R.string.fonts_title),
+                supportingText = stringResource(R.string.settings_overview_fonts_summary),
+                onClick = actions.onOpenFonts,
+                modifier = Modifier.testTag(SettingsOverviewTestTags.FONTS),
             )
         }
         SettingsCategory(

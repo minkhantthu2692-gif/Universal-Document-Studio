@@ -266,10 +266,10 @@ Related specifications:
   model catalogs, multiple keys, global/task defaults, health status, usage
   guardrails, writing/translation/Q&A/figure-table-chart assistance.
 - Phase 6: app icon/shape/motion preferences persistence, theme/shape/motion
-  root wiring and the unwired appearance screen are implemented (P6.1, P6.2);
-  palette UI, the navigable Settings destination, backup/restore, file path
-  management, cache management, font manager, localization selector,
-  performance/security testing and optional cloud sync remain later work.
+  root wiring, the unwired appearance screen, backup/restore, file path
+  management, cache management and font manager are implemented (P6.1-P6.6);
+  palette UI, a localization selector, performance/security testing and
+  optional cloud sync remain later work.
 - Full OCR/quality/preprocessing pipeline wiring, extraction-to-project
   document assembly, additional OCR language downloads, real handwriting/maths
   recognition, full layout/region and complex table recognition, full
@@ -381,9 +381,9 @@ Related specifications:
   or any UI; theme preview screen is not wired and is debug/host-test oriented.
 - Dynamic color is a theme default, not user-controlled; no in-app locale
   switching; no custom/pure-color palettes or app-icon selection UI.
-- No export, AI, backup/restore, font manager, cache manager or cloud layers;
-  redesign must document their integration points without building fake
-  surfaces.
+- At UI.0 audit time there were no export, AI, backup/restore, font manager,
+  cache manager or cloud layers; the redesign documents integration points
+  without building fake surfaces.
 - Pre-existing quality issues outside UI.0: three failing `TableEditorTest`
   cases (P3.4); known flaky/hanging `LocalLayoutAnalyzerTest.cancellationPropagatesAndStopsBlockingEngine`
   preventing a claimed full unit-test pass; previously recorded instrumented
@@ -463,7 +463,7 @@ first; no empty placeholder destinations.
 | DOCX/PPTX support/export | Import + Export | Source selection/extract config; workspace export with fidelity report | Export adapters P4.x + pipeline |
 | Backup/restore | Settings > Backup & Restore | Dedicated screens, validation/preview, explicit encrypted key backup | P6.3 storage/encryption design |
 | OCR language packs UI | Settings > OCR & Languages + Extract picker | Installed/available states, verified install/remove, offline availability | Download source/licensing/checksum flow |
-| Font manager | Settings > Fonts | List/preview/import, fallback and license metadata | P6.6 |
+| Font manager | Settings > Fonts | List/preview/import, fallback and license metadata | P6.6 implements the Settings `Content` catalog/preview/import subset with honest system-metadata limits; editor application and export embedding remain pending, and export may not embed silently |
 | Optional cloud sync | Future | No UI until an approved phase defines accounts/conflicts/encryption | Cloud-ready repository interfaces only |
 
 ## 5. Prioritized redesign implementation roadmap

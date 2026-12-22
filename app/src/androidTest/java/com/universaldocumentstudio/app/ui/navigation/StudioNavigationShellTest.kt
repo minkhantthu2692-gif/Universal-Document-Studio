@@ -235,6 +235,24 @@ class StudioNavigationShellTest {
         composeRule.onNodeWithTag(contentTag(StudioDestination.SETTINGS)).assertIsDisplayed()
     }
 
+    @Test
+    fun fontsSectionShowsBackArrowAndReturnsToOverview() {
+        setShell()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.SETTINGS))
+            .performClick()
+        composeRule.runOnUiThread {
+            state = state.openFontsSettings()
+        }
+        composeRule
+            .onNodeWithTag(contentTag(StudioDestination.SETTINGS, FONTS_SUFFIX))
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag(StudioNavigationTestTags.BOTTOM_BAR).assertIsDisplayed()
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_BACK).performClick()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.SETTINGS)).assertIsDisplayed()
+    }
+
     private var state by mutableStateOf(StudioNavigationState())
 
     private fun setShell() {
@@ -267,6 +285,8 @@ class StudioNavigationShellTest {
 
                                 SettingsRoute.BackupRestore ->
                                     contentTag(destination, BACKUP_RESTORE_SUFFIX)
+
+                                SettingsRoute.Fonts -> contentTag(destination, FONTS_SUFFIX)
 
                                 SettingsRoute.Overview -> contentTag(destination)
                             }
@@ -307,5 +327,6 @@ class StudioNavigationShellTest {
         const val STORAGE_FILES_SUFFIX = "storage-files"
         const val CACHE_MANAGEMENT_SUFFIX = "cache-management"
         const val BACKUP_RESTORE_SUFFIX = "backup-restore"
+        const val FONTS_SUFFIX = "fonts"
     }
 }
