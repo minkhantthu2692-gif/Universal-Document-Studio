@@ -236,9 +236,11 @@ Related specifications:
   theme mode, dynamic color, shape and motion at the app root and provide an
   unwired content-only appearance screen for icon/shape/motion draft previews,
   Apply, Cancel, Reset and launcher-refresh retry. Motion previews use a nested
-  draft-effective scheme and an animated Play/Reset sample. The screen is not
-  yet reachable from navigation (UI.2/UI.11); no palette UI, language selector
-  or editor/AI/OCR/storage/backup/cache/privacy settings UI exists.
+  draft-effective scheme and an animated Play/Reset sample. The screen is
+  reachable from Settings (UI.11); P6.3-P6.7 added Backup & Restore, Storage &
+  Files, Cache Management, Fonts and the Language selector (ADR-0059 to
+  ADR-0065). Palette UI and editor/OCR/privacy/about settings UI are still
+  absent.
 - **Project management (P1.3):** CRUD works inside the Projects destination
   (UI.2); not linked to imported documents, no search/filter/sort, no undo for
   deletion. Home shows only recent project rows (UI.3).
@@ -251,9 +253,12 @@ Related specifications:
   accuracy claim.
 - **Jobs:** framework and persisted progress exist; no handler or user-visible
   job/progress UI yet.
-- **Localization:** English and Myanmar resources exist (Myanmar provisional);
-  no in-app language switch; Myanmar host font/screenshot coverage is limited;
-  on-device Myanmar IME/TalkBack is unverified.
+- **Localization:** English and Myanmar resources exist (Myanmar provisional)
+  and P6.7 adds a persisted System default/English/Myanmar selector applied at
+  the Compose root from Android resources without restart (content language
+  stays independent; system UI surfaces still follow the device locale);
+  Myanmar host font/screenshot coverage is limited; on-device Myanmar
+  IME/TalkBack is unverified (ADR-0065).
 - **Accessibility/adaptive behavior:** responsive bar/rail and screenshot
   previews exist; TalkBack, focus order, large-text device behavior and
   predictive Back are unverified because Compose test-host execution was
@@ -267,9 +272,9 @@ Related specifications:
   guardrails, writing/translation/Q&A/figure-table-chart assistance.
 - Phase 6: app icon/shape/motion preferences persistence, theme/shape/motion
   root wiring, the unwired appearance screen, backup/restore, file path
-  management, cache management and font manager are implemented (P6.1-P6.6);
-  palette UI, a localization selector, performance/security testing and
-  optional cloud sync remain later work.
+  management, cache management, font manager and the app language selector
+  are implemented (P6.1-P6.7); palette UI, performance/security testing (P6.8)
+  and optional cloud sync remain later work.
 - Full OCR/quality/preprocessing pipeline wiring, extraction-to-project
   document assembly, additional OCR language downloads, real handwriting/maths
   recognition, full layout/region and complex table recognition, full

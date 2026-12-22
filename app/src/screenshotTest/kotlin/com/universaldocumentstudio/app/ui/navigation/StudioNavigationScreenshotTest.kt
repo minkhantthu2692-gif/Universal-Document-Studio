@@ -31,6 +31,10 @@ import com.universaldocumentstudio.app.ui.settings.CacheManagementUiState
 import com.universaldocumentstudio.app.ui.settings.FontsActions
 import com.universaldocumentstudio.app.ui.settings.FontsScreen
 import com.universaldocumentstudio.app.ui.settings.FontsUiState
+import com.universaldocumentstudio.app.ui.settings.LanguageSettingsActions
+import com.universaldocumentstudio.app.ui.settings.LanguageSettingsScreen
+import com.universaldocumentstudio.app.ui.settings.LanguageSettingsUiState
+import com.universaldocumentstudio.app.domain.settings.LanguagePreference
 import com.universaldocumentstudio.app.ui.settings.StorageFilesActions
 import com.universaldocumentstudio.app.ui.settings.StorageFilesScreen
 import com.universaldocumentstudio.app.ui.settings.StorageFilesUiState
@@ -125,6 +129,13 @@ fun NavigationSettingsFontsCompactPreview() {
 }
 
 @PreviewTest
+@Preview(name = "settings language compact", showBackground = true, widthDp = 412, heightDp = 915)
+@Composable
+fun NavigationSettingsLanguageCompactPreview() {
+    ShellPreview(StudioNavigationState().openLanguageSettings())
+}
+
+@PreviewTest
 @Preview(name = "workspace compact", showBackground = true, widthDp = 412, heightDp = 915)
 @Composable
 fun NavigationWorkspaceCompactPreview() {
@@ -204,6 +215,14 @@ private fun ShellPreview(state: StudioNavigationState) {
                 StudioDestination.SETTINGS -> when (destinationState.settingsRoute) {
                     SettingsRoute.Overview -> SettingsOverviewScreen(
                         actions = SettingsOverviewActions(),
+                    )
+
+                    SettingsRoute.Language -> LanguageSettingsScreen(
+                        state = LanguageSettingsUiState(
+                            isLoading = false,
+                            selectedLanguage = LanguagePreference.SYSTEM,
+                        ),
+                        actions = LanguageSettingsActions(),
                     )
 
                     SettingsRoute.Appearance -> AppearancePreferencesScreen(

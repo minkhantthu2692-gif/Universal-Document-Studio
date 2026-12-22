@@ -140,12 +140,29 @@
     <string name="appearance_icon_switch_error">Saved, but the launcher icon could not be updated. Some launchers cache the old icon.</string>
     <string name="appearance_icon_switch_retry">Retry icon update</string>
 
+    <string name="language_title">Language</string>
+    <string name="language_intro">Choose the language for app screens. Document text keeps its own language.</string>
+    <string name="language_section_app_language">App language</string>
+    <string name="language_loading">Loading language setting…</string>
+    <string name="language_load_error">Language setting could not be loaded.</string>
+    <string name="language_retry">Try again</string>
+    <string name="language_saving">Saving language…</string>
+    <string name="language_save_error">Language could not be saved. Try again.</string>
+    <string name="language_applies_immediately">Changes apply to app screens right away. Document text keeps its own language.</string>
+    <string name="language_option_system_title">System default</string>
+    <string name="language_option_system_summary">Follow the device language. Other languages use English.</string>
+    <string name="language_option_english_title">English</string>
+    <string name="language_option_english_summary">Use English for app screens.</string>
+    <string name="language_option_myanmar_title">မြန်မာ</string>
+    <string name="language_option_myanmar_summary">Use Myanmar for app screens.</string>
+
     <string name="settings_overview_intro">Choose a settings category. Only sections available in this build are listed.</string>
     <string name="settings_overview_personalization_heading">Personalization</string>
     <string name="settings_overview_ai_heading">Optional AI</string>
     <string name="settings_overview_content_heading">Content</string>
     <string name="settings_overview_data_heading">Data</string>
     <string name="settings_overview_appearance_summary">Theme, dynamic color, app icon, shape and motion</string>
+    <string name="settings_overview_language_summary">App language: system default, English or Myanmar</string>
     <string name="settings_overview_fonts_summary">Preview, import and check font coverage and licensing</string>
     <string name="settings_overview_ai_summary">Optional provider keys, models, routing and request limits</string>
     <string name="settings_overview_storage_summary">App storage use and default export folder</string>

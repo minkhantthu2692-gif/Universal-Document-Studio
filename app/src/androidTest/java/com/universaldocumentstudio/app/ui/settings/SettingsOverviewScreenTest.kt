@@ -25,6 +25,7 @@ class SettingsOverviewScreenTest {
         var cacheClicks = 0
         var backupClicks = 0
         var fontsClicks = 0
+        var languageClicks = 0
         composeRule.setContent {
             UniversalDocumentStudioTheme {
                 SettingsOverviewScreen(
@@ -35,6 +36,7 @@ class SettingsOverviewScreenTest {
                         onOpenCacheManagement = { cacheClicks++ },
                         onOpenBackupRestore = { backupClicks++ },
                         onOpenFonts = { fontsClicks++ },
+                        onOpenLanguage = { languageClicks++ },
                     ),
                 )
             }
@@ -47,6 +49,7 @@ class SettingsOverviewScreenTest {
         composeRule.onNodeWithTag(SettingsOverviewTestTags.AI_HEADING).assertIsDisplayed()
         composeRule.onNodeWithTag(SettingsOverviewTestTags.DATA_HEADING).assertIsDisplayed()
         composeRule.onNodeWithTag(SettingsOverviewTestTags.APPEARANCE).performClick()
+        composeRule.onNodeWithTag(SettingsOverviewTestTags.LANGUAGE).performClick()
         composeRule.onNodeWithTag(SettingsOverviewTestTags.AI_PROVIDERS).performClick()
         composeRule.onNodeWithTag(SettingsOverviewTestTags.STORAGE_FILES).performClick()
         composeRule.onNodeWithTag(SettingsOverviewTestTags.CACHE_MANAGEMENT).performClick()
@@ -59,5 +62,6 @@ class SettingsOverviewScreenTest {
         assertEquals(1, cacheClicks)
         assertEquals(1, backupClicks)
         assertEquals(1, fontsClicks)
+        assertEquals(1, languageClicks)
     }
 }

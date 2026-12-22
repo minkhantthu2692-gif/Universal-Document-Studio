@@ -15,6 +15,7 @@ class AppSettingsTest {
         assertTrue(defaults.dynamicColorEnabled)
         assertEquals(ShapePreference.BALANCED, defaults.shapeProfile)
         assertEquals(MotionPreference.SYSTEM, defaults.motionProfile)
+        assertEquals(LanguagePreference.SYSTEM, defaults.language)
         assertFalse(defaults.soundEffectsEnabled)
         assertTrue(defaults.hapticsEnabled)
         assertFalse(defaults.notificationsEnabled)

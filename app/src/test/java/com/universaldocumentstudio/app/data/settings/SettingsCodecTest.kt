@@ -2,6 +2,7 @@ package com.universaldocumentstudio.app.data.settings
 
 import com.universaldocumentstudio.app.domain.settings.AppIconVariant
 import com.universaldocumentstudio.app.domain.settings.AppSettings
+import com.universaldocumentstudio.app.domain.settings.LanguagePreference
 import com.universaldocumentstudio.app.domain.settings.MotionPreference
 import com.universaldocumentstudio.app.domain.settings.ShapePreference
 import com.universaldocumentstudio.app.domain.settings.ThemePreference
@@ -17,6 +18,7 @@ class SettingsCodecTest {
             dynamicColorEnabled = false,
             shapeProfile = ShapePreference.EXPRESSIVE,
             motionProfile = MotionPreference.REDUCED,
+            language = LanguagePreference.MYANMAR,
             soundEffectsEnabled = true,
             hapticsEnabled = false,
             notificationsEnabled = true,
@@ -58,12 +60,25 @@ class SettingsCodecTest {
     }
 
     @Test
+    fun `legacy data without a language keeps other settings`() {
+        val raw = """{"version":1,"settings":{"themeMode":"dark","appIconVariant":"midnight"}}"""
+
+        val decoded = SettingsCodec.decode(raw)
+
+        assertEquals(LanguagePreference.SYSTEM, decoded.language)
+        assertEquals(ThemePreference.DARK, decoded.themeMode)
+        assertEquals(AppIconVariant.MIDNIGHT, decoded.appIconVariant)
+    }
+
+    @Test
     fun `unknown enum values decode to defaults`() {
         val raw = """{"version":1,"settings":{"themeMode":"sepia","shapeProfile":"sharp"}}"""
         val unknownIcon = """{"version":1,"settings":{"appIconVariant":"neon"}}"""
+        val unknownLanguage = """{"version":1,"settings":{"language":"klingon"}}"""
 
         assertEquals(AppSettings.Default, SettingsCodec.decode(raw))
         assertEquals(AppSettings.Default, SettingsCodec.decode(unknownIcon))
+        assertEquals(AppSettings.Default, SettingsCodec.decode(unknownLanguage))
     }
 
     @Test

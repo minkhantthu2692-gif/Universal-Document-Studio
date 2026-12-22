@@ -1,14 +1,14 @@
 # Project Status
 
-- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 optional AI is complete (P5.1-P5.10, ADR-0049 through ADR-0058). P6.1 app icon and shape preferences, P6.2 animation and transition preferences, P6.3 local backup and restore, P6.4 file path management, P6.5 cache management and P6.6 font manager are complete (ADR-0059 through ADR-0064); next original roadmap task is P6.7 English/Myanmar localization. UI/UX audit and redesign specification UI.0, theme/shared component foundation UI.1, main navigation redesign UI.2, Home screen cleanup UI.3, Documents screen redesign UI.4, unified document editor workspace shell UI.5, contextual editing toolbar UI.6, BottomSheet and dialog cleanup UI.7, Import and extraction UI UI.8, Extraction review UI wiring UI.9, AI and provider settings UI UI.10, Settings reorganization UI.11 and Localization/accessibility review UI.12 are complete.
+- Overall status: Phase 4 export is complete (P4.1 PDF, P4.2 DOCX, P4.3 PPTX, P4.4 HTML/Markdown and P4.5 fidelity/unsupported-element report) and Phase 5 optional AI is complete (P5.1-P5.10, ADR-0049 through ADR-0058). P6.1 app icon and shape preferences, P6.2 animation and transition preferences, P6.3 local backup and restore, P6.4 file path management, P6.5 cache management, P6.6 font manager and P6.7 English/Myanmar localization are complete (ADR-0059 through ADR-0065); next original roadmap task is P6.8 performance, security and compatibility testing. UI/UX audit and redesign specification UI.0, theme/shared component foundation UI.1, main navigation redesign UI.2, Home screen cleanup UI.3, Documents screen redesign UI.4, unified document editor workspace shell UI.5, contextual editing toolbar UI.6, BottomSheet and dialog cleanup UI.7, Import and extraction UI UI.8, Extraction review UI wiring UI.9, AI and provider settings UI UI.10, Settings reorganization UI.11 and Localization/accessibility review UI.12 are complete.
 - [x] P4.1 PDF export implementation: Compose-free PDF exporter converting Document IR to PDF with honest loss reporting, typed outcomes, and export limits
 - [x] P4.2 DOCX export implementation: native OOXML package writer for paragraphs, styles, tables, hyperlinks and bounded PNG images with typed outcomes and loss reporting
 - [x] P4.3 PPTX export implementation: native PresentationML package writer for slides, text, shapes, images, tables and supported charts with typed outcomes, limits and loss reporting
 - [x] P4.4 HTML/Markdown export implementation: native semantic HTML and Markdown writers with escaping, safe hyperlinks, tables, lists, embedded PNG data URIs, validators, limits and honest loss reporting
 - [x] P4.5 Fidelity and unsupported-element report: Compose-free cross-format `ExportFidelityReport`/reporter/formatter classifying converted, approximated, preserved-only and lost elements with notice/count summaries and strict lossless state
 
-- Current phase: Phase 6 - Settings and production (P6.1-P6.6 complete); next original roadmap task P6.7 English/Myanmar localization; UI/UX redesign workstream (ADR-0044, UI.1-UI.12 complete)
-- Current task: P6.6 font manager complete; next original task P6.7 English/Myanmar localization
+- Current phase: Phase 6 - Settings and production (P6.1-P6.7 complete); next original roadmap task P6.8 performance, security and compatibility testing; UI/UX redesign workstream (ADR-0044, UI.1-UI.12 complete)
+- Current task: P6.7 English/Myanmar localization complete; next original task P6.8 performance, security and compatibility testing
 - Last updated: 2026-12-22
 
 ## Completed
@@ -89,6 +89,35 @@
 
 - [x] P6.5 Cache management: Compose-free `domain.cache` contract and `cacheDir`-scoped `FileCacheManager` covering staged Tesseract working files (`cacheDir/ocr-tessdata`) and other app-private temporary cache; off-main measurement/clearing with cancellation, symlink safety, saturated accounting, selective clearing, post-clear re-measurement and typed partial failures. `OcrWorkingCacheGate` serializes Tesseract staging/recognition against OCR cache clearing; nested `SettingsRoute.CacheManagement` under the Settings `Data` group shows category/total sizes, non-empty selection, confirmation, partial-failure retry, live-region notices and EN/Myanmar copy. Zero sizes use `cache_zero_size`. No disk thumbnail/preview cache exists yet; installed OCR packs, originals and durable app data are never touched (ADR-0063).
 - [x] P6.6 Font manager: Compose-free `domain.fonts` catalog contracts/limits and bounded `SfntFontInspector` for imported TTF/OTF `head`/`name`/`OS/2`/`cmap` metadata (representative Latin/Myanmar coverage; conservative embedding permission: restricted bits/bitmap or outline usage -> restricted, only `fsType == 0` permitted, other bits unknown). No bundled font binaries; built-ins are platform family aliases. `data.fonts.ImportedFontLibrary` imports only `content://` streams into app-private `filesDir/fonts/imported/<sha256>.<ttf|otf>` with 16 MiB/32-font limits, signature/hash validation, atomic writes, corrupt-file skipping and imported-only removal; `AndroidFontCatalog` enumerates API 29+ system fonts with file/style-derived labels, unknown coverage/license, conservative restricted embedding and no raw paths, and reports system fonts unavailable on older APIs. Nested `SettingsRoute.Fonts` under Settings `Content` provides SAF import, loading/error/retry, selection, English/Myanmar previews, metadata/warnings and an `AlertDialog` removal confirmation with EN/Myanmar copy and overview wiring. Catalog/preview only: editor application and export embedding are not implemented and export never embeds silently (ADR-0064).
+- [x] P6.7 English/Myanmar localization: additive schema-1 `AppSettings.language` (`LanguagePreference`: `SYSTEM`/`ENGLISH`/`MYANMAR`, default `SYSTEM`; legacy data keeps other settings, unknown values fall back); `ui.localization.ProvideAppLanguage` resolves an explicit preference to an `en`/`my` configuration context and provides Android `Resources` via Compose `LocalResources` at the `StudioApp` root, so app-owned strings/plurals/formats update without restart while `SYSTEM` follows the device locale, unsupported device languages fall back to English and document/file content stays independent. App Bundle language splitting is disabled so both locale sets ship (addresses lint `AppBundleLocaleChanges` without suppression); no new dependency. Content-only nested `SettingsRoute.Language` (`SETTINGS_LANGUAGE`) under Settings `Personalization` with a Language overview row, immediate save of only the language field, loading/error/retry and saving/save-error states, accessible 64 dp radio rows and EN/Myanmar copy. Production UI audit found no hardcoded user-visible English or missing resource pairs; only the new feature strings were added. Compose-only localization: system UI surfaces (launcher label, notifications, system pickers/platform formatters) still follow the device language; no `localeConfig`/`LocaleManager` registration (ADR-0065).
+
+## P6.7 verification (2026-12-22)
+
+- Focused host-JVM tests passed (127 tests, 0 failed, 0 skipped):
+  `AppLanguageTest` (4), `LanguageSettingsViewModelTest` (6),
+  `StringResourceParityTest` (2), `AppSettingsTest` (2), `SettingsCodecTest`
+  (8), `DataStoreSettingsRepositoryTest` (6), `StudioNavigationStateTest`
+  (22), `AiProvidersSettingsViewModelTest` (12) and the other settings
+  ViewModel suites.
+- Added compiled instrumentation coverage: `LanguageSettingsScreenTest` (5),
+  `AppLanguageProviderTest` (2) and updated `SettingsOverviewScreenTest` and
+  `StudioNavigationShellTest`. Compilation passed with
+  `assembleDebugAndroidTest`. A focused `connectedDebugAndroidTest` run on the
+  attached `2312DRAABC` device hung until timeout (known MIUI Compose test-host
+  restriction); processes were stopped and the tests did not execute.
+- Screenshot suite passed with 97 previews: added 2 Language screen previews
+  and 1 navigation Language preview; regenerated the navigation Settings
+  overview reference for the new Language row.
+- `:app:assembleDebug`, `:app:assembleDebugAndroidTest` and `:app:lintDebug`
+  passed (0 errors; 23 pre-existing warnings/hints elsewhere, none in
+  P6.7-changed files; the new `AppBundleLocaleChanges` warning was resolved by
+  disabling bundle language splitting).
+- Known limitations: Compose app-owned resources only (system UI surfaces and
+  platform formatters follow the device locale); no `localeConfig`/system
+  per-app language registration; Myanmar copy remains provisional and host
+  layoutlib Myanmar glyph rendering is imperfect; on-device rendering,
+  TalkBack, large text and process-death restore remain unverified.
+  Recommended next task: P6.8 performance, security and compatibility testing.
 
 ## P6.6 verification (2026-12-22)
 

@@ -64,6 +64,14 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    bundle {
+        // The in-app language selector switches locales at runtime from bundled Android
+        // resources, so both English and Myanmar resources must ship in every distribution.
+        language {
+            enableSplit = false
+        }
+    }
 }
 
 ksp {

@@ -24,6 +24,7 @@ object SettingsOverviewTestTags {
     const val AI_HEADING = "settings-overview-ai-heading"
     const val DATA_HEADING = "settings-overview-data-heading"
     const val APPEARANCE = "settings-overview-appearance"
+    const val LANGUAGE = "settings-overview-language"
     const val FONTS = "settings-overview-fonts"
     const val AI_PROVIDERS = "settings-overview-ai-providers"
     const val STORAGE_FILES = "settings-overview-storage-files"
@@ -33,6 +34,7 @@ object SettingsOverviewTestTags {
 
 data class SettingsOverviewActions(
     val onOpenAppearance: () -> Unit = {},
+    val onOpenLanguage: () -> Unit = {},
     val onOpenFonts: () -> Unit = {},
     val onOpenAiProviders: () -> Unit = {},
     val onOpenStorageFiles: () -> Unit = {},
@@ -74,6 +76,12 @@ fun SettingsOverviewScreen(
                 supportingText = stringResource(R.string.settings_overview_appearance_summary),
                 onClick = actions.onOpenAppearance,
                 modifier = Modifier.testTag(SettingsOverviewTestTags.APPEARANCE),
+            )
+            StudioListCard(
+                title = stringResource(R.string.language_title),
+                supportingText = stringResource(R.string.settings_overview_language_summary),
+                onClick = actions.onOpenLanguage,
+                modifier = Modifier.testTag(SettingsOverviewTestTags.LANGUAGE),
             )
         }
         SettingsCategory(

@@ -236,6 +236,24 @@ class StudioNavigationShellTest {
     }
 
     @Test
+    fun languageSectionShowsBackArrowAndReturnsToOverview() {
+        setShell()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.SETTINGS))
+            .performClick()
+        composeRule.runOnUiThread {
+            state = state.openLanguageSettings()
+        }
+        composeRule
+            .onNodeWithTag(contentTag(StudioDestination.SETTINGS, LANGUAGE_SUFFIX))
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag(StudioNavigationTestTags.BOTTOM_BAR).assertIsDisplayed()
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_BACK).performClick()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.SETTINGS)).assertIsDisplayed()
+    }
+
+    @Test
     fun fontsSectionShowsBackArrowAndReturnsToOverview() {
         setShell()
 
@@ -274,6 +292,9 @@ class StudioNavigationShellTest {
                             when (destinationState.settingsRoute) {
                                 SettingsRoute.Appearance ->
                                     contentTag(destination, APPEARANCE_SUFFIX)
+
+                                SettingsRoute.Language ->
+                                    contentTag(destination, LANGUAGE_SUFFIX)
 
                                 SettingsRoute.AiProviders -> contentTag(destination, AI_SUFFIX)
 
@@ -323,6 +344,7 @@ class StudioNavigationShellTest {
         const val EXTRACTION_SUFFIX = "extraction"
         const val REVIEW_SUFFIX = "review"
         const val APPEARANCE_SUFFIX = "appearance"
+        const val LANGUAGE_SUFFIX = "language"
         const val AI_SUFFIX = "ai-providers"
         const val STORAGE_FILES_SUFFIX = "storage-files"
         const val CACHE_MANAGEMENT_SUFFIX = "cache-management"

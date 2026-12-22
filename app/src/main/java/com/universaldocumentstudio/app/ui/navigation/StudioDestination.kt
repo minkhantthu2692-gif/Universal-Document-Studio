@@ -74,6 +74,9 @@ sealed interface SettingsRoute {
     /** Appearance category hosted by the existing P6.1/P6.2 screen. */
     data object Appearance : SettingsRoute
 
+    /** App UI language for English or Myanmar; document content stays independent. */
+    data object Language : SettingsRoute
+
     /** Local font catalog, preview, coverage and import/removal controls. */
     data object Fonts : SettingsRoute
 

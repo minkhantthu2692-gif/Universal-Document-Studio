@@ -90,6 +90,13 @@ data class StudioNavigationState(
             settingsRoute = SettingsRoute.Fonts,
         )
 
+    fun openLanguageSettings(): StudioNavigationState =
+        copy(
+            current = StudioDestination.SETTINGS,
+            documentsRoute = DocumentsRoute.Library,
+            settingsRoute = SettingsRoute.Language,
+        )
+
     fun openAiProviderSettings(): StudioNavigationState =
         copy(
             current = StudioDestination.SETTINGS,
@@ -140,6 +147,7 @@ data class StudioNavigationState(
         current == StudioDestination.SETTINGS && settingsRoute != SettingsRoute.Overview ->
             when (settingsRoute) {
                 SettingsRoute.Appearance -> "${current.name}:Appearance"
+                SettingsRoute.Language -> "${current.name}:Language"
                 SettingsRoute.Fonts -> "${current.name}:Fonts"
                 SettingsRoute.AiProviders -> "${current.name}:AiProviders"
                 SettingsRoute.StorageFiles -> "${current.name}:StorageFiles"
@@ -174,6 +182,7 @@ private const val ROUTE_WORKSPACE = "WORKSPACE"
 private const val ROUTE_EXTRACTION = "EXTRACTION"
 private const val ROUTE_REVIEW_PREFIX = "REVIEW:"
 private const val SETTINGS_ROUTE_APPEARANCE = "SETTINGS_APPEARANCE"
+private const val SETTINGS_ROUTE_LANGUAGE = "SETTINGS_LANGUAGE"
 private const val SETTINGS_ROUTE_FONTS = "SETTINGS_FONTS"
 private const val SETTINGS_ROUTE_AI_PROVIDERS = "SETTINGS_AI_PROVIDERS"
 private const val SETTINGS_ROUTE_STORAGE_FILES = "SETTINGS_STORAGE_FILES"
@@ -185,6 +194,7 @@ internal fun StudioNavigationState.encode(): String {
         val settingsSegment = when (settingsRoute) {
             SettingsRoute.Overview -> error("not reachable")
             SettingsRoute.Appearance -> SETTINGS_ROUTE_APPEARANCE
+            SettingsRoute.Language -> SETTINGS_ROUTE_LANGUAGE
             SettingsRoute.Fonts -> SETTINGS_ROUTE_FONTS
             SettingsRoute.AiProviders -> SETTINGS_ROUTE_AI_PROVIDERS
             SettingsRoute.StorageFiles -> SETTINGS_ROUTE_STORAGE_FILES
@@ -210,6 +220,7 @@ internal fun decodeStudioNavigationState(encoded: String): StudioNavigationState
         ?: return null
     if (
         parts[1] == SETTINGS_ROUTE_APPEARANCE ||
+        parts[1] == SETTINGS_ROUTE_LANGUAGE ||
         parts[1] == SETTINGS_ROUTE_FONTS ||
         parts[1] == SETTINGS_ROUTE_AI_PROVIDERS ||
         parts[1] == SETTINGS_ROUTE_STORAGE_FILES ||
@@ -219,6 +230,7 @@ internal fun decodeStudioNavigationState(encoded: String): StudioNavigationState
         if (destination != StudioDestination.SETTINGS) return null
         val settingsRoute = when (parts[1]) {
             SETTINGS_ROUTE_APPEARANCE -> SettingsRoute.Appearance
+            SETTINGS_ROUTE_LANGUAGE -> SettingsRoute.Language
             SETTINGS_ROUTE_FONTS -> SettingsRoute.Fonts
             SETTINGS_ROUTE_AI_PROVIDERS -> SettingsRoute.AiProviders
             SETTINGS_ROUTE_STORAGE_FILES -> SettingsRoute.StorageFiles

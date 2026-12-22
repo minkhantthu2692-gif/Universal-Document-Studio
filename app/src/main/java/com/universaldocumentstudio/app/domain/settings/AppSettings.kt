@@ -55,6 +55,19 @@ enum class MotionPreference {
     EXPRESSIVE,
 }
 
+/** App UI language; [SYSTEM] follows the device language. Document content is unaffected. */
+@Serializable
+enum class LanguagePreference {
+    @SerialName("system")
+    SYSTEM,
+
+    @SerialName("english")
+    ENGLISH,
+
+    @SerialName("myanmar")
+    MYANMAR,
+}
+
 /**
  * Persisted, user-owned application settings.
  *
@@ -74,6 +87,7 @@ data class AppSettings(
     val dynamicColorEnabled: Boolean = true,
     val shapeProfile: ShapePreference = ShapePreference.BALANCED,
     val motionProfile: MotionPreference = MotionPreference.SYSTEM,
+    val language: LanguagePreference = LanguagePreference.SYSTEM,
     val soundEffectsEnabled: Boolean = false,
     val hapticsEnabled: Boolean = true,
     val notificationsEnabled: Boolean = false,

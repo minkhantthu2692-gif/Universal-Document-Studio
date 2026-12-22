@@ -140,12 +140,29 @@
     <string name="appearance_icon_switch_error">သိမ်းပြီးပါပြီ၊ သို့သော် launcher အိုင်ကွန်ကို မပြောင်းနိုင်ပါ။ အချို့ launcher များသည် အိုင်ကွန်အဟောင်းကို သိမ်းထားနိုင်ပါသည်။</string>
     <string name="appearance_icon_switch_retry">အိုင်ကွန် ပြန်လည်ပြောင်းရန် ထပ်မံကြိုးစားပါ</string>
 
+    <string name="language_title">ဘာသာစကား</string>
+    <string name="language_intro">အက်ပ် မျက်နှာပြင်များအတွက် ဘာသာစကားကို ရွေးချယ်ပါ။ စာတမ်း စာသားများသည် ၎င်းတို့၏ ဘာသာစကားအတိုင်း ဆက်ရှိသည်။</string>
+    <string name="language_section_app_language">အက်ပ် ဘာသာစကား</string>
+    <string name="language_loading">ဘာသာစကား ဆက်တင်ကို ဖွင့်နေသည်…</string>
+    <string name="language_load_error">ဘာသာစကား ဆက်တင်ကို ဖွင့်၍ မရပါ။</string>
+    <string name="language_retry">ထပ်မံကြိုးစားပါ</string>
+    <string name="language_saving">ဘာသာစကားကို သိမ်းဆည်းနေသည်…</string>
+    <string name="language_save_error">ဘာသာစကားကို သိမ်း၍ မရပါ။ ထပ်မံကြိုးစားပါ။</string>
+    <string name="language_applies_immediately">ပြောင်းလဲမှုများသည် အက်ပ် မျက်နှာပြင်များတွင် ချက်ချင်း အသုံးပြုသည်။ စာတမ်း စာသားများသည် ၎င်းတို့၏ ဘာသာစကားအတိုင်း ဆက်ရှိသည်။</string>
+    <string name="language_option_system_title">စနစ် မူလအတိုင်း</string>
+    <string name="language_option_system_summary">စက်၏ ဘာသာစကားကို လိုက်နာသည်။ အခြား ဘာသာစကားများအတွက် အင်္ဂလိပ်ကို အသုံးပြုသည်။</string>
+    <string name="language_option_english_title">English</string>
+    <string name="language_option_english_summary">အက်ပ် မျက်နှာပြင်များအတွက် အင်္ဂလိပ်ကို အသုံးပြုသည်။</string>
+    <string name="language_option_myanmar_title">မြန်မာ</string>
+    <string name="language_option_myanmar_summary">အက်ပ် မျက်နှာပြင်များအတွက် မြန်မာကို အသုံးပြုသည်။</string>
+
     <string name="settings_overview_intro">ဆက်တင် အမျိုးအစားတစ်ခုကို ရွေးချယ်ပါ။ ဤတည်ဆောက်မှုတွင် ရနိုင်သော အပိုင်းများသာ ဖော်ပြထားသည်။</string>
     <string name="settings_overview_personalization_heading">စိတ်ကြိုက်ပြင်ဆင်ခြင်း</string>
     <string name="settings_overview_ai_heading">ရွေးချယ်နိုင်သော AI</string>
     <string name="settings_overview_content_heading">အကြောင်းအရာ</string>
     <string name="settings_overview_data_heading">ဒေတာ</string>
     <string name="settings_overview_appearance_summary">အပြင်အဆင်၊ နောက်ခံပုံအရောင်၊ အက်ပ် အိုင်ကွန်၊ ပုံသဏ္ဌာန်နှင့် လှုပ်ရှားမှု</string>
+    <string name="settings_overview_language_summary">အက်ပ် ဘာသာစကား- စနစ် မူလအတိုင်း၊ English သို့မဟုတ် မြန်မာ</string>
     <string name="settings_overview_fonts_summary">ဖောင့်များကို အစမ်းကြည့်ရန်၊ တင်သွင်းရန်နှင့် ဘာသာစကား လွှမ်းခြုံမှုနှင့် လိုင်စင်ကို စစ်ဆေးရန်</string>
     <string name="settings_overview_ai_summary">ရွေးချယ်နိုင်သော ပံ့ပိုးသူ ကီးများ၊ မော်ဒယ်များ၊ လမ်းကြောင်းနှင့် တောင်းဆိုမှု ကန့်သတ်ချက်များ</string>
     <string name="settings_overview_storage_summary">သိုလှောင်မှု အသုံးပြုမှုနှင့် မူလ တင်ပို့မည့်ဖိုလ်ဒါ</string>

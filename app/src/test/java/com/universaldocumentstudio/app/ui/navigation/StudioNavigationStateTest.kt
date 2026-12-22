@@ -287,6 +287,16 @@ class StudioNavigationStateTest {
         assertEquals("SETTINGS:Fonts", fonts.contentKey())
         assertEquals(R.string.settings_title, fonts.titleRes())
         assertEquals(SettingsRoute.Overview, fonts.navigateBack().settingsRoute)
+
+        val language = settings.openLanguageSettings()
+        assertEquals(StudioDestination.SETTINGS, language.current)
+        assertEquals(SettingsRoute.Language, language.settingsRoute)
+        assertTrue(language.isNestedSettingsRoute)
+        assertTrue(language.showsBackArrow)
+        assertTrue(language.canNavigateBack)
+        assertEquals("SETTINGS:Language", language.contentKey())
+        assertEquals(R.string.settings_title, language.titleRes())
+        assertEquals(SettingsRoute.Overview, language.navigateBack().settingsRoute)
     }
 
     @Test
@@ -319,8 +329,10 @@ class StudioNavigationStateTest {
         val cache = StudioNavigationState().openCacheManagementSettings()
         val backup = StudioNavigationState().openBackupRestoreSettings()
         val fonts = StudioNavigationState().openFontsSettings()
+        val language = StudioNavigationState().openLanguageSettings()
 
         assertEquals(appearance, decodeStudioNavigationState(appearance.encode()))
+        assertEquals(language, decodeStudioNavigationState(language.encode()))
         assertEquals(ai, decodeStudioNavigationState(ai.encode()))
         assertEquals(storageFiles, decodeStudioNavigationState(storageFiles.encode()))
         assertEquals(cache, decodeStudioNavigationState(cache.encode()))
@@ -349,6 +361,10 @@ class StudioNavigationStateTest {
         assertEquals(
             SettingsRoute.Fonts,
             decodeStudioNavigationState("SETTINGS|SETTINGS_FONTS")?.settingsRoute,
+        )
+        assertEquals(
+            SettingsRoute.Language,
+            decodeStudioNavigationState("SETTINGS|SETTINGS_LANGUAGE")?.settingsRoute,
         )
         assertEquals(
             SettingsRoute.Overview,
