@@ -24,6 +24,7 @@ import com.universaldocumentstudio.app.ui.navigation.StudioNavigationStateSaver
 import com.universaldocumentstudio.app.ui.projects.ProjectsRoute
 import com.universaldocumentstudio.app.ui.review.ReviewRoute
 import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesRoute
+import com.universaldocumentstudio.app.ui.settings.BackupRestoreRoute
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewActions
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewScreen
 import com.universaldocumentstudio.app.ui.settings.ai.AiProvidersSettingsRoute
@@ -117,11 +118,15 @@ fun StudioApp(modifier: Modifier = Modifier) {
                             onOpenAiProviders = {
                                 navigation = navigation.openAiProviderSettings()
                             },
+                            onOpenBackupRestore = {
+                                navigation = navigation.openBackupRestoreSettings()
+                            },
                         ),
                     )
 
                     SettingsRoute.Appearance -> AppearancePreferencesRoute()
                     SettingsRoute.AiProviders -> AiProvidersSettingsRoute()
+                    SettingsRoute.BackupRestore -> BackupRestoreRoute()
                 }
             }
         }

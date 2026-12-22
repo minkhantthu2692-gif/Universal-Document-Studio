@@ -22,6 +22,9 @@ import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesActions
 import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesScreen
 import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesUiState
 import com.universaldocumentstudio.app.ui.settings.AppearanceSelection
+import com.universaldocumentstudio.app.ui.settings.BackupRestoreActions
+import com.universaldocumentstudio.app.ui.settings.BackupRestoreScreen
+import com.universaldocumentstudio.app.ui.settings.BackupRestoreUiState
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewActions
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewScreen
 import com.universaldocumentstudio.app.ui.settings.ai.AiGuardrailsUiState
@@ -74,6 +77,13 @@ fun NavigationSettingsAppearanceCompactPreview() {
 @Composable
 fun NavigationSettingsAiCompactPreview() {
     ShellPreview(StudioNavigationState().openAiProviderSettings())
+}
+
+@PreviewTest
+@Preview(name = "settings backup compact", showBackground = true, widthDp = 412, heightDp = 915)
+@Composable
+fun NavigationSettingsBackupCompactPreview() {
+    ShellPreview(StudioNavigationState().openBackupRestoreSettings())
 }
 
 @PreviewTest
@@ -177,6 +187,11 @@ private fun ShellPreview(state: StudioNavigationState) {
                             guardrails = AiGuardrailsUiState(isLoading = false),
                         ),
                         actions = AiProvidersSettingsActions(),
+                    )
+
+                    SettingsRoute.BackupRestore -> BackupRestoreScreen(
+                        state = BackupRestoreUiState(),
+                        actions = BackupRestoreActions(),
                     )
                 }
             }

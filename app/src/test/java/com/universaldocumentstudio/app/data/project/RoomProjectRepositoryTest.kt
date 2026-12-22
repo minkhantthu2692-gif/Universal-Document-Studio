@@ -127,6 +127,20 @@ class RoomProjectRepositoryTest {
             projects.update { it + (project.id to project) }
         }
 
+        override suspend fun getAll(): List<ProjectEntity> = projects.value.values.sortedWith(
+            compareByDescending<ProjectEntity> { it.updatedAtEpochMillis }.thenBy { it.id },
+        )
+
+        override suspend fun upsertAll(projects: List<ProjectEntity>) {
+            this.projects.update { current ->
+                current + projects.associateBy { it.id }
+            }
+        }
+
+        override suspend fun deleteAll() {
+            projects.value = emptyMap()
+        }
+
         override suspend fun rename(id: String, name: String, updatedAtEpochMillis: Long): Int {
             val existing = projects.value[id] ?: return 0
             projects.update {

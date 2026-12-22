@@ -182,6 +182,23 @@ class StudioNavigationShellTest {
             .assertCountEquals(0)
     }
 
+    @Test
+    fun backupRestoreSectionShowsBackArrowAndReturnsToOverview() {
+        setShell()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.SETTINGS))
+            .performClick()
+        composeRule.runOnUiThread {
+            state = state.openBackupRestoreSettings()
+        }
+        composeRule
+            .onNodeWithTag(contentTag(StudioDestination.SETTINGS, BACKUP_RESTORE_SUFFIX))
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_BACK).performClick()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.SETTINGS)).assertIsDisplayed()
+    }
+
     private var state by mutableStateOf(StudioNavigationState())
 
     private fun setShell() {
@@ -205,6 +222,10 @@ class StudioNavigationShellTest {
                                     contentTag(destination, APPEARANCE_SUFFIX)
 
                                 SettingsRoute.AiProviders -> contentTag(destination, AI_SUFFIX)
+
+                                SettingsRoute.BackupRestore ->
+                                    contentTag(destination, BACKUP_RESTORE_SUFFIX)
+
                                 SettingsRoute.Overview -> contentTag(destination)
                             }
 
@@ -241,5 +262,6 @@ class StudioNavigationShellTest {
         const val REVIEW_SUFFIX = "review"
         const val APPEARANCE_SUFFIX = "appearance"
         const val AI_SUFFIX = "ai-providers"
+        const val BACKUP_RESTORE_SUFFIX = "backup-restore"
     }
 }

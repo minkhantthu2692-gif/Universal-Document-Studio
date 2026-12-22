@@ -21,13 +21,16 @@ object SettingsOverviewTestTags {
     const val SCREEN = "settings-overview-screen"
     const val PERSONALIZATION_HEADING = "settings-overview-personalization-heading"
     const val AI_HEADING = "settings-overview-ai-heading"
+    const val DATA_HEADING = "settings-overview-data-heading"
     const val APPEARANCE = "settings-overview-appearance"
     const val AI_PROVIDERS = "settings-overview-ai-providers"
+    const val BACKUP_RESTORE = "settings-overview-backup-restore"
 }
 
 data class SettingsOverviewActions(
     val onOpenAppearance: () -> Unit = {},
     val onOpenAiProviders: () -> Unit = {},
+    val onOpenBackupRestore: () -> Unit = {},
 )
 
 /**
@@ -75,6 +78,17 @@ fun SettingsOverviewScreen(
                 supportingText = stringResource(R.string.settings_overview_ai_summary),
                 onClick = actions.onOpenAiProviders,
                 modifier = Modifier.testTag(SettingsOverviewTestTags.AI_PROVIDERS),
+            )
+        }
+        SettingsCategory(
+            title = stringResource(R.string.settings_overview_data_heading),
+            modifier = Modifier.testTag(SettingsOverviewTestTags.DATA_HEADING),
+        ) {
+            StudioListCard(
+                title = stringResource(R.string.backup_title),
+                supportingText = stringResource(R.string.settings_overview_backup_summary),
+                onClick = actions.onOpenBackupRestore,
+                modifier = Modifier.testTag(SettingsOverviewTestTags.BACKUP_RESTORE),
             )
         }
     }

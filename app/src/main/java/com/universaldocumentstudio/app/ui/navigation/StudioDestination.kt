@@ -76,6 +76,9 @@ sealed interface SettingsRoute {
 
     /** Optional AI provider, key, model, routing and request-limit settings. */
     data object AiProviders : SettingsRoute
+
+    /** Local backup creation and validated restore of settings and project records. */
+    data object BackupRestore : SettingsRoute
 }
 
 internal const val MAX_REVIEW_DOCUMENT_ID_LENGTH: Int = 100

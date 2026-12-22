@@ -81,7 +81,7 @@ Phase 2 is complete (P2.1-P2.16). Phase 3 is also complete (P3.1-P3.9).
 ## Phase 6 — Settings and production
 - [x] P6.1 App icon and shape preferences
 - [x] P6.2 Animation and transition preferences
-- [ ] P6.3 Backup and restore
+- [x] P6.3 Backup and restore
 - [ ] P6.4 File path management
 - [ ] P6.5 Cache management
 - [ ] P6.6 Font manager
@@ -104,4 +104,4 @@ UI.0 is the documentation-only audit and specification completed on 2026-12-17, 
 - [x] UI.11 Settings reorganization (categorized overview; Appearance theme/dynamic color/icon/shape/motion with isolated live preview and Apply/Cancel/Reset; only backed sections listed)
 - [x] UI.12 Localization and accessibility review (EN/My size strings, TalkBack semantics/live regions, 48 dp touch targets, large-text/FlowRow fixes, IME inset consumption, reduced-motion/system-bar checks; no device verification)
 
-Phase 5 is complete through P5.10 (ADR-0049 through ADR-0058), P6.1 app icon and shape preferences and P6.2 animation and transition preferences are complete (ADR-0059, ADR-0060) and UI.1 theme/shared component foundation, UI.2 main navigation redesign, UI.3 Home screen cleanup, UI.4 Documents screen redesign, UI.5 unified document editor workspace shell, UI.6 contextual editing toolbar, UI.7 BottomSheet and dialog cleanup, UI.8 Import and extraction UI, UI.9 Extraction review UI wiring, UI.10 AI and provider settings UI, UI.11 Settings reorganization and UI.12 Localization and accessibility review are complete. The UI redesign workstream is complete; next original roadmap task: P6.3 (backup and restore).
+Phase 5 is complete through P5.10 (ADR-0049 through ADR-0058), P6.1 app icon and shape preferences, P6.2 animation and transition preferences and P6.3 backup and restore are complete (ADR-0059 through ADR-0061) and UI.1 theme/shared component foundation, UI.2 main navigation redesign, UI.3 Home screen cleanup, UI.4 Documents screen redesign, UI.5 unified document editor workspace shell, UI.6 contextual editing toolbar, UI.7 BottomSheet and dialog cleanup, UI.8 Import and extraction UI, UI.9 Extraction review UI wiring, UI.10 AI and provider settings UI, UI.11 Settings reorganization and UI.12 Localization/accessibility review are complete. The UI redesign workstream is complete; next original roadmap task: P6.4 (file path management).

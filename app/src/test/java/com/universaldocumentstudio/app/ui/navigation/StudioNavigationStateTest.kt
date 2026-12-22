@@ -213,9 +213,11 @@ class StudioNavigationStateTest {
         assertNull(decodeStudioNavigationState(""))
         assertNull(decodeStudioNavigationState("HOME|SETTINGS_APPEARANCE"))
         assertNull(decodeStudioNavigationState("DOCUMENTS|SETTINGS_AI_PROVIDERS"))
+        assertNull(decodeStudioNavigationState("HOME|SETTINGS_BACKUP_RESTORE"))
         assertNotNull(decodeStudioNavigationState("DOCUMENTS|WORKSPACE"))
         assertNotNull(decodeStudioNavigationState("DOCUMENTS|EXTRACTION"))
         assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_APPEARANCE"))
+        assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_BACKUP_RESTORE"))
     }
 
     @Test
@@ -241,6 +243,14 @@ class StudioNavigationStateTest {
         assertEquals(SettingsRoute.AiProviders, ai.settingsRoute)
         assertTrue(ai.isNestedSettingsRoute)
         assertEquals("SETTINGS:AiProviders", ai.contentKey())
+
+        val backup = settings.openBackupRestoreSettings()
+        assertEquals(StudioDestination.SETTINGS, backup.current)
+        assertEquals(SettingsRoute.BackupRestore, backup.settingsRoute)
+        assertTrue(backup.isNestedSettingsRoute)
+        assertTrue(backup.showsBackArrow)
+        assertEquals("SETTINGS:BackupRestore", backup.contentKey())
+        assertEquals(SettingsRoute.Overview, backup.navigateBack().settingsRoute)
     }
 
     @Test
@@ -269,9 +279,11 @@ class StudioNavigationStateTest {
     fun saverRoundTripsNestedSettingsRoutes() {
         val appearance = StudioNavigationState().openAppearanceSettings()
         val ai = StudioNavigationState().openAiProviderSettings()
+        val backup = StudioNavigationState().openBackupRestoreSettings()
 
         assertEquals(appearance, decodeStudioNavigationState(appearance.encode()))
         assertEquals(ai, decodeStudioNavigationState(ai.encode()))
+        assertEquals(backup, decodeStudioNavigationState(backup.encode()))
         assertEquals(
             SettingsRoute.Appearance,
             decodeStudioNavigationState("SETTINGS|SETTINGS_APPEARANCE")?.settingsRoute,
@@ -279,6 +291,10 @@ class StudioNavigationStateTest {
         assertEquals(
             SettingsRoute.AiProviders,
             decodeStudioNavigationState("SETTINGS|SETTINGS_AI_PROVIDERS")?.settingsRoute,
+        )
+        assertEquals(
+            SettingsRoute.BackupRestore,
+            decodeStudioNavigationState("SETTINGS|SETTINGS_BACKUP_RESTORE")?.settingsRoute,
         )
         assertEquals(
             SettingsRoute.Overview,

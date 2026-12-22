@@ -90,6 +90,13 @@ data class StudioNavigationState(
             settingsRoute = SettingsRoute.AiProviders,
         )
 
+    fun openBackupRestoreSettings(): StudioNavigationState =
+        copy(
+            current = StudioDestination.SETTINGS,
+            documentsRoute = DocumentsRoute.Library,
+            settingsRoute = SettingsRoute.BackupRestore,
+        )
+
     fun navigateBack(): StudioNavigationState = when {
         current == StudioDestination.DOCUMENTS && documentsRoute != DocumentsRoute.Library ->
             copy(documentsRoute = DocumentsRoute.Library)
@@ -113,6 +120,7 @@ data class StudioNavigationState(
             when (settingsRoute) {
                 SettingsRoute.Appearance -> "${current.name}:Appearance"
                 SettingsRoute.AiProviders -> "${current.name}:AiProviders"
+                SettingsRoute.BackupRestore -> "${current.name}:BackupRestore"
                 SettingsRoute.Overview -> current.name
             }
 
@@ -143,6 +151,7 @@ private const val ROUTE_EXTRACTION = "EXTRACTION"
 private const val ROUTE_REVIEW_PREFIX = "REVIEW:"
 private const val SETTINGS_ROUTE_APPEARANCE = "SETTINGS_APPEARANCE"
 private const val SETTINGS_ROUTE_AI_PROVIDERS = "SETTINGS_AI_PROVIDERS"
+private const val SETTINGS_ROUTE_BACKUP_RESTORE = "SETTINGS_BACKUP_RESTORE"
 
 internal fun StudioNavigationState.encode(): String {
     if (current == StudioDestination.SETTINGS && settingsRoute != SettingsRoute.Overview) {
@@ -150,6 +159,7 @@ internal fun StudioNavigationState.encode(): String {
             SettingsRoute.Overview -> error("not reachable")
             SettingsRoute.Appearance -> SETTINGS_ROUTE_APPEARANCE
             SettingsRoute.AiProviders -> SETTINGS_ROUTE_AI_PROVIDERS
+            SettingsRoute.BackupRestore -> SETTINGS_ROUTE_BACKUP_RESTORE
         }
         return "${current.name}$ROUTE_SEPARATOR$settingsSegment"
     }
@@ -168,12 +178,16 @@ internal fun decodeStudioNavigationState(encoded: String): StudioNavigationState
     val destination = StudioDestination.entries
         .firstOrNull { it.name == parts[0] }
         ?: return null
-    if (parts[1] == SETTINGS_ROUTE_APPEARANCE || parts[1] == SETTINGS_ROUTE_AI_PROVIDERS) {
+    if (
+        parts[1] == SETTINGS_ROUTE_APPEARANCE ||
+        parts[1] == SETTINGS_ROUTE_AI_PROVIDERS ||
+        parts[1] == SETTINGS_ROUTE_BACKUP_RESTORE
+    ) {
         if (destination != StudioDestination.SETTINGS) return null
-        val settingsRoute = if (parts[1] == SETTINGS_ROUTE_APPEARANCE) {
-            SettingsRoute.Appearance
-        } else {
-            SettingsRoute.AiProviders
+        val settingsRoute = when (parts[1]) {
+            SETTINGS_ROUTE_APPEARANCE -> SettingsRoute.Appearance
+            SETTINGS_ROUTE_AI_PROVIDERS -> SettingsRoute.AiProviders
+            else -> SettingsRoute.BackupRestore
         }
         return StudioNavigationState(
             current = StudioDestination.SETTINGS,

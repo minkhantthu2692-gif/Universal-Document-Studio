@@ -17,8 +17,17 @@ interface ProjectDao {
     @Query("SELECT * FROM projects WHERE id = :id")
     suspend fun findById(id: String): ProjectEntity?
 
+    @Query("SELECT * FROM projects ORDER BY updatedAtEpochMillis DESC, id ASC")
+    suspend fun getAll(): List<ProjectEntity>
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(project: ProjectEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(projects: List<ProjectEntity>)
+
+    @Query("DELETE FROM projects")
+    suspend fun deleteAll()
 
     @Query(
         "UPDATE projects SET name = :name, updatedAtEpochMillis = :updatedAtEpochMillis " +
