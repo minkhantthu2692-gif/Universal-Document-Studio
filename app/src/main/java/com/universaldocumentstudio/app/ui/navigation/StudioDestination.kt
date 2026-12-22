@@ -77,6 +77,9 @@ sealed interface SettingsRoute {
     /** Optional AI provider, key, model, routing and request-limit settings. */
     data object AiProviders : SettingsRoute
 
+    /** App-private storage usage and default SAF export folder controls. */
+    data object StorageFiles : SettingsRoute
+
     /** Local backup creation and validated restore of settings and project records. */
     data object BackupRestore : SettingsRoute
 }

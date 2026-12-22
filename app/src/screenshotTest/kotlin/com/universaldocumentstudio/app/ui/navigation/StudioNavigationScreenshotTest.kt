@@ -25,8 +25,15 @@ import com.universaldocumentstudio.app.ui.settings.AppearanceSelection
 import com.universaldocumentstudio.app.ui.settings.BackupRestoreActions
 import com.universaldocumentstudio.app.ui.settings.BackupRestoreScreen
 import com.universaldocumentstudio.app.ui.settings.BackupRestoreUiState
+import com.universaldocumentstudio.app.ui.settings.StorageFilesActions
+import com.universaldocumentstudio.app.ui.settings.StorageFilesScreen
+import com.universaldocumentstudio.app.ui.settings.StorageFilesUiState
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewActions
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewScreen
+import com.universaldocumentstudio.app.domain.storage.ExportDestinationState
+import com.universaldocumentstudio.app.domain.storage.StorageCategory
+import com.universaldocumentstudio.app.domain.storage.StorageUsageItem
+import com.universaldocumentstudio.app.domain.storage.StorageUsageSummary
 import com.universaldocumentstudio.app.ui.settings.ai.AiGuardrailsUiState
 import com.universaldocumentstudio.app.ui.settings.ai.AiProvidersSettingsActions
 import com.universaldocumentstudio.app.ui.settings.ai.AiProvidersSettingsScreen
@@ -80,6 +87,13 @@ fun NavigationSettingsAiCompactPreview() {
 }
 
 @PreviewTest
+@Preview(name = "settings storage compact", showBackground = true, widthDp = 412, heightDp = 915)
+@Composable
+fun NavigationSettingsStorageCompactPreview() {
+    ShellPreview(StudioNavigationState().openStorageFilesSettings())
+}
+
+@PreviewTest
 @Preview(name = "settings backup compact", showBackground = true, widthDp = 412, heightDp = 915)
 @Composable
 fun NavigationSettingsBackupCompactPreview() {
@@ -106,6 +120,13 @@ fun NavigationExtractionCompactPreview() {
 fun NavigationHomeWidePreview() {
     ShellPreview(StudioNavigationState(current = StudioDestination.HOME))
 }
+
+private fun previewStorageUsage(): StorageUsageSummary = StorageUsageSummary(
+    listOf(
+        StorageUsageItem(StorageCategory.SOURCES, 12_582_912L, 4),
+        StorageUsageItem(StorageCategory.REGENERABLE_CACHE, 3_145_728L, 9),
+    ),
+)
 
 @Composable
 private fun ShellPreview(state: StudioNavigationState) {
@@ -192,6 +213,14 @@ private fun ShellPreview(state: StudioNavigationState) {
                     SettingsRoute.BackupRestore -> BackupRestoreScreen(
                         state = BackupRestoreUiState(),
                         actions = BackupRestoreActions(),
+                    )
+
+                    SettingsRoute.StorageFiles -> StorageFilesScreen(
+                        state = StorageFilesUiState(
+                            usage = previewStorageUsage(),
+                            exportDestination = ExportDestinationState.Available("Downloads"),
+                        ),
+                        actions = StorageFilesActions(),
                     )
                 }
             }

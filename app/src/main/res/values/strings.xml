@@ -146,10 +146,13 @@
     <string name="settings_overview_data_heading">Data</string>
     <string name="settings_overview_appearance_summary">Theme, dynamic color, app icon, shape and motion</string>
     <string name="settings_overview_ai_summary">Optional provider keys, models, routing and request limits</string>
+    <string name="settings_overview_storage_summary">App storage use and default export folder</string>
     <string name="settings_overview_backup_summary">Local backup of settings and project records</string>
 
     <string name="backup_title">Backup &amp; Restore</string>
     <string name="backup_intro">Create a backup file for settings and project records, or restore from a validated backup. Source files, document content and AI keys are not included.</string>
+    <string name="backup_export_folder_supporting">Saves to “%1$s”. Change it in Settings → Storage &amp; Files.</string>
+    <string name="backup_export_picker_supporting">You’ll choose where to save the file.</string>
     <string name="backup_create_heading">Create backup</string>
     <string name="backup_scope_label">What to include</string>
     <string name="backup_scope_settings">Settings</string>
@@ -205,6 +208,40 @@
     <string name="backup_error_invalid_scope">The selected restore scope is not available in this backup.</string>
     <string name="backup_error_io">The backup file could not be read or written.</string>
     <string name="backup_error_unknown">The backup operation failed.</string>
+
+    <string name="storage_title">Storage &amp; Files</string>
+    <string name="storage_intro">Review app-private storage use and choose where exported files are saved. The Android system picker grants folder access without exposing raw filesystem paths.</string>
+    <string name="storage_usage_heading">App storage</string>
+    <string name="storage_usage_loading">Measuring storage…</string>
+    <string name="storage_usage_total_label">Used on this device</string>
+    <string name="storage_usage_note">Includes imported source copies, extracted results, review sessions, OCR packs, AI data, app settings and temporary cache. Android shared storage is not included.</string>
+    <string name="storage_usage_error">Storage use could not be measured.</string>
+    <string name="storage_usage_retry">Retry</string>
+    <string name="storage_usage_empty">No app data is stored yet.</string>
+    <string name="storage_category_sources">Imported sources</string>
+    <string name="storage_category_extracted">Extracted content</string>
+    <string name="storage_category_review">Review sessions</string>
+    <string name="storage_category_ocr">OCR language packs</string>
+    <string name="storage_category_ai">AI provider data</string>
+    <string name="storage_category_database">Project database</string>
+    <string name="storage_category_settings">App settings</string>
+    <string name="storage_category_other">Other app files</string>
+    <string name="storage_category_cache">Temporary cache</string>
+    <string name="storage_export_heading">Default export folder</string>
+    <string name="storage_export_not_set">No folder selected. Backup asks where to save each file.</string>
+    <string name="storage_export_available_supporting">Backup files are saved directly to this folder.</string>
+    <string name="storage_export_revoked_supporting">Folder access was revoked. Choose the folder again to restore access.</string>
+    <string name="storage_export_change_action">Change folder</string>
+    <string name="storage_export_choose_action">Choose folder</string>
+    <string name="storage_export_choose_again_action">Choose folder again</string>
+    <string name="storage_export_remove_action">Remove</string>
+    <string name="storage_export_selected_folder">Selected folder</string>
+    <string name="storage_export_updating">Updating export folder…</string>
+    <string name="storage_export_error_permission">Folder access was not granted. Choose a folder and allow access.</string>
+    <string name="storage_export_error_storage">The export folder could not be saved. Try again.</string>
+    <string name="storage_dismiss">Dismiss</string>
+    <string name="storage_limits_title">Folder limitations</string>
+    <string name="storage_limits_body">Import copies only the single file you choose into app-private storage; folder import is not available. Projects currently store names and timestamps, with no per-project asset folders yet.</string>
 
     <string name="ai_settings_title">AI &amp; Providers</string>
     <string name="ai_settings_intro">AI is optional. Import, extraction, review, editing and export work without it. Keys are encrypted on this device and are never shown or logged.</string>

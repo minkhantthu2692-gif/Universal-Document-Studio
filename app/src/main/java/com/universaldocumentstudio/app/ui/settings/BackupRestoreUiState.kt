@@ -42,6 +42,7 @@ data class BackupRestoreUiState(
     val createSucceeded: Boolean = false,
     val restoreSummary: RestoreApplySummary? = null,
     val hasPendingArchive: Boolean = false,
+    val exportFolderName: String? = null,
 ) {
     val isBusy: Boolean
         get() = isCreating || isPreviewing || isRestoring

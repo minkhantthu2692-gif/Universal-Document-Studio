@@ -29,3 +29,5 @@ Implemented details:
 - No plaintext API keys, source files, Document IR, review sessions, export caches or AI key-vault contents are included. There is no separate encrypted AI credential backup, scheduled backup, cloud sync or automatic backup.
 
 Limitations: SAF flows, Room rollback and runtime Compose/crypto behavior remain device-unverified; archives without their passphrase cannot be recovered.
+
+P6.4 adds an optional default export folder from Settings → Storage & Files. When that SAF folder is available, backup export writes the archive directly into it and still falls back to the `CreateDocument` picker when no folder is set, access is revoked or the grant cannot be used. The destination is stored outside `AppSettings` and is not part of backups (ADR-0062).

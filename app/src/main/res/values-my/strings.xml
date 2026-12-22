@@ -146,10 +146,13 @@
     <string name="settings_overview_data_heading">ဒေတာ</string>
     <string name="settings_overview_appearance_summary">အပြင်အဆင်၊ နောက်ခံပုံအရောင်၊ အက်ပ် အိုင်ကွန်၊ ပုံသဏ္ဌာန်နှင့် လှုပ်ရှားမှု</string>
     <string name="settings_overview_ai_summary">ရွေးချယ်နိုင်သော ပံ့ပိုးသူ ကီးများ၊ မော်ဒယ်များ၊ လမ်းကြောင်းနှင့် တောင်းဆိုမှု ကန့်သတ်ချက်များ</string>
+    <string name="settings_overview_storage_summary">သိုလှောင်မှု အသုံးပြုမှုနှင့် မူလ တင်ပို့မည့်ဖိုလ်ဒါ</string>
     <string name="settings_overview_backup_summary">ဆက်တင်များနှင့် ပရောဂျက် မှတ်တမ်းများကို စက်တွင်း အရန်သိမ်းဆည်းခြင်း</string>
 
     <string name="backup_title">အရန်သိမ်းဆည်းခြင်းနှင့် ပြန်လည်ရယူခြင်း</string>
     <string name="backup_intro">ဆက်တင်များနှင့် ပရောဂျက် မှတ်တမ်းများအတွက် အရန်သိမ်းဖိုင် ဖန်တီးပါ သို့မဟုတ် စစ်ဆေးပြီးသော အရန်သိမ်းဖိုင်မှ ပြန်လည်ရယူပါ။ မူရင်းဖိုင်များ၊ စာတမ်းအကြောင်းအရာများနှင့် AI ကီးများ မပါဝင်ပါ။</string>
+    <string name="backup_export_folder_supporting">“%1$s” သို့ သိမ်းဆည်းသည်။ ဆက်တင်များ → သိုလှောင်မှုနှင့် ဖိုင်များ တွင် ပြောင်းလဲနိုင်သည်။</string>
+    <string name="backup_export_picker_supporting">ဖိုင်ကို သိမ်းမည့်နေရာကို သင်ရွေးချယ်ရမည်။</string>
     <string name="backup_create_heading">အရန်သိမ်းဖိုင် ဖန်တီးရန်</string>
     <string name="backup_scope_label">ထည့်သွင်းမည့်အရာ</string>
     <string name="backup_scope_settings">ဆက်တင်များ</string>
@@ -205,6 +208,40 @@
     <string name="backup_error_invalid_scope">ရွေးချယ်ထားသော ပြန်လည်ရယူမည့် နယ်ပယ်သည် ဤအရန်သိမ်းဖိုင်တွင် မရှိပါ။</string>
     <string name="backup_error_io">အရန်သိမ်းဖိုင်ကို ဖတ်၍ သို့မဟုတ် ရေး၍ မရပါ။</string>
     <string name="backup_error_unknown">အရန်သိမ်းဆည်းခြင်း လုပ်ဆောင်ချက် မအောင်မြင်ပါ။</string>
+
+    <string name="storage_title">သိုလှောင်မှုနှင့် ဖိုင်များ</string>
+    <string name="storage_intro">အက်ပ်သီးသန့် သိုလှောင်မှု အသုံးပြုမှုကို ကြည့်ရှုပြီး တင်ပို့ဖိုင်များ သိမ်းမည့် ဖိုလ်ဒါကို ရွေးချယ်ပါ။ Android စနစ် ရွေးချယ်ကိရိယာသည် ကုဒ်လမ်းကြောင်း အပြည့်အစုံ မဖော်ပြဘဲ ဖိုလ်ဒါ အသုံးပြုခွင့် ပေးသည်။</string>
+    <string name="storage_usage_heading">အက်ပ် သိုလှောင်မှု</string>
+    <string name="storage_usage_loading">သိုလှောင်မှု တိုင်းတာနေသည်…</string>
+    <string name="storage_usage_total_label">ဤစက်တွင် အသုံးပြုထားမှု</string>
+    <string name="storage_usage_note">တင်သွင်းထားသော မူရင်းမိတ္တူများ၊ ထုတ်ယူထားသော ရလဒ်များ၊ စစ်ဆေးမှု မှတ်တမ်းများ၊ OCR ဘာသာစကား အစုများ၊ AI ဒေတာ၊ အက်ပ်ဆက်တင်များနှင့် ယာယီ cache တို့ ပါဝင်သည်။ Android မျှဝေသိုလှောင်မှု မပါဝင်ပါ။</string>
+    <string name="storage_usage_error">သိုလှောင်မှု အသုံးပြုမှုကို တိုင်းတာ၍ မရပါ။</string>
+    <string name="storage_usage_retry">ထပ်မံကြိုးစားရန်</string>
+    <string name="storage_usage_empty">အက်ပ်ဒေတာ မသိမ်းဆည်းရသေးပါ။</string>
+    <string name="storage_category_sources">တင်သွင်းထားသော မူရင်းများ</string>
+    <string name="storage_category_extracted">ထုတ်ယူထားသော အကြောင်းအရာ</string>
+    <string name="storage_category_review">စစ်ဆေးမှု မှတ်တမ်းများ</string>
+    <string name="storage_category_ocr">OCR ဘာသာစကား အစုများ</string>
+    <string name="storage_category_ai">AI ပံ့ပိုးသူ ဒေတာ</string>
+    <string name="storage_category_database">ပရောဂျက် ဒေတာဘေ့စ်</string>
+    <string name="storage_category_settings">အက်ပ် ဆက်တင်များ</string>
+    <string name="storage_category_other">အခြား အက်ပ်ဖိုင်များ</string>
+    <string name="storage_category_cache">ယာယီ cache</string>
+    <string name="storage_export_heading">မူလ တင်ပို့မည့် ဖိုလ်ဒါ</string>
+    <string name="storage_export_not_set">ဖိုလ်ဒါ မရွေးထားပါ။ အရန်သိမ်းဖိုင် ဖန်တီးသည့်အခါ သိမ်းမည့်နေရာကို ရွေးချယ်ရမည်။</string>
+    <string name="storage_export_available_supporting">အရန်သိမ်းဖိုင်များကို ဤဖိုလ်ဒါသို့ တိုက်ရိုက် သိမ်းဆည်းသည်။</string>
+    <string name="storage_export_revoked_supporting">ဖိုလ်ဒါ အသုံးပြုခွင့်ကို ပြန်လည်ရုပ်သိမ်းထားသည်။ အသုံးပြုခွင့် ပြန်ရရန် ဖိုလ်ဒါကို ထပ်မံရွေးချယ်ပါ။</string>
+    <string name="storage_export_change_action">ဖိုလ်ဒါ ပြောင်းရန်</string>
+    <string name="storage_export_choose_action">ဖိုလ်ဒါ ရွေးချယ်ရန်</string>
+    <string name="storage_export_choose_again_action">ဖိုလ်ဒါ ထပ်မံရွေးချယ်ရန်</string>
+    <string name="storage_export_remove_action">ဖယ်ရှားရန်</string>
+    <string name="storage_export_selected_folder">ရွေးချယ်ထားသော ဖိုလ်ဒါ</string>
+    <string name="storage_export_updating">ဖိုလ်ဒါကို အပ်ဒိတ်လုပ်နေသည်…</string>
+    <string name="storage_export_error_permission">ဖိုလ်ဒါ အသုံးပြုခွင့် မပေးပါ။ ဖိုလ်ဒါတစ်ခုကို ရွေးပြီး အသုံးပြုခွင့် ပေးပါ။</string>
+    <string name="storage_export_error_storage">တင်ပို့မည့်ဖိုလ်ဒါကို သိမ်း၍ မရပါ။ ထပ်မံကြိုးစားပါ။</string>
+    <string name="storage_dismiss">ပိတ်ရန်</string>
+    <string name="storage_limits_title">ဖိုလ်ဒါ ကန့်သတ်ချက်များ</string>
+    <string name="storage_limits_body">တင်သွင်းခြင်းသည် သင်ရွေးသော ဖိုင်တစ်ခုကိုသာ အက်ပ်သီးသန့် သိုလှောင်မှုထဲသို့ ကူးယူသည်။ ဖိုလ်ဒါ တင်သွင်းခြင်း မရနိုင်သေးပါ။ ပရောဂျက်များသည် အမည်နှင့် အချိန်မှတ်တမ်းများကိုသာ သိမ်းဆည်းပြီး ပရောဂျက်အလိုက် asset ဖိုလ်ဒါ မရှိသေးပါ။</string>
 
     <string name="ai_settings_title">AI နှင့် ပံ့ပိုးသူများ</string>
     <string name="ai_settings_intro">AI သည် ရွေးချယ်နိုင်သည်။ တင်သွင်းခြင်း၊ ထုတ်ယူခြင်း၊ စစ်ဆေးခြင်း၊ တည်းဖြတ်ခြင်းနှင့် ထုတ်ယူသိမ်းဆည်းခြင်းတို့သည် AI မပါဘဲ အလုပ်လုပ်သည်။ ကီးများကို ဤစက်တွင် စာဝှက်ထားပြီး မည်သည့်အခါမျှ ပြသခြင်း သို့မဟုတ် မှတ်တမ်းတင်ခြင်း မပြုပါ။</string>

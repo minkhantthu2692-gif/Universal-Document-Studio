@@ -21,6 +21,7 @@ class SettingsOverviewScreenTest {
     fun overviewListsCategorizedBackedSettingsSectionsAndOpensThem() {
         var appearanceClicks = 0
         var aiClicks = 0
+        var storageClicks = 0
         var backupClicks = 0
         composeRule.setContent {
             UniversalDocumentStudioTheme {
@@ -28,6 +29,7 @@ class SettingsOverviewScreenTest {
                     actions = SettingsOverviewActions(
                         onOpenAppearance = { appearanceClicks++ },
                         onOpenAiProviders = { aiClicks++ },
+                        onOpenStorageFiles = { storageClicks++ },
                         onOpenBackupRestore = { backupClicks++ },
                     ),
                 )
@@ -41,10 +43,12 @@ class SettingsOverviewScreenTest {
         composeRule.onNodeWithTag(SettingsOverviewTestTags.DATA_HEADING).assertIsDisplayed()
         composeRule.onNodeWithTag(SettingsOverviewTestTags.APPEARANCE).performClick()
         composeRule.onNodeWithTag(SettingsOverviewTestTags.AI_PROVIDERS).performClick()
+        composeRule.onNodeWithTag(SettingsOverviewTestTags.STORAGE_FILES).performClick()
         composeRule.onNodeWithTag(SettingsOverviewTestTags.BACKUP_RESTORE).performClick()
 
         assertEquals(1, appearanceClicks)
         assertEquals(1, aiClicks)
+        assertEquals(1, storageClicks)
         assertEquals(1, backupClicks)
     }
 }

@@ -214,10 +214,12 @@ class StudioNavigationStateTest {
         assertNull(decodeStudioNavigationState("HOME|SETTINGS_APPEARANCE"))
         assertNull(decodeStudioNavigationState("DOCUMENTS|SETTINGS_AI_PROVIDERS"))
         assertNull(decodeStudioNavigationState("HOME|SETTINGS_BACKUP_RESTORE"))
+        assertNull(decodeStudioNavigationState("HOME|SETTINGS_STORAGE_FILES"))
         assertNotNull(decodeStudioNavigationState("DOCUMENTS|WORKSPACE"))
         assertNotNull(decodeStudioNavigationState("DOCUMENTS|EXTRACTION"))
         assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_APPEARANCE"))
         assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_BACKUP_RESTORE"))
+        assertNotNull(decodeStudioNavigationState("SETTINGS|SETTINGS_STORAGE_FILES"))
     }
 
     @Test
@@ -251,6 +253,16 @@ class StudioNavigationStateTest {
         assertTrue(backup.showsBackArrow)
         assertEquals("SETTINGS:BackupRestore", backup.contentKey())
         assertEquals(SettingsRoute.Overview, backup.navigateBack().settingsRoute)
+
+        val storageFiles = settings.openStorageFilesSettings()
+        assertEquals(StudioDestination.SETTINGS, storageFiles.current)
+        assertEquals(SettingsRoute.StorageFiles, storageFiles.settingsRoute)
+        assertTrue(storageFiles.isNestedSettingsRoute)
+        assertTrue(storageFiles.showsBackArrow)
+        assertTrue(storageFiles.canNavigateBack)
+        assertEquals("SETTINGS:StorageFiles", storageFiles.contentKey())
+        assertEquals(R.string.settings_title, storageFiles.titleRes())
+        assertEquals(SettingsRoute.Overview, storageFiles.navigateBack().settingsRoute)
     }
 
     @Test
@@ -279,10 +291,12 @@ class StudioNavigationStateTest {
     fun saverRoundTripsNestedSettingsRoutes() {
         val appearance = StudioNavigationState().openAppearanceSettings()
         val ai = StudioNavigationState().openAiProviderSettings()
+        val storageFiles = StudioNavigationState().openStorageFilesSettings()
         val backup = StudioNavigationState().openBackupRestoreSettings()
 
         assertEquals(appearance, decodeStudioNavigationState(appearance.encode()))
         assertEquals(ai, decodeStudioNavigationState(ai.encode()))
+        assertEquals(storageFiles, decodeStudioNavigationState(storageFiles.encode()))
         assertEquals(backup, decodeStudioNavigationState(backup.encode()))
         assertEquals(
             SettingsRoute.Appearance,
@@ -291,6 +305,10 @@ class StudioNavigationStateTest {
         assertEquals(
             SettingsRoute.AiProviders,
             decodeStudioNavigationState("SETTINGS|SETTINGS_AI_PROVIDERS")?.settingsRoute,
+        )
+        assertEquals(
+            SettingsRoute.StorageFiles,
+            decodeStudioNavigationState("SETTINGS|SETTINGS_STORAGE_FILES")?.settingsRoute,
         )
         assertEquals(
             SettingsRoute.BackupRestore,

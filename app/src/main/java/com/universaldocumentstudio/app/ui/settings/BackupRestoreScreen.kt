@@ -26,6 +26,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.universaldocumentstudio.app.R
+import com.universaldocumentstudio.app.data.storage.AndroidExportDestinationRepository
 import com.universaldocumentstudio.app.domain.backup.BackupFailureReason
 import com.universaldocumentstudio.app.domain.backup.BackupLimits
 import com.universaldocumentstudio.app.domain.backup.BackupPreview
@@ -56,6 +58,9 @@ import com.universaldocumentstudio.app.domain.backup.BackupScope
 import com.universaldocumentstudio.app.domain.backup.RestoreApplySummary
 import com.universaldocumentstudio.app.domain.backup.RestoreConflictKind
 import com.universaldocumentstudio.app.domain.backup.RestoreConflictPolicy
+import com.universaldocumentstudio.app.domain.storage.ExportDestinationState
+import com.universaldocumentstudio.app.domain.storage.ExportFileWriteFailureReason
+import com.universaldocumentstudio.app.domain.storage.ExportFileWriteResult
 import com.universaldocumentstudio.app.ui.components.StudioListCard
 import com.universaldocumentstudio.app.ui.components.StudioLoadingState
 import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
@@ -65,9 +70,12 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.LocalDateTime
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private const val BACKUP_MIME_TYPE: String = "application/octet-stream"
 
 object BackupRestoreTestTags {
     const val SCREEN = "backup-restore-screen"
@@ -122,10 +130,17 @@ fun BackupRestoreRoute(
     val context = LocalContext.current
     val resolver = context.contentResolver
     val coroutineScope = rememberCoroutineScope()
+    val exportDestinationRepository = remember(context.applicationContext) {
+        AndroidExportDestinationRepository.create(context.applicationContext)
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshExportDestination()
+    }
 
     val pendingWrite = remember { mutableStateOf<ByteArray?>(null) }
     val createLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/octet-stream"),
+        contract = ActivityResultContracts.CreateDocument(BACKUP_MIME_TYPE),
     ) { uri: Uri? ->
         val bytes = pendingWrite.value
         pendingWrite.value = null
@@ -169,8 +184,52 @@ fun BackupRestoreRoute(
             onTogglePassphraseVisibility = viewModel::togglePassphraseVisibility,
             onCreateBackup = {
                 viewModel.createBackup { bytes ->
-                    pendingWrite.value = bytes
-                    createLauncher.launch(suggestedBackupFileName())
+                    val fileName = suggestedBackupFileName()
+                    coroutineScope.launch {
+                        val destination = try {
+                            exportDestinationRepository.current()
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            null
+                        }
+                        when (destination) {
+                            is ExportDestinationState.Available -> {
+                                when (
+                                    val result = exportDestinationRepository.writeFile(
+                                        fileName = fileName,
+                                        mimeType = BACKUP_MIME_TYPE,
+                                        bytes = bytes,
+                                    )
+                                ) {
+                                    ExportFileWriteResult.Success -> Unit
+                                    is ExportFileWriteResult.Failure -> {
+                                        if (
+                                            result.reason ==
+                                            ExportFileWriteFailureReason.IO
+                                        ) {
+                                            viewModel.onArchiveWriteFailed()
+                                        } else {
+                                            viewModel.refreshExportDestination()
+                                            pendingWrite.value = bytes
+                                            createLauncher.launch(fileName)
+                                        }
+                                    }
+                                }
+                            }
+
+                            ExportDestinationState.NotSet, null -> {
+                                pendingWrite.value = bytes
+                                createLauncher.launch(fileName)
+                            }
+
+                            is ExportDestinationState.PermissionRevoked -> {
+                                viewModel.refreshExportDestination()
+                                pendingWrite.value = bytes
+                                createLauncher.launch(fileName)
+                            }
+                        }
+                    }
                 }
             },
             onChooseBackup = { openLauncher.launch(arrayOf("*/*")) },
@@ -228,6 +287,13 @@ private fun CreateBackupSection(
         StudioSectionHeader(
             title = stringResource(R.string.backup_create_heading),
             modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = state.exportFolderName?.let { folderName ->
+                stringResource(R.string.backup_export_folder_supporting, folderName)
+            } ?: stringResource(R.string.backup_export_picker_supporting),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = stringResource(R.string.backup_scope_label),

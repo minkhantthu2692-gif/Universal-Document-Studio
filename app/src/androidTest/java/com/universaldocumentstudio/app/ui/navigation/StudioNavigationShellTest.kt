@@ -183,6 +183,24 @@ class StudioNavigationShellTest {
     }
 
     @Test
+    fun storageFilesSectionShowsBackArrowAndReturnsToOverview() {
+        setShell()
+
+        composeRule
+            .onNodeWithTag(StudioNavigationTestTags.item(StudioDestination.SETTINGS))
+            .performClick()
+        composeRule.runOnUiThread {
+            state = state.openStorageFilesSettings()
+        }
+        composeRule
+            .onNodeWithTag(contentTag(StudioDestination.SETTINGS, STORAGE_FILES_SUFFIX))
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag(StudioNavigationTestTags.BOTTOM_BAR).assertIsDisplayed()
+        composeRule.onNodeWithTag(StudioNavigationTestTags.WORKSPACE_BACK).performClick()
+        composeRule.onNodeWithTag(contentTag(StudioDestination.SETTINGS)).assertIsDisplayed()
+    }
+
+    @Test
     fun backupRestoreSectionShowsBackArrowAndReturnsToOverview() {
         setShell()
 
@@ -223,6 +241,9 @@ class StudioNavigationShellTest {
 
                                 SettingsRoute.AiProviders -> contentTag(destination, AI_SUFFIX)
 
+                                SettingsRoute.StorageFiles ->
+                                    contentTag(destination, STORAGE_FILES_SUFFIX)
+
                                 SettingsRoute.BackupRestore ->
                                     contentTag(destination, BACKUP_RESTORE_SUFFIX)
 
@@ -262,6 +283,7 @@ class StudioNavigationShellTest {
         const val REVIEW_SUFFIX = "review"
         const val APPEARANCE_SUFFIX = "appearance"
         const val AI_SUFFIX = "ai-providers"
+        const val STORAGE_FILES_SUFFIX = "storage-files"
         const val BACKUP_RESTORE_SUFFIX = "backup-restore"
     }
 }

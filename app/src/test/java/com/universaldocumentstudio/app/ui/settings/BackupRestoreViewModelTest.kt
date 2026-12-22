@@ -16,6 +16,7 @@ import com.universaldocumentstudio.app.domain.backup.RestoreApplySummary
 import com.universaldocumentstudio.app.domain.backup.RestoreConflict
 import com.universaldocumentstudio.app.domain.backup.RestoreConflictKind
 import com.universaldocumentstudio.app.domain.backup.RestoreConflictPolicy
+import com.universaldocumentstudio.app.domain.storage.ExportDestinationState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -294,6 +295,49 @@ class BackupRestoreViewModelTest {
 
         assertFalse(viewModel.state.value.isCreating)
         assertFalse(viewModel.state.value.createSucceeded)
+    }
+
+    @Test
+    fun `export folder name loads when an available destination is configured`() = runTest(dispatcher) {
+        val destination = FakeExportDestinationRepository(
+            currentState = ExportDestinationState.Available("Backups"),
+        )
+
+        val viewModel = BackupRestoreViewModel(operations, destination)
+
+        assertEquals("Backups", viewModel.state.value.exportFolderName)
+    }
+
+    @Test
+    fun `export folder name is hidden when access is revoked or not configured`() =
+        runTest(dispatcher) {
+            val destination = FakeExportDestinationRepository(
+                currentState = ExportDestinationState.PermissionRevoked("Backups"),
+            )
+            val viewModel = BackupRestoreViewModel(operations, destination)
+
+            assertNull(viewModel.state.value.exportFolderName)
+
+            destination.currentState = ExportDestinationState.Available("Backups")
+            viewModel.refreshExportDestination()
+            assertEquals("Backups", viewModel.state.value.exportFolderName)
+
+            destination.currentState = ExportDestinationState.NotSet
+            viewModel.refreshExportDestination()
+            assertNull(viewModel.state.value.exportFolderName)
+        }
+
+    @Test
+    fun `export folder lookup failure does not block backup`() = runTest(dispatcher) {
+        val destination = FakeExportDestinationRepository().apply {
+            currentHandler = { error("unavailable") }
+        }
+
+        val viewModel = BackupRestoreViewModel(operations, destination)
+
+        assertNull(viewModel.state.value.exportFolderName)
+        assertNull(viewModel.state.value.error)
+        assertFalse(viewModel.state.value.isCreating)
     }
 
     private fun manifest(scope: BackupScope = BackupScope.FULL): BackupManifest =

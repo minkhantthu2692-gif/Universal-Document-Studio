@@ -10,6 +10,7 @@ import com.universaldocumentstudio.app.data.backup.BackupCoordinator
 import com.universaldocumentstudio.app.data.backup.RepositoryBackupDataStore
 import com.universaldocumentstudio.app.data.project.StudioDatabase
 import com.universaldocumentstudio.app.data.settings.DataStoreSettingsRepository
+import com.universaldocumentstudio.app.data.storage.AndroidExportDestinationRepository
 import com.universaldocumentstudio.app.domain.backup.BackupCreateResult
 import com.universaldocumentstudio.app.domain.backup.BackupFailureReason
 import com.universaldocumentstudio.app.domain.backup.BackupLimits
@@ -18,6 +19,8 @@ import com.universaldocumentstudio.app.domain.backup.BackupPreviewResult
 import com.universaldocumentstudio.app.domain.backup.BackupRestoreResult
 import com.universaldocumentstudio.app.domain.backup.BackupScope
 import com.universaldocumentstudio.app.domain.backup.RestoreConflictPolicy
+import com.universaldocumentstudio.app.domain.storage.ExportDestinationRepository
+import com.universaldocumentstudio.app.domain.storage.ExportDestinationState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,11 +36,34 @@ import kotlinx.coroutines.launch
  */
 class BackupRestoreViewModel(
     private val operations: BackupOperations,
+    private val exportDestinationRepository: ExportDestinationRepository? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(BackupRestoreUiState())
     val state: StateFlow<BackupRestoreUiState> = _state.asStateFlow()
 
     private var pendingArchive: ByteArray? = null
+
+    init {
+        loadExportDestination()
+    }
+
+    fun refreshExportDestination() {
+        loadExportDestination()
+    }
+
+    private fun loadExportDestination() {
+        val repository = exportDestinationRepository ?: return
+        viewModelScope.launch {
+            val folderName = try {
+                (repository.current() as? ExportDestinationState.Available)?.folderName
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                null
+            }
+            _state.update { it.copy(exportFolderName = folderName) }
+        }
+    }
 
     fun selectScope(scope: BackupScope) {
         if (_state.value.isBusy) return
@@ -344,6 +370,8 @@ class BackupRestoreViewModel(
                         ),
                         appVersionName = appVersionName(appContext),
                     ),
+                    exportDestinationRepository =
+                        AndroidExportDestinationRepository.create(appContext),
                 )
             }
         }

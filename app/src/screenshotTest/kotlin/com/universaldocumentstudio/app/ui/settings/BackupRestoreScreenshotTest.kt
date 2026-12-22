@@ -30,6 +30,16 @@ fun BackupRestoreDefaultPreview() {
 }
 
 @PreviewTest
+@Preview(name = "backup destination", showBackground = true, widthDp = 412, heightDp = 1250)
+@Composable
+fun BackupRestoreDestinationPreview() {
+    BackupPreviewFrame(
+        themeMode = ThemeMode.LIGHT,
+        state = BackupRestoreUiState(exportFolderName = "Downloads"),
+    )
+}
+
+@PreviewTest
 @Preview(name = "backup encrypted dark", showBackground = true, widthDp = 412, heightDp = 1400)
 @Composable
 fun BackupRestoreEncryptedDarkPreview() {

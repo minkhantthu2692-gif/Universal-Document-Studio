@@ -27,6 +27,7 @@ import com.universaldocumentstudio.app.ui.settings.AppearancePreferencesRoute
 import com.universaldocumentstudio.app.ui.settings.BackupRestoreRoute
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewActions
 import com.universaldocumentstudio.app.ui.settings.SettingsOverviewScreen
+import com.universaldocumentstudio.app.ui.settings.StorageFilesRoute
 import com.universaldocumentstudio.app.ui.settings.ai.AiProvidersSettingsRoute
 import com.universaldocumentstudio.app.ui.theme.UniversalDocumentStudioTheme
 import com.universaldocumentstudio.app.ui.theme.toMotionProfile
@@ -118,6 +119,9 @@ fun StudioApp(modifier: Modifier = Modifier) {
                             onOpenAiProviders = {
                                 navigation = navigation.openAiProviderSettings()
                             },
+                            onOpenStorageFiles = {
+                                navigation = navigation.openStorageFilesSettings()
+                            },
                             onOpenBackupRestore = {
                                 navigation = navigation.openBackupRestoreSettings()
                             },
@@ -126,6 +130,7 @@ fun StudioApp(modifier: Modifier = Modifier) {
 
                     SettingsRoute.Appearance -> AppearancePreferencesRoute()
                     SettingsRoute.AiProviders -> AiProvidersSettingsRoute()
+                    SettingsRoute.StorageFiles -> StorageFilesRoute()
                     SettingsRoute.BackupRestore -> BackupRestoreRoute()
                 }
             }
