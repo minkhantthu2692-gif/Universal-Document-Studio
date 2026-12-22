@@ -248,6 +248,7 @@ class LocalOcrLanguagePackRepository(
 
     private fun readIndex(): List<InstalledOcrLanguagePack> {
         if (!indexFile.isFile) return emptyList()
+        if (indexFile.length() > MAX_INDEX_BYTES) return emptyList()
         val raw = runCatching { indexFile.readText() }.getOrNull() ?: return emptyList()
         return OcrPackIndexCodec.decode(raw)
     }
@@ -361,6 +362,7 @@ class LocalOcrLanguagePackRepository(
         private const val FILES_DIRECTORY = "files"
         private const val STAGING_DIRECTORY = "staging"
         private const val INDEX_FILE = "pack-index.json"
+        const val MAX_INDEX_BYTES: Long = 1024L * 1024L
     }
 }
 

@@ -294,6 +294,17 @@ class LocalOcrLanguagePackRepositoryTest {
         assertTrue(fixture.repository.installedPacks.first().isEmpty())
     }
 
+    @Test
+    fun `an oversized index loads as empty`() = runTest {
+        val fixture = fixture()
+        fixture.root.mkdirs()
+        File(fixture.root, "pack-index.json").writeBytes(
+            ByteArray((LocalOcrLanguagePackRepository.MAX_INDEX_BYTES + 1L).toInt()),
+        )
+
+        assertTrue(fixture.repository.installedPacks.first().isEmpty())
+    }
+
     private suspend fun install(
         repository: LocalOcrLanguagePackRepository,
         manifest: OcrLanguagePackManifest,

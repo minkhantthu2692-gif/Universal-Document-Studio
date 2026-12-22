@@ -93,6 +93,15 @@ class ExportDestinationStoreTest {
     }
 
     @Test
+    fun `oversized stored data reads as not set`() = runTest {
+        val stored = file()
+        stored.parentFile?.mkdirs()
+        stored.writeBytes(ByteArray((ExportDestinationStore.MAX_STORE_BYTES + 1L).toInt()))
+
+        assertNull(store().read())
+    }
+
+    @Test
     fun `write rejects invalid destinations`() = runTest {
         val store = store()
         val invalidUris = listOf("", "https://example.com/tree", "/data/user/0/app/files")

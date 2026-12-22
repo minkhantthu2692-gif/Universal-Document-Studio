@@ -64,6 +64,23 @@ class LocalExtractionResultStoreTest {
     }
 
     @Test
+    fun `latest lookup skips an oversized summary file`() = runTest {
+        val store = store()
+        val valid = summary("doc-valid", completedAt = 100L)
+        store.save(valid, """{"valid":true}""")
+
+        val oversized = File(root, "doc-oversized").apply { mkdirs() }
+        val summaryText = ExtractionSummaryJson.encodeToString(
+            ExtractionSummary.serializer(),
+            summary("doc-oversized", completedAt = 999L),
+        ).padEnd(1024 * 1024 + 1, ' ')
+        File(oversized, ExtractionStorageLayout.SUMMARY_FILE).writeText(summaryText)
+        File(oversized, ExtractionStorageLayout.DOCUMENT_FILE).writeText("{}")
+
+        assertEquals(valid, store.latestForSource("source-1"))
+    }
+
+    @Test
     fun `overwrites an existing result and keeps the newest timestamp`() = runTest {
         val store = store()
         val original = summary("doc-1", completedAt = 100L, displayName = "old.pdf")

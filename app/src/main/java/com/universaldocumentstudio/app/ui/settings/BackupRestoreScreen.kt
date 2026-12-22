@@ -1,6 +1,5 @@
 package com.universaldocumentstudio.app.ui.settings
 
-import android.content.ContentResolver
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -50,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.universaldocumentstudio.app.R
+import com.universaldocumentstudio.app.data.backup.BoundedStreamRead
+import com.universaldocumentstudio.app.data.backup.readBoundedStream
 import com.universaldocumentstudio.app.data.storage.AndroidExportDestinationRepository
 import com.universaldocumentstudio.app.domain.backup.BackupFailureReason
 import com.universaldocumentstudio.app.domain.backup.BackupLimits
@@ -65,7 +66,6 @@ import com.universaldocumentstudio.app.ui.components.StudioListCard
 import com.universaldocumentstudio.app.ui.components.StudioLoadingState
 import com.universaldocumentstudio.app.ui.components.StudioSectionHeader
 import com.universaldocumentstudio.app.ui.theme.StudioSpacing
-import java.io.ByteArrayOutputStream
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -164,12 +164,23 @@ fun BackupRestoreRoute(
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         coroutineScope.launch {
-            when (val result = readArchive(resolver, uri)) {
-                is ArchiveReadResult.Success -> viewModel.previewArchive(result.bytes)
-                ArchiveReadResult.TooLarge ->
+            val result = withContext(Dispatchers.IO) {
+                try {
+                    val input = resolver.openInputStream(uri)
+                        ?: return@withContext BoundedStreamRead.Failed
+                    input.use { stream ->
+                        readBoundedStream(stream, BackupLimits.MAX_ARCHIVE_BYTES)
+                    }
+                } catch (error: Exception) {
+                    BoundedStreamRead.Failed
+                }
+            }
+            when (result) {
+                is BoundedStreamRead.Success -> viewModel.previewArchive(result.bytes)
+                BoundedStreamRead.TooLarge ->
                     viewModel.onArchiveReadFailed(BackupFailureReason.TOO_LARGE)
 
-                ArchiveReadResult.Failed ->
+                BoundedStreamRead.Failed ->
                     viewModel.onArchiveReadFailed(BackupFailureReason.IO)
             }
         }
@@ -783,29 +794,4 @@ private fun suggestedBackupFileName(): String {
     val formatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
     val timestamp = LocalDateTime.now().format(formatter)
     return "universal-document-studio-backup-$timestamp.udsbak"
-}
-
-private sealed interface ArchiveReadResult {
-    data class Success(val bytes: ByteArray) : ArchiveReadResult
-    data object TooLarge : ArchiveReadResult
-    data object Failed : ArchiveReadResult
-}
-
-private fun readArchive(resolver: ContentResolver, uri: Uri): ArchiveReadResult = try {
-    val input = resolver.openInputStream(uri) ?: return ArchiveReadResult.Failed
-    input.use { stream ->
-        val output = ByteArrayOutputStream()
-        val buffer = ByteArray(8 * 1024)
-        var total = 0L
-        while (true) {
-            val read = stream.read(buffer)
-            if (read < 0) break
-            total += read.toLong()
-            if (total > BackupLimits.MAX_ARCHIVE_BYTES) return ArchiveReadResult.TooLarge
-            output.write(buffer, 0, read)
-        }
-        ArchiveReadResult.Success(output.toByteArray())
-    }
-} catch (error: Exception) {
-    ArchiveReadResult.Failed
 }

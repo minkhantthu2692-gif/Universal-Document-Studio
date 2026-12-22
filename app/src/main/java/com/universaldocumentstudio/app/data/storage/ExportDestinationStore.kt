@@ -35,6 +35,7 @@ internal class ExportDestinationStore(
 
     suspend fun read(): StoredExportDestination? = withContext(ioDispatcher) {
         if (!file.isFile) return@withContext null
+        if (file.length() > MAX_STORE_BYTES) return@withContext null
         runCatching {
             val decoded = json.decodeFromString(
                 StoredExportDestination.serializer(),
@@ -94,6 +95,7 @@ internal class ExportDestinationStore(
     companion object {
         const val CURRENT_VERSION: Int = 1
         const val MAX_FOLDER_NAME_LENGTH: Int = 80
+        const val MAX_STORE_BYTES: Long = 64L * 1024L
         private const val MAX_URI_LENGTH: Int = 2048
         private const val CONTENT_SCHEME: String = "content://"
     }

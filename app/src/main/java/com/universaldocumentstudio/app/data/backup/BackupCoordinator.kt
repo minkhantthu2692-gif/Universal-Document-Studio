@@ -23,6 +23,8 @@ import com.universaldocumentstudio.app.domain.backup.RestoreConflictPolicy
 import java.io.IOException
 import java.security.MessageDigest
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
@@ -37,9 +39,16 @@ class BackupCoordinator(
     private val dataStore: BackupDataStore,
     private val clock: () -> Long = System::currentTimeMillis,
     private val appVersionName: String = "0.1.0",
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : BackupOperations {
 
-    override suspend fun create(scope: BackupScope, passphrase: String?): BackupCreateResult {
+    override suspend fun create(scope: BackupScope, passphrase: String?): BackupCreateResult =
+        withContext(ioDispatcher) { createArchive(scope, passphrase) }
+
+    private suspend fun createArchive(
+        scope: BackupScope,
+        passphrase: String?,
+    ): BackupCreateResult {
         val normalizedPassphrase = passphrase?.takeIf { it.isNotEmpty() }
         if (normalizedPassphrase != null && !isValidPassphrase(normalizedPassphrase)) {
             return BackupCreateResult.Failure(BackupFailureReason.INVALID_PASSPHRASE)
@@ -78,6 +87,14 @@ class BackupCoordinator(
         archive: ByteArray,
         passphrase: String?,
         restoreScope: BackupScope?,
+    ): BackupPreviewResult = withContext(ioDispatcher) {
+        previewArchive(archive, passphrase, restoreScope)
+    }
+
+    private suspend fun previewArchive(
+        archive: ByteArray,
+        passphrase: String?,
+        restoreScope: BackupScope?,
     ): BackupPreviewResult =
         try {
             val parsed = BackupArchiveFormat.read(archive, normalizePassphrase(passphrase))
@@ -98,6 +115,15 @@ class BackupCoordinator(
         }
 
     override suspend fun restore(
+        archive: ByteArray,
+        passphrase: String?,
+        conflictPolicy: RestoreConflictPolicy?,
+        restoreScope: BackupScope?,
+    ): BackupRestoreResult = withContext(ioDispatcher) {
+        restoreArchive(archive, passphrase, conflictPolicy, restoreScope)
+    }
+
+    private suspend fun restoreArchive(
         archive: ByteArray,
         passphrase: String?,
         conflictPolicy: RestoreConflictPolicy?,

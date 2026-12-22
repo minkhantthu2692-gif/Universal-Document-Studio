@@ -13,7 +13,9 @@ import com.universaldocumentstudio.app.domain.backup.RestoreConflictPolicy
 import com.universaldocumentstudio.app.domain.settings.AppSettings
 import com.universaldocumentstudio.app.domain.settings.ThemePreference
 import java.io.IOException
+import java.util.concurrent.Executors
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -359,6 +361,34 @@ class BackupCoordinatorTest {
     }
 
     @Test
+    fun `archive work runs on the injected io dispatcher`() = runTest {
+        val executor = Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "backup-io-test")
+        }
+        val dispatcher = executor.asCoroutineDispatcher()
+        try {
+            val store = FakeBackupDataStore(settings = sourceSettings, projects = listOf(projectA))
+            val coordinator = BackupCoordinator(store, ioDispatcher = dispatcher)
+
+            val created = coordinator.create(BackupScope.FULL, passphrase = "correct horse")
+            assertTrue(created is BackupCreateResult.Success)
+            created as BackupCreateResult.Success
+            val preview = coordinator.preview(created.archive, passphrase = "correct horse")
+            assertTrue(preview is BackupPreviewResult.Success)
+            val restored = coordinator.restore(
+                created.archive,
+                passphrase = "correct horse",
+                conflictPolicy = RestoreConflictPolicy.REPLACE_EXISTING,
+            )
+            assertTrue(restored is BackupRestoreResult.Success)
+            assertTrue(store.observedThreads.isNotEmpty())
+            assertEquals(setOf("backup-io-test"), store.observedThreads.toSet())
+        } finally {
+            dispatcher.close()
+        }
+    }
+
+    @Test
     fun `snapshot rejects settings presence that disagrees with scope`() {
         val missingSettings = runCatching {
             BackupSnapshot(scope = BackupScope.SETTINGS, settings = null)
@@ -392,10 +422,12 @@ class BackupCoordinatorTest {
     ) : BackupDataStore {
         val snapshotScopes = mutableListOf<BackupScope>()
         val replacedSnapshots = mutableListOf<BackupSnapshot>()
+        val observedThreads = mutableListOf<String>()
         var failNextReplace: Exception? = null
         var cancelNextReplace: Boolean = false
 
         override suspend fun snapshot(scope: BackupScope): BackupSnapshot {
+            observedThreads += Thread.currentThread().name
             snapshotScopes += scope
             return BackupSnapshot(
                 scope = scope,
@@ -405,6 +437,7 @@ class BackupCoordinatorTest {
         }
 
         override suspend fun replaceAll(snapshot: BackupSnapshot) {
+            observedThreads += Thread.currentThread().name
             if (cancelNextReplace) {
                 cancelNextReplace = false
                 throw CancellationException("cancelled")

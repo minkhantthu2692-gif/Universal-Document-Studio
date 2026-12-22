@@ -45,6 +45,9 @@ class LocalSourceStore(
 
     private fun readIndex(): List<SourceRegistration> {
         if (!indexFile.exists()) return emptyList()
+        if (indexFile.length() > MAX_INDEX_BYTES) {
+            throw SourceStoreException("Source index is too large")
+        }
         return try {
             json.decodeFromString<List<SourceRegistration>>(indexFile.readText())
         } catch (error: Exception) {
@@ -81,6 +84,7 @@ class LocalSourceStore(
 
     companion object {
         const val INDEX_FILE = "index.json"
+        const val MAX_INDEX_BYTES: Long = 4L * 1024L * 1024L
 
         val SourceStoreJson: Json = Json {
             ignoreUnknownKeys = true

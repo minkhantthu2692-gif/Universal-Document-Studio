@@ -66,6 +66,20 @@ class LocalSourceStoreTest {
         }
     }
 
+    @Test
+    fun `oversized index is reported`() = runTest {
+        File(sourcesRoot, LocalSourceStore.INDEX_FILE).writeBytes(
+            ByteArray((LocalSourceStore.MAX_INDEX_BYTES + 1L).toInt()),
+        )
+
+        try {
+            store.list()
+            fail("Expected SourceStoreException")
+        } catch (expected: SourceStoreException) {
+            // expected
+        }
+    }
+
     private fun newStore(): LocalSourceStore =
         LocalSourceStore(sourcesRoot, ioDispatcher = Dispatchers.Unconfined)
 

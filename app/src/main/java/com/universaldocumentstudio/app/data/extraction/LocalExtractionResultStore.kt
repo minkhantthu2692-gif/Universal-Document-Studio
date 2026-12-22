@@ -74,6 +74,7 @@ class LocalExtractionResultStore(
                 if (!ExtractionDocumentIds.isValid(directory.name)) continue
                 val summaryFile = File(directory, ExtractionStorageLayout.SUMMARY_FILE)
                 if (!summaryFile.isFile) continue
+                if (summaryFile.length() > MAX_SUMMARY_BYTES) continue
                 val decoded = try {
                     json.decodeFromString(
                         ExtractionSummary.serializer(),
@@ -135,5 +136,6 @@ class LocalExtractionResultStore(
 
     private companion object {
         const val TEMP_SUFFIX = ExtractionStorageLayout.TEMP_SUFFIX
+        const val MAX_SUMMARY_BYTES: Long = 1024L * 1024L
     }
 }
